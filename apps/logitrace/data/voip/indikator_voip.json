@@ -1,0 +1,185 @@
+{
+  "status": "draf_ai — belum ditelaah guru/pakar",
+  "capaian_pembelajaran": "Elemen 1 Teknologi Jaringan Kabel dan Nirkabel, CP Fase F TKJ: menjelaskan konsep layanan VoIP dan mengkonfigurasi layanan VoIP.",
+  "tujuan_pembelajaran": {
+    "TP 2.3": "Menerapkan instalasi dan konfigurasi layanan Voice over IP (VoIP).",
+    "TP 2.3.1": "Menjelaskan konsep, komponen, dan protokol pensinyalan VoIP (SIP dan SCCP).",
+    "TP 2.3.2": "Mengonfigurasi layanan telepon IP pada simulasi jaringan.",
+    "TP 2.3.3": "Menyiapkan server softswitch berbasis SIP: alamat IP statis dan layanan DHCP.",
+    "TP 2.3.4": "Mengonfigurasi extension dan dial plan pada server Asterisk.",
+    "TP 2.3.5": "Mengonfigurasi klien VoIP dan menguji panggilan dua arah.",
+    "TP 2.3.6": "Mendiagnosis dan memperbaiki gangguan layanan VoIP secara runtut, lalu memverifikasi hasilnya."
+  },
+  "level_kognitif": {
+    "C1": "Mengingat",
+    "C2": "Memahami",
+    "C3": "Menerapkan",
+    "C4": "Menganalisis",
+    "C5": "Mengevaluasi",
+    "C6": "Mencipta"
+  },
+  "indikator": [
+    {
+      "id": "IND-V01.1",
+      "kc_id": "VOIP_CONCEPT",
+      "tujuan_pembelajaran": "TP 2.3.1",
+      "rumusan": "Mengidentifikasi komponen layanan VoIP (server softswitch/IP-PBX, IP phone, softphone, ATA) dan fungsinya."
+    },
+    {
+      "id": "IND-V01.2",
+      "kc_id": "VOIP_CONCEPT",
+      "tujuan_pembelajaran": "TP 2.3.1",
+      "rumusan": "Membedakan cara telepon analog dan VoIP mengirimkan suara."
+    },
+    {
+      "id": "IND-V01.3",
+      "kc_id": "VOIP_CONCEPT",
+      "tujuan_pembelajaran": "TP 2.3.1",
+      "rumusan": "Memilih komponen VoIP yang tepat untuk kebutuhan sambungan tertentu."
+    },
+    {
+      "id": "IND-V02.1",
+      "kc_id": "VOIP_SIGNALING",
+      "tujuan_pembelajaran": "TP 2.3.1",
+      "rumusan": "Menjelaskan fungsi SIP (registrasi, membangun dan mengakhiri panggilan) beserta port standarnya."
+    },
+    {
+      "id": "IND-V02.2",
+      "kc_id": "VOIP_SIGNALING",
+      "tujuan_pembelajaran": "TP 2.3.1",
+      "rumusan": "Membedakan SIP dan SCCP serta perangkat yang memakainya."
+    },
+    {
+      "id": "IND-V02.3",
+      "kc_id": "VOIP_SIGNALING",
+      "tujuan_pembelajaran": "TP 2.3.1",
+      "rumusan": "Menafsirkan kode respons SIP untuk menentukan status registrasi atau panggilan."
+    },
+    {
+      "id": "IND-V03.1",
+      "kc_id": "VOIP_NETWORK",
+      "tujuan_pembelajaran": "TP 2.3.3",
+      "rumusan": "Menentukan pengalamatan IP server dan klien VoIP dalam satu jaringan."
+    },
+    {
+      "id": "IND-V03.2",
+      "kc_id": "VOIP_NETWORK",
+      "tujuan_pembelajaran": "TP 2.3.3",
+      "rumusan": "Menjelaskan peran IP statis, DHCP, dan gateway bagi layanan VoIP."
+    },
+    {
+      "id": "IND-V03.3",
+      "kc_id": "VOIP_NETWORK",
+      "tujuan_pembelajaran": "TP 2.3.3",
+      "rumusan": "Membedakan adapter VM Bridge dan NAT serta dampaknya pada layanan VoIP."
+    },
+    {
+      "id": "IND-V04.1",
+      "kc_id": "VOIP_SIM_CISCO",
+      "tujuan_pembelajaran": "TP 2.3.2",
+      "rumusan": "Menjelaskan fungsi perintah DHCP pool untuk IP phone (default-router, option 150)."
+    },
+    {
+      "id": "IND-V04.2",
+      "kc_id": "VOIP_SIM_CISCO",
+      "tujuan_pembelajaran": "TP 2.3.2",
+      "rumusan": "Mengonfigurasi telephony-service dan ephone-dn untuk memberi nomor IP phone."
+    },
+    {
+      "id": "IND-V04.3",
+      "kc_id": "VOIP_SIM_CISCO",
+      "tujuan_pembelajaran": "TP 2.3.2",
+      "rumusan": "Menerapkan voice VLAN dan kelengkapan perangkat untuk memverifikasi panggilan simulasi."
+    },
+    {
+      "id": "IND-V05.1",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "tujuan_pembelajaran": "TP 2.3.3",
+      "rumusan": "Menyiapkan server Debian: IP statis dan sumber paket instalasi."
+    },
+    {
+      "id": "IND-V05.2",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "tujuan_pembelajaran": "TP 2.3.3",
+      "rumusan": "Mengonfigurasi isc-dhcp-server (dhcpd.conf dan INTERFACESv4)."
+    },
+    {
+      "id": "IND-V05.3",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "tujuan_pembelajaran": "TP 2.3.3",
+      "rumusan": "Membuat cadangan berkas konfigurasi dan memverifikasi layanan berjalan."
+    },
+    {
+      "id": "IND-V06.1",
+      "kc_id": "VOIP_DIALPLAN",
+      "tujuan_pembelajaran": "TP 2.3.4",
+      "rumusan": "Menyusun akun extension di sip.conf (username, secret, host, context)."
+    },
+    {
+      "id": "IND-V06.2",
+      "kc_id": "VOIP_DIALPLAN",
+      "tujuan_pembelajaran": "TP 2.3.4",
+      "rumusan": "Menyusun dial plan di extensions.conf yang mengarahkan nomor ke akun tujuan."
+    },
+    {
+      "id": "IND-V06.3",
+      "kc_id": "VOIP_DIALPLAN",
+      "tujuan_pembelajaran": "TP 2.3.4",
+      "rumusan": "Menerapkan perubahan konfigurasi (restart/reload) dan menilai keamanan kredensial akun."
+    },
+    {
+      "id": "IND-V07.1",
+      "kc_id": "VOIP_CLIENT_REG",
+      "tujuan_pembelajaran": "TP 2.3.5",
+      "rumusan": "Mengisi parameter akun klien (user name, password, SIP server) sesuai konfigurasi server."
+    },
+    {
+      "id": "IND-V07.2",
+      "kc_id": "VOIP_CLIENT_REG",
+      "tujuan_pembelajaran": "TP 2.3.5",
+      "rumusan": "Memverifikasi status registrasi klien dari sisi klien dan server."
+    },
+    {
+      "id": "IND-V07.3",
+      "kc_id": "VOIP_CLIENT_REG",
+      "tujuan_pembelajaran": "TP 2.3.5",
+      "rumusan": "Menghubungkan telepon analog melalui ATA dan menilai kesiapan panggilan dua arah."
+    },
+    {
+      "id": "IND-V08.1",
+      "kc_id": "VOIP_QOS",
+      "tujuan_pembelajaran": "TP 2.3.6",
+      "rumusan": "Menjelaskan parameter kualitas suara (latency, jitter, packet loss) dan batas yang dianjurkan."
+    },
+    {
+      "id": "IND-V08.2",
+      "kc_id": "VOIP_QOS",
+      "tujuan_pembelajaran": "TP 2.3.6",
+      "rumusan": "Membandingkan codec berdasarkan kebutuhan bandwidth dan kualitas suara."
+    },
+    {
+      "id": "IND-V08.3",
+      "kc_id": "VOIP_QOS",
+      "tujuan_pembelajaran": "TP 2.3.6",
+      "rumusan": "Menafsirkan hasil pengukuran WinMTR untuk menilai kelayakan jalur VoIP."
+    },
+    {
+      "id": "IND-V09.1",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "tujuan_pembelajaran": "TP 2.3.6",
+      "rumusan": "Mengenali gejala gangguan dan menentukan lapisan (jaringan/registrasi/panggilan) yang terdampak."
+    },
+    {
+      "id": "IND-V09.2",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "tujuan_pembelajaran": "TP 2.3.6",
+      "rumusan": "Merumuskan dan menguji dugaan penyebab gangguan dengan pengamatan atau perintah yang tepat."
+    },
+    {
+      "id": "IND-V09.3",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "tujuan_pembelajaran": "TP 2.3.6",
+      "rumusan": "Memperbaiki gangguan dan memverifikasi layanan dengan uji panggilan dua arah."
+    }
+  ]
+}

@@ -8,11 +8,6 @@ from typing import Dict, List, Optional, Set
 
 INITIAL_PRIOR_M: float = 0.25
 CALIBRATION_TOTAL_ITEMS: int = 6
-CALIBRATION_ROOT_KCS: List[str] = [
-    "WLAN_STANDARDS",
-    "WLAN_TOPOLOGY_BSS",
-    "IP_PEER_CONFIG"
-]
 
 
 @dataclass
@@ -43,22 +38,13 @@ class CalibrationManager:
         answered_ids: Set[str]
     ) -> Optional[CalibrationItem]:
         """
-        Retrieves the next unanswered calibration item from the standardized 6-item sequence:
-        2 easy (diff 1), 2 medium (diff 2), 2 hard (diff 3) balanced across the 3 root KCs
-        (WLAN_STANDARDS, WLAN_TOPOLOGY_BSS, IP_PEER_CONFIG).
+        Retrieves the next unanswered calibration item. The bank flags exactly 6 items
+        (2 easy, 2 medium, 2 hard, spread over >= 4 KCs incl. a DAG root, see data/voip/README.md).
+        Items are served in difficulty order 1, 1, 2, 2, 3, 3 and, within a difficulty, the KC
+        seen least so far comes first, so no KC list is hard-coded here.
         """
         if len(answered_ids) >= CALIBRATION_TOTAL_ITEMS:
             return None
-
-        # Standardized 6-slot Latin-square schedule (2 per root KC, 2 per difficulty level)
-        target_schedule = [
-            ("WLAN_STANDARDS", 1),
-            ("WLAN_TOPOLOGY_BSS", 1),
-            ("IP_PEER_CONFIG", 2),
-            ("WLAN_STANDARDS", 2),
-            ("WLAN_TOPOLOGY_BSS", 3),
-            ("IP_PEER_CONFIG", 3),
-        ]
 
         unanswered = [
             item for item in calibration_bank
@@ -67,29 +53,21 @@ class CalibrationManager:
         if not unanswered:
             return None
 
-        # Count already answered KCs and difficulties from calibration_bank
         answered_items = [item for item in calibration_bank if item.id in answered_ids]
-        kc_counts = {kc: 0 for kc in CALIBRATION_ROOT_KCS}
+        kc_counts: Dict[str, int] = {}
         diff_counts = {1: 0, 2: 0, 3: 0}
         for it in answered_items:
-            if it.primary_kc in kc_counts:
-                kc_counts[it.primary_kc] += 1
+            kc_counts[it.primary_kc] = kc_counts.get(it.primary_kc, 0) + 1
             if it.difficulty in diff_counts:
                 diff_counts[it.difficulty] += 1
 
-        # 1. Try matching the next unfilled slot in target_schedule
-        for target_kc, target_diff in target_schedule:
-            if kc_counts.get(target_kc, 0) < 2 and diff_counts.get(target_diff, 0) < 2:
-                for item in unanswered:
-                    if item.primary_kc == target_kc and item.difficulty == target_diff:
-                        return item
-
-        # 2. Fallback: pick unanswered item that minimizeskc_counts and diff_counts imbalance
+        target_diff = next((d for d in (1, 2, 3) if diff_counts[d] < 2), None)
         unanswered.sort(
             key=lambda it: (
-                kc_counts.get(it.primary_kc, 99),
-                diff_counts.get(it.difficulty, 99),
-                it.difficulty
+                0 if it.difficulty == target_diff else 1,
+                it.difficulty,
+                kc_counts.get(it.primary_kc, 0),
+                it.id,
             )
         )
         return unanswered[0]

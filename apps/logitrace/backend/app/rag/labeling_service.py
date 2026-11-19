@@ -16,13 +16,14 @@ from typing import Dict, List, Optional, Tuple
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..content_bank import active_bank_name, load_kcs
 from ..db.models import AgentLog
 from ..schemas.labeling import ItemLabelRequest, ItemLabelResult
 
 logger = logging.getLogger("labeling_service")
 
-# 12 KCs and their semantic keyword triggers
-KC_KEYWORDS = {
+# Wireless bank (TP 2.1-2.2): 12 KCs and their keyword triggers
+_KC_KEYWORDS_NIRKABEL = {
     "WLAN_STANDARDS": ["802.11", "standar", "throughput", "mimo", "wifi 4", "wifi 5", "wifi 6", "frekuensi nominal", "kecepatan transfer"],
     "WLAN_TOPOLOGY_BSS": ["topologi", "ad-hoc", "bss", "infrastructure", "access point", "ibss", "distribution system", "client mode"],
     "IP_PEER_CONFIG": ["ip address", "ipv4", "subnet", "cidr", "mask", "gateway", "pengalamatan", "oktet", "host id", "network id"],
@@ -37,20 +38,21 @@ KC_KEYWORDS = {
     "ICMP_TROUBLE_RTO": ["request timed out", "rto", "timeout", "drop paket", "firewall drop", "intermiten", "sinyal lemah"]
 }
 
-KC_NAMES = {
-    "WLAN_STANDARDS": "Standar Jaringan Nirkabel 802.11",
-    "WLAN_TOPOLOGY_BSS": "Topologi Jaringan WLAN (Ad-Hoc & BSS)",
-    "IP_PEER_CONFIG": "Pengalamatan IPv4 & Subnetting Peer",
-    "WLAN_FREQ_CHANNEL": "Alokasi Frekuensi & Kanal Non-Overlapping",
-    "WLAN_SECURITY_AUTH": "Keamanan & Autentikasi WLAN (WPA2/WPA3)",
-    "WLAN_HOST_HARDENING": "Penyederhanaan & Hardening Host Jaringan",
-    "WLAN_SIGNAL_PROP": "Propagasi Sinyal & Redaman RSSI",
-    "WLAN_ROAMING_PROB": "Transisi & Roaming Klien Nirkabel",
-    "WLAN_CHANNEL_COLLISION": "Kepadatan & Tabrakan Kanal (Collision)",
-    "ICMP_CONNECTIVITY": "Pengujian Konektivitas Dasar ICMP",
-    "ICMP_TROUBLE_DHU": "Diagnosa Galat Destination Host Unreachable",
-    "ICMP_TROUBLE_RTO": "Diagnosa Galat Request Timed Out"
+# VoIP bank (TP 2.3): 9 KCs and their keyword triggers
+_KC_KEYWORDS_VOIP = {
+    "VOIP_CONCEPT": ["voip", "softphone", "ip phone", "ip-pbx", "softswitch", "ata", "telepon analog", "pstn", "fxs", "fxo"],
+    "VOIP_SIGNALING": ["sip", "sccp", "skinny", "5060", "port 2000", "register", "invite", "bye", "401", "403", "404", "486", "408"],
+    "VOIP_NETWORK": ["bridge", "nat", "host-only", "adapter", "169.254", "gateway", "satu jaringan", "subnet", "ping", "ipconfig"],
+    "VOIP_SIM_CISCO": ["packet tracer", "telephony-service", "ephone-dn", "ephone", "option 150", "tftp", "voice vlan", "max-dn", "auto assign", "7960"],
+    "VOIP_SERVER_SETUP": ["debian", "/etc/network/interfaces", "isc-dhcp-server", "dhcpd.conf", "interfacesv4", "apt-cdrom", "apt-get", "systemctl", "cp -a"],
+    "VOIP_DIALPLAN": ["sip.conf", "extensions.conf", "dial plan", "exten", "dial(", "context", "secret", "reload", "konteks"],
+    "VOIP_CLIENT_REG": ["zoiper", "yealink", "registered", "registrasi", "sip server", "sip show peers", "user name", "password", "grandstream"],
+    "VOIP_QOS": ["jitter", "latency", "packet loss", "codec", "g.711", "g.729", "bandwidth", "winmtr", "kualitas suara"],
+    "VOIP_TROUBLESHOOT": ["gangguan", "troubleshoot", "diagnosis", "dugaan", "verifikasi", "lapisan", "gagal", "uji panggilan"],
 }
+_KC_KEYWORDS_BY_BANK = {"nirkabel": _KC_KEYWORDS_NIRKABEL, "voip": _KC_KEYWORDS_VOIP}
+KC_KEYWORDS = _KC_KEYWORDS_BY_BANK[active_bank_name()]
+KC_NAMES = {kc["id"]: kc["name"] for kc in load_kcs()}
 
 # Bloom (revised) level suggestion from operational verbs / question forms in the stem.
 # Checked from the highest level down; the first match wins. A suggestion only.

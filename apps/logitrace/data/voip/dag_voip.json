@@ -1,0 +1,59 @@
+{
+  "roots": [
+    "VOIP_CONCEPT"
+  ],
+  "edges": [
+    {
+      "from": "VOIP_CONCEPT",
+      "to": "VOIP_SIGNALING"
+    },
+    {
+      "from": "VOIP_CONCEPT",
+      "to": "VOIP_NETWORK"
+    },
+    {
+      "from": "VOIP_NETWORK",
+      "to": "VOIP_SIM_CISCO"
+    },
+    {
+      "from": "VOIP_SIGNALING",
+      "to": "VOIP_SIM_CISCO"
+    },
+    {
+      "from": "VOIP_NETWORK",
+      "to": "VOIP_SERVER_SETUP"
+    },
+    {
+      "from": "VOIP_SERVER_SETUP",
+      "to": "VOIP_DIALPLAN"
+    },
+    {
+      "from": "VOIP_SIGNALING",
+      "to": "VOIP_DIALPLAN"
+    },
+    {
+      "from": "VOIP_DIALPLAN",
+      "to": "VOIP_CLIENT_REG"
+    },
+    {
+      "from": "VOIP_NETWORK",
+      "to": "VOIP_CLIENT_REG"
+    },
+    {
+      "from": "VOIP_CLIENT_REG",
+      "to": "VOIP_QOS"
+    },
+    {
+      "from": "VOIP_SIM_CISCO",
+      "to": "VOIP_TROUBLESHOOT"
+    },
+    {
+      "from": "VOIP_CLIENT_REG",
+      "to": "VOIP_TROUBLESHOOT"
+    },
+    {
+      "from": "VOIP_QOS",
+      "to": "VOIP_TROUBLESHOOT"
+    }
+  ]
+}

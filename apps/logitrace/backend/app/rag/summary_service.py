@@ -113,7 +113,7 @@ class SummaryService:
         }
 
         # 4. Fetch KCs
-        kc_stmt = select(KnowledgeComponent)
+        kc_stmt = select(KnowledgeComponent).where(KnowledgeComponent.is_active == True)
         kc_res = await db.execute(kc_stmt)
         kcs = {kc.id: kc.name for kc in kc_res.scalars().all()}
 

@@ -1,22 +1,23 @@
 const API_BASE = window.location.origin;
 const WS_URL = `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/api/teacher/ws/ambient`;
 
-const KC_META = [
-  { id: "WLAN_STANDARDS",         code: "01", short: "Standar",   name: "Standar 802.11 b/g/n/ac/ax" },
-  { id: "WLAN_TOPOLOGY_BSS",      code: "02", short: "Topologi",  name: "Topologi Ad-Hoc vs Infrastructure" },
-  { id: "IP_PEER_CONFIG",         code: "03", short: "IP",        name: "Pengalamatan IPv4 & Subnetting" },
-  { id: "WLAN_FREQ_CHANNEL",      code: "04", short: "Kanal",     name: "Alokasi Kanal Non-Overlapping" },
-  { id: "WLAN_SECURITY_AUTH",     code: "05", short: "Keamanan",  name: "Keamanan WPA2-PSK / WPA3-SAE" },
-  { id: "WLAN_HOST_HARDENING",    code: "06", short: "Hardening", name: "MAC Filter & Firewall" },
-  { id: "WLAN_SIGNAL_PROP",       code: "07", short: "Sinyal",    name: "Redaman Sinyal & RSSI" },
-  { id: "WLAN_ROAMING_PROB",      code: "08", short: "Roaming",   name: "Roaming & Hysteresis" },
-  { id: "WLAN_CHANNEL_COLLISION", code: "09", short: "Kolisi",    name: "Collision & Kepadatan Kanal" },
-  { id: "ICMP_CONNECTIVITY",      code: "10", short: "Ping",      name: "Uji Konektivitas Ping & RTT" },
-  { id: "ICMP_TROUBLE_DHU",       code: "11", short: "DHU",       name: "Destination Host Unreachable" },
-  { id: "ICMP_TROUBLE_RTO",       code: "12", short: "RTO",       name: "Request Timed Out" }
-];
-const KC_KEYS = KC_META.map(k => k.id);
-const KC_BY_ID = Object.fromEntries(KC_META.map(k => [k.id, k]));
+// KC list of the active content bank (VoIP or nirkabel), loaded from /api/teacher/kcs at startup.
+let KC_META = [];
+let KC_KEYS = [];
+let KC_BY_ID = {};
+
+async function loadKcMeta() {
+  try {
+    const res = await fetch(`${API_BASE}/api/teacher/kcs`);
+    if (!res.ok) return;
+    const data = await res.json();
+    KC_META = data.kcs || [];
+    KC_KEYS = KC_META.map(k => k.id);
+    KC_BY_ID = Object.fromEntries(KC_META.map(k => [k.id, k]));
+  } catch (e) {
+    console.error("KC list:", e);
+  }
+}
 
 let ws = null;
 let fallbackPollTimer = null;

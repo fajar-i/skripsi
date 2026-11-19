@@ -28,6 +28,7 @@ from ..db.models import (
 )
 from ..engine.cognitive import calculate_predicted_p, update_mastery, apply_temporal_decay
 from ..engine.zpd_selector import ZPDSelector, ItemCandidate
+from .. import content_bank
 from ..engine.calibration import CalibrationManager, CalibrationItem
 from ..rag.hint_service import hint_service
 from .teacher_ambient import ws_manager, compute_ambient_state
@@ -42,19 +43,9 @@ from ..schemas.quiz import (
 router = APIRouter(prefix="/api/quiz", tags=["Student Quiz"])
 
 # Load DAG edges and KC IDs for prerequisite gating & cold-start calibration
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "data"))
-DAG_PATH = os.path.join(DATA_DIR, "l1_knowledge_base", "dag_prerequisites.json")
-KCS_PATH = os.path.join(DATA_DIR, "l1_knowledge_base", "kcs.json")
-dag_edges = []
-all_kc_ids = []
-if os.path.exists(DAG_PATH):
-    with open(DAG_PATH, "r", encoding="utf-8") as f:
-        dag_data = json.load(f)
-        dag_edges = dag_data.get("edges", [])
-        all_kc_ids = list(dag_data.get("in_degrees", {}).keys())
-if not all_kc_ids and os.path.exists(KCS_PATH):
-    with open(KCS_PATH, "r", encoding="utf-8") as f:
-        all_kc_ids = [kc["id"] for kc in json.load(f)]
+# (from the active content bank, see app/content_bank.py)
+dag_edges = content_bank.dag_edges()
+all_kc_ids = content_bank.kc_ids()
 
 zpd_selector = ZPDSelector(dag_edges)
 calibration_manager = CalibrationManager(all_kc_ids)
@@ -501,7 +492,9 @@ async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get
         prompt_text=item.prompt_text,
         correct_answer_text=correct_answer_text,
         options=item.options,
-        kc_description=kc_desc
+        kc_description=kc_desc,
+        indikator_id=item.indikator_id,
+        item_hint=item.hint_item,
     )
 
     db.add(HintEvent(

@@ -17,3 +17,6 @@ os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_db_path}"
 os.environ["LOGITRACE_DB_URL"] = os.environ["DATABASE_URL"]
 os.environ["NINEROUTER_API_KEY"] = ""
 os.environ["NINEROUTER_API_URL"] = "http://127.0.0.1:9/v1/chat/completions"
+# The engine/API regression tests were written against the wireless bank's KC ids, so they pin it.
+# The runtime default is the VoIP bank; tests/test_voip_bank.py covers it (in a subprocess for the API).
+os.environ["LOGITRACE_BANK"] = "nirkabel"

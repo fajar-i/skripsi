@@ -59,8 +59,9 @@ async function teacherLogout() {
   showTeacherLogin();
 }
 
-function startDashboard() {
+async function startDashboard() {
   teacherAuthed = true;
+  await loadKcMeta();
   loadSessions();
   refreshAmbientState();
   if (!dashboardStarted) {

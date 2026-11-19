@@ -66,11 +66,15 @@ def write_table(ws, headers, rows, widths, review_cols=()):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "docs", "kisi_kisi_bank_soal.xlsx"))
+    ap.add_argument("--items", default=ITEMS)
+    ap.add_argument("--indikator", default=INDIKATOR)
+    ap.add_argument("--kcs", default=KCS)
+    ap.add_argument("--title", default="Kisi-kisi Bank Soal Adaptif LogiTrace")
     args = ap.parse_args()
 
-    items = json.load(open(ITEMS, encoding="utf-8"))
-    ind_doc = json.load(open(INDIKATOR, encoding="utf-8"))
-    kc_names = {k["id"]: k["name"] for k in json.load(open(KCS, encoding="utf-8"))}
+    items = json.load(open(args.items, encoding="utf-8"))
+    ind_doc = json.load(open(args.indikator, encoding="utf-8"))
+    kc_names = {k["id"]: k["name"] for k in json.load(open(args.kcs, encoding="utf-8"))}
     kc_order = list(dict.fromkeys(i["kc_id"] for i in ind_doc["indikator"]))
     kc_code = {kc: f"KC-{n:02d}" for n, kc in enumerate(kc_order, start=1)}
     indikator = {i["id"]: i for i in ind_doc["indikator"]}
@@ -82,7 +86,7 @@ def main():
     ws = wb.active
     ws.title = "Petunjuk"
     lines = [
-        ["Kisi-kisi Bank Soal Adaptif LogiTrace (180 butir)"],
+        [f"{args.title} ({len(items)} butir)"],
         [f"Status label: {ind_doc['status']}. Label indikator, level kognitif, dan catatan telaah disusun "
          "dengan bantuan AI dan BELUM divalidasi. Wajib ditelaah peneliti dan pakar sebelum dipakai."],
         [f"Capaian Pembelajaran: {ind_doc['capaian_pembelajaran']}"],

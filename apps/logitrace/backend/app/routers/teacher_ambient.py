@@ -10,6 +10,7 @@ from sqlalchemy import desc, func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .. import content_bank
 from ..auth import is_teacher_request, require_teacher
 from ..db.database import get_db, AsyncSessionLocal
 from ..db.models import Student, KnowledgeComponent, Interaction, MasterySnapshot, QuizSession, StudentAttempt, Item, AgentLog
@@ -87,8 +88,8 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
     std_res = await db.execute(std_stmt)
     students = std_res.scalars().all()
 
-    # 2. Fetch all KCs
-    kc_stmt = select(KnowledgeComponent)
+    # 2. Fetch KCs of the active content bank
+    kc_stmt = select(KnowledgeComponent).where(KnowledgeComponent.is_active == True)
     kc_res = await db.execute(kc_stmt)
     kcs = {kc.id: kc.name for kc in kc_res.scalars().all()}
 
@@ -211,6 +212,13 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
         in_progress_count=in_progress_cnt,
         completed_count=completed_cnt
     )
+
+
+@router.get("/kcs")
+async def get_active_kcs():
+    """KC list of the active content bank (id, code, short label, name) for the dashboard heatmap."""
+    return {"bank": content_bank.active_bank_name(), "label": content_bank.bank_setting("label"),
+            "kcs": content_bank.kc_meta()}
 
 
 @router.get("/ambient", response_model=TeacherAmbientState)

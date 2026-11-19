@@ -110,6 +110,7 @@ class KnowledgeComponent(Base):
     name = Column(String(255), nullable=False)
     description = Column(Text, nullable=True)
     prerequisites = Column(JSON, nullable=False, default=list)
+    is_active = Column(Boolean, default=True, nullable=False)  # False = belongs to a non-active content bank
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
     items = relationship("Item", back_populates="kc")
@@ -132,6 +133,7 @@ class Item(Base):
     is_calibration = Column(Boolean, default=False, nullable=False, index=True)
     is_active = Column(Boolean, default=True, nullable=False)
     explanation = Column(Text, nullable=True)
+    hint_item = Column(Text, nullable=True)  # curated level-2 hint for this item (L1/L3 come per indicator)
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
     kc = relationship("KnowledgeComponent", back_populates="items")

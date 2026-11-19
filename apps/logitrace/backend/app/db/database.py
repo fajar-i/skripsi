@@ -61,6 +61,8 @@ _ADDED_COLUMNS = [
     ("students", "device_token_hash", "VARCHAR(64)"),
     ("students", "device_login_at", "DATETIME"),
     ("quiz_sessions", "join_code", "VARCHAR(8)"),
+    ("kc", "is_active", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("items", "hint_item", "TEXT"),
 ]
 
 
