@@ -1,0 +1,103 @@
+{
+  "dibuat": "2026-12-06T17:09:57",
+  "db_sementara": "C:\\Users\\user\\AppData\\Local\\Temp\\logitrace_beban_5ewewb9x",
+  "parameter": {
+    "siswa": 39,
+    "zona_b": 20,
+    "butir_kuis": 12,
+    "jeda": 0.3,
+    "out_dir": "C:\\kuliah\\semester_7\\skripsi\\apps\\logitrace\\evals\\results"
+  },
+  "skenario": {
+    "pretest": {
+      "durasi_s": 22.0
+    },
+    "kuis": {
+      "durasi_s": 22.1
+    }
+  },
+  "endpoint": {
+    "guru: ambient": {
+      "n": 29,
+      "p50_ms": 336.4,
+      "p95_ms": 629.3,
+      "maks_ms": 981.8,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "guru: tests": {
+      "n": 29,
+      "p50_ms": 108.6,
+      "p95_ms": 483.4,
+      "maks_ms": 506.6,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: focus": {
+      "n": 50,
+      "p50_ms": 254.2,
+      "p95_ms": 497.6,
+      "maks_ms": 1990.8,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: hint": {
+      "n": 72,
+      "p50_ms": 178.8,
+      "p95_ms": 2244.7,
+      "maks_ms": 6115.8,
+      "galat": 1,
+      "contoh_galat": [
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: INSERT INTO agent_logs (id, trigger_type, prompt_hash, model_id, raw_output, is_accepted, rejection_reason, latency_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('55690a10-4e55-4ebe-a096-9f7ff53e73e4', 'T2', None, 'static_bank', 'Ada atau tidaknya balasan, serta kelompok kodenya, menunjukkan sampai lapisan mana permintaan berhasil berjalan.', 0, 'No reviewed RAG hint for this item/level (pregenerated mode)', 0, '2026-12-06 10:09:42.253142')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+      ]
+    },
+    "kuis: next": {
+      "n": 226,
+      "p50_ms": 258.6,
+      "p95_ms": 2033.4,
+      "maks_ms": 6448.4,
+      "galat": 2,
+      "contoh_galat": [
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: UPDATE student_attempts SET current_item_id=?, current_item_served_at=? WHERE student_attempts.id = ?]\n[parameters: ('ITEM_VOIP_CONCEPT_3_05', '2026-12-06 10:09:41.418308', '6a811170-d8c3-46c9-9a54-f816211558e3')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)",
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: UPDATE student_attempts SET current_item_id=?, current_item_served_at=? WHERE student_attempts.id = ?]\n[parameters: ('ITEM_VOIP_CONCEPT_3_05', '2026-12-06 10:09:44.993718', 'd8079d19-566b-4d66-b2ce-b5d705802a52')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+      ]
+    },
+    "kuis: submit": {
+      "n": 224,
+      "p50_ms": 442.1,
+      "p95_ms": 2507.6,
+      "maks_ms": 6271.3,
+      "galat": 1,
+      "contoh_galat": [
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: INSERT INTO interactions (id, student_id, item_id, session_id, session_number, sequence_number, response_result, student_choice, predicted_p, mastery_before, mastery_after, response_time_ms, hint_level_used, is_calibration, is_rapid_guess, rte_threshold_ms, server_elapsed_ms, left_app_count, away_ms_total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('a2fc1ad7-5198-4f0e-b00b-81e380993137', 'f3841034-0c97-4637-94fa-f40b1314ec0b', 'ITEM_VOIP_NETWORK_3_05', 'session_01', 1, 6, 0, 'B', 0.1193, 0.25, 0.25, 262, 0, 1, 1, 3690, 262, 0, 0, '2026-12-06 10:09:40.596078')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+      ]
+    },
+    "tes: answer": {
+      "n": 846,
+      "p50_ms": 444.0,
+      "p95_ms": 1964.2,
+      "maks_ms": 6582.2,
+      "galat": 4,
+      "contoh_galat": [
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: UPDATE test_attempts SET current_item_id=?, current_item_served_at=? WHERE test_attempts.id = ?]\n[parameters: (None, None, '848a3607-928e-4835-988b-4d4926c8a4ad')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)",
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: UPDATE test_attempts SET current_item_id=?, current_item_served_at=? WHERE test_attempts.id = ?]\n[parameters: (None, None, 'bc33fe9a-695b-407d-8536-53bb4a703dd0')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)",
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: UPDATE test_attempts SET current_item_id=?, current_item_served_at=? WHERE test_attempts.id = ?]\n[parameters: (None, None, 'f5e9b69e-bfff-4438-b4d6-214ec8f3180c')]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+      ]
+    },
+    "tes: join": {
+      "n": 39,
+      "p50_ms": 483.1,
+      "p95_ms": 6128.9,
+      "maks_ms": 6152.0,
+      "galat": 1,
+      "contoh_galat": [
+        "OperationalError: (sqlite3.OperationalError) database is locked\n[SQL: INSERT INTO test_attempts (id, test_session_id, student_id, form, status, started_at, deadline_at, finished_at, current_item_id, current_item_served_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)]\n[parameters: ('a917b4f5-e059-4e65-9550-5a2c3d6fece9', '600c3e60-a1cd-466d-a55d-0f46603d51d9', '77254027-ab8f-4403-a1a0-7eaa31ebf7fd', 'A', 'IN_PROGRESS', '2026-12-06 10:09:13.959983', '2026-12-06 10:49:13.959983', None, None, None)]\n(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+      ]
+    }
+  },
+  "mesin": {
+    "python": "3.13.14",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": 8
+  }
+}

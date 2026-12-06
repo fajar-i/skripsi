@@ -447,7 +447,7 @@ function prepareResetTab() {
     codes = [...new Set(lastState.heatmap.map(c => c.student_code))].sort();
   }
   if (codes.length === 0) {
-    const n = (lastState && lastState.active_students_count) || 34;
+    const n = (lastState && lastState.active_students_count) || 39;
     codes = Array.from({ length: n }, (_, i) => `std_${String(i + 1).padStart(2, "0")}`);
   }
   sel.innerHTML = `<option value="">Pilih siswa...</option>` +

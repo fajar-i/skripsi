@@ -16,6 +16,7 @@ from sqlalchemy import (
     JSON,
     String,
     Text,
+    UniqueConstraint,
     event
 )
 from sqlalchemy.orm import relationship
@@ -78,6 +79,9 @@ class StudentAttempt(Base):
     current_sequence = Column(Integer, nullable=False, default=0)
     answered_item_ids = Column(JSON, nullable=False, default=list)  # list of item IDs answered in this attempt
     final_mastery = Column(Float, nullable=True)
+    # Item currently shown and when it was first served (server-side response time for RTE)
+    current_item_id = Column(String(64), nullable=True)
+    current_item_served_at = Column(DateTime, nullable=True)
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=utc_now, nullable=False)
@@ -95,6 +99,9 @@ class Student(Base):
     created_at = Column(DateTime, default=utc_now, nullable=False)
     # Login card: hashed 4-digit PIN (printed on the student's card) and the one active device token
     pin_hash = Column(String(160), nullable=True)
+    # Research participation consent (KM-06): when the student ticked the terms, and which text version
+    consent_at = Column(DateTime, nullable=True)
+    consent_version = Column(String(32), nullable=True)
     pin_set_at = Column(DateTime, nullable=True)
     device_token_hash = Column(String(64), nullable=True, index=True)
     device_login_at = Column(DateTime, nullable=True)
@@ -161,6 +168,13 @@ class Interaction(Base):
     response_time_ms = Column(Integer, nullable=False, default=0)
     hint_level_used = Column(Integer, nullable=False, default=0)  # 0: none, 1: level 1, etc.
     is_calibration = Column(Boolean, nullable=False, default=False, index=True)
+    # Rapid-guess flag (response-time effort): answered faster than the item can be read
+    is_rapid_guess = Column(Boolean, nullable=False, default=False, index=True)
+    rte_threshold_ms = Column(Integer, nullable=True)
+    server_elapsed_ms = Column(Integer, nullable=True)
+    # Leaving the app while this item was on screen (tab switch / other app), from focus_events
+    left_app_count = Column(Integer, nullable=False, default=0)
+    away_ms_total = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, default=utc_now, nullable=False, index=True)
 
     student = relationship("Student", back_populates="interactions")
@@ -207,6 +221,24 @@ class AgentLog(Base):
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
 
+class FocusEvent(Base):
+    """A student leaving the LogiTrace page (tab switch, other app, screen off) and coming back.
+
+    Only visibility is recorded: nothing about what the student did elsewhere. One row per leave;
+    `returned_at`/`away_ms` are filled when the page becomes visible again (server-measured).
+    """
+    __tablename__ = "focus_events"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    student_id = Column(String(36), ForeignKey("students.id"), nullable=False, index=True)
+    session_id = Column(String(36), nullable=True, index=True)
+    item_id = Column(String(64), nullable=True, index=True)
+    left_at = Column(DateTime, default=utc_now, nullable=False, index=True)
+    returned_at = Column(DateTime, nullable=True)
+    away_ms = Column(Integer, nullable=True)         # server-measured (left_at -> returned_at)
+    client_away_ms = Column(Integer, nullable=True)  # as reported by the browser, for comparison
+
+
 class HintEvent(Base):
     """Server-side record of every hint served to a student for an item.
 
@@ -220,7 +252,7 @@ class HintEvent(Base):
     item_id = Column(String(64), ForeignKey("items.id"), nullable=False, index=True)
     session_id = Column(String(36), nullable=True, index=True)
     hint_level = Column(Integer, nullable=False)
-    source = Column(String(32), nullable=False)  # 'llm_9router' | 'fallback_static'
+    source = Column(String(32), nullable=False)  # 'llm_<provider>' | 'fallback_static'
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
 
@@ -238,3 +270,133 @@ class AuthEvent(Base):
     detail = Column(String(255), nullable=True)
     ip = Column(String(64), nullable=True)
     created_at = Column(DateTime, default=utc_now, nullable=False, index=True)
+
+
+# --------------------------------------------------------------------------------------------
+# Pre-test / post-test (two-tier troubleshooting test, parallel forms A and B; see KM-01)
+# --------------------------------------------------------------------------------------------
+class TestSession(Base):
+    """One sitting of the pre-test or post-test, opened and closed by the teacher."""
+    __tablename__ = "test_sessions"
+    __test__ = False  # not a pytest test class
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    class_rombel = Column(String(50), nullable=False, default="XI TKJ 1")
+    kind = Column(String(8), nullable=False)            # 'pre' | 'post'
+    form = Column(String(1), nullable=False)            # 'A' | 'B'
+    code = Column(String(8), nullable=False, unique=True, index=True)
+    duration_minutes = Column(Integer, nullable=False, default=40)
+    is_open = Column(Boolean, nullable=False, default=True)
+    opened_at = Column(DateTime, default=utc_now, nullable=False)
+    closed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+
+
+class TestAttempt(Base):
+    """A student's single attempt at one test session (the timer runs from started_at)."""
+    __tablename__ = "test_attempts"
+    __test__ = False  # not a pytest test class
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    test_session_id = Column(String(36), ForeignKey("test_sessions.id"), nullable=False, index=True)
+    student_id = Column(String(36), ForeignKey("students.id"), nullable=False, index=True)
+    form = Column(String(1), nullable=False)
+    status = Column(String(16), nullable=False, default="IN_PROGRESS")  # IN_PROGRESS | FINISHED | TIMED_OUT
+    started_at = Column(DateTime, default=utc_now, nullable=False)
+    deadline_at = Column(DateTime, nullable=False)
+    finished_at = Column(DateTime, nullable=True)
+    current_item_id = Column(String(64), nullable=True)
+    current_item_served_at = Column(DateTime, nullable=True)
+
+
+class TestResponse(Base):
+    """Append-only answer to one test item (tier 1 choice + tier 2 reason, polytomous score)."""
+    __tablename__ = "test_responses"
+    __test__ = False  # not a pytest test class
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    attempt_id = Column(String(36), ForeignKey("test_attempts.id"), nullable=False, index=True)
+    student_id = Column(String(36), ForeignKey("students.id"), nullable=False, index=True)
+    item_id = Column(String(32), nullable=False, index=True)
+    pair_id = Column(String(8), nullable=True)
+    phase = Column(String(48), nullable=True)
+    is_nedv = Column(Boolean, nullable=False, default=False)
+    choice = Column(String(2), nullable=True)
+    reason = Column(String(2), nullable=True)
+    tier1_correct = Column(Boolean, nullable=False, default=False)
+    tier2_correct = Column(Boolean, nullable=False, default=False)
+    score = Column(Integer, nullable=False, default=0)   # 2 both tiers, 1 one tier, 0 none
+    response_time_ms = Column(Integer, nullable=True)     # client-reported
+    server_elapsed_ms = Column(Integer, nullable=True)    # served -> answered, measured by the server
+    left_app_count = Column(Integer, nullable=False, default=0)
+    away_ms_total = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+
+
+@event.listens_for(TestResponse, "before_update")
+def block_test_response_update(mapper, connection, target):
+    raise PermissionError("test_responses is append-only: UPDATE is prohibited.")
+
+
+@event.listens_for(TestResponse, "before_delete")
+def block_test_response_delete(mapper, connection, target):
+    raise PermissionError("test_responses is append-only: DELETE is prohibited.")
+
+
+class SusResponse(Base):
+    """System Usability Scale answers, one row per student (after the post-test). Append-only."""
+    __tablename__ = "sus_responses"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    student_id = Column(String(36), ForeignKey("students.id"), nullable=False, unique=True, index=True)
+    version = Column(String(32), nullable=False)
+    q1 = Column(Integer, nullable=False)
+    q2 = Column(Integer, nullable=False)
+    q3 = Column(Integer, nullable=False)
+    q4 = Column(Integer, nullable=False)
+    q5 = Column(Integer, nullable=False)
+    q6 = Column(Integer, nullable=False)
+    q7 = Column(Integer, nullable=False)
+    q8 = Column(Integer, nullable=False)
+    q9 = Column(Integer, nullable=False)
+    q10 = Column(Integer, nullable=False)
+    score = Column(Float, nullable=False)
+    duration_ms = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+
+
+@event.listens_for(SusResponse, "before_update")
+def _sus_no_update(mapper, connection, target):
+    raise PermissionError("sus_responses is append-only")
+
+
+@event.listens_for(SusResponse, "before_delete")
+def _sus_no_delete(mapper, connection, target):
+    raise PermissionError("sus_responses is append-only")
+
+
+class AngketResponse(Base):
+    """Short questionnaire (modul ajar Lampiran 6): after the pre-test (3 items) and after the post-test
+    (item 3 repeated). One row per student per kind. Append-only."""
+    __tablename__ = "angket_responses"
+    __table_args__ = (UniqueConstraint("student_id", "kind", name="uq_angket_student_kind"),)
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    student_id = Column(String(36), ForeignKey("students.id"), nullable=False, index=True)
+    kind = Column(String(8), nullable=False)          # 'pre' | 'post'
+    version = Column(String(32), nullable=False)
+    q1 = Column(String(1), nullable=True)             # first action when stuck (a-e); pre only
+    q2 = Column(String(1), nullable=True)             # main reason for asking the teacher (a-f); pre only, optional
+    q2_other = Column(String(200), nullable=True)
+    q3 = Column(Integer, nullable=False)              # self-efficacy 1-5
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+
+
+@event.listens_for(AngketResponse, "before_update")
+def _angket_no_update(mapper, connection, target):
+    raise PermissionError("angket_responses is append-only")
+
+
+@event.listens_for(AngketResponse, "before_delete")
+def _angket_no_delete(mapper, connection, target):
+    raise PermissionError("angket_responses is append-only")

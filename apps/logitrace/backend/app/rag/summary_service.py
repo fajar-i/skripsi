@@ -1,7 +1,7 @@
 """
 LogiTrace: Agent T3 — Session Narrative Summary & Peer-Tutoring Recommendation Service (US-06).
 Adheres to Station Rotation syntax (minute 80 closing reflection) and Kurikulum Merdeka Fase F TKJ.
-Narrative via 9router (5.0 s hard deadline) with a data-driven deterministic fallback.
+Narrative via the configured LLM provider (5.0 s hard deadline) with a data-driven deterministic fallback.
 """
 
 from datetime import datetime, timezone
@@ -245,7 +245,7 @@ class SummaryService:
         agent_log = AgentLog(
             trigger_type="T3",
             prompt_hash=None,
-            model_id=self.llm_client.model_name if source == "llm_9router" else "deterministic_t3_engine",
+            model_id=self.llm_client.model_name if source.startswith("llm_") else "deterministic_t3_engine",
             raw_output=narrative,
             is_accepted=True,
             latency_ms=latency_ms
@@ -290,7 +290,7 @@ class SummaryService:
     ) -> Tuple[str, str]:
         """Teacher-facing session notes (plain Indonesian, percentages, no research notation).
 
-        Tries 9router first, falls back to a deterministic text that states only what the data shows.
+        Tries the LLM provider first, falls back to a deterministic text that states only what the data shows.
         """
         started = comp_count + in_prog_count
         low_coverage = total_students > 0 and started / total_students < 0.5
@@ -353,7 +353,7 @@ class SummaryService:
             )
             if out and len(out) > 80:
                 clean_out = self.llm_client.sanitize_output(out)
-                return clean_out, "llm_9router"
+                return clean_out, f"llm_{self.llm_client.provider}"
             if err:
                 logger.info(f"LLM T3 failed or timed out ({err}). Using deterministic fallback.")
         except Exception as e:

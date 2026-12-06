@@ -3,11 +3,11 @@ LogiTrace: Reproducible micro-benchmark for the deterministic L3 engine and the 
 
 Measures (per operation, in milliseconds):
   1. math      : p_hat + mastery update + on-read decay for one response
-  2. zpd_select: ZPD selection with DAG gating over the full 180-item bank
+  2. zpd_select: ZPD selection with DAG gating over the full item bank of the chosen content bank
   3. fallback  : static hint lookup including the answer-leakage guard
 
 Usage:
-    python evals/benchmark_l3_engine.py [--iterations 10000] [--seed 42]
+    python evals/benchmark_l3_engine.py [--bank voip|nirkabel] [--iterations 10000] [--seed 42]
 
 Writes evals/results/l3_engine_<timestamp>.json with raw summary statistics and host metadata.
 No network calls.
@@ -33,6 +33,7 @@ from backend.app.engine.cognitive import (  # noqa: E402
     update_mastery,
 )
 from backend.app.engine.zpd_selector import ItemCandidate, ZPDSelector  # noqa: E402
+from backend.app import content_bank  # noqa: E402
 from backend.app.rag.hint_service import HintService  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -61,16 +62,14 @@ def main():
     ap.add_argument("--iterations", type=int, default=10000)
     ap.add_argument("--warmup", type=int, default=200)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--bank", choices=sorted(content_bank.BANKS), default=content_bank.active_bank_name())
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
 
-    with open(os.path.join(DATA, "l1_knowledge_base", "dag_prerequisites.json"), encoding="utf-8") as f:
-        dag = json.load(f)
-    with open(os.path.join(DATA, "l2_item_bank", "items_adaptive_180.json"), encoding="utf-8") as f:
-        items = json.load(f)
-
-    kc_ids = list(dag["in_degrees"].keys())
+    dag = content_bank.load_dag(args.bank)
+    items = content_bank.load_items(args.bank)
+    kc_ids = content_bank.kc_ids(args.bank)
     selector = ZPDSelector(dag["edges"])
     candidates = [
         ItemCandidate(id=it["id"], primary_kc=it["primary_kc"], difficulty=it["difficulty"],
@@ -78,6 +77,8 @@ def main():
         for it in items
     ]
     hint_service = HintService()
+    hint_service.static_hints = content_bank.load_kc_hints(args.bank)
+    hint_service.indicator_hints = content_bank.load_indicator_hints(args.bank)
 
     def one_math():
         m = rng.uniform(0.02, 0.98)
@@ -101,7 +102,8 @@ def main():
         lvl = rng.choice((1, 2, 3))
         ans = it["options"][it["correct_answer"]]
         t0 = time.perf_counter()
-        hint_service.get_static_fallback_hint(it["primary_kc"], lvl, ans, it["options"])
+        hint_service.get_static_fallback_hint(it["primary_kc"], lvl, ans, it["options"],
+                                              indikator_id=it.get("indikator_id"), item_hint=it.get("hint_item"))
         return (time.perf_counter() - t0) * 1000.0
 
     results = {}
@@ -116,6 +118,7 @@ def main():
         "iterations": args.iterations,
         "warmup": args.warmup,
         "seed": args.seed,
+        "content_bank": args.bank,
         "item_bank_size": len(items),
         "host": {
             "platform": platform.platform(),

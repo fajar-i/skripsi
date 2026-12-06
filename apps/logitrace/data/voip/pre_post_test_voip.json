@@ -3,12 +3,17 @@
   "theoretical_framework": "Jonassen & Hung (2006) — lima fase troubleshooting; format two-tier (Treagust, 1988)",
   "status": "draf_ai — belum ditelaah guru/pakar; belum diuji coba",
   "administration": {
-    "pretest": "Pertemuan 1, sebelum rotasi",
-    "posttest": "Pertemuan 4 akhir atau Pertemuan 5",
-    "duration_minutes": 30,
-    "counterbalancing": "Separuh kelas (absen ganjil) mengerjakan A sebagai pre-test dan B sebagai post-test; separuh lainnya sebaliknya, untuk mengendalikan perbedaan kesukaran antarbentuk.",
-    "mode": "LogiTrace mode ketat: token, satu butir per layar, opsi diacak, tanpa petunjuk, skor tidak ditampilkan",
-    "overlap_rule": "Tidak ada butir yang sama atau hampir sama dengan bank soal formatif items_voip.json"
+    "pretest": "Pertemuan 1, sebelum rotasi — Bentuk A untuk semua siswa",
+    "posttest": "Akhir pertemuan terakhir (4 atau 5) — Bentuk B untuk semua siswa",
+    "duration_minutes": 40,
+    "counterbalancing": "Tidak bersilang (KM-01): semua siswa mengerjakan Bentuk A saat pre-test dan Bentuk B saat post-test, agar analisis butir pre-test memakai n = 39. Kesetaraan bentuk dijaga lewat pasangan butir paralel dan telaah kesetaraan.",
+    "mode": "LogiTrace mode tes: kode tes dari guru, satu butir per layar (tier 1 lalu tier 2), urutan butir dan opsi tetap seperti instrumen, tanpa petunjuk, tanpa umpan balik benar/salah, skor tidak ditampilkan",
+    "overlap_rule": "Tidak ada butir yang sama atau hampir sama dengan bank soal formatif items_voip.json",
+    "form_assignment": {
+      "pre": "A",
+      "post": "B"
+    },
+    "duration_note": "Durasi final disepakati dengan guru (KM-05); 40 menit untuk 24 butir dua tingkat"
   },
   "scoring_guide": {
     "scale": "Polikotomis 0, 1, 2",

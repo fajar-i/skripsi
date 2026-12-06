@@ -1,5 +1,8 @@
 # AGENTS.md — LogiTrace (RAG-KT) Project Directives & ECC Guidelines
 
+> **Usang sebagian (25 Nov 2026).** Rancangan terkini: bank VoIP (9 KC, 108 butir), DeepSeek, pipeline RAG di muka (BM25, tanpa pgvector), SQLite, tanpa Ollama/TOLT. Acuan yang berlaku: `../CLAUDE.md`, `../master/panduan_pengerjaan_instrumen.md`, `../master/catatan_keputusan_metodologis.md`.
+
+
 > **Project:** LogiTrace — Web Evaluasi Formatif Adaptif Berbasis Knowledge Tracing & RAG dalam Pembelajaran Station Rotation untuk SMK TKJ  
 > **Reference Specs:** `PRD-LogiTrace-RAG-KT.md` & `desain-final-rag-kt-logitrace.md`  
 > **Target Environment:** Python 3.13 / FastAPI, PostgreSQL (pgvector) / SQLite dev fallback, Ollama Local CPU (`Qwen2.5-3B-Instruct-Q4_K_M`), Modern Web UI.

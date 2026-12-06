@@ -12,7 +12,7 @@ from sqlalchemy import desc, func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..auth import Principal, require_student
+from ..auth import Principal, require_consented_student, require_student
 from ..db.database import get_db
 from ..db.models import (
     Student,
@@ -24,11 +24,13 @@ from ..db.models import (
     QuizSession,
     StudentAttempt,
     HintEvent,
+    FocusEvent,
     utc_now
 )
 from ..engine.cognitive import calculate_predicted_p, update_mastery, apply_temporal_decay
 from ..engine.zpd_selector import ZPDSelector, ItemCandidate
 from .. import content_bank
+from ..engine import rte
 from ..engine.calibration import CalibrationManager, CalibrationItem
 from ..rag.hint_service import hint_service
 from .teacher_ambient import ws_manager, compute_ambient_state
@@ -37,10 +39,21 @@ from ..schemas.quiz import (
     SubmitAnswerRequest,
     SubmitAnswerResponse,
     HintRequest,
-    HintResponse
+    HintResponse,
+    FocusEventRequest,
+    FocusEventResponse,
 )
 
 router = APIRouter(prefix="/api/quiz", tags=["Student Quiz"])
+
+# Leaves shorter than this (a glance at a notification, a mis-tap) are ignored in summaries.
+MIN_AWAY_MS = 3_000
+
+
+def _elapsed_ms(start, end) -> int:
+    if start.tzinfo is None:
+        end = end.replace(tzinfo=None)
+    return max(0, int((end - start).total_seconds() * 1000))
 
 # Load DAG edges and KC IDs for prerequisite gating & cold-start calibration
 # (from the active content bank, see app/content_bank.py)
@@ -116,7 +129,7 @@ async def get_next_question(
     student_code: str,
     session_id: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
-    principal: Principal = Depends(require_student),
+    principal: Principal = Depends(require_consented_student),
 ):
     """
     Fetches the next appropriate item for the student in the active session/assignment.
@@ -135,6 +148,7 @@ async def get_next_question(
     target_session = await _resolve_session(db, student, session_id, allow_completed_review=True)
 
     # 3. Resolve or create StudentAttempt for this session
+    attempt = None
     answered_item_ids = set()
     current_seq = 0
     max_items = target_session.max_items if target_session else 20
@@ -257,6 +271,13 @@ async def get_next_question(
     if not selected_item:
         raise HTTPException(status_code=404, detail="No further items available in item bank")
 
+    # Remember when this item was first served (server-side response time for rapid-guess detection).
+    # Reloading the same item keeps the original time, so a reload cannot reset the clock.
+    if attempt is not None and attempt.current_item_id != selected_item.id:
+        attempt.current_item_id = selected_item.id
+        attempt.current_item_served_at = utc_now()
+        await db.commit()
+
     # Fetch KC name
     kc = await db.get(KnowledgeComponent, selected_item.primary_kc_id)
     kc_name = kc.name if kc else selected_item.primary_kc_id
@@ -278,7 +299,7 @@ async def get_next_question(
 
 @router.post("/submit", response_model=SubmitAnswerResponse)
 async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get_db),
-                        principal: Principal = Depends(require_student)):
+                        principal: Principal = Depends(require_consented_student)):
     principal.assert_is_student(req.student_code)
     """
     Evaluates response, deterministically updates cognitive mastery (< 1 ms),
@@ -354,14 +375,45 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
     max_hint_level = (await db.execute(hint_stmt)).scalar() or 0
     used_hint = max_hint_level > 0
 
+    # 5b. Rapid-guess detection: server-measured time since the item was served
+    server_ms = None
+    if attempt is not None and attempt.current_item_id == item.id and attempt.current_item_served_at:
+        served = attempt.current_item_served_at
+        now = utc_now()
+        if served.tzinfo is None:
+            now = now.replace(tzinfo=None)
+        server_ms = int((now - served).total_seconds() * 1000)
+    response_ms = rte.effective_response_ms(req.response_time_ms, server_ms)
+    rte_threshold = rte.threshold_ms(item.prompt_text, item.options)
+    rapid_guess = rte.is_rapid_guess(response_ms, rte_threshold)
+
     p_hat = calculate_predicted_p(current_m, item.difficulty_nominal)
-    new_m = update_mastery(
-        current_m=current_m,
-        response_result=result_binary,
-        difficulty=item.difficulty_nominal,
-        used_hint=used_hint
-    )
+    if rapid_guess:
+        new_m = current_m  # a guess made without reading says nothing about mastery
+    else:
+        new_m = update_mastery(
+            current_m=current_m,
+            response_result=result_binary,
+            difficulty=item.difficulty_nominal,
+            used_hint=used_hint
+        )
     m_delta = new_m - current_m
+
+    # 5c. Leaving the app while this item was on screen
+    left_app_count, away_ms_total = 0, 0
+    focus_stmt = select(FocusEvent).where(FocusEvent.student_id == student.id, FocusEvent.item_id == item.id)
+    if attempt is not None and attempt.current_item_served_at:
+        focus_stmt = focus_stmt.where(FocusEvent.left_at >= attempt.current_item_served_at)
+    for ev in (await db.execute(focus_stmt)).scalars().all():
+        if ev.away_ms is not None:
+            away = ev.away_ms
+        elif ev.returned_at is not None:          # 'hidden' beacon was lost: browser measurement
+            away = ev.client_away_ms or 0
+        else:                                     # still open (answered right after returning)
+            away = _elapsed_ms(ev.left_at, utc_now())
+        if away >= MIN_AWAY_MS:
+            left_app_count += 1
+            away_ms_total += away
 
     # 6. Append interaction to database (STRICTLY APPEND-ONLY)
     sess_id_val = target_session.id if target_session else None
@@ -378,9 +430,14 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
         predicted_p=round(p_hat, 4),
         mastery_before=round(current_m, 4),
         mastery_after=round(new_m, 4),
-        response_time_ms=req.response_time_ms,
+        response_time_ms=response_ms,
         hint_level_used=max_hint_level,
-        is_calibration=is_calibration
+        is_calibration=is_calibration,
+        is_rapid_guess=rapid_guess,
+        rte_threshold_ms=rte_threshold,
+        server_elapsed_ms=server_ms,
+        left_app_count=left_app_count,
+        away_ms_total=away_ms_total,
     )
     db.add(interaction)
 
@@ -389,6 +446,8 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
     if attempt:
         attempt.current_sequence = seq_num
         attempt.answered_item_ids = list(set((attempt.answered_item_ids or []) + [item.id]))
+        attempt.current_item_id = None
+        attempt.current_item_served_at = None
         if seq_num >= max_items:
             attempt.status = "COMPLETED"
             attempt.completed_at = utc_now()
@@ -396,7 +455,10 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
             is_completed = True
 
     # 8. Update mastery snapshot & estimate unmeasured KCs from prerequisite clusters (US-01)
-    if snapshot:
+    #    (skipped for rapid guesses: the estimate and its confidence stay as they were)
+    if rapid_guess:
+        pass
+    elif snapshot:
         snapshot.current_mastery = round(new_m, 4)
         snapshot.confidence = "high"
         snapshot.last_updated_at = utc_now()
@@ -456,16 +518,58 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
         is_calibration=is_calibration,
         sequence_number=seq_num,
         is_completed=is_completed,
-        session_id=sess_id_val
+        session_id=sess_id_val,
+        is_rapid_guess=rapid_guess,
     )
+
+
+@router.post("/focus", response_model=FocusEventResponse)
+async def record_focus_event(req: FocusEventRequest, db: AsyncSession = Depends(get_db),
+                             principal: Principal = Depends(require_student)):
+    """
+    The student page reports when it is hidden (tab switch, other app, screen off) and visible again.
+    'hidden' opens a row; 'visible' closes the latest open row with the server-measured time away.
+    """
+    principal.assert_is_student(req.student_code)
+    student = (await db.execute(select(Student).where(Student.anonymous_code == req.student_code))).scalar_one_or_none()
+    if not student:
+        raise HTTPException(status_code=404, detail=f"Student '{req.student_code}' not found")
+
+    now = utc_now()
+    away_ms = None
+    if req.state == "hidden":
+        db.add(FocusEvent(student_id=student.id, session_id=req.session_id, item_id=req.item_id, left_at=now))
+    else:
+        open_ev = (await db.execute(
+            select(FocusEvent)
+            .where(FocusEvent.student_id == student.id, FocusEvent.returned_at.is_(None))
+            .order_by(desc(FocusEvent.left_at)).limit(1)
+        )).scalar_one_or_none()
+        if open_ev:
+            open_ev.returned_at = now
+            open_ev.away_ms = _elapsed_ms(open_ev.left_at, now)
+            open_ev.client_away_ms = req.client_away_ms
+            away_ms = open_ev.away_ms
+        elif req.client_away_ms is not None:
+            # The 'hidden' beacon was lost (phone killed the request): keep the browser's measurement.
+            db.add(FocusEvent(student_id=student.id, session_id=req.session_id, item_id=req.item_id,
+                              left_at=now, returned_at=now, away_ms=None, client_away_ms=req.client_away_ms))
+            away_ms = req.client_away_ms
+    await db.commit()
+
+    try:
+        await ws_manager.broadcast_state((await compute_ambient_state(db)).model_dump())
+    except Exception:
+        pass
+    return FocusEventResponse(recorded=True, away_ms=away_ms)
 
 
 @router.post("/hint", response_model=HintResponse)
 async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get_db),
-                                principal: Principal = Depends(require_student)):
+                                principal: Principal = Depends(require_consented_student)):
     principal.assert_is_student(req.student_code)
     """
-    Socratic hint (Agent T2) via 9router with a hard 3.0 s deadline and static fallback.
+    Socratic hint (Agent T2) via the LLM provider with a hard 3.0 s deadline and static fallback.
     Every served hint is recorded in hint_events so the mastery update can apply h = 0.5.
     """
     stmt = select(Student).where(Student.anonymous_code == req.student_code)
@@ -495,6 +599,7 @@ async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get
         kc_description=kc_desc,
         indikator_id=item.indikator_id,
         item_hint=item.hint_item,
+        item_id=item.id,
     )
 
     db.add(HintEvent(
@@ -507,9 +612,9 @@ async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get
     db.add(AgentLog(
         trigger_type="T2",
         prompt_hash=None,
-        model_id=hint_service.client.model_name if source == "llm_9router" else "static_bank",
+        model_id=hint_service.client.model_name if source.startswith("llm_") else "static_bank",
         raw_output=hint_text,
-        is_accepted=(source == "llm_9router"),
+        is_accepted=source.startswith("llm_"),
         rejection_reason=(fallback_reason or "")[:255] or None,
         latency_ms=latency_ms
     ))

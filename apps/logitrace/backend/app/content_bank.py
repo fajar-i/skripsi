@@ -30,6 +30,9 @@ BANKS: Dict[str, Dict[str, Optional[str]]] = {
         "indikator": "voip/indikator_voip.json",
         "hints_kc": "voip/hints_voip.json",
         "hints_indikator": "voip/hints_indikator_voip.json",
+        "kb": "voip/kb/kb_voip.json",
+        "hints_rag": "voip/rag/hints_rag_voip.json",
+        "prepost": "voip/pre_post_test_voip.json",
     },
     "nirkabel": {
         "label": "Instalasi dan Perawatan Jaringan Nirkabel (TP 2.1-2.2)",
@@ -40,6 +43,9 @@ BANKS: Dict[str, Dict[str, Optional[str]]] = {
         "indikator": "l1_knowledge_base/indikator.json",
         "hints_kc": "fallback_hints/static_hints.json",
         "hints_indikator": None,
+        "kb": None,
+        "hints_rag": None,
+        "prepost": "l2_item_bank/troubleshooting_test_parallel.json",
     },
 }
 DEFAULT_BANK = "voip"
@@ -73,7 +79,8 @@ def _load(key: str, bank: Optional[str], default):
 @lru_cache(maxsize=None)
 def _cached(key: str, bank: str):
     defaults = {"kcs": [], "dag": {"edges": []}, "items": [], "indikator": {"indikator": []},
-                "hints_kc": {}, "hints_indikator": {}}
+                "hints_kc": {}, "hints_indikator": {}, "kb": [], "hints_rag": {"items": {}},
+                "prepost": {"form_a": [], "form_b": [], "administration": {}}}
     return _load(key, bank, defaults[key])
 
 
@@ -95,6 +102,20 @@ def load_kc_hints(bank: Optional[str] = None) -> Dict[str, Dict[str, str]]:
 
 def load_indicator_hints(bank: Optional[str] = None) -> Dict[str, Dict[str, str]]:
     return _cached("hints_indikator", bank or active_bank_name())
+
+
+def load_kb(bank: Optional[str] = None) -> List[dict]:
+    return _cached("kb", bank or active_bank_name())
+
+
+def load_rag_hints(bank: Optional[str] = None) -> dict:
+    """RAG-generated hints per item (tools/rag_pregenerate.py). Only reviewed hints are served."""
+    return _cached("hints_rag", bank or active_bank_name())
+
+
+def load_prepost(bank: Optional[str] = None) -> dict:
+    """Pre/post troubleshooting test (two-tier, parallel forms A and B)."""
+    return _cached("prepost", bank or active_bank_name())
 
 
 def kc_ids(bank: Optional[str] = None) -> List[str]:

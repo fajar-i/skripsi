@@ -1,10 +1,13 @@
 """
 LogiTrace: Socratic Hint Service (Agent T2) & Fallback Manager.
 
-Tries the 9router LLM with a hard 3.0 s deadline. On timeout, error, missing key or a
-failed leakage check, it falls back to the curated static hint bank. Static hints are
-also passed through the leakage guard; if a static hint would leak for this item,
-a generic hint is used instead.
+Order of sources for a hint request (item, level):
+  1. RAG hint generated ahead of class (tools/rag_pregenerate.py) and reviewed by the teacher;
+  2. only in LOGITRACE_HINT_MODE=live: the LLM provider, grounded with retrieved knowledge-base chunks,
+     under a hard 3.0 s deadline;
+  3. curated static hints (indicator / item / KC), then a generic hint.
+Every candidate passes the leakage guard for the item being answered.
+Default mode is "pregenerated": no network call during class.
 """
 
 import json
@@ -18,7 +21,15 @@ from .secure_client import SecureLLMClient
 
 logger = logging.getLogger("hint_service")
 
-from ..content_bank import load_indicator_hints, load_kc_hints
+from ..content_bank import load_indicator_hints, load_kc_hints, load_rag_hints
+from .kb_retriever import KBRetriever, format_context
+
+REVIEWED_STATUSES = {"ditinjau_guru", "divalidasi_pakar"}
+
+
+def hint_mode() -> str:
+    mode = os.getenv("LOGITRACE_HINT_MODE", "pregenerated").strip().lower()
+    return mode if mode in ("pregenerated", "live") else "pregenerated"
 
 GENERIC_HINT = (
     "Tinjau kembali konsep dasar dan spesifikasi teknis terkait "
@@ -32,6 +43,8 @@ class HintService:
         self.client = client or SecureLLMClient()
         self.static_hints: Dict[str, Dict[str, str]] = {}
         self.indicator_hints: Dict[str, Dict[str, str]] = {}
+        self.rag_hints: Dict[str, dict] = {}
+        self._retriever: Optional[KBRetriever] = None
         self._load_static_hints()
 
     def _load_static_hints(self):
@@ -39,6 +52,7 @@ class HintService:
         try:
             self.static_hints = load_kc_hints()
             self.indicator_hints = load_indicator_hints()
+            self.rag_hints = load_rag_hints().get("items", {})
         except Exception as e:
             logger.error(f"Failed to load static hints: {e}")
 
@@ -76,6 +90,30 @@ class HintService:
             logger.warning(f"Static {source} hint {kc_id}/L{level} rejected for this item: {reason}")
         return GENERIC_HINT
 
+    def get_rag_hint(self, item_id: Optional[str], level: int, correct_answer_text: str = "",
+                     options: Optional[Dict[str, str]] = None) -> Optional[str]:
+        """Teacher-reviewed RAG hint for (item, level), re-checked by the leakage guard."""
+        rec = self.rag_hints.get(item_id or "")
+        if not rec or rec.get("status") not in REVIEWED_STATUSES:
+            return None
+        h = (rec.get("hints") or {}).get(str(level)) or {}
+        text = h.get("text")
+        if not text or h.get("guard") != "ok":
+            return None
+        ok, _ = self.guard.check_leakage(text, correct_answer=correct_answer_text,
+                                         options=list((options or {}).values()))
+        return text if ok else None
+
+    def retrieval_context(self, kc_id: str, prompt_text: str) -> Optional[str]:
+        try:
+            if self._retriever is None:
+                self._retriever = KBRetriever.for_bank()
+            chunks = self._retriever.retrieve(prompt_text, kc_id=kc_id, k=3)
+            return format_context(chunks, max_chars=500) or None
+        except Exception as e:  # retrieval must never block a hint
+            logger.warning(f"Retrieval failed: {e}")
+            return None
+
     async def generate_socratic_hint(
         self,
         kc_id: str,
@@ -88,12 +126,25 @@ class HintService:
         kc_description: Optional[str] = None,
         indikator_id: Optional[str] = None,
         item_hint: Optional[str] = None,
+        item_id: Optional[str] = None,
     ) -> Tuple[str, str, int, Optional[str]]:
         """
-        Returns: (hint_text, source: 'llm_9router' | 'fallback_static', latency_ms, fallback_reason)
+        Returns: (hint_text, source: 'rag_pregenerated' | 'llm_<provider>' | 'fallback_static',
+                  latency_ms, fallback_reason)
         latency_ms is the total time the student waits, including any failed LLM attempt.
         """
         start_time = time.perf_counter()
+
+        rag = self.get_rag_hint(item_id, level, correct_answer_text, options)
+        if rag:
+            return rag, "rag_pregenerated", int((time.perf_counter() - start_time) * 1000), None
+
+        if hint_mode() != "live":
+            reason = "No reviewed RAG hint for this item/level (pregenerated mode)"
+            fallback_text = self.get_static_fallback_hint(
+                kc_id, level, correct_answer_text, options, indikator_id=indikator_id, item_hint=item_hint
+            )
+            return fallback_text, "fallback_static", int((time.perf_counter() - start_time) * 1000), reason
 
         raw_text, _, err = await self.client.call_api(
             topic=kc_name,
@@ -101,6 +152,7 @@ class HintService:
             question_text=prompt_text,
             timeout_seconds=timeout_seconds,
             kc_description=kc_description,
+            context=self.retrieval_context(kc_id, prompt_text),
         )
 
         reason = err
@@ -110,7 +162,7 @@ class HintService:
             )
             if is_safe:
                 total_ms = int((time.perf_counter() - start_time) * 1000)
-                return self.client.sanitize_output(raw_text), "llm_9router", total_ms, None
+                return self.client.sanitize_output(raw_text), f"llm_{self.client.provider}", total_ms, None
             reason = f"Leakage guard: {guard_reason}"
             logger.warning(f"LLM hint dropped: {guard_reason}")
         elif not raw_text and not err:

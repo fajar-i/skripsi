@@ -138,13 +138,16 @@ async function loadCardsTab() {
     const list = await res.json();
     const withPin = list.filter(s => s.has_pin).length;
     const online = list.filter(s => s.device_active).length;
-    summary.textContent = `${withPin}/${list.length} siswa punya kartu · ${online} perangkat sedang masuk`;
+    const consented = list.filter(s => s.consent_at).length;
+    summary.textContent = `${withPin}/${list.length} siswa punya kartu · ${online} perangkat sedang masuk · ${consented}/${list.length} setuju ikut penelitian`;
 
     rows.innerHTML = "";
     list.forEach(s => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="p-2.5 font-num">${escapeHtml(s.student_code)}</td>
+        <td class="p-2.5 font-num">${escapeHtml(s.student_code)}${s.consent_at
+          ? ` <span class="ml-1 text-[10px] font-sans font-extrabold text-feather-shade" title="Setuju ikut penelitian · ${escapeHtml(formatShortTime(s.consent_at))}">setuju</span>`
+          : ` <span class="ml-1 text-[10px] font-sans font-extrabold text-wolf" title="Belum menyetujui syarat penelitian">belum setuju</span>`}</td>
         <td class="p-2.5">${s.has_pin
           ? `<span class="text-feather-shade">Ada</span> <span class="text-wolf font-semibold">· ${escapeHtml(formatShortTime(s.pin_set_at))}</span>`
           : `<span class="text-fox">Belum dibuat</span>`}</td>

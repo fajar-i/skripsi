@@ -1,6 +1,7 @@
 """
 LogiTrace: Database Seeder Script.
-Seeds the active content bank (see app/content_bank.py) and 34 anonymous students for XI TKJ 1.
+Seeds the active content bank (see app/content_bank.py) and the anonymous students of XI TKJ 1
+(39 by default; LOGITRACE_CLASS_SIZE overrides).
 """
 
 import json
@@ -16,6 +17,16 @@ from .models import Student, KnowledgeComponent, Item, MasterySnapshot, ClassRoo
 from ..content_bank import active_bank_name, bank_setting, load_items, load_kcs
 
 logger = logging.getLogger("seeder")
+
+
+DEFAULT_CLASS_SIZE = 39  # XI TKJ 1, SMKN 4 Bandung (intervention class, January 2027)
+
+
+def class_size() -> int:
+    try:
+        return max(1, int(os.getenv("LOGITRACE_CLASS_SIZE", DEFAULT_CLASS_SIZE)))
+    except ValueError:
+        return DEFAULT_CLASS_SIZE
 
 async def seed_database(session: AsyncSession) -> Dict[str, int]:
     counts = {"kcs": 0, "items": 0, "students": 0, "snapshots": 0, "deactivated_kcs": 0, "deactivated_items": 0}
@@ -86,13 +97,13 @@ async def seed_database(session: AsyncSession) -> Dict[str, int]:
             counts["deactivated_items"] += 1
     await session.flush()
 
-    # 3. Seed 34 Anonymous Students (std_01 to std_34)
+    # 3. Seed anonymous students std_01 .. std_NN (class_size())
     # Query all KC IDs for initial mastery snapshots
     kc_stmt = select(KnowledgeComponent.id).where(KnowledgeComponent.is_active == True)
     kc_result = await session.execute(kc_stmt)
     all_kc_ids = [row[0] for row in kc_result.all()]
 
-    for i in range(1, 35):
+    for i in range(1, class_size() + 1):
         student_code = f"std_{i:02d}"
         stmt = select(Student).where(Student.anonymous_code == student_code)
         res = await session.execute(stmt)

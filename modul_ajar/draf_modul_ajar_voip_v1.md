@@ -160,7 +160,7 @@ Pola umum setiap pertemuan (± 135 menit):
 | Rotasi 2 | 50' | Bertukar |
 | Penutup | 20' | Ringkasan dari dasbor, refleksi, tutor sebaya |
 
-Pada P1 dan P4, rotasi dipersingkat menjadi 40 menit untuk pre-test dan post-test.
+Pada P1 dan P4, rotasi dipersingkat menjadi 35 menit karena pre-test dan post-test masing-masing 40 menit ⟦durasi final disepakati dengan guru⟧.
 
 **Zona B setiap pertemuan:**
 - 0–20': butir adaptif kontekstual di LogiTrace.
@@ -174,11 +174,11 @@ Zona B berfungsi sebagai **persiapan** Zona A. Bagi kelompok yang dari Zona A, Z
 | Tahap | Waktu | Kegiatan guru/peneliti | Kegiatan peserta didik |
 |---|---|---|---|
 | Pendahuluan | 10' | Apersepsi `ping` (TP 2.2); pertanyaan pemantik 1. **Mencontohkan tangga bantuan** dengan satu kasus nyata (mis. IP phone tidak dapat nomor → kartu gejala → petunjuk → teman → slip) | Menyimak, mencoba mengisi slip contoh |
-| **Pre-test** | 30' | Membagikan token; mengawasi | Pre-test individu di LogiTrace (mode ketat), ditambah 3 butir angket singkat (Lampiran 6) |
-| Rotasi 1 | 40' | **Zona A:** demonstrasi topologi singkat; menanggapi slip | **Zona A:** LKPD 1, titik cek 1.1–1.4 |
+| **Pre-test** | 40' | Membuka tes dari dasbor dan membagikan kode tes; mengawasi | Pre-test **Bentuk A** (semua siswa) di LogiTrace mode tes, ditambah 3 butir angket singkat (Lampiran 6) |
+| Rotasi 1 | 35' | **Zona A:** demonstrasi topologi singkat; menanggapi slip | **Zona A:** LKPD 1, titik cek 1.1–1.4 |
 | | | **Zona B:** memantau dasbor | **Zona B:** komponen VoIP, SIP vs SCCP, arti `option 150` |
 | Pergantian | 5' | | |
-| Rotasi 2 | 40' | Bertukar | Bertukar |
+| Rotasi 2 | 35' | Bertukar | Bertukar |
 | Penutup | 10' | Meluruskan miskonsepsi terbanyak di dasbor | Refleksi: "Langkah tangga bantuan mana yang kamu pakai hari ini?" |
 
 #### Pertemuan 2 — Menyiapkan server softswitch (TP 2.3.3) · K2 mulai di Zona A
@@ -208,12 +208,12 @@ Zona B berfungsi sebagai **persiapan** Zona A. Bagi kelompok yang dari Zona A, Z
 | Tahap | Waktu | Kegiatan guru/peneliti | Kegiatan peserta didik |
 |---|---|---|---|
 | Pendahuluan | 10' | Lima langkah troubleshooting: kenali gejala → batasi ruang masalah → rumuskan dugaan → uji dugaan → perbaiki dan verifikasi. Hubungkan dengan kartu gejala | |
-| Rotasi 1 | 40' | **Zona A:** memasang satu gangguan per VM/IP phone (Lampiran 5); slip dibatasi 2 per pasangan per skenario | **Zona A:** LKPD 4, berpasangan (satu memegang server, satu klien) |
+| Rotasi 1 | 35' | **Zona A:** memasang satu gangguan per VM/IP phone (Lampiran 5); slip dibatasi 2 per pasangan per skenario | **Zona A:** LKPD 4, berpasangan (satu memegang server, satu klien) |
 | | | **Zona B:** memantau dasbor | **Zona B:** kasus troubleshooting registrasi dan panggilan |
 | Pergantian | 5' | Memulihkan *snapshot* gangguan untuk kelompok kedua (skenario berbeda) | |
-| Rotasi 2 | 40' | Bertukar | Bertukar |
-| **Post-test** | 30' | Membagikan token; mengawasi | Post-test (bentuk paralel), mode ketat |
-| Penutup | 10' | Ringkasan kelas dan pasangan tutor sebaya | Refleksi akhir |
+| Rotasi 2 | 35' | Bertukar | Bertukar |
+| **Post-test** | 40' | Membuka tes dari dasbor dan membagikan kode tes; mengawasi | Post-test **Bentuk B** (semua siswa) di LogiTrace mode tes |
+| Penutup | 10' | Ringkasan kelas dan pasangan tutor sebaya | Mengisi kuesioner SUS (±5 menit), refleksi akhir |
 
 **Bila 5 pertemuan (disepakati 4–5):** post-test dipindah ke P5 bersama pengayaan/remedial dan tutor sebaya, sehingga rotasi P4 kembali 50 menit. P5 juga menjadi cadangan bila satu pertemuan terpotong (libur, ujian, kendala lab). ⟦Kepastian 4 atau 5 menyusul⟧
 
@@ -221,14 +221,14 @@ Zona B berfungsi sebagai **persiapan** Zona A. Bagi kelompok yang dari Zona A, Z
 
 | Jenis | Waktu | Bentuk & instrumen | Tujuan |
 |---|---|---|---|
-| Diagnostik | P1 awal | Pre-test troubleshooting VoIP (fase Jonassen & Hung, 2006) | Memetakan kemampuan awal |
+| Diagnostik | P1 awal | Pre-test troubleshooting VoIP Bentuk A (fase Jonassen & Hung, 2006) | Memetakan kemampuan awal |
 | Formatif | Setiap pertemuan | (a) Butir adaptif LogiTrace di Zona B; (b) ketercapaian titik cek LKPD; (c) rubrik praktik (Lampiran 2) | Umpan balik langsung dan dasar tindak lanjut |
-| Sumatif | P4 akhir / P5 | Post-test (bentuk paralel) + produk praktik: layanan VoIP berfungsi dan LKPD 4 | Ketercapaian TP |
+| Sumatif | P4 akhir / P5 | Post-test Bentuk B (paralel dengan A) + produk praktik: layanan VoIP berfungsi dan LKPD 4 | Ketercapaian TP |
 
 Prinsip asesmen formatif di Zona B:
 - **Butir kontekstual:** butir menyajikan situasi praktik (pesan galat, potongan konfigurasi, status klien), bukan definisi lepas. Contoh: *"Zoiper menampilkan 'Registration failed'. IP phone teman di jaringan yang sama berhasil. Apa yang kamu periksa pertama?"*
 - **Bukan nilai rapor** ⟦kesepakatan dengan guru⟧. Yang dihargai adalah keterlibatan dan titik cek tercapai.
-- **Jawaban yang terlalu cepat** untuk dibaca ditandai sebagai tebakan. Butir itu tidak mengubah estimasi penguasaan, dan peserta didiknya muncul di dasbor sebagai "perlu didatangi" ⟦fitur sedang dikembangkan⟧.
+- **Jawaban yang terlalu cepat** untuk dibaca ditandai sebagai tebakan. Butir itu tidak mengubah estimasi penguasaan, dan peserta didiknya muncul di dasbor guru pada daftar "Menjawab terlalu cepat" (≥ 2 dari 5 jawaban terakhir). Ambang dihitung per butir dari panjang teks (30% waktu baca, 3–10 detik), dan waktu diukur oleh server.
 - **Opsi diacak** dan satu butir per layar. Nilai IP/extension dapat berbeda per peserta didik.
 
 ### 7. Kriteria ketercapaian tujuan pembelajaran (KKTP)

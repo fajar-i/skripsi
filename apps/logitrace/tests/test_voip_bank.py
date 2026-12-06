@@ -72,6 +72,11 @@ def test_voip_calibration_sequence():
     assert kcs & set(content_bank.load_dag("voip")["roots"])
 
 
+def test_legacy_database_with_tolt_column_accepts_voip_bank():
+    res = _run("tests/legacy_db_check.py")
+    assert res.returncode == 0 and "LEGACY OK" in res.stdout, res.stdout[-3000:] + res.stderr[-3000:]
+
+
 def test_voip_api_end_to_end():
     res = _run("tests/voip_e2e_check.py", timeout=300)
     assert res.returncode == 0 and "E2E OK" in res.stdout, res.stdout[-3000:] + res.stderr[-3000:]

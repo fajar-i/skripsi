@@ -1,8 +1,11 @@
 """
-LogiTrace: Secure LLM API Client (9router single-provider).
+LogiTrace: Secure LLM API Client (one OpenAI-compatible provider at a time).
 
-All LLM calls go through one OpenAI-compatible endpoint: the local 9router proxy.
-There is no local-CPU (Ollama) mode and no direct cloud provider mode.
+Provider is chosen with LOGITRACE_LLM_PROVIDER:
+  deepseek  DeepSeek API (default; model deepseek-chat, servers outside Indonesia)
+  9router   local 9router proxy (previous setup)
+Each provider has its own URL / key / model variables (see PROVIDERS). There is no local-CPU
+(Ollama) mode. Only item-bank text and class aggregates are ever sent (data minimisation).
 
 Protections, in request order:
 1. Outbound PII redaction (PIIScrubber) + prompt length cap.
@@ -71,7 +74,7 @@ class PIIScrubber:
     """
 
     @classmethod
-    def scrub(cls, text: str) -> Tuple[str, bool]:
+    def scrub(cls, text: str, max_chars: int = MAX_PROMPT_CHARS) -> Tuple[str, bool]:
         if not text:
             return "", False
 
@@ -82,8 +85,8 @@ class PIIScrubber:
                 had_pii = True
                 cleaned = pattern.sub(replacement, cleaned)
 
-        if len(cleaned) > MAX_PROMPT_CHARS:
-            cleaned = cleaned[:MAX_PROMPT_CHARS]
+        if len(cleaned) > max_chars:
+            cleaned = cleaned[:max_chars]
 
         return cleaned, had_pii
 
@@ -111,26 +114,46 @@ def _reap_orphan(task: "asyncio.Future") -> None:
         task.exception()  # mark retrieved; abandoned requests' errors are irrelevant
 
 
-DEFAULT_9ROUTER_URL = "http://localhost:20128/v1/chat/completions"
-DEFAULT_9ROUTER_MODEL = "ag/gemini-3.8-flash-low"
+PROVIDERS = {
+    "deepseek": {
+        "url_env": "DEEPSEEK_API_URL", "url": "https://api.deepseek.com/chat/completions",
+        "key_env": "DEEPSEEK_API_KEY",
+        "model_env": "DEEPSEEK_MODEL", "model": "deepseek-chat",
+    },
+    "9router": {
+        "url_env": "NINEROUTER_API_URL", "url": "http://localhost:20128/v1/chat/completions",
+        "key_env": "NINEROUTER_API_KEY",
+        "model_env": "NINEROUTER_MODEL", "model": "ag/gemini-3.8-flash-low",
+    },
+}
+DEFAULT_PROVIDER = "deepseek"
+
+
+def active_provider() -> str:
+    name = os.getenv("LOGITRACE_LLM_PROVIDER", DEFAULT_PROVIDER).strip().lower()
+    if name not in PROVIDERS:
+        logger.warning(f"Unknown LOGITRACE_LLM_PROVIDER '{name}', using '{DEFAULT_PROVIDER}'")
+        name = DEFAULT_PROVIDER
+    return name
 
 
 class SecureLLMClient:
-    """OpenAI-compatible client bound to the local 9router proxy."""
+    """OpenAI-compatible client bound to the configured provider (DeepSeek by default)."""
 
-    provider = "9router"
-
-    def __init__(self):
-        self.endpoint_url = os.getenv("NINEROUTER_API_URL", DEFAULT_9ROUTER_URL)
-        self.model_name = os.getenv("NINEROUTER_MODEL", DEFAULT_9ROUTER_MODEL)
-        self.api_key = os.getenv("NINEROUTER_API_KEY", "")
+    def __init__(self, provider: Optional[str] = None):
+        self.provider = provider or active_provider()
+        cfg = PROVIDERS[self.provider]
+        self.key_env = cfg["key_env"]
+        self.endpoint_url = os.getenv(cfg["url_env"], cfg["url"])
+        self.model_name = os.getenv(cfg["model_env"], cfg["model"])
+        self.api_key = os.getenv(cfg["key_env"], "")
         self._client: Optional[httpx.AsyncClient] = None
         self._client_loop = None
         # Build the SSL context once, at startup, so no request pays for it.
         self._ssl_context = ssl.create_default_context(cafile=certifi.where())
 
         logger.info(
-            f"Initialized SecureLLMClient [Provider: 9ROUTER, Endpoint: {self.endpoint_url}, "
+            f"Initialized SecureLLMClient [Provider: {self.provider}, Endpoint: {self.endpoint_url}, "
             f"Model: {self.model_name}, Key: {mask_secret(self.api_key)}]"
         )
 
@@ -161,18 +184,19 @@ class SecureLLMClient:
         user_prompt: str,
         max_tokens: int = 250,
         timeout_seconds: float = 5.0,
+        max_prompt_chars: int = MAX_PROMPT_CHARS,
     ) -> Tuple[Optional[str], int, Optional[str]]:
         """
-        Chat completion through 9router with PII redaction and a hard total deadline.
+        Chat completion through the configured provider with PII redaction and a hard total deadline.
         Returns: (response_text | None, latency_ms, error_msg | None)
         """
-        clean_user, had_pii = PIIScrubber.scrub(user_prompt)
-        clean_sys, _ = PIIScrubber.scrub(system_prompt)
+        clean_user, had_pii = PIIScrubber.scrub(user_prompt, max_prompt_chars)
+        clean_sys, _ = PIIScrubber.scrub(system_prompt, max_prompt_chars)
         if had_pii:
             logger.warning("Sanitizer redacted detected PII in chat call.")
 
         if not self.api_key:
-            return None, 0, "Missing NINEROUTER_API_KEY"
+            return None, 0, f"Missing {self.key_env}"
 
         payload = {
             "model": self.model_name,
@@ -232,9 +256,10 @@ class SecureLLMClient:
         question_text: str,
         timeout_seconds: float = 3.0,
         kc_description: Optional[str] = None,
+        context: Optional[str] = None,
     ) -> Tuple[Optional[str], int, Optional[str]]:
         """
-        Socratic hint call (Agent T2). The prompt contains only item-bank content:
+        Socratic hint call (Agent T2), optionally grounded with retrieved knowledge-base chunks. The prompt contains only item-bank content:
         KC name, KC description, hint level and the question stem. Options and the
         answer key are never sent.
         """
@@ -245,6 +270,8 @@ class SecureLLMClient:
             "atau frasa 'jawabannya adalah'. Langsung berikan kalimat petunjuk tanpa pengantar."
         )
         kc_context = f"Konsep L1: {kc_description}\n" if kc_description else ""
+        if context:
+            kc_context += f"Konteks kurikulum (hasil retrieval):\n{context}\n"
         user_content = (
             f"Topik: {topic}\n"
             f"{kc_context}"

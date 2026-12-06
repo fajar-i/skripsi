@@ -1,0 +1,90 @@
+{
+  "dibuat": "2026-12-06T17:10:56",
+  "db_sementara": "C:\\Users\\user\\AppData\\Local\\Temp\\logitrace_beban_9x1qwl54",
+  "parameter": {
+    "siswa": 39,
+    "zona_b": 20,
+    "butir_kuis": 12,
+    "jeda": 0.3,
+    "out_dir": "C:\\kuliah\\semester_7\\skripsi\\apps\\logitrace\\evals\\results"
+  },
+  "skenario": {
+    "pretest": {
+      "durasi_s": 14.9
+    },
+    "kuis": {
+      "durasi_s": 19.2
+    }
+  },
+  "endpoint": {
+    "guru: ambient": {
+      "n": 24,
+      "p50_ms": 227.7,
+      "p95_ms": 726.1,
+      "maks_ms": 913.7,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "guru: tests": {
+      "n": 24,
+      "p50_ms": 72.6,
+      "p95_ms": 243.2,
+      "maks_ms": 305.7,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: focus": {
+      "n": 46,
+      "p50_ms": 574.6,
+      "p95_ms": 1188.1,
+      "maks_ms": 2050.9,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: hint": {
+      "n": 76,
+      "p50_ms": 176.8,
+      "p95_ms": 757.5,
+      "maks_ms": 1179.4,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: next": {
+      "n": 240,
+      "p50_ms": 265.2,
+      "p95_ms": 763.7,
+      "maks_ms": 1902.9,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: submit": {
+      "n": 240,
+      "p50_ms": 702.9,
+      "p95_ms": 1355.2,
+      "maks_ms": 2625.8,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "tes: answer": {
+      "n": 936,
+      "p50_ms": 168.5,
+      "p95_ms": 814.4,
+      "maks_ms": 7488.3,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "tes: join": {
+      "n": 39,
+      "p50_ms": 147.7,
+      "p95_ms": 3731.0,
+      "maks_ms": 5468.5,
+      "galat": 0,
+      "contoh_galat": []
+    }
+  },
+  "mesin": {
+    "python": "3.13.14",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": 8
+  }
+}

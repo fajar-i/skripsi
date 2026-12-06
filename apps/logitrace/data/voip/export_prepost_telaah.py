@@ -73,7 +73,7 @@ def main():
     lines = [
         test["title"], f"Status: {test['status']}", f"Kerangka: {test['theoretical_framework']}", "",
         f"Pre-test: {adm['pretest']}. Post-test: {adm['posttest']}. Durasi: {adm['duration_minutes']} menit.",
-        f"Penyeimbangan: {adm['counterbalancing']}", f"Mode: {adm['mode']}", f"Aturan: {adm['overlap_rule']}", "",
+        f"Pembagian bentuk: {adm['counterbalancing']}", f"Mode: {adm['mode']}", f"Aturan: {adm['overlap_rule']}", "",
         f"Penskoran ({sg['scale']}): 2 = {sg['rules']['2']}; 1 = {sg['rules']['1']}; 0 = {sg['rules']['0']}.",
         f"Butir target: {sg['score_ranges']['target_test_items']}. NEDV: {sg['score_ranges']['nedv_control_items']}.", "",
         "Cara menelaah: isi kolom kuning. Skor 1-4 (1 = tidak sesuai, 4 = sangat sesuai) untuk ketepatan materi, "

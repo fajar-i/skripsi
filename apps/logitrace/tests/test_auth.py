@@ -113,8 +113,13 @@ async def test_student_login_needs_pin_and_class_code():
 
         res = await c.post("/api/auth/student/login", json={"student_code": code, "pin": pin, "class_code": "k7mp"})
         assert res.status_code == 200
-        assert (await c.get("/api/auth/student/me")).json()["student_code"] == code
+        me = (await c.get("/api/auth/student/me")).json()
+        assert me["student_code"] == code and me["consent_at"] is None and me["consent_required"] is True
 
+        # Research consent (KM-06) must be given before the first question
+        res = await c.get(f"/api/quiz/{code}/next", params={"session_id": active_id})
+        assert res.status_code == 403 and res.json()["detail"] == "CONSENT_REQUIRED"
+        assert (await c.post("/api/auth/student/consent", json={"agree": True})).status_code == 200
         assert (await c.get(f"/api/quiz/{code}/next", params={"session_id": active_id})).status_code == 200
         # Cannot act as a classmate
         assert (await c.get(f"/api/quiz/{codes[1]}/next")).status_code == 403
@@ -203,3 +208,75 @@ def test_websocket_requires_teacher_cookie():
         tc.post("/api/auth/teacher/login", json={"password": TEACHER_PW})
         with tc.websocket_connect("/api/teacher/ws/ambient") as ws:
             assert "heatmap" in ws.receive_json()
+
+
+# ------------------------------------------------------------- consent (KM-06) ----
+
+async def _login(c: AsyncClient, rombel: str, code: str, pin: str) -> None:
+    res = await c.post("/api/auth/student/login", json={"student_code": code, "pin": pin, "class_code": "K7MP"})
+    assert res.status_code == 200
+    assert res.json()["consent_at"] is None
+
+
+@pytest.mark.asyncio
+async def test_consent_gates_quiz_and_test_and_is_recorded_once(monkeypatch):
+    monkeypatch.setenv("LOGITRACE_RESEARCHER_CONTACT", "kontak-uji")
+    rombel, codes, active_id, _ = await make_class()
+    pins = await issue_pins(rombel)
+    code = codes[0]
+    async with client() as t:
+        await teacher_login(t)
+        test = (await t.post("/api/tests", json={"kind": "pre"})).json()
+
+    async with client() as c:
+        doc = (await c.get("/api/auth/consent")).json()
+        assert doc["version"] and doc["contact"] == "kontak-uji" and len(doc["sections"]) >= 5
+        body = " ".join(s["body"] for s in doc["sections"])
+        assert "DeepSeek" in body and "nilai" in body and "mundur" in body
+
+        await _login(c, rombel, code, pins[code])
+        for res in [await c.get(f"/api/quiz/{code}/next", params={"session_id": active_id}),
+                    await c.post("/api/tests/join", json={"student_code": code, "code": test["code"]}),
+                    await c.post("/api/quiz/hint", json={"student_code": code, "item_id": "x", "hint_level": 1})]:
+            assert res.status_code == 403 and res.json()["detail"] == "CONSENT_REQUIRED"
+        # Focus events are not gated (they only record visibility)
+        assert (await c.post("/api/quiz/focus", json={"student_code": code, "state": "hidden"})).status_code == 200
+
+        assert (await c.post("/api/auth/student/consent", json={"agree": False})).status_code == 400
+        first = (await c.post("/api/auth/student/consent", json={"agree": True})).json()
+        assert first["consent_at"]
+        again = (await c.post("/api/auth/student/consent", json={"agree": True})).json()
+        assert again["consent_at"] == first["consent_at"]  # the first acceptance counts
+
+        assert (await c.post("/api/tests/join", json={"student_code": code, "code": test["code"]})).status_code == 200
+
+    async with AsyncSessionLocal() as s:
+        st = (await s.execute(select(Student).where(Student.anonymous_code == code))).scalar_one()
+        assert st.consent_version == doc["version"]
+        events = (await s.execute(select(AuthEvent).where(AuthEvent.student_id == st.id,
+                                                          AuthEvent.event == "consent_given"))).scalars().all()
+        assert len(events) == 1
+
+    async with client() as t:
+        await teacher_login(t)
+        listed = {s["student_code"]: s for s in (await t.get("/api/auth/students", params={"class_rombel": rombel})).json()}
+        assert listed[code]["consent_at"] and listed[codes[1]]["consent_at"] is None
+
+
+@pytest.mark.asyncio
+async def test_consent_gate_can_be_switched_off(monkeypatch):
+    monkeypatch.setenv("LOGITRACE_CONSENT", "off")
+    rombel, codes, active_id, _ = await make_class()
+    pins = await issue_pins(rombel)
+    async with client() as c:
+        await _login(c, rombel, codes[0], pins[codes[0]])
+        assert (await c.get(f"/api/quiz/{codes[0]}/next", params={"session_id": active_id})).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_roster_lists_39_codes_without_secrets():
+    async with client() as c:
+        roster = (await c.get("/api/auth/roster")).json()
+    std = [c for c in roster if c.startswith("std_")]  # other test modules add their own students
+    assert std[:2] == ["std_01", "std_02"] and std[-1] == "std_39" and len(std) == 39
+    assert all(isinstance(x, str) for x in roster)

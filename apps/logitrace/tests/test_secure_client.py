@@ -1,5 +1,5 @@
 """
-Unit tests for SecureLLMClient (9router-only) and PIIScrubber.
+Unit tests for SecureLLMClient (DeepSeek default, 9router selectable) and PIIScrubber.
 """
 
 import asyncio
@@ -75,7 +75,20 @@ def test_output_sanitization():
     assert "```" not in clean
 
 
-def test_9router_is_the_only_provider(monkeypatch):
+def test_deepseek_is_the_default_provider(monkeypatch):
+    monkeypatch.delenv("LOGITRACE_LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("DEEPSEEK_API_URL", raising=False)
+    monkeypatch.delenv("DEEPSEEK_MODEL", raising=False)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test-deepseek-key-12345678")
+    client = SecureLLMClient()
+    assert client.provider == "deepseek"
+    assert client.endpoint_url == "https://api.deepseek.com/chat/completions"
+    assert client.model_name == "deepseek-chat"
+    assert set(sc.PROVIDERS) == {"deepseek", "9router"}  # no Ollama / Groq
+
+
+def test_9router_still_selectable(monkeypatch):
+    monkeypatch.setenv("LOGITRACE_LLM_PROVIDER", "9router")
     monkeypatch.setenv("NINEROUTER_API_KEY", "sk-test-9router-key-12345678")
     monkeypatch.setenv("NINEROUTER_MODEL", "ag/gemini-3.8-flash")
     monkeypatch.setenv("NINEROUTER_API_URL", "http://localhost:20128/v1/chat/completions")
@@ -83,21 +96,20 @@ def test_9router_is_the_only_provider(monkeypatch):
     assert client.provider == "9router"
     assert client.endpoint_url == "http://localhost:20128/v1/chat/completions"
     assert client.model_name == "ag/gemini-3.8-flash"
-    assert not hasattr(sc, "PROVIDERS")  # no Ollama / DeepSeek / Groq table any more
 
 
 @pytest.mark.asyncio
 async def test_missing_key_returns_error_without_network(monkeypatch):
-    monkeypatch.setenv("NINEROUTER_API_KEY", "")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
     text, lat, err = await SecureLLMClient().call_chat("sys", "user")
     assert text is None
-    assert "NINEROUTER_API_KEY" in err
+    assert "DEEPSEEK_API_KEY" in err
 
 
 @pytest.mark.asyncio
 async def test_total_deadline_is_enforced(monkeypatch):
     """A provider that never answers must be cut at the SLA, not at a per-phase timeout."""
-    monkeypatch.setenv("NINEROUTER_API_KEY", "sk-test-9router-key-12345678")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test-deepseek-key-12345678")
     client = SecureLLMClient()
 
     async def slow_post(*args, **kwargs):
@@ -122,7 +134,7 @@ async def test_hint_service_fallback_on_missing_key():
         options={"A": "802.11b", "B": "802.11ax"},
     )
     assert source == "fallback_static"
-    assert "NINEROUTER_API_KEY" in reason
+    assert "DEEPSEEK_API_KEY" in reason
     assert len(hint) > 10
     assert lat_ms < 100
 
@@ -172,8 +184,8 @@ async def test_deadline_holds_under_17_concurrent_requests(monkeypatch):
 
     server = await asyncio.start_server(handler, "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
-    monkeypatch.setenv("NINEROUTER_API_URL", f"http://127.0.0.1:{port}/v1/chat/completions")
-    monkeypatch.setenv("NINEROUTER_API_KEY", "sk-test-9router-key-12345678")
+    monkeypatch.setenv("DEEPSEEK_API_URL", f"http://127.0.0.1:{port}/chat/completions")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test-deepseek-key-12345678")
     client = SecureLLMClient()
 
     async def one():

@@ -165,7 +165,7 @@ async def test_socratic_hint_delivery():
         data = res.json()
         assert data["hint_level"] == 1
         assert data["word_count"] <= 60
-        assert data["source"] in ("llm_9router", "fallback_static")
+        assert data["source"] == "fallback_static" or data["source"].startswith("llm_")
         assert len(data["hint_text"]) > 10
 
 
@@ -306,7 +306,7 @@ async def test_agent_t3_session_summary_and_peer_tutoring():
         # class average from measured values only: (0.85 + 0.30 + 0.35) / 3
         assert data["class_avg_mastery"] == pytest.approx(0.5, abs=1e-3)
         assert [s["kc_id"] for s in data["strengths"]] == [kc]
-        assert data["source"] in ("llm_9router", "deterministic_fallback")
+        assert data["source"] == "deterministic_fallback" or data["source"].startswith("llm_")
         assert "sangat kokoh" not in data["narrative_summary"]
 
         pairs = data["peer_tutoring_recommendations"]

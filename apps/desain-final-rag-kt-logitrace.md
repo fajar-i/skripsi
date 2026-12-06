@@ -1,4 +1,7 @@
 # Desain Sistem RAG-KT "LogiTrace"
+
+> **Pembaruan 19 November 2026 (baca dulu).** Dokumen ini merekam rasional desain awal untuk materi jaringan nirkabel. Nilai berikut sudah diganti: materi intervensi kini **layanan VoIP (TP 2.3)**; L1/L2 menjadi **9 KC, 27 indikator, 108 butir** (bukan 12 KC / 180 butir); dimensi **TOLT diganti** level kognitif Bloom revisi + fase troubleshooting Jonassen; subjek **39 siswa**; LLM hanya melalui **9router** (tanpa Ollama/Groq); petunjuk terkurasi per indikator dan per butir; ditambah **penanda tebakan cepat (RTE)** dan **pencatatan keluar aplikasi**; tes pre/post 20 butir two-tier + 4 butir kontrol NEDV fiber optik. Rujukan terkini: `apps/PRD-LogiTrace-RAG-KT.md` v2.1, `apps/logitrace/data/voip/README.md`, dan `modul_ajar/draf_modul_ajar_voip_v1.md`.
+
 ## Evaluasi Formatif Adaptif Berbasis Penalaran untuk SMK TKJ — Desain Sistem dan Ekosistem Pembelajaran Terpadu
 
 **Konteks:** Skripsi R&D (ADDIE) · 1 SMK (SMKN 4 Bandung) · 1 kelas sensus (34 siswa XI TKJ 1) · 4 sesi intervensi tatap muka (@ 90 menit) · Laboratorium komputer dengan rasio fisik 1 PC : 2 Siswa  

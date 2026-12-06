@@ -1,0 +1,44 @@
+{
+  "benchmark": "l3_engine",
+  "timestamp_utc": "2026-11-19T11:16:44.542978+00:00",
+  "iterations": 10000,
+  "warmup": 200,
+  "seed": 42,
+  "content_bank": "voip",
+  "item_bank_size": 108,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "python": "3.13.14",
+    "cpu_count_logical": 8
+  },
+  "results": {
+    "math": {
+      "n": 10000,
+      "mean_ms": 0.00161,
+      "sd_ms": 0.00019,
+      "p50_ms": 0.0016,
+      "p95_ms": 0.0018,
+      "p99_ms": 0.0022,
+      "max_ms": 0.01
+    },
+    "zpd_select": {
+      "n": 10000,
+      "mean_ms": 0.05695,
+      "sd_ms": 0.01133,
+      "p50_ms": 0.0552,
+      "p95_ms": 0.078,
+      "p99_ms": 0.0895,
+      "max_ms": 0.126
+    },
+    "fallback": {
+      "n": 10000,
+      "mean_ms": 0.0426,
+      "sd_ms": 0.01461,
+      "p50_ms": 0.0426,
+      "p95_ms": 0.0551,
+      "p99_ms": 0.0627,
+      "max_ms": 0.4123
+    }
+  }
+}

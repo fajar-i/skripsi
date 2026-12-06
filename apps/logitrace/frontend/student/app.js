@@ -117,6 +117,10 @@ window.fetch = async (input, init) => {
     const data = await res.clone().json().catch(() => ({}));
     forceLoggedOut(data.detail);
   }
+  if (res.status === 403 && url.includes("/api/")) {
+    const data = await res.clone().json().catch(() => ({}));
+    if (data.detail === "CONSENT_REQUIRED" && typeof showConsent === "function") showConsent();
+  }
   return res;
 };
 let activeSessionId = localStorage.getItem("logitrace_active_session_id") || "session_01";
@@ -170,12 +174,18 @@ function savePersistedSessionStats() {
   }
 }
 
-function initStudentDropdown() {
+async function initStudentDropdown() {
   const select = document.getElementById("student-select");
   select.innerHTML = '<option value="">-- Pilih kode --</option>';
   const fromCard = new URLSearchParams(window.location.search).get("kode") || localStorage.getItem("logitrace_student_code") || "";
-  for (let i = 1; i <= 34; i++) {
-    const code = `std_${i.toString().padStart(2, "0")}`;
+  // Codes come from the server (seeded class size); 39 is only the offline fallback.
+  let codes = [];
+  try {
+    const r = await _rawFetch(`${API_BASE}/api/auth/roster`);
+    if (r.ok) codes = await r.json();
+  } catch (e) { /* offline */ }
+  if (!codes.length) codes = Array.from({ length: 39 }, (_, i) => `std_${String(i + 1).padStart(2, "0")}`);
+  for (const code of codes) {
     const opt = document.createElement("option");
     opt.value = code;
     opt.textContent = `${code} (XI TKJ 1)`;
@@ -185,14 +195,17 @@ function initStudentDropdown() {
 }
 
 function showScreen(screenId) {
-  ["screen-login", "screen-classroom", "screen-quiz", "screen-summary"].forEach(id => {
+  ["screen-login", "screen-classroom", "screen-quiz", "screen-summary", "screen-test", "screen-test-done", "screen-consent", "screen-sus", "screen-sus-done", "screen-angket"].forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
   document.getElementById("quiz-dock").classList.add("hidden");
+  document.getElementById("test-dock").classList.add("hidden");
+  document.getElementById("sus-dock").classList.add("hidden");
+  document.getElementById("angket-dock").classList.add("hidden");
   document.getElementById("feedback-banner").classList.add("hidden");
   document.getElementById("quiz-error-banner").classList.add("hidden");
 
-  const showChrome = (screenId === "screen-login" || screenId === "screen-classroom");
+  const showChrome = ["screen-login", "screen-classroom", "screen-consent"].includes(screenId);
   document.getElementById("app-topbar").classList.toggle("hidden", !showChrome);
   document.getElementById("app-footer").classList.toggle("hidden", !showChrome);
 
@@ -200,6 +213,15 @@ function showScreen(screenId) {
 
   if (screenId === "screen-quiz") {
     document.getElementById("quiz-dock").classList.remove("hidden");
+  }
+  if (screenId === "screen-test") {
+    document.getElementById("test-dock").classList.remove("hidden");
+  }
+  if (screenId === "screen-angket") {
+    document.getElementById("angket-dock").classList.remove("hidden");
+  }
+  if (screenId === "screen-sus") {
+    document.getElementById("sus-dock").classList.remove("hidden");
   }
 }
 
@@ -249,7 +271,7 @@ async function loginStudent(e) {
     }
     document.getElementById("login-error").classList.add("hidden");
     document.getElementById("login-pin").value = "";
-    enterAsStudent(data.student_code);
+    enterAsStudent(data.student_code, data);
   } catch (err) {
     showLoginError("Tidak bisa terhubung ke server LogiTrace.");
   } finally {
@@ -257,10 +279,14 @@ async function loginStudent(e) {
   }
 }
 
-function enterAsStudent(code) {
+function enterAsStudent(code, info) {
   currentStudentCode = code;
   localStorage.setItem("logitrace_student_code", code); // only to prefill the login form next time
   updateStudentBadge();
+  if (info && info.consent_required && !info.consent_at && typeof showConsent === "function") {
+    showConsent();
+    return;
+  }
   loadClassroomSessions();
 }
 
@@ -322,6 +348,8 @@ document.addEventListener("keydown", (e) => {
 
 async function loadClassroomSessions() {
   showScreen("screen-classroom");
+  if (typeof checkSusCard === "function") checkSusCard();
+  if (typeof checkAngketCard === "function") checkAngketCard();
   const container = document.getElementById("classroom-sessions-list");
   container.innerHTML = `<div class="p-6 text-center text-sm font-bold text-wolf bg-snow rounded-3xl border-2 border-swan">Memuat daftar sesi...</div>`;
 
@@ -485,6 +513,58 @@ function resetAndStartSession(sessionId) {
 function restartActiveAttempt() {
   resetAndStartSession(activeSessionId);
 }
+
+// ---- Leaving the app (tab switch, other app, screen off) while a question is on screen ----
+// Only visibility is reported; nothing about what the student did elsewhere.
+const FOCUS_NOTICE_MIN_MS = 3000;
+let focusHiddenAt = null;
+
+function sendFocusEvent(state, awayMs) {
+  if (!currentStudentCode) return;
+  const body = JSON.stringify({
+    student_code: currentStudentCode,
+    state,
+    item_id: (typeof currentTestItemId === "function" && currentTestItemId())
+      || (currentItem && currentItem.item_id !== "COMPLETED" ? currentItem.item_id : null),
+    session_id: (typeof currentTestItemId === "function" && currentTestItemId()) ? null : activeSessionId,
+    client_away_ms: awayMs === undefined ? null : Math.round(awayMs)
+  });
+  // A hidden page may be frozen before fetch finishes; sendBeacon survives that.
+  if (state === "hidden" && navigator.sendBeacon) {
+    navigator.sendBeacon(`${API_BASE}/api/quiz/focus`, new Blob([body], { type: "application/json" }));
+    return;
+  }
+  fetch(`${API_BASE}/api/quiz/focus`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true
+  }).catch(() => {});
+}
+
+function showFocusNotice(awayMs) {
+  const box = document.getElementById("focus-notice");
+  const text = document.getElementById("focus-notice-text");
+  if (!box || !text) return;
+  text.textContent = `Kamu keluar dari LogiTrace selama ${Math.round(awayMs / 1000)} detik. Ini tercatat dan terlihat oleh guru.`;
+  box.classList.remove("hidden");
+  clearTimeout(showFocusNotice._t);
+  showFocusNotice._t = setTimeout(() => box.classList.add("hidden"), 6000);
+}
+
+document.addEventListener("visibilitychange", () => {
+  const onQuiz = ["screen-quiz", "screen-test"].some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains("hidden");
+  });
+  if (document.visibilityState === "hidden") {
+    if (!onQuiz || !currentStudentCode) return;
+    focusHiddenAt = Date.now();
+    sendFocusEvent("hidden");
+  } else if (focusHiddenAt !== null) {
+    const away = Date.now() - focusHiddenAt;
+    focusHiddenAt = null;
+    sendFocusEvent("visible", away);
+    if (away >= FOCUS_NOTICE_MIN_MS) showFocusNotice(away);
+  }
+});
 
 function showQuizError(msg) {
   const errEl = document.getElementById("quiz-error-banner");
@@ -768,6 +848,12 @@ function showFeedback(result) {
     nextBtn.innerHTML = `<span>${result.is_completed ? "Lihat Hasil" : "Paham, Lanjut"}</span>`;
   }
 
+  if (result.is_rapid_guess) {
+    // Answered faster than the item can be read: not counted toward mastery
+    subtitle.className = "text-sm font-extrabold text-bee-shade mt-0.5";
+    subtitle.textContent = "Jawabanmu terlalu cepat, jadi tidak dihitung ke penguasaan. Baca soal dan pilihannya dulu, ya.";
+  }
+
   lastReportedMastery = result.mastery_after;
   savePersistedSessionStats();
 
@@ -867,7 +953,7 @@ initStudentDropdown();
     const resp = await _rawFetch(`${API_BASE}/api/auth/student/me`);
     if (resp.ok) {
       const me = await resp.json();
-      enterAsStudent(me.student_code);
+      enterAsStudent(me.student_code, me);
       return;
     }
     const data = await resp.json().catch(() => ({}));

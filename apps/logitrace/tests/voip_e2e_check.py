@@ -18,6 +18,8 @@ db_url = "sqlite+aiosqlite:///" + os.path.join(tmp, "e2e.db").replace("\\", "/")
 os.environ["DATABASE_URL"] = db_url
 os.environ["LOGITRACE_DB_URL"] = db_url
 os.environ["NINEROUTER_API_KEY"] = ""
+os.environ["DEEPSEEK_API_KEY"] = ""
+os.environ["LOGITRACE_LLM_PROVIDER"] = "deepseek"
 os.environ["NINEROUTER_API_URL"] = "http://127.0.0.1:9/v1/chat/completions"
 os.environ["LOGITRACE_BANK"] = "voip"
 

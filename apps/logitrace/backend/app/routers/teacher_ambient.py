@@ -1,6 +1,6 @@
 """
 LogiTrace: Teacher Ambient Dashboard Router & WebSocket (US-04).
-Presents Top-3 Stuck Students priority cards and 34 x 12 mastery heatmap.
+Presents Top-3 Stuck Students priority cards and the student x KC mastery heatmap.
 """
 
 from datetime import datetime, timezone
@@ -13,8 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .. import content_bank
 from ..auth import is_teacher_request, require_teacher
 from ..db.database import get_db, AsyncSessionLocal
-from ..db.models import Student, KnowledgeComponent, Interaction, MasterySnapshot, QuizSession, StudentAttempt, Item, AgentLog
-from ..schemas.ambient import TeacherAmbientState, TopStuckStudent, HeatmapCell
+from ..db.models import Student, KnowledgeComponent, Interaction, MasterySnapshot, QuizSession, StudentAttempt, Item, AgentLog, FocusEvent, utc_now
+from ..engine.rte import response_time_effort
+from ..schemas.ambient import TeacherAmbientState, TopStuckStudent, HeatmapCell, RapidGuessStudent, AppLeaveStudent
 from ..schemas.summary import SessionSummaryResponse
 from ..schemas.labeling import ItemLabelRequest, ItemLabelResult, ReviewQueueItem, LabelApprovalRequest
 from ..rag.summary_service import summary_service
@@ -51,6 +52,15 @@ class ConnectionManager:
 
 
 ws_manager = ConnectionManager()
+
+# A student is listed as "menjawab terlalu cepat" when >= RAPID_ALERT_MIN of their last
+# RECENT_WINDOW answers in the session were rapid guesses.
+RECENT_WINDOW = 5
+RAPID_ALERT_MIN = 2
+# Leaving the app: leaves shorter than this are ignored; open leaves older than STALE_AWAY_S
+# (phone locked and put away, page closed) are not shown as "away now".
+MIN_AWAY_MS = 3_000
+STALE_AWAY_S = 15 * 60
 
 
 async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = None) -> TeacherAmbientState:
@@ -198,7 +208,52 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
             )
         )
 
+    # 6. Rapid guessing (response-time effort) in this session
+    rg_stmt = select(Interaction.student_id, Interaction.is_rapid_guess).order_by(Interaction.created_at)
+    if target_session:
+        rg_stmt = rg_stmt.where(Interaction.session_id == target_session.id)
+    per_student: Dict[str, List[bool]] = {}
+    for sid, flag in (await db.execute(rg_stmt)).all():
+        per_student.setdefault(sid, []).append(bool(flag))
+    code_by_id = {s.id: s.anonymous_code for s in students}
+    all_flags = [f for flags in per_student.values() for f in flags]
+    rapid_students: List[RapidGuessStudent] = []
+    for sid, flags in per_student.items():
+        recent = flags[-RECENT_WINDOW:]
+        if sum(recent) >= RAPID_ALERT_MIN and sid in code_by_id:
+            rapid_students.append(RapidGuessStudent(
+                student_code=code_by_id[sid], recent_rapid=sum(recent), recent_window=len(recent),
+                rapid_total=sum(flags), answered_total=len(flags)))
+    rapid_students.sort(key=lambda r: (-r.recent_rapid, -r.rapid_total, r.student_code))
+
+    # 7. Leaving the app (tab switch / other app) in this session
+    fe_stmt = select(FocusEvent)
+    if target_session:
+        fe_stmt = fe_stmt.where(FocusEvent.session_id == target_session.id)
+    now = utc_now()
+    leaves: Dict[str, Dict[str, int]] = {}
+    for ev in (await db.execute(fe_stmt)).scalars().all():
+        left_at = ev.left_at if ev.left_at.tzinfo else ev.left_at.replace(tzinfo=now.tzinfo)
+        open_s = (now - left_at).total_seconds()
+        away = ev.away_ms if ev.away_ms is not None else (ev.client_away_ms
+                                                           if ev.returned_at else int(open_s * 1000))
+        rec = leaves.setdefault(ev.student_id, {"count": 0, "away": 0, "now": 0})
+        if ev.returned_at is None and open_s <= STALE_AWAY_S:
+            rec["now"] = 1
+        if (away or 0) >= MIN_AWAY_MS:
+            rec["count"] += 1
+            rec["away"] += away
+    leave_students = [
+        AppLeaveStudent(student_code=code_by_id[sid], leave_count=r["count"],
+                        away_seconds_total=r["away"] // 1000, is_away_now=bool(r["now"]))
+        for sid, r in leaves.items() if sid in code_by_id and (r["count"] > 0 or r["now"])
+    ]
+    leave_students.sort(key=lambda a: (not a.is_away_now, -a.leave_count, -a.away_seconds_total, a.student_code))
+
     return TeacherAmbientState(
+        app_leave_students=leave_students,
+        class_rte=response_time_effort(all_flags),
+        rapid_guess_students=rapid_students,
         class_rombel="XI TKJ 1",
         active_students_count=len(students),
         class_average_mastery=round(class_avg, 3),

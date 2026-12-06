@@ -10,7 +10,7 @@ There is NO simulation mode. The script aborts if 9router is unreachable or the 
 Each batch fires k requests at the same instant (burst), using real items from the bank.
 
 Usage:
-    python evals/benchmark_concurrency_9router.py --levels 1 2 4 8 17 --requests 100 --repeats 3
+    python evals/benchmark_concurrency_9router.py --levels 1 2 4 8 20 --requests 100 --repeats 3
 
 Outputs (evals/results/):
     concurrency_9router_<stamp>.jsonl   one line per request (raw data)
@@ -36,6 +36,7 @@ sys.path.insert(0, ROOT)
 
 import httpx  # noqa: E402
 
+from backend.app import content_bank  # noqa: E402
 from backend.app.rag.hint_service import HintService  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -89,6 +90,8 @@ async def one_request(service, item, level, kc_names, kc_desc, meta):
         options=item["options"],
         timeout_seconds=SLA_SECONDS,
         kc_description=kc_desc.get(item["primary_kc"]),
+        indikator_id=item.get("indikator_id"),
+        item_hint=item.get("hint_item"),
     )
     wall_ms = (time.perf_counter() - t0) * 1000.0
     return {
@@ -108,9 +111,9 @@ async def one_request(service, item, level, kc_names, kc_desc, meta):
 def summarize(rows):
     n = len(rows)
     lat = sorted(r["wall_ms"] / 1000.0 for r in rows)
-    llm_ok = sum(1 for r in rows if r["source"] == "llm_9router")
+    llm_ok = sum(1 for r in rows if r["source"].startswith("llm_"))
     within_sla = sum(1 for r in rows if r["wall_ms"] / 1000.0 <= SLA_SECONDS + 0.05)
-    reasons = Counter((r["fallback_reason"] or "").split(" (")[0] for r in rows if r["source"] != "llm_9router")
+    reasons = Counter((r["fallback_reason"] or "").split(" (")[0] for r in rows if not r["source"].startswith("llm_"))
     return {
         "n": n,
         "latency_s": {
@@ -133,10 +136,8 @@ def summarize(rows):
 
 async def main_async(args):
     rng = random.Random(args.seed)
-    with open(os.path.join(DATA, "l2_item_bank", "items_adaptive_180.json"), encoding="utf-8") as f:
-        items = json.load(f)
-    with open(os.path.join(DATA, "l1_knowledge_base", "kcs.json"), encoding="utf-8") as f:
-        kcs = json.load(f)
+    items = content_bank.load_items()  # active bank (LOGITRACE_BANK, default voip)
+    kcs = content_bank.load_kcs()
     kc_names = {k["id"]: k["name"] for k in kcs}
     kc_desc = {k["id"]: k.get("description") for k in kcs}
 
@@ -205,7 +206,7 @@ async def main_async(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--levels", type=int, nargs="+", default=[1, 2, 4, 8, 17])
+    ap.add_argument("--levels", type=int, nargs="+", default=[1, 2, 4, 8, 20])
     ap.add_argument("--requests", type=int, default=100, help="requests per k per repeat")
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--warmup", type=int, default=3)

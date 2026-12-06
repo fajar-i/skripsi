@@ -103,7 +103,8 @@
       transform: translateY(4px);
       box-shadow: 0 0 0 #1899D6;
     }
-    .duo-btn-blue:disabled {
+    .duo-btn-blue:disabled,
+    .duo-btn-green:disabled {
       background: #CFCFCF;
       color: #FFFFFF;
       box-shadow: 0 4px 0 #AFAFAF;
@@ -333,14 +334,38 @@
       <div class="bg-feather rounded-3xl p-5 text-white border-2 border-feather-shade border-b-[6px]">
         <div class="flex items-center justify-between gap-2 mb-1">
           <span class="px-2.5 py-0.5 rounded-full bg-white/20 font-num text-[11px] font-semibold uppercase tracking-wider">
-            XI TKJ 1 &bull; Pak Budi
+            XI TKJ 1 &bull; SMKN 4 Bandung
           </span>
-          <span class="font-num text-[11px] font-bold text-white/95">Zona B</span>
         </div>
         <h2 class="font-display text-xl sm:text-2xl font-extrabold leading-snug">
-          Teknologi Jaringan Kabel &amp; Nirkabel
+          Layanan Voice over IP (TP 2.3)
         </h2>
       </div>
+
+      <!-- SUS questionnaire entry, shown after the post-test until answered -->
+      <button id="sus-card" type="button" onclick="showSus()" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
+        <span class="block font-display text-lg font-extrabold text-eel leading-tight">Angket penggunaan LogiTrace</span>
+        <span class="block text-xs font-bold text-wolf mt-0.5">10 pernyataan, sekitar 5 menit. Tekan untuk mengisi.</span>
+      </button>
+
+      <button id="angket-card" type="button" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
+        <span class="block font-display text-lg font-extrabold text-eel leading-tight">Angket singkat</span>
+        <span class="block text-xs font-bold text-wolf mt-0.5">Satu menit saja. Tekan untuk mengisi.</span>
+      </button>
+
+      <!-- Pre-test / post-test entry (teacher shares a 6-character code) -->
+      <form id="test-join-form" class="bg-polar rounded-3xl p-4 border-2 border-swan border-b-[5px] space-y-3" autocomplete="off">
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-eel leading-tight">Tes Awal / Tes Akhir</h3>
+          <p class="text-xs font-bold text-wolf mt-0.5">Masukkan kode tes dari guru. Tes dikerjakan sendiri, tanpa petunjuk.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="test-code" type="text" maxlength="8" autocapitalize="characters" placeholder="KODE TES"
+                 class="flex-1 min-w-0 bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-sm font-num font-bold tracking-widest text-eel focus:border-macaw focus:bg-polar focus:outline-none tap-target uppercase">
+          <button id="btn-test-join" type="submit" class="duo-btn duo-btn-blue py-3 px-5 tap-target">Mulai Tes</button>
+        </div>
+        <div id="test-join-error" class="hidden text-xs font-extrabold text-cardinal-shade"></div>
+      </form>
 
       <!-- Section Title -->
       <div class="flex items-center justify-between pt-1">
@@ -450,13 +475,116 @@
 
     </section>
 
+    <!-- SCREEN: RESEARCH CONSENT (KM-06), shown once before any quiz or test -->
+    <section id="screen-consent" class="hidden py-4">
+      <div class="bg-polar rounded-3xl p-5 sm:p-6 border-2 border-swan border-b-[6px] space-y-4">
+        <h2 id="consent-title" class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Persetujuan Ikut Serta dalam Penelitian</h2>
+        <div id="consent-sections" class="space-y-3 text-sm font-bold text-wolf leading-relaxed"></div>
+        <p class="text-xs font-bold text-wolf"><span class="font-extrabold text-eel">Kontak peneliti:</span> <span id="consent-contact"></span></p>
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-swan bg-snow cursor-pointer">
+          <input id="consent-check" type="checkbox" class="mt-1 w-5 h-5 accent-[#58CC02] flex-shrink-0">
+          <span id="consent-checkbox-label" class="text-sm font-extrabold text-eel leading-snug"></span>
+        </label>
+        <div id="consent-error" class="hidden text-xs font-extrabold text-cardinal-shade"></div>
+        <button id="btn-consent-agree" type="button" disabled class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Setuju dan lanjutkan</button>
+        <button id="btn-consent-decline" type="button" class="w-full duo-btn duo-btn-ghost py-3 px-5 tap-target">Saya tidak ingin ikut</button>
+        <p id="consent-declined" class="hidden p-3.5 rounded-2xl bg-bee-soft border-2 border-bee/60 text-sm font-bold text-eel leading-relaxed">
+          Tidak apa-apa. Beri tahu guru bahwa kamu tidak ikut penelitian; kamu tetap belajar bersama teman sekelas dengan lembar kerja, dan nilaimu tidak terpengaruh. Kamu bisa mengubah pilihan ini kapan saja.
+        </p>
+      </div>
+    </section>
+
+    <!-- SCREEN: SHORT QUESTIONNAIRE (modul ajar Lampiran 6) -->
+    <section id="screen-angket" class="hidden py-4 pb-32">
+      <div class="space-y-1 mb-4">
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Angket singkat</h2>
+        <p class="text-sm font-bold text-wolf leading-relaxed">Jawab sesuai kebiasaanmu. Tidak ada jawaban benar atau salah, dan jawabanmu tidak memengaruhi nilai.</p>
+      </div>
+      <div id="angket-items" class="space-y-3"></div>
+      <div id="angket-error" class="hidden mt-3 text-xs font-extrabold text-cardinal-shade"></div>
+    </section>
+
+    <!-- SCREEN: SUS QUESTIONNAIRE (Brooke, 1996; proposal Lampiran 3) -->
+    <section id="screen-sus" class="hidden py-4 pb-32">
+      <div class="space-y-1 mb-4">
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Angket penggunaan LogiTrace</h2>
+        <p class="text-sm font-bold text-wolf leading-relaxed">Pilih angka yang paling sesuai dengan pengalamanmu: 1 = sangat tidak setuju, 5 = sangat setuju. Tidak ada jawaban benar atau salah, dan jawabanmu tidak memengaruhi nilai.</p>
+      </div>
+      <ol id="sus-items" class="space-y-3"></ol>
+      <div id="sus-error" class="hidden mt-3 text-xs font-extrabold text-cardinal-shade"></div>
+    </section>
+
+    <!-- SCREEN: SUS DONE -->
+    <section id="screen-sus-done" class="hidden my-auto py-6">
+      <div class="bg-polar rounded-3xl p-6 border-2 border-swan border-b-[6px] text-center space-y-3">
+        <h2 class="font-display text-2xl font-extrabold text-eel">Terima kasih</h2>
+        <p class="text-sm font-bold text-wolf leading-relaxed">Jawaban angketmu sudah tersimpan.</p>
+        <button type="button" onclick="loadClassroomSessions()" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Kembali</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: PRE-TEST / POST-TEST (two-tier, one item per screen, no hints, no feedback) -->
+    <section id="screen-test" class="hidden flex-1 flex flex-col pb-32">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="flex-1 h-4 bg-swan rounded-full overflow-hidden">
+          <div id="test-progress" class="h-full bg-macaw rounded-full spring-bar" style="width: 0%"></div>
+        </div>
+        <span id="test-seq" class="font-num text-xs font-bold tabular-nums text-eel bg-snow border-2 border-swan px-2.5 py-1 rounded-xl">1/24</span>
+        <span id="test-timer" class="font-num text-xs font-bold tabular-nums text-eel bg-snow border-2 border-swan px-2.5 py-1 rounded-xl" aria-live="off">40:00</span>
+      </div>
+      <span id="test-title" class="self-start mb-3 px-3 py-1 rounded-xl bg-macaw-soft text-macaw-shade text-xs font-extrabold">Tes Awal</span>
+      <h2 id="test-prompt" class="font-display text-lg sm:text-xl font-extrabold text-eel leading-snug mb-4"></h2>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 1 &mdash; Pilih jawaban</p>
+      <div id="test-options" class="space-y-3 mb-5"></div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 2 &mdash; Pilih alasan jawabanmu</p>
+      <div id="test-reasons" class="space-y-3"></div>
+    </section>
+
+    <!-- SCREEN: TEST FINISHED (no score shown to students) -->
+    <section id="screen-test-done" class="hidden my-auto py-6">
+      <div class="bg-polar rounded-3xl p-6 border-2 border-swan border-b-[6px] text-center space-y-3">
+        <h2 class="font-display text-2xl font-extrabold text-eel">Tes selesai</h2>
+        <p id="test-done-text" class="text-sm font-bold text-wolf leading-relaxed">Jawabanmu sudah tersimpan. Terima kasih.</p>
+        <button type="button" onclick="leaveTest()" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Kembali</button>
+      </div>
+    </section>
+
   </main>
+
+  <div id="angket-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+    <div class="max-w-xl mx-auto">
+      <button id="btn-angket-submit" type="button" disabled class="w-full duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim</button>
+    </div>
+  </div>
+
+  <div id="sus-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+    <div class="max-w-xl mx-auto flex items-center gap-3">
+      <span id="sus-progress" class="font-num text-xs font-bold tabular-nums text-wolf whitespace-nowrap">0/10</span>
+      <button id="btn-sus-submit" type="button" disabled class="flex-1 duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim angket</button>
+    </div>
+  </div>
+
+  <div id="test-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+    <div class="max-w-xl mx-auto">
+      <button id="btn-test-next" type="button" disabled class="w-full duo-btn duo-btn-blue py-3.5 px-6 tap-target">Simpan &amp; Lanjut</button>
+    </div>
+  </div>
 
   <!-- GLOBAL FLOATING ERROR BANNER (Visible across Classroom, Quiz, and Summary screens) -->
   <div id="quiz-error-banner" role="alert" class="hidden fixed top-4 inset-x-4 max-w-xl mx-auto z-[70] p-3.5 rounded-2xl bg-cardinal-soft border-2 border-cardinal text-xs font-extrabold text-cardinal-shade shadow-lg">
     <div class="flex items-center justify-between gap-3">
       <span id="quiz-error-text"></span>
       <button type="button" onclick="document.getElementById('quiz-error-banner').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-polar border border-cardinal/30 text-cardinal-shade hover:bg-cardinal hover:text-white transition flex-shrink-0" aria-label="Tutup pesan galat">
+        &#10005;
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTICE AFTER LEAVING THE APP (tab switch / other app) -->
+  <div id="focus-notice" role="status" class="hidden fixed top-4 inset-x-4 max-w-xl mx-auto z-[70] p-3.5 rounded-2xl bg-bee-soft border-2 border-bee text-xs font-extrabold text-eel shadow-lg">
+    <div class="flex items-center justify-between gap-3">
+      <span id="focus-notice-text"></span>
+      <button type="button" onclick="document.getElementById('focus-notice').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-polar border border-bee text-eel transition flex-shrink-0" aria-label="Tutup pemberitahuan">
         &#10005;
       </button>
     </div>
@@ -592,6 +720,10 @@
     LogiTrace &bull; SMK Negeri 4 Bandung &bull; XI TKJ 1
   </footer>
 
-  <script src="/student/app.js?v=3"></script>
+  <script src="/student/app.js?v=7"></script>
+  <script src="/student/test.js?v=3"></script>
+  <script src="/student/consent.js?v=1"></script>
+  <script src="/student/sus.js?v=1"></script>
+  <script src="/student/angket.js?v=1"></script>
 </body>
 </html>

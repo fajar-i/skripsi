@@ -389,6 +389,8 @@ function renderAmbientState(state) {
     buildHeadline({ totalStudents, comp, inProg, notStart, stuckCount: stuck.length });
 
   renderTopStuck(stuck);
+  renderRapidGuess(state.rapid_guess_students || [], state.class_rte);
+  renderAppLeave(state.app_leave_students || []);
   renderKcSummary(cells);
   renderHeatmap(cells);
 }
@@ -448,6 +450,55 @@ function renderTopStuck(stuckStudents) {
     `;
     card.querySelector(".btn-quick-reset").onclick = () => quickResetStudent(s.student_code);
     container.appendChild(card);
+  });
+}
+
+// Students whose recent answers came in faster than the items can be read (response-time effort)
+function renderRapidGuess(students, classRte) {
+  const box = document.getElementById("rapid-guess-container");
+  const list = document.getElementById("rapid-guess-list");
+  const rteEl = document.getElementById("rapid-guess-rte");
+  if (!box || !list) return;
+  rteEl.textContent = (classRte === null || classRte === undefined)
+    ? ""
+    : `· jawaban serius kelas ${pct(classRte)}`;
+  list.innerHTML = "";
+  if (students.length === 0) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  students.forEach(s => {
+    const chip = document.createElement("span");
+    chip.className = "px-3 py-1 rounded-full bg-bee-soft text-eel text-xs font-extrabold";
+    chip.title = `${s.rapid_total} dari ${s.answered_total} jawaban terlalu cepat`;
+    chip.textContent = `${s.student_code} · ${s.recent_rapid}/${s.recent_window} terakhir`;
+    list.appendChild(chip);
+  });
+}
+
+// Students who switched tab/app while a question was on screen
+function renderAppLeave(students) {
+  const box = document.getElementById("app-leave-container");
+  const list = document.getElementById("app-leave-list");
+  if (!box || !list) return;
+  list.innerHTML = "";
+  if (students.length === 0) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  students.forEach(s => {
+    const chip = document.createElement("span");
+    chip.className = s.is_away_now
+      ? "px-3 py-1 rounded-full bg-macaw text-white text-xs font-extrabold"
+      : "px-3 py-1 rounded-full bg-macaw-soft text-eel text-xs font-extrabold";
+    const parts = [];
+    if (s.is_away_now) parts.push("sedang di luar");
+    if (s.leave_count > 0) parts.push(`${s.leave_count}× · ${s.away_seconds_total} dtk`);
+    chip.textContent = `${s.student_code} · ${parts.join(" · ")}`;
+    chip.title = `${s.leave_count} kali keluar, total ${s.away_seconds_total} detik di sesi ini`;
+    list.appendChild(chip);
   });
 }
 

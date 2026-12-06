@@ -3,6 +3,7 @@ LogiTrace: login endpoints for teacher and students, class code, and login-card 
 """
 
 import hmac
+import os
 import socket
 from typing import List, Optional
 
@@ -13,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import auth
 from ..auth import Principal, require_student, require_teacher
+from ..consent import CONSENT_VERSION, consent_document, consent_required
 from ..db.database import get_db
 from ..db.models import QuizSession, Student
 
@@ -113,6 +115,7 @@ async def list_student_logins(class_rombel: str = "XI TKJ 1", db: AsyncSession =
             "pin_set_at": s.pin_set_at.isoformat() if s.pin_set_at else None,
             "device_active": bool(s.device_token_hash),
             "last_login_at": s.device_login_at.isoformat() if s.device_login_at else None,
+            "consent_at": s.consent_at.isoformat() if s.consent_at else None,
         }
         for s in res.scalars().all()
     ]
@@ -178,7 +181,12 @@ async def server_info(request: Request, _: Principal = Depends(require_teacher))
     urls = [f"{request.url.scheme}://{ip}:{port}/student/" for ip in sorted(ips)]
     if not is_local:
         urls.insert(0, f"{request.url.scheme}://{request.url.netloc}/student/")
-    return {"student_urls": list(dict.fromkeys(urls)), "opened_via_localhost": is_local}
+    # Fixed address of the server on the class access point (panduan_ap_lab.md), so cards printed
+    # elsewhere still carry the right link and QR.
+    fixed = os.getenv("LOGITRACE_STUDENT_URL", "").strip()
+    if fixed:
+        urls.insert(0, fixed if fixed.endswith("/student/") else fixed.rstrip("/") + "/student/")
+    return {"student_urls": list(dict.fromkeys(urls)), "opened_via_localhost": is_local and not fixed}
 
 
 # ------------------------------------------------------------------ student ----
@@ -223,7 +231,7 @@ async def student_login(req: StudentLoginRequest, request: Request, response: Re
 
     auth.set_cookie(response, auth.STUDENT_COOKIE, auth.student_cookie_value(student.id, raw_token),
                     auth.STUDENT_TTL_SECONDS)
-    return {"student_code": student.anonymous_code, "class_rombel": student.class_rombel}
+    return _student_view(student)
 
 
 @router.post("/student/logout")
@@ -243,4 +251,51 @@ async def student_logout(request: Request, response: Response, db: AsyncSession 
 @router.get("/student/me")
 async def student_me(principal: Principal = Depends(require_student), db: AsyncSession = Depends(get_db)):
     student = await db.get(Student, principal.student_id)
-    return {"student_code": student.anonymous_code, "class_rombel": student.class_rombel}
+    return _student_view(student)
+
+
+# ------------------------------------------------------------- consent (KM-06) ----
+
+def _student_view(student: Student) -> dict:
+    return {
+        "student_code": student.anonymous_code,
+        "class_rombel": student.class_rombel,
+        "consent_at": student.consent_at.isoformat() if student.consent_at else None,
+        "consent_required": consent_required(),
+    }
+
+
+@router.get("/consent")
+async def get_consent_document():
+    """Terms shown before the first quiz or test. Public: it holds no personal data."""
+    return consent_document()
+
+
+class ConsentRequest(BaseModel):
+    agree: bool
+
+
+@router.post("/student/consent")
+async def accept_consent(req: ConsentRequest, request: Request, db: AsyncSession = Depends(get_db),
+                         principal: Principal = Depends(require_student)):
+    if not req.agree:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Centang persetujuan untuk melanjutkan.")
+    student = await db.get(Student, principal.student_id)
+    if student is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Siswa tidak ditemukan")
+    if student.consent_at is None:  # the first acceptance is the one that counts
+        student.consent_at = auth.utc_now()
+        student.consent_version = CONSENT_VERSION
+        await auth.log_event(db, "student", "consent_given", request, student_id=student.id,
+                             detail=CONSENT_VERSION)
+        await db.commit()
+    return _student_view(student)
+
+
+@router.get("/roster")
+async def class_roster(class_rombel: str = "XI TKJ 1", db: AsyncSession = Depends(get_db)):
+    """Anonymous student codes for the login dropdown (codes only; no PINs, no personal data)."""
+    res = await db.execute(
+        select(Student.anonymous_code).where(Student.class_rombel == class_rombel).order_by(Student.anonymous_code)
+    )
+    return [row[0] for row in res.all()]

@@ -296,6 +296,16 @@
         </div>
       </div>
       <div id="top-stuck-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div id="rapid-guess-container" class="hidden bg-polar border-2 border-bee/60 rounded-2xl px-4 py-3">
+        <p class="text-sm font-extrabold text-eel">Menjawab terlalu cepat <span id="rapid-guess-rte" class="font-bold text-wolf"></span></p>
+        <p class="text-xs font-bold text-wolf mt-0.5">Jawaban yang lebih cepat dari waktu membaca soal tidak dihitung ke penguasaan. Datangi dan minta siswa membaca soal dulu.</p>
+        <div id="rapid-guess-list" class="flex flex-wrap gap-2 mt-2"></div>
+      </div>
+      <div id="app-leave-container" class="hidden bg-polar border-2 border-macaw/40 rounded-2xl px-4 py-3">
+        <p class="text-sm font-extrabold text-eel">Keluar dari LogiTrace</p>
+        <p class="text-xs font-bold text-wolf mt-0.5">Siswa yang berpindah tab atau aplikasi saat soal tampil (lebih dari 3 detik). Bisa juga karena layar terkunci, jadi pastikan dengan melihat langsung.</p>
+        <div id="app-leave-list" class="flex flex-wrap gap-2 mt-2"></div>
+      </div>
     </section>
 
     <!-- 2. TOPIK YANG BELUM DIKUASAI KELAS -->
@@ -354,6 +364,45 @@
               <thead id="heatmap-head"></thead>
               <tbody id="heatmap-body" class="divide-y divide-swan text-xs font-num tabular-nums"></tbody>
             </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 4. TES AWAL & TES AKHIR (pre-test Bentuk A, post-test Bentuk B; KM-01) -->
+    <section aria-labelledby="h-tests">
+      <details id="tests-details" class="bg-polar rounded-3xl border-2 border-swan border-b-[5px] p-5 sm:p-6 group">
+        <summary class="flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none">
+          <div>
+            <h2 id="h-tests" class="step-title">Tes awal &amp; tes akhir</h2>
+            <p class="text-xs font-bold text-wolf mt-0.5">Tes awal memakai Bentuk A, tes akhir Bentuk B. 40 menit, tanpa petunjuk dan tanpa umpan balik.</p>
+          </div>
+          <span class="text-xs font-extrabold text-macaw-shade group-open:hidden">Buka</span>
+        </summary>
+        <div class="mt-4 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openTest('pre')" class="duo-btn duo-btn-blue px-4 py-2 text-xs">Buka tes awal (Bentuk A)</button>
+            <button type="button" onclick="openTest('post')" class="duo-btn duo-btn-green px-4 py-2 text-xs">Buka tes akhir (Bentuk B)</button>
+            <button type="button" onclick="loadTests()" class="duo-btn duo-btn-ghost px-4 py-2 text-xs">Muat ulang</button>
+          </div>
+          <div id="tests-list" class="space-y-3 text-sm font-bold text-wolf">Belum ada tes.</div>
+          <div id="test-results" class="hidden overflow-x-auto rounded-2xl border-2 border-swan"></div>
+          <div class="pt-2 border-t-2 border-swan">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-eel">Angket SUS (muncul otomatis setelah siswa selesai tes akhir)</h3>
+              <div class="flex gap-2">
+                <button type="button" onclick="loadSusResults()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Muat ulang</button>
+                <a href="/api/sus/export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>CSV</a>
+              </div>
+            </div>
+            <p id="sus-summary" class="text-xs font-bold text-wolf mt-1">Belum ada jawaban.</p>
+          </div>
+          <div class="pt-2 border-t-2 border-swan">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-eel">Angket singkat (setelah tes awal; butir 3 diulang setelah tes akhir)</h3>
+              <a href="/api/angket/export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>CSV</a>
+            </div>
+            <p id="angket-summary" class="text-xs font-bold text-wolf mt-1">Belum ada jawaban.</p>
           </div>
         </div>
       </details>
@@ -673,8 +722,9 @@
     LogiTrace &bull; Dasbor Guru &bull; SMK Negeri 4 Bandung
   </footer>
 
-  <script src="/teacher/auth.js?v=9"></script>
+  <script src="/teacher/auth.js?v=10"></script>
   <script src="/teacher/app.js?v=9"></script>
-  <script src="/teacher/modals.js?v=9"></script>
+  <script src="/teacher/modals.js?v=10"></script>
+  <script src="/teacher/tests.js?v=3"></script>
 </body>
 </html>

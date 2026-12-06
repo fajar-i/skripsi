@@ -23,3 +23,16 @@ Telaah guru dilakukan di `docs/kisi_kisi_bank_soal_voip.xlsx`, lalu perubahannya
 python data/voip/validate_voip_bank.py
 python data/l2_item_bank/export_kisi_kisi.py --items data/voip/items_voip.json --indikator data/voip/indikator_voip.json --kcs data/voip/kcs_voip.json --title "Kisi-kisi Bank Soal VoIP (TP 2.3) LogiTrace" --out docs/kisi_kisi_bank_soal_voip.xlsx
 ```
+
+## Pipeline RAG (dijalankan di muka, sebelum kelas)
+
+| Langkah | Berkas | Keterangan |
+|---|---|---|
+| Basis pengetahuan | `kb/miskonsepsi_voip.json`, `tools/build_kb_voip.py` → `kb/kb_voip.json` | 96 potongan: definisi KC, 27 indikator, 27 miskonsepsi, kartu gejala → cek, 8 skenario gangguan, 15 langkah jobsheet |
+| Retrieval | `backend/app/rag/kb_retriever.py` | BM25 + bobot KC; tanpa embedding/vector DB; deterministik, luring |
+| Generation | `tools/rag_pregenerate.py --task hints` / `--task labels` | LLM (DeepSeek bawaan) diberi stem + KC/indikator + potongan hasil retrieval; opsi dan kunci tidak dikirim. Hasil: `rag/hints_rag_voip.json`, `rag/labels_rag_voip.json` (dengan sumber, model, waktu, hash prompt) |
+| Guard | AnswerLeakageGuard runtime | Setiap petunjuk dicek terhadap kunci dan opsi butirnya |
+| Telaah guru | `tools/rag_review.py export` → `docs/telaah_petunjuk_rag_voip.xlsx` → `import` | Setuju/Revisi/Tolak + skor 1–4 (data E2) |
+| Runtime | `LOGITRACE_HINT_MODE=pregenerated` (bawaan) | Petunjuk RAG berstatus `ditinjau_guru` dipakai lebih dulu; bila tidak ada, petunjuk terkurasi. Kelas tidak butuh internet |
+
+Kunci API: isi `DEEPSEEK_API_KEY` di `.env` sendiri, lalu jalankan `python tools/rag_pregenerate.py --task hints --limit 5` untuk mencoba.
