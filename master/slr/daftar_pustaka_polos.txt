@@ -1,0 +1,83 @@
+Abdelrahman, G., Wang, Q., & Nunes, B. (2023). Knowledge tracing: A survey. ACM Computing Surveys, 55(11), Article 224. https://doi.org/10.1145/3569576
+
+Badan Standar, Kurikulum, dan Asesmen Pendidikan. (2025). Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan Kementerian Pendidikan Dasar dan Menengah Nomor 046/H/KR/2025 tentang Capaian Pembelajaran pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah. Kementerian Pendidikan Dasar dan Menengah. https://kurikulum.kemdikdasmen.go.id
+
+Cho, Y., AlMamlook, R. E., & Gharaibeh, T. (2024). A systematic review of knowledge tracing and large language models in education: Opportunities, issues, and future research [Pracetak]. arXiv. https://arxiv.org/abs/2412.09248
+
+Corbett, A. T., & Anderson, J. R. (1995). Knowledge tracing: Modeling the acquisition of procedural knowledge. User Modeling and User-Adapted Interaction, 4(4), 253–278. https://doi.org/10.1007/BF01099821
+
+Das, R., & Cheng, Q. (2025). GraphRAG-augmented mastery modeling for student programming learning trajectory prediction and explanation via fuzzy clustering. In 2025 IEEE International Conference on Data Mining Workshops (ICDMW) (pp. 3263–3268). IEEE. https://doi.org/10.1109/ICDMW69685.2025.00441
+
+Douven, I. (2025). Abduction. In E. N. Zalta & U. Nodelman (Eds.), The Stanford Encyclopedia of Philosophy (Fall 2025 ed.). https://plato.stanford.edu/archives/fall2025/entries/abduction/
+
+Guevara, R., Villavicencio, M., & Benavides, D. (2026). Work-in-progress: LOGIA - A proposal for a learning framework supported by generative AI for logical reasoning in programming. In Proceedings of the IEEE Global Engineering Education Conference (EDUCON). IEEE. https://doi.org/10.1109/EDUCON67543.2026.11574488
+
+Hayes, B. K., & Heit, E. (2018). Inductive reasoning 2.0. WIREs Cognitive Science, 9(3), Article e1459. https://doi.org/10.1002/wcs.1459
+
+Hooshyar, D. (2024). Temporal learner modelling through integration of neural and symbolic architectures. Education and Information Technologies, 29(1), 1119–1146. https://doi.org/10.1007/s10639-023-12334-y
+
+Huang, C., Cheng, X., Wang, Y., Zeng, H., Huang, X., & Huang, Q. (2026). Affect is key: Enhancing knowledge tracing with hypergraph-based affective state modeling. Expert Systems with Applications, 331, Article 133323. https://doi.org/10.1016/j.eswa.2026.133323
+
+Huang, T., Ou, X., Yang, H., Hu, S., Geng, J., Hu, J., & Xu, Z. (2024). Remembering is not applying: Interpretable knowledge tracing for problem-solving processes. In MM 2024: Proceedings of the 32nd ACM International Conference on Multimedia (pp. 3151–3159). Association for Computing Machinery. https://doi.org/10.1145/3664647.3681049
+
+Jadhav, D., Chettri, S. K., Tripathy, A. K., Ghate, O., Chaudhari, R., & Avhad, S. (2023). Unlocking math potential: EDSense - A personalized intervention tool for children with dyscalculia. In Proceedings of the 3rd International Conference on Advanced Computing Technologies and Applications (ICACTA 2023). IEEE. https://doi.org/10.1109/ICACTA58201.2023.10393795
+
+Johnson-Laird, P. N. (1999). Deductive reasoning. Annual Review of Psychology, 50, 109–135. https://doi.org/10.1146/annurev.psych.50.1.109
+
+Jung, H., Yoon, Y., Yoo, J., & Jang, Y. (2025). CLST: Cold-start mitigation in knowledge tracing by aligning a generative language model as a students' knowledge tracer. Journal of Educational Data Mining, 17(2), 86–117. https://jedm.educationaldatamining.org/index.php/JEDM/article/view/854
+
+Lei, P. I. S., & Mendes, A. J. (2021). A systematic literature review on knowledge tracing in learning programming. In Proceedings of the 2021 IEEE Frontiers in Education Conference (FIE) (pp. 1–7). IEEE. https://doi.org/10.1109/FIE49875.2021.9637323
+
+Li, Q., Yuan, X., Yue, J., Shen, X., Liang, R., Liu, S., & Yan, Z. (2025). Dual-view multi-scale cognitive representation for deep knowledge tracing. Knowledge-Based Systems, 310, Article 113010. https://doi.org/10.1016/j.knosys.2025.113010
+
+Li, X. (2026). Knowledge tracing in mathematical problem-solving processes: A spatio-temporal graph neural network approach. International Journal of Information and Communication Technology, 27(14), 23–41. https://doi.org/10.1504/IJICT.2026.152071
+
+Liang, Z., Yu, W., Rajpurohit, T., Clark, P., Zhang, X., & Kalyan, A. (2023). Let GPT be a math tutor: Teaching math word problem solvers with customized exercise generation. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (pp. 14384–14396). Association for Computational Linguistics. https://doi.org/10.18653/v1/2023.emnlp-main.889
+
+Nkambou, R., Brisson, J., Robert, S., & Tato, A. (2021). Learning logical reasoning: Improving the student model with a data driven approach. Lecture Notes in Computer Science, 12677, 60–67. https://doi.org/10.1007/978-3-030-80421-3_7
+
+Nkambou, R., Brisson, J., Tato, A., & Robert, S. (2023). Learning logical reasoning using an intelligent tutoring system: A hybrid approach to student modeling. Proceedings of the AAAI Conference on Artificial Intelligence, 37(13), 15930–15937. https://doi.org/10.1609/aaai.v37i13.26891
+
+Page, M. J., McKenzie, J. E., Bossuyt, P. M., Boutron, I., Hoffmann, T. C., Mulrow, C. D., Shamseer, L., Tetzlaff, J. M., Akl, E. A., Brennan, S. E., Chou, R., Glanville, J., Grimshaw, J. M., Hróbjartsson, A., Lalu, M. M., Li, T., Loder, E. W., Mayo-Wilson, E., McDonald, S., … Moher, D. (2021). The PRISMA 2020 statement: An updated guideline for reporting systematic reviews. BMJ, 372, Article n71. https://doi.org/10.1136/bmj.n71
+
+Park, J., Kang, S., Park, J., Kim, J., Shin, J., Park, S., & Yu, Y. (2026). Tracing mathematical proficiency through problem-solving processes. In Findings of the Association for Computational Linguistics: ACL 2026 (pp. 19251–19269). Association for Computational Linguistics. https://doi.org/10.18653/v1/2026.findings-acl.961
+
+Park, S., & Kim, H. (2026). A comprehensive survey and taxonomy on large language model-based knowledge tracing. Lecture Notes in Computer Science, 15723, 246–258. https://doi.org/10.1007/978-3-031-98281-1_20
+
+Piech, C., Bassen, J., Huang, J., Ganguli, S., Sahami, M., Guibas, L. J., & Sohl-Dickstein, J. (2015). Deep knowledge tracing. Advances in Neural Information Processing Systems, 28, 505–513. https://papers.nips.cc/paper/2015/hash/bac9162b47c56fc8a4d2a519803d51b3-Abstract.html
+
+Ren, Y., Chen, Z., Du, Z., & Jiang, X. (2026). Dynamic heterogeneous graph-structured knowledge tracing with multi-behavior integration and temporal forgetting. Scientific Reports.
+
+Samonte, M. J. C., Evangelista, R. C. B., & Marcelo, D. N. B. (2024). Adapting DAS3H model for a personalized distributed practice schedule to improve long-term memorization in designing an intelligent programming language tutor. In Proceedings of the 2024 9th International Conference on Distance Education and Learning (ICDEL 2024) (pp. 75–82). Association for Computing Machinery. https://doi.org/10.1145/3675812.3675854
+
+Shao, M., Zhang, T., Yin, Y., Wu, W., Li, Z., Yu, M., Leng, F., & Yu, G. (2026). Leveraging LLM and multiscale knowledge states to improve knowledge tracing in programming tasks. In WWW 2026: Proceedings of the ACM Web Conference 2026 (pp. 7378–7389). Association for Computing Machinery. https://doi.org/10.1145/3774904.3792525
+
+Shen, S., Liu, Q., Huang, Z., Zheng, Y., Yin, M., Wang, M., & Chen, E. (2024). A survey of knowledge tracing: Models, variants, and applications. IEEE Transactions on Learning Technologies, 17, 1898–1919. https://doi.org/10.1109/TLT.2024.3383325
+
+Shukla, A., Bajpai, S., Modi, C., & Siddharth, S. (2026). GuideAI: A real-time personalized learning solution with adaptive interventions. In Proceedings of the 31st International Conference on Intelligent User Interfaces (IUI '26) (pp. 1218–1234). Association for Computing Machinery. https://doi.org/10.1145/3742413.3789125
+
+Shute, V. J., Sun, C., & Asbell-Clarke, J. (2017). Demystifying computational thinking. Educational Research Review, 22, 142–158. https://doi.org/10.1016/j.edurev.2017.09.003
+
+Tato, A., & Nkambou, R. (2022). Infusing expert knowledge into a deep neural network using attention mechanism for personalized learning environments. Frontiers in Artificial Intelligence, 5, Article 921476. https://doi.org/10.3389/frai.2022.921476
+
+Tato, A., & Nkambou, R. (2026). Leveraging LLMs for Bayesian and deep knowledge tracing in the Logic-Muse intelligent tutoring system. Lecture Notes in Computer Science, 15723, 182–191. https://doi.org/10.1007/978-3-031-98281-1_14
+
+Tricco, A. C., Lillie, E., Zarin, W., O'Brien, K. K., Colquhoun, H., Levac, D., Moher, D., Peters, M. D. J., Horsley, T., Weeks, L., Hempel, S., Akl, E. A., Chang, C., McGowan, J., Stewart, L., Hartling, L., Aldcroft, A., Wilson, M. G., Garritty, C., … Straus, S. E. (2018). PRISMA extension for scoping reviews (PRISMA-ScR): Checklist and explanation. Annals of Internal Medicine, 169(7), 467–473. https://doi.org/10.7326/M18-0850
+
+Wang, C., Sahebi, S., Zhao, S., Brusilovsky, P., & Moraes, L. O. (2021). Knowledge tracing for complex problem solving: Granular rank-based tensor factorization. In UMAP 2021: Proceedings of the 29th ACM Conference on User Modeling, Adaptation and Personalization (pp. 179–188). Association for Computing Machinery. https://doi.org/10.1145/3450613.3456831
+
+Wang, X., Liu, S., & Adams, P. (2024). Design and implementation of an AI-enhanced heuristic learning system in a virtual realm. In Proceedings of the 2024 8th International Conference on Digital Technology in Education (ICDTE 2024) (pp. 255–263). Association for Computing Machinery. https://doi.org/10.1145/3696230.3696231
+
+Wang, Y., Anand, C. S., & Tan, C. W. (2026). Guiding, not solving: Agentic scaffolding for LLM programming tutors. CEUR Workshop Proceedings, 4248, 1–10. https://ceur-ws.org/Vol-4248/paper1.pdf
+
+Wing, J. M. (2006). Computational thinking. Communications of the ACM, 49(3), 33–35. https://doi.org/10.1145/1118178.1118215
+
+Xia, M., Schmucker, R., Borchers, C., & Aleven, V. (2026). Optimizing mastery learning by fast-forwarding over-practice steps. Lecture Notes in Computer Science, 16063, 549–563. https://doi.org/10.1007/978-3-032-03870-8_37
+
+Xu, L., Wang, Z., Zhang, S., Yuan, X., Wang, M., & Chen, E. (2024). Modeling student performance using feature crosses information for knowledge tracing. IEEE Transactions on Learning Technologies, 17, 1390–1403. https://doi.org/10.1109/TLT.2024.3381045
+
+Yang, L., Sun, X., Li, H., Xu, R., & Wei, X. (2025). Difficulty aware programming knowledge tracing via large language models. Scientific Reports, 15(1), Article 11475. https://doi.org/10.1038/s41598-025-96540-3
+
+Zhang, L., Lin, J., Sabatini, J., Borchers, C., Weitekamp, D., Cao, M., Hollander, J., Hu, X., & Graesser, A. C. (2025). Data augmentation for sparse multidimensional learning performance data using generative AI. IEEE Transactions on Learning Technologies, 18, 145–164. https://doi.org/10.1109/TLT.2025.3526582
+
+Zhao, H., Wu, Y., Lu, Z., Yu, X., Miao, W., & Chen, L. (2026). SageJavon: A scalable AI tutor for personalized programming learning. Information Processing & Management, 63(5), Article 104605. https://doi.org/10.1016/j.ipm.2025.104605

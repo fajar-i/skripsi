@@ -1,0 +1,47 @@
+{
+  "VOIP_CONCEPT": {
+    "1": "Kenali peran tiap perangkat: siapa yang mendaftarkan akun, siapa yang menjadi klien, siapa yang menjembatani telepon analog.",
+    "2": "Semua klien, baik berupa aplikasi maupun perangkat keras, mendaftar ke satu server yang menyimpan nomor dan aturan panggilan.",
+    "3": "Pikirkan VoIP sebagai tiga lapisan: jaringan membawa paket, server mengenali akun, dial plan mengarahkan panggilan."
+  },
+  "VOIP_SIGNALING": {
+    "1": "Perhatikan protokol dan port yang muncul pada soal, serta perangkat yang memakainya.",
+    "2": "Baca kode respons SIP berdasarkan kelompoknya: 1xx proses, 2xx berhasil, 4xx masalah pada permintaan/tujuan.",
+    "3": "Kode respons memberi tahu sampai mana permintaan berhasil berjalan; gunakan itu untuk menyingkirkan lapisan yang sudah terbukti sehat."
+  },
+  "VOIP_NETWORK": {
+    "1": "Periksa apakah server dan klien berada di jaringan yang sama dan dapat saling menjangkau.",
+    "2": "Bandingkan alamat jaringan (oktet yang tertutup netmask) dan perhatikan cara VM terhubung ke jaringan fisik.",
+    "3": "Registrasi dan panggilan hanya mungkin bila lapisan jaringan sehat; pastikan dulu IP, keterjangkauan, dan mode adapter VM."
+  },
+  "VOIP_SIM_CISCO": {
+    "1": "Kelompokkan perintah menurut perangkat: DHCP dan telephony-service di router, voice VLAN di switch.",
+    "2": "Urutkan apa yang dibutuhkan IP phone Cisco: daya → IP dari DHCP → alamat TFTP → nomor dari ephone-dn.",
+    "3": "Tentukan langkah mana yang sudah terbukti berhasil dari gejala, lalu cari konfigurasi pada langkah berikutnya."
+  },
+  "VOIP_SERVER_SETUP": {
+    "1": "Ingat berkas mana mengatur apa: antarmuka jaringan, isi DHCP, dan interface yang dilayani DHCP.",
+    "2": "Periksa kesesuaian nilai antarberkas (subnet, range, nama interface) dan jalur lengkap saat membuat cadangan.",
+    "3": "Setiap perubahan konfigurasi perlu diverifikasi dari sisi layanan (status) dan dari sisi klien (hasil yang diterima)."
+  },
+  "VOIP_DIALPLAN": {
+    "1": "Bedakan berkas yang berisi daftar akun dengan berkas yang berisi aturan ke mana nomor diarahkan.",
+    "2": "Cocokkan nama konteks yang dipakai akun dengan nama konteks di dial plan, dan pastikan Asterisk membaca ulang konfigurasi.",
+    "3": "Sebuah panggilan berhasil bila akun dikenali, konteksnya ada, dan nomor tujuan punya aturan di konteks itu."
+  },
+  "VOIP_CLIENT_REG": {
+    "1": "Cocokkan isian klien dengan baris akun di sip.conf dan alamat server.",
+    "2": "Periksa status registrasi di kedua sisi: layar klien dan daftar peers di server.",
+    "3": "Status terdaftar membuktikan lapisan jaringan dan pendaftaran akun; panggilan masih bergantung pada dial plan."
+  },
+  "VOIP_QOS": {
+    "1": "Bedakan parameter kualitas: lama tempuh, variasi waktu tiba, dan paket yang hilang.",
+    "2": "Bandingkan hasil ukur dengan batas yang dianjurkan, atau hitung total kebutuhan data per detik terhadap kapasitas jalur.",
+    "3": "Masalah kualitas suara terjadi setelah panggilan tersambung; panggilan yang tidak tersambung sama sekali biasanya bukan masalah kualitas jalur."
+  },
+  "VOIP_TROUBLESHOOT": {
+    "1": "Tentukan dulu lapisan mana yang sudah terbukti berfungsi dari gejala yang terlihat.",
+    "2": "Rumuskan satu dugaan, lalu pilih pengamatan atau perintah yang dapat membuktikan atau membantahnya.",
+    "3": "Mulai dari lapisan paling dasar, naik satu per satu, dan akhiri dengan uji panggilan dua arah."
+  }
+}

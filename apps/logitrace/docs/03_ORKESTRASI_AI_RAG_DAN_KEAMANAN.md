@@ -1,4 +1,7 @@
 # MODUL 03: ORKESTRASI AGEN AI (RAG) & ARSITEKTUR KEAMANAN
+
+> **Pembaruan 19 November 2026.** Bank aktif runtime kini **VoIP (TP 2.3): 9 KC, 27 indikator, 108 butir** (`LOGITRACE_BANK=voip`, lihat `backend/app/content_bank.py`); bank nirkabel (12 KC, 180 butir) tetap tersedia dengan `LOGITRACE_BANK=nirkabel`. Subjek 39 siswa. LLM hanya melalui 9router. Petunjuk statis: L1/L3 per indikator, L2 per butir, lalu per KC. Fitur baru: penanda tebakan cepat (`engine/rte.py`, `LOGITRACE_RTE`) dan pencatatan keluar aplikasi (`POST /api/quiz/focus`, tabel `focus_events`). Angka 12 KC/180 butir/34 siswa/TOLT di bawah ini merujuk rancangan nirkabel.
+
 ## Tri-Agent Specialization, Privacy-Preserving Zero-PII Cloud Call, & Defense-in-Depth
 
 ---

@@ -1,6 +1,6 @@
 """
 LogiTrace: Teacher Ambient Dashboard Router & WebSocket (US-04).
-Presents Top-3 Stuck Students priority cards and 34 x 12 mastery heatmap.
+Presents Top-3 Stuck Students priority cards and the student x KC mastery heatmap.
 """
 
 from datetime import datetime, timezone
@@ -10,15 +10,21 @@ from sqlalchemy import desc, func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .. import content_bank
+from ..auth import is_teacher_request, require_teacher
 from ..db.database import get_db, AsyncSessionLocal
-from ..db.models import Student, KnowledgeComponent, Interaction, MasterySnapshot, QuizSession, StudentAttempt, Item, AgentLog
-from ..schemas.ambient import TeacherAmbientState, TopStuckStudent, HeatmapCell
+from ..db.models import Student, KnowledgeComponent, Interaction, MasterySnapshot, QuizSession, StudentAttempt, Item, AgentLog, FocusEvent, utc_now
+from ..engine.rte import response_time_effort
+from ..schemas.ambient import TeacherAmbientState, TopStuckStudent, HeatmapCell, RapidGuessStudent, AppLeaveStudent
 from ..schemas.summary import SessionSummaryResponse
 from ..schemas.labeling import ItemLabelRequest, ItemLabelResult, ReviewQueueItem, LabelApprovalRequest
 from ..rag.summary_service import summary_service
 from ..rag.labeling_service import labeling_service
 
-router = APIRouter(prefix="/api/teacher", tags=["Teacher Ambient Dashboard"])
+router = APIRouter(prefix="/api/teacher", tags=["Teacher Ambient Dashboard"],
+                   dependencies=[Depends(require_teacher)])
+# WebSocket lives on its own router: it authenticates from the cookie inside the handler.
+ws_router = APIRouter(prefix="/api/teacher", tags=["Teacher Ambient Dashboard"])
 
 
 class ConnectionManager:
@@ -46,6 +52,15 @@ class ConnectionManager:
 
 
 ws_manager = ConnectionManager()
+
+# A student is listed as "menjawab terlalu cepat" when >= RAPID_ALERT_MIN of their last
+# RECENT_WINDOW answers in the session were rapid guesses.
+RECENT_WINDOW = 5
+RAPID_ALERT_MIN = 2
+# Leaving the app: leaves shorter than this are ignored; open leaves older than STALE_AWAY_S
+# (phone locked and put away, page closed) are not shown as "away now".
+MIN_AWAY_MS = 3_000
+STALE_AWAY_S = 15 * 60
 
 
 async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = None) -> TeacherAmbientState:
@@ -83,8 +98,8 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
     std_res = await db.execute(std_stmt)
     students = std_res.scalars().all()
 
-    # 2. Fetch all KCs
-    kc_stmt = select(KnowledgeComponent)
+    # 2. Fetch KCs of the active content bank
+    kc_stmt = select(KnowledgeComponent).where(KnowledgeComponent.is_active == True)
     kc_res = await db.execute(kc_stmt)
     kcs = {kc.id: kc.name for kc in kc_res.scalars().all()}
 
@@ -193,7 +208,52 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
             )
         )
 
+    # 6. Rapid guessing (response-time effort) in this session
+    rg_stmt = select(Interaction.student_id, Interaction.is_rapid_guess).order_by(Interaction.created_at)
+    if target_session:
+        rg_stmt = rg_stmt.where(Interaction.session_id == target_session.id)
+    per_student: Dict[str, List[bool]] = {}
+    for sid, flag in (await db.execute(rg_stmt)).all():
+        per_student.setdefault(sid, []).append(bool(flag))
+    code_by_id = {s.id: s.anonymous_code for s in students}
+    all_flags = [f for flags in per_student.values() for f in flags]
+    rapid_students: List[RapidGuessStudent] = []
+    for sid, flags in per_student.items():
+        recent = flags[-RECENT_WINDOW:]
+        if sum(recent) >= RAPID_ALERT_MIN and sid in code_by_id:
+            rapid_students.append(RapidGuessStudent(
+                student_code=code_by_id[sid], recent_rapid=sum(recent), recent_window=len(recent),
+                rapid_total=sum(flags), answered_total=len(flags)))
+    rapid_students.sort(key=lambda r: (-r.recent_rapid, -r.rapid_total, r.student_code))
+
+    # 7. Leaving the app (tab switch / other app) in this session
+    fe_stmt = select(FocusEvent)
+    if target_session:
+        fe_stmt = fe_stmt.where(FocusEvent.session_id == target_session.id)
+    now = utc_now()
+    leaves: Dict[str, Dict[str, int]] = {}
+    for ev in (await db.execute(fe_stmt)).scalars().all():
+        left_at = ev.left_at if ev.left_at.tzinfo else ev.left_at.replace(tzinfo=now.tzinfo)
+        open_s = (now - left_at).total_seconds()
+        away = ev.away_ms if ev.away_ms is not None else (ev.client_away_ms
+                                                           if ev.returned_at else int(open_s * 1000))
+        rec = leaves.setdefault(ev.student_id, {"count": 0, "away": 0, "now": 0})
+        if ev.returned_at is None and open_s <= STALE_AWAY_S:
+            rec["now"] = 1
+        if (away or 0) >= MIN_AWAY_MS:
+            rec["count"] += 1
+            rec["away"] += away
+    leave_students = [
+        AppLeaveStudent(student_code=code_by_id[sid], leave_count=r["count"],
+                        away_seconds_total=r["away"] // 1000, is_away_now=bool(r["now"]))
+        for sid, r in leaves.items() if sid in code_by_id and (r["count"] > 0 or r["now"])
+    ]
+    leave_students.sort(key=lambda a: (not a.is_away_now, -a.leave_count, -a.away_seconds_total, a.student_code))
+
     return TeacherAmbientState(
+        app_leave_students=leave_students,
+        class_rte=response_time_effort(all_flags),
+        rapid_guess_students=rapid_students,
         class_rombel="XI TKJ 1",
         active_students_count=len(students),
         class_average_mastery=round(class_avg, 3),
@@ -209,15 +269,25 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
     )
 
 
+@router.get("/kcs")
+async def get_active_kcs():
+    """KC list of the active content bank (id, code, short label, name) for the dashboard heatmap."""
+    return {"bank": content_bank.active_bank_name(), "label": content_bank.bank_setting("label"),
+            "kcs": content_bank.kc_meta()}
+
+
 @router.get("/ambient", response_model=TeacherAmbientState)
 async def get_teacher_ambient(session_id: Optional[str] = None, db: AsyncSession = Depends(get_db)):
     """REST endpoint for ambient dashboard initial hydration, optionally filtered by session."""
     return await compute_ambient_state(db, session_id=session_id)
 
 
-@router.websocket("/ws/ambient")
+@ws_router.websocket("/ws/ambient")
 async def websocket_teacher_ambient(websocket: WebSocket):
     """WebSocket stream for real-time ambient telemetry in Zone B."""
+    if not is_teacher_request(websocket):
+        await websocket.close(code=1008)  # policy violation: teacher login required
+        return
     await ws_manager.connect(websocket)
     try:
         async with AsyncSessionLocal() as session:
@@ -255,7 +325,7 @@ async def label_new_item(
 ):
     """
     US-05: Agent T1 — Automatic Semantic Item Labeling.
-    Categorizes item prompt into KC, TOLT, difficulty, and confidence score.
+    Suggests KC, Bloom level, difficulty and a confidence score for a new item.
     """
     return await labeling_service.label_item(req=req, db=db)
 
@@ -265,27 +335,42 @@ async def get_item_review_queue(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    US-05: Teacher Review Queue for items requiring verification or calibration.
+    US-05: Teacher Review Queue.
+
+    Items are re-labelled by the rule-based T1 classifier. An item enters the queue when
+    the classifier confidence is < 0.60 or its suggested KC disagrees with the stored KC.
+    Lowest confidence first, max 20.
     """
-    stmt = select(Item).order_by(desc(Item.created_at)).limit(10)
+    stmt = select(Item).where(Item.is_active == True)
     res = await db.execute(stmt)
     items = res.scalars().all()
 
-    queue: List[ReviewQueueItem] = []
+    flagged = []
     for item in items:
-        # Check if item has confidence or compute confidence estimate
-        is_calib = item.is_calibration
-        queue.append(ReviewQueueItem(
+        label = await labeling_service.label_item(
+            ItemLabelRequest(prompt_text=item.prompt_text, options=item.options, explanation=item.explanation)
+        )
+        disagrees = label.primary_kc_id != item.primary_kc_id
+        if label.needs_teacher_review or disagrees:
+            status = "pending_review" if label.needs_teacher_review else "kc_mismatch"
+            flagged.append((label.confidence, item, status))
+
+    flagged.sort(key=lambda x: x[0])
+    return [
+        ReviewQueueItem(
             item_id=item.id,
             prompt_text=item.prompt_text,
             options=item.options,
             current_primary_kc_id=item.primary_kc_id,
-            current_tolt_dimension=item.tolt_dimension,
+            current_indikator_id=item.indikator_id,
+            current_bloom_level=item.bloom_level,
+            current_jonassen_phase=item.jonassen_phase,
             current_difficulty=item.difficulty_nominal,
-            confidence=0.92 if not is_calib else 0.85,
-            status="approved" if not is_calib else "calibrated"
-        ))
-    return queue
+            confidence=conf,
+            status=status,
+        )
+        for conf, item, status in flagged[:20]
+    ]
 
 
 @router.post("/items/{item_id}/approve-label")
@@ -307,7 +392,12 @@ async def approve_item_label(
         raise HTTPException(status_code=400, detail=f"Knowledge Component '{req.primary_kc_id}' tidak valid atau tidak terdaftar.")
 
     item.primary_kc_id = req.primary_kc_id
-    item.tolt_dimension = req.tolt_dimension
+    item.bloom_level = req.bloom_level
+    if req.indikator_id is not None:
+        item.indikator_id = req.indikator_id
+    if req.jonassen_phase is not None:
+        item.jonassen_phase = req.jonassen_phase
+    item.label_status = "ditinjau_guru"
     item.difficulty_nominal = req.difficulty_nominal
 
     # Log teacher approval in AgentLog
@@ -315,7 +405,7 @@ async def approve_item_label(
         trigger_type="T1_REVIEW",
         prompt_hash=None,
         model_id="teacher_human_in_the_loop",
-        raw_output=f"Approved item {item_id}: KC={req.primary_kc_id}, TOLT={req.tolt_dimension}, Diff={req.difficulty_nominal}. Notes: {req.teacher_notes or '-'}",
+        raw_output=f"Approved item {item_id}: KC={req.primary_kc_id}, Bloom={req.bloom_level}, Indikator={item.indikator_id}, Fase={item.jonassen_phase}, Diff={req.difficulty_nominal}. Notes: {req.teacher_notes or '-'}",
         is_accepted=True,
         latency_ms=0
     )
@@ -327,6 +417,9 @@ async def approve_item_label(
         "message": f"Label untuk butir '{item_id}' berhasil diverifikasi dan diperbarui.",
         "item_id": item_id,
         "primary_kc_id": item.primary_kc_id,
-        "tolt_dimension": item.tolt_dimension,
+        "bloom_level": item.bloom_level,
+        "indikator_id": item.indikator_id,
+        "jonassen_phase": item.jonassen_phase,
+        "label_status": item.label_status,
         "difficulty_nominal": item.difficulty_nominal
     }

@@ -1,0 +1,32 @@
+{
+  "status": "draf_peneliti — disusun dari koreksi jobsheet sekolah, temuan observasi, dan pengecoh bank soal; perlu ditelaah guru",
+  "miskonsepsi": [
+    {"kc_id": "VOIP_CONCEPT", "teks": "Mengira dua IP phone yang sudah satu jaringan dapat saling menelepon tanpa server softswitch. Nomor extension dan aturan panggilan disimpan di server, jadi tanpa server tidak ada registrasi maupun pengarahan panggilan."},
+    {"kc_id": "VOIP_CONCEPT", "teks": "Mengira softphone berbeda fungsi dengan IP phone. Keduanya sama-sama klien SIP yang mendaftar ke server; bedanya hanya bentuk (aplikasi atau perangkat)."},
+    {"kc_id": "VOIP_CONCEPT", "teks": "Menyamakan port FXS dan FXO pada ATA. Port FXS menyuplai pesawat telepon analog, sedangkan FXO menerima saluran dari penyedia telepon (PSTN)."},
+    {"kc_id": "VOIP_SIGNALING", "teks": "Mengira port 2000 pada telephony-service adalah port SIP. Port 2000 dipakai SCCP (Skinny) milik Cisco; SIP umumnya memakai port 5060."},
+    {"kc_id": "VOIP_SIGNALING", "teks": "Menganggap balasan 401 Unauthorized pertama berarti registrasi gagal. Balasan 401 adalah tantangan autentikasi yang normal; registrasi berhasil bila disusul 200 OK."},
+    {"kc_id": "VOIP_SIGNALING", "teks": "Menganggap balasan 404 Not Found berarti jaringan putus. Server sudah menjawab, jadi jaringan dan registrasi berfungsi; tujuan tidak ditemukan di dial plan."},
+    {"kc_id": "VOIP_NETWORK", "teks": "Mengira adapter VM mode NAT cukup agar IP phone di switch lab memperoleh alamat dari DHCP di VM. Permintaan DHCP berupa broadcast hanya dijawab bila VM terhubung mode Bridge ke NIC yang tersambung ke switch lab."},
+    {"kc_id": "VOIP_NETWORK", "teks": "Menganggap alamat 169.254.x.x diberikan oleh server. Alamat ini dipasang sendiri oleh Windows ketika tidak ada jawaban dari server DHCP."},
+    {"kc_id": "VOIP_NETWORK", "teks": "Mengira gateway harus benar agar klien dapat menjangkau server di subnet yang sama. Gateway hanya dipakai untuk menjangkau jaringan lain."},
+    {"kc_id": "VOIP_SIM_CISCO", "teks": "Mengira option 150 menyatakan jumlah alamat IP. Option 150 adalah opsi DHCP untuk alamat server TFTP tempat IP phone Cisco mengunduh konfigurasinya."},
+    {"kc_id": "VOIP_SIM_CISCO", "teks": "Mengira max-dn adalah panjang digit nomor telepon. max-dn membatasi jumlah directory number (nomor) yang boleh dibuat."},
+    {"kc_id": "VOIP_SIM_CISCO", "teks": "Mengira IP phone di Packet Tracer mendapat daya dari switch 2960. Switch itu tidak menyalurkan daya, sehingga IP phone perlu adaptor daya agar menyala."},
+    {"kc_id": "VOIP_SERVER_SETUP", "teks": "Mengira salinan cadangan tersimpan di direktori asal walaupun tujuan ditulis tanpa jalur lengkap. Tanpa jalur lengkap, salinan tersimpan di direktori kerja saat itu (misalnya /)."},
+    {"kc_id": "VOIP_SERVER_SETUP", "teks": "Mengira isc-dhcp-server otomatis melayani semua interface. Layanan hanya mendengarkan interface yang ditulis pada INTERFACESv4, dan namanya harus sama dengan keluaran ip a."},
+    {"kc_id": "VOIP_SERVER_SETUP", "teks": "Menganggap layanan yang berstatus running berarti klien pasti memperoleh alamat. Bukti terkuat adalah IP phone benar-benar menampilkan alamat dari rentang yang dikonfigurasi."},
+    {"kc_id": "VOIP_DIALPLAN", "teks": "Mengira perubahan sip.conf atau extensions.conf langsung berlaku. Asterisk harus di-reload atau di-restart agar membaca konfigurasi baru."},
+    {"kc_id": "VOIP_DIALPLAN", "teks": "Mengira akun yang sudah terdaftar dapat menelepon tanpa aturan dial plan. Akun hanya memakai aturan di konteks yang disebut pada context-nya."},
+    {"kc_id": "VOIP_DIALPLAN", "teks": "Menyamakan secret dengan nomor extension sebagai praktik yang aman. Sandi yang sama dengan nomor mudah ditebak sehingga akun dapat disalahgunakan."},
+    {"kc_id": "VOIP_CLIENT_REG", "teks": "Mengisi kolom SIP Server dengan alamat IP phone itu sendiri. Kolom itu harus berisi alamat server Asterisk tempat klien mendaftar."},
+    {"kc_id": "VOIP_CLIENT_REG", "teks": "Menganggap status Registered menjamin semua panggilan berhasil. Registered hanya membuktikan lapisan jaringan dan registrasi; panggilan masih bergantung pada dial plan."},
+    {"kc_id": "VOIP_CLIENT_REG", "teks": "Mengira akun SIP untuk telepon analog diisi di pesawat telepon. ATA yang mendaftar ke server atas nama pesawat analog."},
+    {"kc_id": "VOIP_QOS", "teks": "Menyamakan jitter dengan latency. Latency adalah lamanya waktu tempuh paket, jitter adalah variasi waktu tiba antar-paket."},
+    {"kc_id": "VOIP_QOS", "teks": "Mengira mengganti codec selalu memperbaiki suara putus-putus. Bila kebutuhan bandwidth jauh di bawah kapasitas jalur, penyebab lain seperti packet loss perlu diperiksa dulu."},
+    {"kc_id": "VOIP_QOS", "teks": "Mengira WinMTR dapat menemukan masalah registrasi atau dial plan. WinMTR hanya mengukur kualitas jalur jaringan."},
+    {"kc_id": "VOIP_TROUBLESHOOT", "teks": "Langsung mengubah konfigurasi tanpa menentukan lapisan gangguan. Pemeriksaan dimulai dari lapisan jaringan, lalu registrasi, lalu panggilan."},
+    {"kc_id": "VOIP_TROUBLESHOOT", "teks": "Mengubah banyak hal sekaligus sehingga penyebab tidak diketahui. Satu dugaan diuji dengan satu pengamatan yang hasilnya berbeda bila dugaan benar atau salah."},
+    {"kc_id": "VOIP_TROUBLESHOOT", "teks": "Menganggap layanan yang pulih dari snapshot sama dengan sudah mendiagnosis penyebab. Perbaikan yang baik menemukan dan menghilangkan penyebab, lalu diverifikasi dengan panggilan dua arah."}
+  ]
+}

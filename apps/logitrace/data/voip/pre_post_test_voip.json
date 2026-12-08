@@ -1,0 +1,1243 @@
+{
+  "title": "Tes Troubleshooting Layanan VoIP (TP 2.3) — Bentuk Paralel A dan B",
+  "theoretical_framework": "Jonassen & Hung (2006) — lima fase troubleshooting; format two-tier (Treagust, 1988)",
+  "status": "draf_ai — belum ditelaah guru/pakar; belum diuji coba",
+  "administration": {
+    "pretest": "Pertemuan 1, sebelum rotasi — Bentuk A untuk semua siswa",
+    "posttest": "Akhir pertemuan terakhir (4 atau 5) — Bentuk B untuk semua siswa",
+    "duration_minutes": 40,
+    "counterbalancing": "Tidak bersilang (KM-01): semua siswa mengerjakan Bentuk A saat pre-test dan Bentuk B saat post-test, agar analisis butir pre-test memakai n = 39. Kesetaraan bentuk dijaga lewat pasangan butir paralel dan telaah kesetaraan.",
+    "mode": "LogiTrace mode tes: kode tes dari guru, satu butir per layar (tier 1 lalu tier 2), urutan butir dan opsi tetap seperti instrumen, tanpa petunjuk, tanpa umpan balik benar/salah, skor tidak ditampilkan",
+    "overlap_rule": "Tidak ada butir yang sama atau hampir sama dengan bank soal formatif items_voip.json",
+    "form_assignment": {
+      "pre": "A",
+      "post": "B"
+    },
+    "duration_note": "Durasi final disepakati dengan guru (KM-05); 40 menit untuk 24 butir dua tingkat"
+  },
+  "scoring_guide": {
+    "scale": "Polikotomis 0, 1, 2",
+    "rules": {
+      "2": "Tier 1 (jawaban) benar dan tier 2 (alasan) benar",
+      "1": "Hanya salah satu tier yang benar",
+      "0": "Kedua tier salah atau tidak dijawab"
+    },
+    "score_ranges": {
+      "target_test_items": "20 butir; skor maksimum 40 (8 per fase)",
+      "nedv_control_items": "4 butir fiber optik; skor maksimum 8; dianalisis terpisah",
+      "total_items_per_form": 24
+    }
+  },
+  "phases_legend": {
+    "SYMPTOM_RECOGNITION": "Fase 1: Pengenalan gejala (4 butir)",
+    "PROBLEM_SPACE_CONSTRUCTION": "Fase 2: Konstruksi ruang masalah (4 butir)",
+    "FAULT_HYPOTHESIS_GENERATION": "Fase 3: Perumusan hipotesis gangguan (4 butir)",
+    "HYPOTHESIS_TESTING_EVALUATION": "Fase 4: Pengujian hipotesis (4 butir)",
+    "CORRECTIVE_ACTION_VERIFICATION": "Fase 5: Tindakan korektif & verifikasi (4 butir)",
+    "NEDV_CONTROL": "Kontrol non-equivalent dependent variable: TP 2.4/2.5 fiber optik, tidak diajarkan selama intervensi (4 butir)"
+  },
+  "form_a": [
+    {
+      "id": "VT_A_SR_01",
+      "pair_id": "P01",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Layar Yealink menampilkan 'Registration failed', sedangkan menu Status menunjukkan alamat IP 11.12.13.45. Gejala ini menunjukkan bahwa…",
+      "options": {
+        "A": "IP phone sudah terhubung ke jaringan, tetapi pendaftaran akunnya gagal",
+        "B": "IP phone belum mendapat alamat dari server DHCP di VM",
+        "C": "Kabel UTP IP phone tidak tersambung dengan baik ke switch",
+        "D": "Panggilan gagal karena nomor tujuan tidak ada di dial plan"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Alamat IP di rentang server membuktikan jaringan berfungsi; kegagalan terjadi pada tahap pendaftaran akun.",
+        "2": "Pesan 'Registration failed' menandakan sambungan fisik ke switch terputus, sehingga kabel yang harus diperiksa lebih dulu.",
+        "3": "Alamat IP di layar tidak membuktikan apa pun, karena IP phone menyimpan alamat lama walaupun tidak tersambung ke jaringan."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_SR_02",
+      "pair_id": "P02",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Selama panggilan, suara lawan bicara terdengar terpotong-potong dan beberapa suku kata hilang. Gejala ini paling sesuai dengan…",
+      "options": {
+        "A": "Latency yang konsisten tinggi",
+        "B": "Akun yang gagal registrasi",
+        "C": "Dial plan yang salah arah",
+        "D": "Packet loss pada jalur suara"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Suara terpotong menandakan server memutus sesi berulang kali karena kata sandi akun terlalu lemah.",
+        "2": "Suku kata yang hilang berarti sebagian paket suara tidak sampai ke penerima.",
+        "3": "Paket yang hilang membuat panggilan tidak dapat tersambung sama sekali."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_SR_03",
+      "pair_id": "P03",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.1",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Semua IP phone di lab dapat saling menelepon. Hanya ATA yang tidak dapat menelepon nomor mana pun, padahal statusnya Registered dan telepon analognya mengeluarkan nada pilih. Gangguan paling mungkin berada pada…",
+      "options": {
+        "A": "Jaringan ATA ke switch lab",
+        "B": "Registrasi akun ATA ke server",
+        "C": "Konteks dial plan akun ATA",
+        "D": "Kabel telepon analog ke ATA"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "ATA yang tidak dapat menelepon selalu berarti jaringannya terputus, walaupun statusnya terlihat terdaftar di layar.",
+        "2": "Nada pilih hanya muncul bila semua aturan dial plan sudah benar, jadi masalahnya pasti ada pada kabel telepon.",
+        "3": "Status terdaftar dan nada pilih membuktikan jaringan, registrasi, dan sambungan telepon; yang tersisa adalah aturan panggilan untuk akun itu."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_SR_04",
+      "pair_id": "P04",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.3",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Setelah VM dipindahkan ke PC lain, semua IP phone di meja itu tidak mendapat alamat IP, padahal `systemctl status isc-dhcp-server` di VM menunjukkan active (running). Gejala ini menunjukkan masalah pada…",
+      "options": {
+        "A": "Isi berkas sip.conf di server",
+        "B": "Sambungan VM ke jaringan fisik lab",
+        "C": "Kata sandi akun di IP phone",
+        "D": "Codec yang dipakai IP phone"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Layanan berjalan tetapi tidak ada klien yang menerima alamat, sehingga jalur dari VM ke switch perlu diperiksa.",
+        "2": "Layanan DHCP yang berstatus running pasti sudah membagikan alamat, jadi masalahnya ada pada pengaturan di tiap IP phone.",
+        "3": "IP phone baru meminta alamat setelah akun SIP-nya dikonfigurasi, sehingga yang harus dibetulkan lebih dulu adalah akunnya."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_PSC_01",
+      "pair_id": "P05",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.1",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Pada layanan VoIP lab, di perangkat mana akun pengguna dan aturan pengarahan panggilan disimpan?",
+      "options": {
+        "A": "Switch jaringan di lab praktik",
+        "B": "Server softswitch Asterisk",
+        "C": "Masing-masing IP phone Yealink",
+        "D": "ATA Grandstream di meja guru"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Switch mencatat nomor telepon setiap port yang terhubung, lalu meneruskan panggilan ke port yang sesuai.",
+        "2": "Akun tersimpan di sip.conf dan aturan nomor di extensions.conf, keduanya berada di server.",
+        "3": "Setiap IP phone menyimpan daftar semua nomor di jaringan dan menghubungi tujuan secara langsung tanpa perantara."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_PSC_02",
+      "pair_id": "P06",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.2",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Lab memakai dua sistem: router Cisco dengan telephony-service untuk IP phone 7960 di simulasi, dan Asterisk untuk Yealink dan Zoiper. Pernyataan yang tepat adalah…",
+      "options": {
+        "A": "Kedua sistem memakai protokol pensinyalan berbeda",
+        "B": "Kedua sistem memakai SIP di port 5060",
+        "C": "Kedua sistem memakai SCCP di port 2000",
+        "D": "Kedua sistem tidak memerlukan registrasi"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Semua IP phone memakai protokol pensinyalan yang sama; perbedaan di kedua jobsheet hanya merek dan menunya.",
+        "2": "Port 2000 adalah port standar SIP pada perangkat Cisco, sedangkan port 5060 dipakai SIP pada perangkat lain.",
+        "3": "IP phone Cisco di simulasi memakai SCCP (port 2000), sedangkan Asterisk di jobsheet memakai SIP."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_PSC_03",
+      "pair_id": "P07",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.1",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Blok sip.conf: `[33333]` `type=friend` `secret=Lab#33` `host=dynamic` `context=voice`. Baris mana yang menentukan aturan panggilan yang boleh dipakai akun 33333?",
+      "options": {
+        "A": "secret=Lab#33",
+        "B": "host=dynamic",
+        "C": "type=friend",
+        "D": "context=voice"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "context menunjuk nama konteks di extensions.conf yang berisi aturan panggilan untuk akun itu.",
+        "2": "secret berisi daftar nomor yang boleh ditelepon akun itu, sehingga nomor di luar daftar akan ditolak server.",
+        "3": "host=dynamic membuat akun boleh menelepon semua nomor yang ada, tanpa dibatasi aturan dial plan mana pun."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_PSC_04",
+      "pair_id": "P08",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Server memakai 11.12.13.1/24 di ens33; dhcpd.conf berisi subnet 11.12.13.0/24 dengan range .10–.100; `INTERFACESv4=\"ens33\"`. Jika alamat server diganti menjadi 11.12.20.1/24, bagian mana yang juga harus diubah agar DHCP tetap berjalan?",
+      "options": {
+        "A": "Nilai INTERFACESv4 menjadi ens20",
+        "B": "Nama paket isc-dhcp-server",
+        "C": "Baris subnet dan range di dhcpd.conf",
+        "D": "Isi berkas sip.conf saja"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Nama interface ikut berubah mengikuti alamat IP baru, sehingga INTERFACESv4 yang harus disesuaikan.",
+        "2": "Layanan DHCP hanya melayani subnet yang sama dengan alamat interface servernya.",
+        "3": "DHCP menyesuaikan diri dengan alamat server tanpa perubahan berkas."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_FHG_01",
+      "pair_id": "P09",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.1",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Pagi ini alamat server diubah dari 11.12.13.1 menjadi 11.12.13.2. Semua IP phone yang kemarin terdaftar kini 'Registration failed', padahal masih mendapat IP dari DHCP. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Semua secret akun berubah ikut alamat server",
+        "B": "Dial plan terhapus ketika alamat diubah",
+        "C": "SIP Server di klien masih menunjuk alamat lama",
+        "D": "Kabel semua IP phone rusak bersamaan"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Mengubah alamat server otomatis mengganti semua kata sandi akun yang tersimpan di server.",
+        "2": "Klien selalu menemukan alamat server yang baru secara otomatis melalui layanan DHCP.",
+        "3": "Klien mendaftar ke alamat yang tertulis di kolom SIP Server; alamat lama tidak lagi dijawab oleh server."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_FHG_02",
+      "pair_id": "P10",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.2",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Akun 11111 dan 22222 terdaftar dengan `context=lab`. extensions.conf hanya berisi konteks `[voice]` dengan exten 11111 dan 22222. Panggilan antar-akun gagal. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Kedua akun belum terdaftar ke server",
+        "B": "Konteks lab tidak ada di dial plan",
+        "C": "Server DHCP memberi alamat yang salah",
+        "D": "Codec kedua klien tidak sama"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Akun hanya dapat memakai aturan di konteks yang disebut pada context-nya.",
+        "2": "Asterisk mencari aturan di semua konteks bila konteks akun tidak ada.",
+        "3": "Akun yang sudah terdaftar dapat menelepon tanpa aturan dial plan."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_FHG_03",
+      "pair_id": "P11",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Panggilan di lab jernih, tetapi setiap kali beberapa PC mengunduh berkas besar melalui switch yang sama, suara mulai putus-putus. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Lalu lintas unduhan membuat paket suara tertunda dan hilang",
+        "B": "Akun SIP terlepas dari server setiap ada unduhan",
+        "C": "Dial plan di server berubah ketika jaringan ramai",
+        "D": "Codec otomatis berganti menjadi sinyal telepon analog"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Registrasi SIP selalu diulang setiap ada unduhan berkas, sehingga panggilan terputus sesaat saat mendaftar ulang.",
+        "2": "Paket suara bersaing dengan lalu lintas data di jalur yang sama sehingga sebagian tertunda atau dibuang.",
+        "3": "Unduhan berkas yang besar mengubah isi extensions.conf di server, sehingga panggilan diarahkan ke tujuan lain."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_FHG_04",
+      "pair_id": "P12",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Siswa mengganti secret akun 11111 di sip.conf lalu mengetik sandi baru di IP phone. IP phone gagal registrasi, sedangkan sandi lama justru masih diterima. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "IP phone menyimpan sandi lama di server DHCP",
+        "B": "Sandi baru terlalu panjang untuk protokol SIP",
+        "C": "Context akun ikut berubah bersama sandi",
+        "D": "Asterisk belum memuat ulang sip.conf yang baru"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Asterisk langsung membaca setiap perubahan berkas tanpa perlu dimuat ulang.",
+        "2": "Protokol SIP membatasi panjang sandi paling banyak enam karakter, sehingga sandi yang lebih panjang ditolak.",
+        "3": "Server tetap memakai konfigurasi lama di memori sampai di-reload atau di-restart."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_HTE_01",
+      "pair_id": "P13",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Zoiper gagal registrasi. Dugaan: (1) Zoiper tidak menjangkau server, atau (2) akunnya belum ada di sip.conf. Langkah uji yang paling tepat untuk dugaan (2) adalah…",
+      "options": {
+        "A": "Melakukan ping ke server dari PC",
+        "B": "Mengganti kabel jaringan PC",
+        "C": "Mengukur jalur dengan WinMTR",
+        "D": "Menjalankan `sip show peers` di server"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "sip show peers menampilkan semua akun yang dikenal server, baik yang sudah maupun belum terdaftar.",
+        "2": "Ping ke server akan gagal bila akun belum dibuat di sip.conf, sehingga ping cukup untuk menguji dugaan itu.",
+        "3": "WinMTR menampilkan setiap akun yang dilayani server pada jalur yang diukur, sehingga akun yang hilang terlihat."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_HTE_02",
+      "pair_id": "P14",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_QOS",
+      "indikator_id": "IND-V08.3",
+      "bloom_level": "C5",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "WinMTR dari PC ke server: Loss 0%, Avg 1 ms, Worst 2 ms. Siswa menyimpulkan suara putus-putus disebabkan kabel PC rusak. Penilaian terhadap kesimpulan itu adalah…",
+      "options": {
+        "A": "Tepat; kabel rusak selalu memberi Avg 1 ms",
+        "B": "Tepat; loss 0% menandakan kabel putus",
+        "C": "Kurang tepat; jalur PC ke server terbukti sehat",
+        "D": "Kurang tepat; WinMTR tidak berlaku di LAN"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Loss 0% berarti paket tidak pernah dikirim karena kabel putus, sehingga kabel memang harus diganti.",
+        "2": "Loss nol dan waktu tempuh kecil berarti jalur tidak kehilangan atau menunda paket.",
+        "3": "WinMTR hanya mengukur jalur ke internet, sehingga hasilnya tidak dapat dipakai untuk menilai jaringan lokal lab."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_HTE_03",
+      "pair_id": "P15",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "`sip show peers` menampilkan akun 11111 terdaftar dari 11.12.13.52 dengan status OK, padahal Yealink 11111 di meja (IP 11.12.13.60) menampilkan 'Registration failed'. Penjelasan yang paling mungkin adalah…",
+      "options": {
+        "A": "Server Asterisk sedang tidak berjalan",
+        "B": "Akun 11111 sedang dipakai perangkat lain",
+        "C": "Switch lab terputus total dari server",
+        "D": "Dial plan untuk 11111 terhapus"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Status OK di server berarti akun itu sedang diblokir, sehingga semua perangkat yang memakainya ditolak mendaftar.",
+        "2": "sip show peers hanya menampilkan akun yang gagal registrasi, sehingga alamat yang tercantum adalah alamat yang ditolak.",
+        "3": "Server mencatat akun itu terdaftar dari alamat lain, artinya ada perangkat lain yang memakai kredensial yang sama."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_HTE_04",
+      "pair_id": "P16",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Untuk menguji dugaan bahwa IP phone tidak pernah mengirim permintaan alamat ke server DHCP, pengamatan yang paling tepat adalah…",
+      "options": {
+        "A": "Membaca log server (`tail -f /var/log/syslog`) saat IP phone dinyalakan",
+        "B": "Membaca isi berkas sip.conf di server saat IP phone dinyalakan",
+        "C": "Me-restart layanan asterisk lalu menunggu IP phone menyala",
+        "D": "Menghitung baris exten di extensions.conf untuk IP phone itu"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Log server mencatat setiap permintaan DHCP (DHCPDISCOVER) yang diterima, sehingga terlihat apakah permintaan sampai.",
+        "2": "Berkas sip.conf mencatat semua perangkat yang pernah meminta alamat IP, sehingga cukup dibaca untuk melihat permintaan itu.",
+        "3": "Asterisk yang di-restart menampilkan daftar semua perangkat yang meminta alamat IP sejak server dinyalakan."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_CAV_01",
+      "pair_id": "P17",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "IP phone tidak mendapat IP karena INTERFACESv4 kosong. Siswa mengisinya lalu me-restart layanan. Urutan verifikasi yang paling tepat adalah…",
+      "options": {
+        "A": "Status layanan → IP phone dapat IP → registrasi → uji panggilan",
+        "B": "Uji panggilan → status layanan → IP phone dapat IP → selesai",
+        "C": "Status layanan → registrasi → selesai tanpa uji panggilan",
+        "D": "Registrasi → status layanan → IP phone dapat IP → selesai"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Status layanan active sudah membuktikan semua lapisan berfungsi, sehingga uji panggilan tidak lagi diperlukan.",
+        "2": "Setiap lapisan diverifikasi berurutan sampai layanan terbukti berfungsi bagi pengguna.",
+        "3": "Verifikasi cukup dilakukan pada lapisan yang diperbaiki saja, karena lapisan lain tidak ikut berubah."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_CAV_02",
+      "pair_id": "P18",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.3",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Siswa menambah akun 55555 di sip.conf beserta baris dial plan-nya. Urutan langkah yang tepat agar akun dapat langsung dipakai adalah…",
+      "options": {
+        "A": "Daftarkan klien → simpan berkas → reload Asterisk → uji panggilan",
+        "B": "Simpan berkas → uji panggilan → reload Asterisk → daftarkan klien",
+        "C": "Reload Asterisk → simpan berkas → daftarkan klien → uji panggilan",
+        "D": "Simpan berkas → reload Asterisk → daftarkan klien → uji panggilan"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Asterisk membaca berkas saat klien mendaftar, jadi reload tidak diperlukan.",
+        "2": "Uji panggilan dapat dilakukan sebelum klien terdaftar.",
+        "3": "Konfigurasi harus tersimpan dan dimuat server sebelum klien dapat mendaftar dan diuji."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_CAV_03",
+      "pair_id": "P19",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.2",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Di simulasi, router 10.11.12.1 dikonfigurasi `ip source-address 10.11.12.10 port 2000`. Semua IP phone mendapat IP, tetapi tidak pernah terdaftar. Perbaikan yang tepat adalah…",
+      "options": {
+        "A": "Ubah port 2000 menjadi port SIP 5060",
+        "B": "Naikkan max-ephones menjadi 10 telepon",
+        "C": "Ubah ip source-address menjadi alamat router",
+        "D": "Hapus excluded-address 10.11.12.1 dari pool"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Telepon mendaftar ke alamat layanan telephony yang harus merupakan alamat router itu sendiri.",
+        "2": "IP phone Cisco hanya dapat mendaftar lewat port SIP 5060.",
+        "3": "Nilai max-ephones menentukan alamat yang dipakai telepon untuk mendaftar."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_CAV_04",
+      "pair_id": "P20",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "bloom_level": "C5",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "IP phone gagal registrasi. Siswa memperbaikinya dengan mengubah secret di sip.conf menjadi sama dengan sandi yang terlanjur diketik di IP phone, yaitu `12345`. Penilaian terhadap perbaikan ini adalah…",
+      "options": {
+        "A": "Tepat, karena yang penting klien terdaftar",
+        "B": "Berfungsi, tetapi melemahkan keamanan akun",
+        "C": "Salah, karena secret tidak boleh diubah",
+        "D": "Tepat, karena sandi angka lebih aman"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Keamanan akun tidak berpengaruh di jaringan lab yang tertutup, sehingga sandi sederhana tidak menimbulkan risiko.",
+        "2": "Perbaikan harus memulihkan layanan tanpa menurunkan keamanan; sandi mudah ditebak membuka penyalahgunaan akun.",
+        "3": "Secret di server tidak boleh diubah setelah akun dibuat, karena akun lama akan terhapus dari sip.conf."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_NEDV_01",
+      "pair_id": "P21",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.4",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.4 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Dua gedung berjarak 15 km akan disambungkan tanpa perangkat penguat. Jenis kabel yang paling tepat adalah…",
+      "options": {
+        "A": "Multimode fiber OM1",
+        "B": "Single-mode fiber",
+        "C": "UTP kategori 6",
+        "D": "Koaksial RG-6"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Inti multimode yang lebih besar menampung lebih banyak cahaya, sehingga sinyal menjangkau jarak yang lebih jauh.",
+        "2": "Kabel tembaga berkualitas tinggi dengan pelindung ganda dapat menjangkau 15 km tanpa perangkat penguat.",
+        "3": "Inti single-mode yang kecil hanya meneruskan satu mode cahaya sehingga redaman dan dispersi rendah untuk jarak jauh."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_NEDV_02",
+      "pair_id": "P22",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.4",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.4 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Cahaya tetap berada di dalam inti serat optik karena…",
+      "options": {
+        "A": "Pemantulan internal total di batas inti dan selubung",
+        "B": "Selubung menyerap semua cahaya yang keluar",
+        "C": "Jaket luar kabel memantulkan cahaya",
+        "D": "Cahaya ditarik oleh muatan listrik inti"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Indeks bias inti lebih besar daripada selubung, sehingga cahaya dengan sudut melewati sudut kritis dipantulkan kembali.",
+        "2": "Cahaya yang keluar dari inti diserap selubung lalu dipancarkan ulang ke inti.",
+        "3": "Jaket luar kabel dilapisi bahan mengilap yang berfungsi sebagai cermin bagi cahaya di dalam inti."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_NEDV_03",
+      "pair_id": "P23",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.5",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.5 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Sebelum fusion splicing, ujung serat dipotong dengan fiber cleaver, bukan gunting, agar…",
+      "options": {
+        "A": "Jaket luar kabel ikut terpotong rapi",
+        "B": "Serat menjadi lebih panjang dan lentur",
+        "C": "Ujung serat langsung menyambung sendiri",
+        "D": "Permukaan potongan rata dan tegak lurus"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Gunting membuat serat kehilangan warna sehingga sulit dikenali.",
+        "2": "Ujung yang miring atau retak menaikkan redaman sambungan atau membuat fusi gagal.",
+        "3": "Cleaver memanaskan ujung serat sehingga fusion splicer tidak diperlukan."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_A_NEDV_04",
+      "pair_id": "P24",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.5",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.5 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Alat untuk menentukan jarak titik putus pada kabel fiber sepanjang 3 km adalah…",
+      "options": {
+        "A": "Optical power meter",
+        "B": "Multimeter digital",
+        "C": "OTDR",
+        "D": "LAN tester UTP"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Optical power meter menampilkan grafik jarak terhadap daya, sehingga titik putus langsung terlihat.",
+        "2": "Multimeter dapat mengukur cahaya di dalam inti kaca dan menghitung jarak dari perubahan hambatannya.",
+        "3": "OTDR mengirim pulsa cahaya dan mengukur pantulan balik terhadap waktu, sehingga jarak gangguan dapat dihitung."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    }
+  ],
+  "form_b": [
+    {
+      "id": "VT_B_SR_01",
+      "pair_id": "P01",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Zoiper di PC menampilkan 'Registration failed', sedangkan `ipconfig` menunjukkan alamat IP 11.12.13.71. Gejala ini menunjukkan bahwa…",
+      "options": {
+        "A": "PC belum mendapat alamat dari server DHCP di VM",
+        "B": "Kabel jaringan PC tidak tersambung dengan baik ke switch",
+        "C": "PC sudah terhubung ke jaringan, tetapi pendaftaran akun Zoiper gagal",
+        "D": "Panggilan gagal karena nomor tujuan tidak ada di dial plan"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Pesan 'Registration failed' menandakan sambungan fisik ke switch terputus, sehingga kabel yang harus diperiksa lebih dulu.",
+        "2": "Alamat IP di rentang server membuktikan jaringan berfungsi; kegagalan terjadi pada tahap pendaftaran akun.",
+        "3": "Alamat IP pada PC tidak membuktikan apa pun, karena Windows menyimpan alamat lama walaupun tidak tersambung ke jaringan."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_SR_02",
+      "pair_id": "P02",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Selama panggilan, suara lawan bicara selalu datang terlambat sekitar setengah detik sehingga kedua pihak sering saling menyela. Gejala ini paling sesuai dengan…",
+      "options": {
+        "A": "Packet loss yang tinggi",
+        "B": "Latency tinggi pada jalur suara",
+        "C": "Akun yang gagal registrasi",
+        "D": "Dial plan yang salah arah"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Keterlambatan suara terjadi karena server memeriksa ulang kata sandi akun pada setiap kalimat.",
+        "2": "Latency tinggi membuat panggilan tidak dapat tersambung sama sekali.",
+        "3": "Keterlambatan yang tetap menunjukkan waktu tempuh paket suara yang lama."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_SR_03",
+      "pair_id": "P03",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.1",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Semua IP phone di lab dapat saling menelepon. Hanya akun Zoiper baru 55555 yang tidak dapat menelepon nomor mana pun, padahal statusnya Registered. Gangguan paling mungkin berada pada…",
+      "options": {
+        "A": "Konteks dial plan akun 55555",
+        "B": "Jaringan PC Zoiper ke switch lab",
+        "C": "Registrasi akun 55555 ke server",
+        "D": "Codec suara bawaan Zoiper"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Status terdaftar membuktikan jaringan dan registrasi; karena akun lain normal, yang tersisa adalah aturan panggilan untuk akun itu.",
+        "2": "Akun yang tidak dapat menelepon selalu berarti jaringannya terputus, walaupun statusnya terlihat terdaftar di layar.",
+        "3": "Akun baru memerlukan codec khusus sebelum dapat menelepon, sehingga pengaturan codec yang harus diubah dulu."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_SR_04",
+      "pair_id": "P04",
+      "phase": "SYMPTOM_RECOGNITION",
+      "primary_kc": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.3",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Pagi ini, setelah PC host di-restart, IP phone di meja itu tidak mendapat alamat IP, padahal `systemctl status isc-dhcp-server` di VM menunjukkan active (running). Gejala ini menunjukkan masalah pada…",
+      "options": {
+        "A": "Isi berkas extensions.conf di server",
+        "B": "Kata sandi akun di IP phone",
+        "C": "Codec yang dipakai IP phone",
+        "D": "Sambungan VM ke jaringan fisik lab"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Layanan DHCP yang berstatus running pasti sudah membagikan alamat, jadi masalahnya ada pada pengaturan di tiap IP phone.",
+        "2": "Layanan berjalan tetapi tidak ada klien yang menerima alamat, sehingga jalur dari VM ke switch perlu diperiksa.",
+        "3": "IP phone baru meminta alamat setelah akun SIP-nya dikonfigurasi, sehingga yang harus dibetulkan lebih dulu adalah akunnya."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_PSC_01",
+      "pair_id": "P05",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.1",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Layanan Asterisk dihentikan, tetapi VM dan switch tetap menyala. Fungsi apa yang hilang dari layanan VoIP lab?",
+      "options": {
+        "A": "Pemberian daya listrik ke IP phone",
+        "B": "Penerusan paket oleh switch lab",
+        "C": "Tampilan menu di layar IP phone",
+        "D": "Pendaftaran akun dan pengarahan nomor"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "IP phone mendapat daya listrik melalui layanan softswitch, sehingga semua telepon padam saat layanan berhenti.",
+        "2": "Switch hanya meneruskan paket bila layanan softswitch berjalan, sehingga seluruh jaringan lab ikut berhenti.",
+        "3": "Server softswitch adalah tempat akun didaftarkan dan aturan nomor dijalankan."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_PSC_02",
+      "pair_id": "P06",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.2",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Siswa ingin mendaftarkan Zoiper ke router Cisco yang hanya dikonfigurasi telephony-service seperti pada jobsheet simulasi. Prediksi yang tepat adalah…",
+      "options": {
+        "A": "Registrasi berhasil melalui port 5060",
+        "B": "Registrasi berhasil melalui port 2000",
+        "C": "Registrasi gagal karena protokolnya tidak sama",
+        "D": "Zoiper tidak memerlukan registrasi"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Konfigurasi telephony-service di jobsheet melayani SCCP (port 2000), sedangkan Zoiper memakai SIP.",
+        "2": "Semua IP phone memakai protokol pensinyalan yang sama; perbedaan di kedua jobsheet hanya merek dan menunya.",
+        "3": "Port 2000 adalah port standar SIP pada perangkat Cisco, sedangkan port 5060 dipakai SIP pada perangkat lain."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_PSC_03",
+      "pair_id": "P07",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.1",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Blok sip.conf: `[44444]` `type=friend` `secret=Vo#44` `host=dynamic` `context=voice`. Baris mana yang nilainya harus diketik di kolom password klien?",
+      "options": {
+        "A": "context=voice",
+        "B": "secret=Vo#44",
+        "C": "host=dynamic",
+        "D": "type=friend"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Password klien harus sama dengan nama konteks dial plan.",
+        "2": "Password di klien dicocokkan dengan nilai secret saat registrasi.",
+        "3": "host=dynamic berarti akun tidak memerlukan password saat registrasi."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_PSC_04",
+      "pair_id": "P08",
+      "phase": "PROBLEM_SPACE_CONSTRUCTION",
+      "primary_kc": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Server memakai 11.12.13.1/24 di ens33; dhcpd.conf berisi subnet 11.12.13.0/24 dengan range .10–.100; `INTERFACESv4=\"ens33\"`. Jika nama interface berubah menjadi ens37 dengan alamat tetap, bagian mana yang harus diubah agar DHCP tetap berjalan?",
+      "options": {
+        "A": "Nilai INTERFACESv4 menjadi ens37",
+        "B": "Baris subnet dan range di dhcpd.conf",
+        "C": "Nama paket isc-dhcp-server",
+        "D": "Isi berkas sip.conf saja"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Subnet jaringan ikut berubah setiap kali nama interface berubah, sehingga baris subnet harus disesuaikan.",
+        "2": "DHCP selalu mengenali nama interface baru secara otomatis tanpa perubahan berkas.",
+        "3": "Layanan DHCP hanya mendengarkan interface yang namanya disebut di INTERFACESv4."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_FHG_01",
+      "pair_id": "P09",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.1",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Server Asterisk dipindahkan ke VM baru beralamat 11.12.13.5. Zoiper di semua PC kini gagal registrasi dengan pesan timeout, padahal PC dapat ping ke 11.12.13.5. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Domain di Zoiper masih menunjuk alamat lama",
+        "B": "Semua secret akun berubah ikut alamat server",
+        "C": "Dial plan terhapus ketika server dipindah",
+        "D": "Kabel semua PC rusak secara bersamaan"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Klien mendaftar ke alamat yang tertulis di kolom domain; alamat lama tidak lagi dijawab oleh server.",
+        "2": "Memindahkan server otomatis mengganti semua kata sandi akun yang tersimpan di server.",
+        "3": "Klien selalu menemukan alamat server yang baru secara otomatis melalui layanan DHCP."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_FHG_02",
+      "pair_id": "P10",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.2",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Akun 33333 dan 44444 terdaftar dengan `context=voice`. extensions.conf hanya berisi konteks `[kelas]` dengan exten 33333 dan 44444. Panggilan antar-akun gagal. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Kedua akun belum terdaftar ke server",
+        "B": "Server DHCP memberi alamat yang salah",
+        "C": "Codec kedua klien tidak sama",
+        "D": "Konteks voice tidak ada di dial plan"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Asterisk mencari aturan di semua konteks bila konteks akun tidak ada.",
+        "2": "Akun hanya dapat memakai aturan di konteks yang disebut pada context-nya.",
+        "3": "Akun yang sudah terdaftar dapat menelepon tanpa aturan dial plan."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_FHG_03",
+      "pair_id": "P11",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Panggilan antar-meja jernih, tetapi panggilan ke meja di ujung lab yang tersambung lewat switch tambahan dengan kabel sangat panjang selalu putus-putus. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Akun SIP di meja itu selalu gagal terdaftar",
+        "B": "Dial plan meja itu berbeda dari meja lain",
+        "C": "Jalur ke switch tambahan membuat paket suara hilang",
+        "D": "Codec otomatis berganti menjadi sinyal telepon analog"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Akun di meja yang jauh dari server selalu gagal terdaftar, sehingga panggilannya putus-putus saat mencoba mendaftar.",
+        "2": "Setiap switch tambahan memerlukan dial plan tersendiri agar suara dapat diteruskan ke meja di ujung lab.",
+        "3": "Gangguan yang hanya muncul pada satu jalur menunjuk ke kualitas jalur itu, yang menyebabkan paket suara hilang."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_FHG_04",
+      "pair_id": "P12",
+      "phase": "FAULT_HYPOTHESIS_GENERATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Siswa menambahkan exten 33333 di extensions.conf dan menyimpannya dengan sintaks yang benar. Panggilan ke 33333 tetap dibalas '404 Not Found'. Dugaan yang paling kuat adalah…",
+      "options": {
+        "A": "Akun 33333 harus dibuat di dhcpd.conf",
+        "B": "Asterisk belum memuat ulang dial plan yang baru",
+        "C": "Nomor 33333 terlalu panjang untuk protokol SIP",
+        "D": "Codec akun 33333 tidak didukung server"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Server tetap memakai dial plan lama di memori sampai di-reload atau di-restart.",
+        "2": "Asterisk langsung membaca setiap perubahan berkas tanpa perlu dimuat ulang.",
+        "3": "Protokol SIP membatasi nomor extension paling banyak empat digit, sehingga nomor lima digit tidak ditemukan."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_HTE_01",
+      "pair_id": "P13",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "IP phone 33333 tidak dapat ditelepon. Dugaan: (1) 33333 belum terdaftar, atau (2) dial plan untuk 33333 belum ada. Langkah uji yang paling tepat untuk dugaan (2) adalah…",
+      "options": {
+        "A": "Melakukan ping ke IP phone dari server",
+        "B": "Menjalankan `dialplan show voice` di server",
+        "C": "Mengganti kabel UTP IP phone",
+        "D": "Mengukur jalur dengan WinMTR"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Ping ke IP phone akan gagal bila nomornya belum ada di dial plan, sehingga ping cukup untuk menguji dugaan itu.",
+        "2": "dialplan show menampilkan aturan yang sedang dimuat di konteks itu, sehingga terlihat ada tidaknya nomor 33333.",
+        "3": "WinMTR menampilkan setiap nomor dial plan pada jalur yang diukur, sehingga nomor yang hilang langsung terlihat."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_HTE_02",
+      "pair_id": "P14",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_QOS",
+      "indikator_id": "IND-V08.3",
+      "bloom_level": "C5",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "WinMTR dari PC ke server: Loss 12%, Avg 95 ms, Worst 410 ms. Siswa menyimpulkan masalah ada pada kata sandi akun. Penilaian terhadap kesimpulan itu adalah…",
+      "options": {
+        "A": "Kurang tepat; jalur jaringan terbukti bermasalah",
+        "B": "Tepat; sandi salah menyebabkan loss 12%",
+        "C": "Tepat; Avg 95 ms menandakan sandi ditolak",
+        "D": "Kurang tepat; WinMTR tidak berlaku di LAN"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Sandi yang salah membuat switch membuang sebagian paket di jalur, sehingga loss naik dan waktu tempuh melonjak.",
+        "2": "WinMTR hanya mengukur jalur ke internet, sehingga hasilnya tidak dapat dipakai untuk menilai jaringan lokal lab.",
+        "3": "Kehilangan paket dan lonjakan waktu tempuh adalah gangguan jalur, bukan masalah kredensial."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_HTE_03",
+      "pair_id": "P15",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "`sip show peers` menampilkan akun 22222 terdaftar dari 11.12.13.88 dengan status OK, padahal Zoiper 22222 di PC (IP 11.12.13.30) menampilkan 'Registration failed'. Penjelasan yang paling mungkin adalah…",
+      "options": {
+        "A": "Server Asterisk sedang tidak berjalan",
+        "B": "Switch lab terputus total dari server",
+        "C": "Dial plan untuk 22222 terhapus",
+        "D": "Akun 22222 sedang dipakai perangkat lain"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Server mencatat akun itu terdaftar dari alamat lain, artinya ada perangkat lain yang memakai kredensial yang sama.",
+        "2": "Status OK di server berarti akun itu sedang diblokir, sehingga semua perangkat yang memakainya ditolak mendaftar.",
+        "3": "sip show peers hanya menampilkan akun yang gagal registrasi, sehingga alamat yang tercantum adalah alamat yang ditolak."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_HTE_04",
+      "pair_id": "P16",
+      "phase": "HYPOTHESIS_TESTING_EVALUATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "bloom_level": "C4",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Untuk menguji dugaan bahwa Zoiper tidak pernah mengirim permintaan registrasi ke server, pengamatan yang paling tepat adalah…",
+      "options": {
+        "A": "Membaca isi berkas dhcpd.conf di server saat Zoiper mendaftar",
+        "B": "Me-restart layanan isc-dhcp-server lalu mendaftarkan Zoiper",
+        "C": "Mengaktifkan `sip set debug on` di konsol Asterisk saat Zoiper mendaftar",
+        "D": "Menghitung rentang alamat di dhcpd.conf untuk PC Zoiper itu"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Berkas dhcpd.conf mencatat semua klien yang pernah mendaftar ke Asterisk, sehingga cukup dibaca untuk melihat permintaan itu.",
+        "2": "Debug SIP menampilkan setiap pesan REGISTER yang diterima server, sehingga terlihat apakah permintaan sampai.",
+        "3": "Layanan DHCP yang di-restart menampilkan daftar semua klien yang mengirim permintaan registrasi ke Asterisk."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_CAV_01",
+      "pair_id": "P17",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "bloom_level": "C4",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Yealink gagal registrasi karena alamat SIP Server salah. Siswa memperbaikinya. Urutan verifikasi yang paling tepat adalah…",
+      "options": {
+        "A": "Uji panggilan satu arah → status Registered → selesai",
+        "B": "Status Registered → `sip show peers` → selesai",
+        "C": "Status Registered → `sip show peers` → uji panggilan dua arah",
+        "D": "Uji panggilan → status IP → status Registered → selesai"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Status Registered sudah membuktikan semua lapisan berfungsi, sehingga uji panggilan tidak lagi diperlukan.",
+        "2": "Verifikasi cukup dilakukan pada lapisan yang diperbaiki saja, karena lapisan lain tidak ikut berubah.",
+        "3": "Setiap lapisan diverifikasi berurutan sampai layanan terbukti berfungsi bagi pengguna."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_CAV_02",
+      "pair_id": "P18",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.3",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Siswa mengganti secret akun 22222 karena terlalu mudah ditebak. Urutan langkah yang tepat adalah…",
+      "options": {
+        "A": "Ubah password klien → ubah secret → uji registrasi → reload Asterisk",
+        "B": "Ubah secret → reload Asterisk → ubah password klien → uji registrasi",
+        "C": "Ubah secret → uji registrasi → reload Asterisk → ubah password klien",
+        "D": "Reload Asterisk → ubah secret → ubah password klien → uji registrasi"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Konfigurasi harus tersimpan dan dimuat server, lalu klien disesuaikan dan diuji.",
+        "2": "Asterisk membaca berkas saat klien mendaftar, jadi reload tidak diperlukan.",
+        "3": "Registrasi dapat diuji sebelum server memuat sandi yang baru."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_CAV_03",
+      "pair_id": "P19",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.2",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "Di simulasi, ada 5 ephone-dn dan 5 IP phone, tetapi konfigurasi berisi `auto assign 1 to 3`. IP phone keempat dan kelima tidak mendapat nomor. Perbaikan yang tepat adalah…",
+      "options": {
+        "A": "Ubah menjadi auto assign 1 to 5",
+        "B": "Ubah port 2000 menjadi port SIP 5060",
+        "C": "Naikkan max-dn menjadi 10",
+        "D": "Tambahkan option 150 kedua"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "IP phone Cisco hanya mendapat nomor lewat port SIP 5060.",
+        "2": "auto assign membagikan DN ke telepon; rentangnya harus mencakup semua DN yang dibuat.",
+        "3": "Menaikkan max-dn otomatis membagikan nomor ke telepon yang belum bernomor."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_CAV_04",
+      "pair_id": "P20",
+      "phase": "CORRECTIVE_ACTION_VERIFICATION",
+      "primary_kc": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "bloom_level": "C5",
+      "difficulty": 3,
+      "curriculum_element": "TP 2.3 - Layanan Voice over IP",
+      "prompt": "IP phone tidak mendapat IP. Siswa memperbaikinya dengan memberi IP statis langsung pada setiap IP phone tanpa memeriksa layanan DHCP. Penilaian terhadap perbaikan ini adalah…",
+      "options": {
+        "A": "Tepat, karena IP statis selalu lebih baik",
+        "B": "Salah, karena IP phone tidak bisa IP statis",
+        "C": "Tepat, karena VoIP tidak memerlukan DHCP",
+        "D": "Berfungsi, tetapi penyebab di server belum diperbaiki"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "IP statis pada klien selalu lebih baik daripada DHCP, karena alamatnya tidak akan pernah berubah.",
+        "2": "Layanan DHCP tidak berpengaruh pada layanan VoIP, sehingga kerusakannya tidak perlu dibetulkan.",
+        "3": "Perbaikan yang baik menghilangkan penyebab; klien baru akan mengalami gangguan yang sama."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_NEDV_01",
+      "pair_id": "P21",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.4",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.4 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Jaringan kampus menghubungkan dua gedung berjarak 25 km tanpa perangkat penguat. Jenis kabel yang paling tepat adalah…",
+      "options": {
+        "A": "Multimode fiber OM3",
+        "B": "UTP kategori 6A",
+        "C": "Koaksial RG-11",
+        "D": "Single-mode fiber"
+      },
+      "correct_option": "D",
+      "reasoning_options": {
+        "1": "Inti single-mode yang kecil hanya meneruskan satu mode cahaya sehingga redaman dan dispersi rendah untuk jarak jauh.",
+        "2": "Inti multimode yang lebih besar menampung lebih banyak cahaya, sehingga sinyal menjangkau jarak yang lebih jauh.",
+        "3": "Kabel tembaga berkualitas tinggi dengan pelindung ganda dapat menjangkau 25 km tanpa perangkat penguat."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_NEDV_02",
+      "pair_id": "P22",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.4",
+      "bloom_level": "C2",
+      "difficulty": 1,
+      "curriculum_element": "TP 2.4 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Syarat agar cahaya terpantul sempurna di dalam serat optik adalah…",
+      "options": {
+        "A": "Indeks bias selubung lebih besar daripada inti",
+        "B": "Indeks bias inti dan selubung sama besar",
+        "C": "Indeks bias inti lebih besar daripada selubung",
+        "D": "Selubung dilapisi logam pemantul cahaya"
+      },
+      "correct_option": "C",
+      "reasoning_options": {
+        "1": "Cahaya yang keluar dari inti diserap selubung lalu dipancarkan ulang ke inti.",
+        "2": "Pemantulan internal total hanya terjadi saat cahaya bergerak dari medium lebih rapat ke kurang rapat melewati sudut kritis.",
+        "3": "Jaket luar kabel dilapisi bahan mengilap yang berfungsi sebagai cermin bagi cahaya di dalam inti."
+      },
+      "correct_reasoning": "2",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_NEDV_03",
+      "pair_id": "P23",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.5",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.5 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Hasil fusion splicing menunjukkan redaman sambungan tinggi. Penyebab yang paling mungkin dari tahap persiapan adalah…",
+      "options": {
+        "A": "Warna jaket kedua kabel berbeda",
+        "B": "Ujung serat dipotong miring atau tidak bersih",
+        "C": "Kabel terlalu panjang sebelum disambung",
+        "D": "Konektor di ujung lain belum dipasang"
+      },
+      "correct_option": "B",
+      "reasoning_options": {
+        "1": "Warna jaket kedua kabel harus sama karena pigmen jaket memengaruhi besarnya redaman sambungan.",
+        "2": "Fusion splicer menyesuaikan sudut potong secara otomatis, sehingga hasil potongan tidak berpengaruh.",
+        "3": "Sudut potong dan kebersihan ujung serat menentukan kualitas fusi dan besarnya redaman sambungan."
+      },
+      "correct_reasoning": "3",
+      "label_status": "draf_ai"
+    },
+    {
+      "id": "VT_B_NEDV_04",
+      "pair_id": "P24",
+      "phase": "NEDV_CONTROL",
+      "primary_kc": "FIBER_OPTIC",
+      "indikator_id": "TP 2.5",
+      "bloom_level": "C3",
+      "difficulty": 2,
+      "curriculum_element": "TP 2.5 - Fiber optik (tidak diajarkan selama intervensi)",
+      "prompt": "Grafik OTDR menunjukkan lonjakan pantulan lalu sinyal hilang pada jarak 1,2 km. Artinya…",
+      "options": {
+        "A": "Kabel kemungkinan putus sekitar 1,2 km",
+        "B": "Kabel normal sampai ujungnya",
+        "C": "Daya laser pemancar terlalu besar",
+        "D": "Konektor di titik 0 km kotor"
+      },
+      "correct_option": "A",
+      "reasoning_options": {
+        "1": "Pantulan besar yang diikuti hilangnya sinyal menandakan ujung serat (putus) pada jarak tersebut.",
+        "2": "Lonjakan pantulan pada OTDR selalu menandakan kabel dalam kondisi normal.",
+        "3": "Grafik OTDR hanya menunjukkan kekuatan daya laser pemancar, bukan jarak di sepanjang kabel."
+      },
+      "correct_reasoning": "1",
+      "label_status": "draf_ai"
+    }
+  ]
+}

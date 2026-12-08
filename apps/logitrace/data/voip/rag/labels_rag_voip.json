@@ -1,0 +1,2820 @@
+{
+  "meta": {
+    "task": "labels",
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "retrieval": "BM25 k=4, KC boost",
+    "updated_at": "2026-11-24T07:43:24+00:00",
+    "note": "Options and answer key are not sent to the LLM."
+  },
+  "items": {
+    "ITEM_VOIP_CONCEPT_1_01": {
+      "item_id": "ITEM_VOIP_CONCEPT_1_01",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.1",
+      "retrieved": [
+        "ind:IND-V01.1",
+        "kc:VOIP_CONCEPT",
+        "mis:02",
+        "kc:VOIP_CLIENT_REG"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:38:14+00:00",
+      "latency_ms": 2053,
+      "prompt_sha256": "3d2153f60480e0e4",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Mengidentifikasi Zoiper sebagai softphone (komponen klien VoIP) dan membedakannya dari IP phone Yealink."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_1_02": {
+      "item_id": "ITEM_VOIP_CONCEPT_1_02",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.2",
+      "retrieved": [
+        "ind:IND-V01.2",
+        "kc:VOIP_CONCEPT",
+        "mis:03",
+        "mis:21"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:38:15+00:00",
+      "latency_ms": 1185,
+      "prompt_sha256": "36972dca396032e9",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Soal meminta membedakan bentuk transmisi suara analog vs VoIP, sesuai indikator konsep dasar."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_2_03": {
+      "item_id": "ITEM_VOIP_CONCEPT_2_03",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.1",
+      "retrieved": [
+        "ind:IND-V01.1",
+        "kc:VOIP_CONCEPT",
+        "mis:01",
+        "mis:02"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:38:17+00:00",
+      "latency_ms": 1993,
+      "prompt_sha256": "9b8105076d68c4e7",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": "2",
+        "keyakinan": "0.9",
+        "alasan": "Soal menanyakan peran server softswitch dalam layanan VoIP; siswa harus memahami fungsi server sebagai pusat registrasi dan pengarah panggilan."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_2_04": {
+      "item_id": "ITEM_VOIP_CONCEPT_2_04",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.3",
+      "retrieved": [
+        "ind:IND-V01.3",
+        "kc:VOIP_CONCEPT",
+        "ind:IND-V01.1",
+        "ind:IND-V01.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:38:18+00:00",
+      "latency_ms": 731,
+      "prompt_sha256": "f1c3642c1f9cca9a",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Memilih ATA sebagai komponen penghubung telepon analog ke jaringan IP sesuai kebutuhan sambungan."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_3_05": {
+      "item_id": "ITEM_VOIP_CONCEPT_3_05",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.1",
+      "retrieved": [
+        "ind:IND-V01.1",
+        "kc:VOIP_CONCEPT",
+        "mis:07",
+        "kc:VOIP_CLIENT_REG"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:38:19+00:00",
+      "latency_ms": 1563,
+      "prompt_sha256": "f4d94cf0f634663e",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "2",
+        "keyakinan": "0.82",
+        "alasan": "Menuntut pemahaman fungsi server softswitch sebagai pusat registrasi/panggilan; tanpa Asterisk, klien tak dapat saling memanggil meski terhubung switch."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_3_06": {
+      "item_id": "ITEM_VOIP_CONCEPT_3_06",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.3",
+      "retrieved": [
+        "ind:IND-V01.3",
+        "ind:IND-V01.1",
+        "kc:VOIP_CONCEPT",
+        "mis:01"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:26+00:00",
+      "latency_ms": 1638,
+      "prompt_sha256": "ec3907847530c487",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Soal meminta memilih solusi komponen VoIP untuk keterbatasan perangkat praktik, menuntut analisis kebutuhan sambungan."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_1_07": {
+      "item_id": "ITEM_VOIP_CONCEPT_1_07",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.2",
+      "retrieved": [
+        "ind:IND-V01.2",
+        "kc:VOIP_CONCEPT",
+        "mis:03",
+        "mis:21"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:27+00:00",
+      "latency_ms": 1551,
+      "prompt_sha256": "25a1a3b654be8cf8",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": "2",
+        "keyakinan": "0.9",
+        "alasan": "Membedakan telepon analog (PSTN) tetap aktif tanpa jaringan data vs IP phone bergantung pada jaringan data."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_1_08": {
+      "item_id": "ITEM_VOIP_CONCEPT_1_08",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.2",
+      "retrieved": [
+        "ind:IND-V01.2",
+        "kc:VOIP_CONCEPT",
+        "ind:IND-V01.3",
+        "ind:IND-V03.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:28+00:00",
+      "latency_ms": 786,
+      "prompt_sha256": "e6911a4e8a6bf156",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.1",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.55,
+        "alasan": "Soal hanya menanyakan kepanjangan VoIP, pengetahuan dasar konsep VoIP, bukan komponen spesifik."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_2_09": {
+      "item_id": "ITEM_VOIP_CONCEPT_2_09",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.2",
+      "retrieved": [
+        "ind:IND-V01.2",
+        "kc:VOIP_CONCEPT",
+        "kc:VOIP_CLIENT_REG",
+        "ind:IND-V08.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:29+00:00",
+      "latency_ms": 1252,
+      "prompt_sha256": "5a96c5baac0159b2",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Ketidakcocokan codec menyebabkan panggilan gagal; soal meminta prediksi gejala, termasuk mengenali lapisan gangguan panggilan."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_2_10": {
+      "item_id": "ITEM_VOIP_CONCEPT_2_10",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.3",
+      "retrieved": [
+        "ind:IND-V01.3",
+        "ind:IND-V01.1",
+        "kc:VOIP_CONCEPT",
+        "mis:01"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:31+00:00",
+      "latency_ms": 1169,
+      "prompt_sha256": "6c275938687cf159",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.86,
+        "alasan": "Memilih softphone sebagai komponen pengganti IP phone agar siswa tetap ikut uji panggilan."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_3_11": {
+      "item_id": "ITEM_VOIP_CONCEPT_3_11",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.1",
+      "retrieved": [
+        "ind:IND-V01.1",
+        "kc:VOIP_CONCEPT",
+        "mis:01",
+        "mis:02"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:32+00:00",
+      "latency_ms": 1368,
+      "prompt_sha256": "ab3ac07aeb6dc940",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Percobaan menguji peran server softswitch: tanpa klien terdaftar, panggilan gagal membuktikan server mengatur registrasi dan pengarahan panggilan."
+      }
+    },
+    "ITEM_VOIP_CONCEPT_3_12": {
+      "item_id": "ITEM_VOIP_CONCEPT_3_12",
+      "kc_id": "VOIP_CONCEPT",
+      "indikator_id": "IND-V01.3",
+      "retrieved": [
+        "ind:IND-V01.3",
+        "mis:03",
+        "kc:VOIP_CONCEPT",
+        "ind:IND-V01.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:33+00:00",
+      "latency_ms": 1131,
+      "prompt_sha256": "da0165b7c5edb5aa",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CONCEPT",
+        "indikator_id": "IND-V01.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta memilih komponen VoIP (ATA dengan port FXO) untuk sambungan PSTN, sesuai indikator pemilihan komponen."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_1_01": {
+      "item_id": "ITEM_VOIP_SIGNALING_1_01",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.1",
+      "retrieved": [
+        "ind:IND-V02.1",
+        "mis:04",
+        "jobsheet:B11",
+        "kc:VOIP_SIGNALING"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:34+00:00",
+      "latency_ms": 1092,
+      "prompt_sha256": "1ee843b7f55174eb",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.1",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Soal menanyakan port standar SIP (5060), sesuai indikator menjelaskan fungsi SIP beserta port standarnya; level mengingat."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_1_02": {
+      "item_id": "ITEM_VOIP_SIGNALING_1_02",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.2",
+      "retrieved": [
+        "mis:04",
+        "kc:VOIP_SIGNALING",
+        "ind:IND-V02.2",
+        "ind:IND-V02.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:35+00:00",
+      "latency_ms": 959,
+      "prompt_sha256": "3e55d019dd92a6a4",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Soal meminta membedakan port SCCP (2000) vs SIP (5060), sesuai indikator membedakan SIP dan SCCP."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_2_03": {
+      "item_id": "ITEM_VOIP_SIGNALING_2_03",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.3",
+      "retrieved": [
+        "ind:IND-V02.3",
+        "mis:05",
+        "kc:VOIP_SIGNALING",
+        "ind:IND-V02.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:36+00:00",
+      "latency_ms": 1179,
+      "prompt_sha256": "7d6b3babfad85b8b",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Menafsirkan kode SIP 401 lalu 200 OK untuk status registrasi, sesuai indikator dan miskonsepsi 401 sebagai kegagalan."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_2_04": {
+      "item_id": "ITEM_VOIP_SIGNALING_2_04",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.3",
+      "retrieved": [
+        "ind:IND-V02.3",
+        "mis:06",
+        "kc:VOIP_SIGNALING",
+        "jobsheet:B11"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:37+00:00",
+      "latency_ms": 848,
+      "prompt_sha256": "1cca12c70baa7902",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Kode 404 SIP menunjukkan tujuan tidak ditemukan di dial plan, bukan jaringan putus; menafsirkan respons SIP untuk menduga penyebab."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_3_05": {
+      "item_id": "ITEM_VOIP_SIGNALING_3_05",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.2",
+      "retrieved": [
+        "mis:04",
+        "ind:IND-V02.2",
+        "jobsheet:B11",
+        "kc:VOIP_SIGNALING"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:38+00:00",
+      "latency_ms": 1177,
+      "prompt_sha256": "bd358374669ed309",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Membandingkan SCCP Cisco (port 2000) dengan SIP (5060) untuk menjelaskan ketidakcocokan registrasi Yealink di Asterisk."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_3_06": {
+      "item_id": "ITEM_VOIP_SIGNALING_3_06",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.3",
+      "retrieved": [
+        "ind:IND-V02.3",
+        "kc:VOIP_SIGNALING",
+        "ind:IND-V02.1",
+        "jobsheet:B08"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:40+00:00",
+      "latency_ms": 1210,
+      "prompt_sha256": "c5ade5b149c78ff4",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Log SIP INVITE hingga 486 Busy Here menunjukkan penafsiran kode respons untuk status panggilan, sesuai indikator SIP."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_1_07": {
+      "item_id": "ITEM_VOIP_SIGNALING_1_07",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.1",
+      "retrieved": [
+        "ind:IND-V02.1",
+        "mis:04",
+        "kc:VOIP_SIGNALING",
+        "ind:IND-V02.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:41+00:00",
+      "latency_ms": 1102,
+      "prompt_sha256": "60f76b05d87c9109",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 1,
+        "keyakinan": 0.9,
+        "alasan": "Soal menanyakan pesan SIP untuk registrasi, sesuai fungsi SIP dan port standarnya pada indikator V02.1."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_1_08": {
+      "item_id": "ITEM_VOIP_SIGNALING_1_08",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.1",
+      "retrieved": [
+        "ind:IND-V02.1",
+        "ind:IND-V02.3",
+        "mis:04",
+        "kc:VOIP_SIGNALING"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:42+00:00",
+      "latency_ms": 989,
+      "prompt_sha256": "60885eb2081e69dc",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "1",
+        "keyakinan": "0.95",
+        "alasan": "Menanyakan pesan SIP saat menutup panggilan (BYE), bagian fungsi SIP mengakhiri panggilan pada indikator V02.1."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_2_09": {
+      "item_id": "ITEM_VOIP_SIGNALING_2_09",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.1",
+      "retrieved": [
+        "ind:IND-V02.1",
+        "mis:04",
+        "kc:VOIP_SIGNALING",
+        "ind:IND-V02.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:43+00:00",
+      "latency_ms": 950,
+      "prompt_sha256": "c555e35b91db89c8",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 1,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta perintah cek port SIP standar (5060), menguji pemahaman fungsi SIP dan portnya, bukan troubleshooting."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_2_10": {
+      "item_id": "ITEM_VOIP_SIGNALING_2_10",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.2",
+      "retrieved": [
+        "ind:IND-V02.2",
+        "kc:VOIP_SIGNALING",
+        "mis:04",
+        "ind:IND-V02.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:44+00:00",
+      "latency_ms": 1334,
+      "prompt_sha256": "e4be3b8afe0eb4e5",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Soal meminta membedakan SIP dan SCCP serta perangkatnya, sesuai indikator V02.2 pada level memahami."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_3_11": {
+      "item_id": "ITEM_VOIP_SIGNALING_3_11",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.2",
+      "retrieved": [
+        "ind:IND-V02.2",
+        "mis:04",
+        "kc:VOIP_SIGNALING",
+        "ind:IND-V02.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:45+00:00",
+      "latency_ms": 945,
+      "prompt_sha256": "1c4f4d7c09134c84",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Siswa keliru port 2000 SCCP sebagai SIP; soal meminta dugaan penyebab timeout, menuntut pembedaan protokol dan port."
+      }
+    },
+    "ITEM_VOIP_SIGNALING_3_12": {
+      "item_id": "ITEM_VOIP_SIGNALING_3_12",
+      "kc_id": "VOIP_SIGNALING",
+      "indikator_id": "IND-V02.3",
+      "retrieved": [
+        "ind:IND-V02.3",
+        "kc:VOIP_SIGNALING",
+        "gejala:06",
+        "ind:IND-V02.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:47+00:00",
+      "latency_ms": 1572,
+      "prompt_sha256": "4aea1ddf984cd058",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIGNALING",
+        "indikator_id": "IND-V02.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Log INVITE berulang dan 408 Request Timeout adalah kode respons SIP, menuntut interpretasi status panggilan untuk menyimpulkan kegagalan."
+      }
+    },
+    "ITEM_VOIP_NETWORK_1_01": {
+      "item_id": "ITEM_VOIP_NETWORK_1_01",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.2",
+      "retrieved": [
+        "ind:IND-V03.2",
+        "kc:VOIP_NETWORK",
+        "mis:07",
+        "skenario:1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:48+00:00",
+      "latency_ms": 1062,
+      "prompt_sha256": "2bb7f11918674431",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menjelaskan peran IP statis server vs DHCP klien dalam jaringan VoIP."
+      }
+    },
+    "ITEM_VOIP_NETWORK_1_02": {
+      "item_id": "ITEM_VOIP_NETWORK_1_02",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.1",
+      "retrieved": [
+        "ind:IND-V03.1",
+        "gejala:03",
+        "kc:VOIP_NETWORK",
+        "mis:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:49+00:00",
+      "latency_ms": 1384,
+      "prompt_sha256": "9ca6644189d30c49",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.1",
+        "bloom_level": "C3",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "2",
+        "keyakinan": "0.95",
+        "alasan": "Soal meminta menentukan alamat IP klien dalam subnet server /24, sesuai indikator pengalamatan IP satu jaringan."
+      }
+    },
+    "ITEM_VOIP_NETWORK_2_03": {
+      "item_id": "ITEM_VOIP_NETWORK_2_03",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.3",
+      "retrieved": [
+        "ind:IND-V03.3",
+        "mis:07",
+        "skenario:1",
+        "kc:VOIP_NETWORK"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:50+00:00",
+      "latency_ms": 1441,
+      "prompt_sha256": "3fe87489b6160df3",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Soal meminta memilih pengaturan adapter yang benar; konteks menekankan hipotesis bahwa NAT menyebabkan DHCP broadcast gagal, sehingga Bridge diperlukan."
+      }
+    },
+    "ITEM_VOIP_NETWORK_2_04": {
+      "item_id": "ITEM_VOIP_NETWORK_2_04",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.1",
+      "retrieved": [
+        "ind:IND-V03.1",
+        "gejala:03",
+        "kc:VOIP_CLIENT_REG",
+        "kc:VOIP_NETWORK"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:52+00:00",
+      "latency_ms": 1292,
+      "prompt_sha256": "8ad681e3e325fe8e",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Klien dan server berbeda subnet tanpa router, sehingga registrasi gagal karena masalah pengalamatan IP satu jaringan."
+      }
+    },
+    "ITEM_VOIP_NETWORK_3_05": {
+      "item_id": "ITEM_VOIP_NETWORK_3_05",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.2",
+      "retrieved": [
+        "ind:IND-V03.2",
+        "kc:VOIP_NETWORK",
+        "skenario:1",
+        "gejala:01"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:53+00:00",
+      "latency_ms": 1381,
+      "prompt_sha256": "e0780b43816203a0",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": "2",
+        "keyakinan": "0.92",
+        "alasan": "Alamat 169.254.x.x (APIPA) menunjukkan klien gagal memperoleh IP dari DHCP, sesuai peran DHCP bagi klien VoIP."
+      }
+    },
+    "ITEM_VOIP_NETWORK_3_06": {
+      "item_id": "ITEM_VOIP_NETWORK_3_06",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.1",
+      "retrieved": [
+        "ind:IND-V03.1",
+        "gejala:03",
+        "kc:VOIP_NETWORK",
+        "kc:VOIP_CLIENT_REG"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:54+00:00",
+      "latency_ms": 1248,
+      "prompt_sha256": "e28836eced9e9494",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.86,
+        "alasan": "Memilih uji ping untuk memverifikasi dugaan masalah jaringan sebelum mengubah konfigurasi SIP."
+      }
+    },
+    "ITEM_VOIP_NETWORK_1_07": {
+      "item_id": "ITEM_VOIP_NETWORK_1_07",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.3",
+      "retrieved": [
+        "ind:IND-V03.3",
+        "mis:07",
+        "kc:VOIP_NETWORK",
+        "skenario:1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:55+00:00",
+      "latency_ms": 965,
+      "prompt_sha256": "c6b46dd8d21bfe66",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.3",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Soal meminta membedakan mode adapter VM Bridge vs NAT, sesuai indikator V03.3 dan konteks jaringan VoIP."
+      }
+    },
+    "ITEM_VOIP_NETWORK_1_08": {
+      "item_id": "ITEM_VOIP_NETWORK_1_08",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.3",
+      "retrieved": [
+        "ind:IND-V03.3",
+        "mis:07",
+        "kc:VOIP_NETWORK",
+        "skenario:1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:57+00:00",
+      "latency_ms": 1421,
+      "prompt_sha256": "42d92481a06aa2c1",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Ping VM berhasil tapi host/IP phone gagal menunjukkan isolasi jaringan akibat mode adapter VM, perlu cek Bridge vs NAT."
+      }
+    },
+    "ITEM_VOIP_NETWORK_2_09": {
+      "item_id": "ITEM_VOIP_NETWORK_2_09",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.3",
+      "retrieved": [
+        "ind:IND-V03.3",
+        "mis:07",
+        "skenario:1",
+        "kc:VOIP_NETWORK"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:58+00:00",
+      "latency_ms": 909,
+      "prompt_sha256": "5f6a5ccac5248d00",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta dugaan penyebab gagal DHCP akibat mode adapter VM; cocok membedakan Bridge vs NAT dan dampaknya pada layanan VoIP."
+      }
+    },
+    "ITEM_VOIP_NETWORK_2_10": {
+      "item_id": "ITEM_VOIP_NETWORK_2_10",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.2",
+      "retrieved": [
+        "ind:IND-V03.2",
+        "kc:VOIP_NETWORK",
+        "mis:09",
+        "ind:IND-V03.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:43:59+00:00",
+      "latency_ms": 931,
+      "prompt_sha256": "f0748b52fdd0c995",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menguji pemahaman peran gateway; server satu subnet sehingga gateway salah tidak menghalangi registrasi."
+      }
+    },
+    "ITEM_VOIP_NETWORK_3_11": {
+      "item_id": "ITEM_VOIP_NETWORK_3_11",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.2",
+      "retrieved": [
+        "ind:IND-V03.2",
+        "kc:VOIP_NETWORK",
+        "mis:07",
+        "jobsheet:A02"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:00+00:00",
+      "latency_ms": 916,
+      "prompt_sha256": "2cdffa9edd5cf0a0",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Dua DHCP aktif menyebabkan sebagian klien dapat IP dari server berbeda; perlu hipotesis konflik DHCP/gateway pada jaringan VoIP."
+      }
+    },
+    "ITEM_VOIP_NETWORK_3_12": {
+      "item_id": "ITEM_VOIP_NETWORK_3_12",
+      "kc_id": "VOIP_NETWORK",
+      "indikator_id": "IND-V03.1",
+      "retrieved": [
+        "ind:IND-V03.1",
+        "mis:07",
+        "gejala:03",
+        "kc:VOIP_NETWORK"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:01+00:00",
+      "latency_ms": 947,
+      "prompt_sha256": "f49e9dccda60800f",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_NETWORK",
+        "indikator_id": "IND-V03.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta solusi konflik IP/DHCP akibat mode adapter VM; menguji pembedaan Bridge vs NAT pada jaringan VoIP."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_1_01": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_1_01",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.1",
+      "retrieved": [
+        "ind:IND-V04.1",
+        "jobsheet:A02",
+        "kc:VOIP_SIM_CISCO",
+        "mis:10"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:01+00:00",
+      "latency_ms": 943,
+      "prompt_sha256": "4218c09899b1f528",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Soal menanyakan fungsi perintah option 150 pada DHCP pool untuk IP phone Cisco, sesuai indikator V04.1."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_1_02": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_1_02",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.2",
+      "retrieved": [
+        "ind:IND-V04.2",
+        "gejala:10",
+        "jobsheet:A03",
+        "kc:VOIP_SIM_CISCO"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:03+00:00",
+      "latency_ms": 1272,
+      "prompt_sha256": "818a0f6a690221d3",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "2",
+        "keyakinan": "0.9",
+        "alasan": "Menanyakan arti parameter max-dn dalam konfigurasi telephony-service, bagian dari pemahaman konfigurasi ephone-dn."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_2_03": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_2_03",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.2",
+      "retrieved": [
+        "ind:IND-V04.2",
+        "mis:12",
+        "skenario:8",
+        "kc:VOIP_SIM_CISCO"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:04+00:00",
+      "latency_ms": 892,
+      "prompt_sha256": "3231b3481e33a56e",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "IP phone dapat IP tapi tanpa nomor menandakan telephony-service/ephone-dn belum dikonfigurasi; siswa harus menduga konfigurasi router yang tertinggal."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_2_04": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_2_04",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.3",
+      "retrieved": [
+        "ind:IND-V04.3",
+        "skenario:8",
+        "jobsheet:A04",
+        "kc:VOIP_SIM_CISCO"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:05+00:00",
+      "latency_ms": 1379,
+      "prompt_sha256": "d3b37c8215cf562a",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta perintah switch untuk voice VLAN pada port IP phone, sesuai prosedur konfigurasi dan verifikasi panggilan simulasi Cisco."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_3_05": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_3_05",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.1",
+      "retrieved": [
+        "ind:IND-V04.1",
+        "jobsheet:A02",
+        "kc:VOIP_SIM_CISCO",
+        "mis:10"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:07+00:00",
+      "latency_ms": 1602,
+      "prompt_sha256": "4891eb9a913de28f",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta dugaan penyebab kegagalan registrasi karena option 150 (TFTP) tidak ada pada DHCP pool IP phone Cisco."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_3_06": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_3_06",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.3",
+      "retrieved": [
+        "ind:IND-V04.3",
+        "mis:12",
+        "skenario:8",
+        "kc:VOIP_SIM_CISCO"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:08+00:00",
+      "latency_ms": 1597,
+      "prompt_sha256": "e96b20488bfe3eac",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Layar gelap pada IP phone 7960 di Packet Tracer karena switch 2960 tidak memberi daya; perlu adaptor daya, terkait kelengkapan perangkat simulasi."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_1_07": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_1_07",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.1",
+      "retrieved": [
+        "ind:IND-V04.1",
+        "jobsheet:A02",
+        "kc:VOIP_SIM_CISCO",
+        "mis:10"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:10+00:00",
+      "latency_ms": 1739,
+      "prompt_sha256": "c340d73b0f8e006a",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Perintah excluded-address pada DHCP pool Cisco terkait fungsi DHCP untuk IP phone, sesuai indikator V04.1."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_1_08": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_1_08",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.2",
+      "retrieved": [
+        "ind:IND-V04.2",
+        "kc:VOIP_SIM_CISCO",
+        "gejala:10",
+        "jobsheet:A02"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:11+00:00",
+      "latency_ms": 1254,
+      "prompt_sha256": "356d0256287875cd",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.2",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Perintah masuk mode konfigurasi layanan telepon IP Cisco termasuk pengetahuan dasar konfigurasi telephony-service pada simulasi Cisco."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_2_09": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_2_09",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.2",
+      "retrieved": [
+        "ind:IND-V04.2",
+        "jobsheet:A03",
+        "gejala:10",
+        "skenario:8"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:12+00:00",
+      "latency_ms": 1142,
+      "prompt_sha256": "1d0b6be6d1c0c9f8",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.2",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Perlu menambah max-dn/max-ephones dan ephone-dn baru bernomor 66666 pada telephony-service Cisco."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_2_10": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_2_10",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.1",
+      "retrieved": [
+        "ind:IND-V04.1",
+        "kc:VOIP_SIM_CISCO",
+        "mis:10",
+        "jobsheet:A02"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:14+00:00",
+      "latency_ms": 1560,
+      "prompt_sha256": "52acf6b5eb5a201a",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Gejala 'Configuring IP' pada IP phone Cisco mengarah ke DHCP/option 150; pemeriksaan pertama adalah dugaan penyebab konfigurasi DHCP pool."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_3_11": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_3_11",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.3",
+      "retrieved": [
+        "ind:IND-V04.3",
+        "skenario:8",
+        "gejala:10",
+        "kc:VOIP_SIM_CISCO"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:15+00:00",
+      "latency_ms": 1459,
+      "prompt_sha256": "0402ef73d36c8285",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "IP dan nomor tampil namun panggilan gagal; verifikasi konfigurasi telephony-service/ephone-dn via show running-config menguji dugaan."
+      }
+    },
+    "ITEM_VOIP_SIM_CISCO_3_12": {
+      "item_id": "ITEM_VOIP_SIM_CISCO_3_12",
+      "kc_id": "VOIP_SIM_CISCO",
+      "indikator_id": "IND-V04.3",
+      "retrieved": [
+        "ind:IND-V04.3",
+        "skenario:8",
+        "gejala:10",
+        "kc:VOIP_SIM_CISCO"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:17+00:00",
+      "latency_ms": 1116,
+      "prompt_sha256": "fd5fec178efe53b5",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SIM_CISCO",
+        "indikator_id": "IND-V04.3",
+        "bloom_level": "C5",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.86,
+        "alasan": "Menilai klaim siswa berdasarkan verifikasi konfigurasi voice VLAN dan ephone-dn, bukan sekadar nomor tampil."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_1_01": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_1_01",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.1",
+      "retrieved": [
+        "ind:IND-V05.1",
+        "kc:VOIP_SERVER_SETUP",
+        "kc:VOIP_NETWORK",
+        "ind:IND-V03.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:17+00:00",
+      "latency_ms": 768,
+      "prompt_sha256": "45d9aeecaf8e5880",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.1",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Soal menanyakan nama berkas konfigurasi IP statis Debian, sesuai indikator menyiapkan server Debian; hanya mengingat fakta."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_1_02": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_1_02",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.1",
+      "retrieved": [
+        "ind:IND-V05.1",
+        "jobsheet:B01",
+        "gejala:04",
+        "kc:VOIP_SERVER_SETUP"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:18+00:00",
+      "latency_ms": 1127,
+      "prompt_sha256": "d8df3976a06eb6b7",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.1",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta langkah menambah sumber paket DVD via apt-cdrom saat instalasi DHCP server Debian."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_2_03": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_2_03",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.3",
+      "retrieved": [
+        "ind:IND-V05.3",
+        "jobsheet:B02",
+        "mis:13",
+        "jobsheet:B07"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:20+00:00",
+      "latency_ms": 1555,
+      "prompt_sha256": "0185de00dc1e2142",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.3",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "2",
+        "keyakinan": "0.95",
+        "alasan": "Menanyakan lokasi salinan cadangan dari perintah cp tanpa jalur lengkap, menguji pemahaman direktori kerja."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_2_04": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_2_04",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.2",
+      "retrieved": [
+        "ind:IND-V05.2",
+        "gejala:02",
+        "mis:14",
+        "kc:VOIP_SERVER_SETUP"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:22+00:00",
+      "latency_ms": 1959,
+      "prompt_sha256": "54d57e14ecdd79ee",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "2",
+        "keyakinan": "0.95",
+        "alasan": "Soal menanyakan baris INTERFACESv4 pada konfigurasi isc-dhcp-server, sesuai indikator konfigurasi dhcpd.conf dan INTERFACESv4."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_3_05": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_3_05",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.2",
+      "retrieved": [
+        "ind:IND-V05.2",
+        "gejala:02",
+        "jobsheet:B04",
+        "kc:VOIP_SERVER_SETUP"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:23+00:00",
+      "latency_ms": 1281,
+      "prompt_sha256": "ba4684cfb12b0ee8",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Range 11.12.14.x di luar subnet 11.12.13.0/24 menyebabkan dhcpd gagal start; konteks konfigurasi isc-dhcp-server."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_3_06": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_3_06",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.3",
+      "retrieved": [
+        "ind:IND-V05.3",
+        "mis:15",
+        "ind:IND-V03.2",
+        "ind:IND-V09.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:24+00:00",
+      "latency_ms": 1144,
+      "prompt_sha256": "4480e79e0debb72f",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Meminta bukti verifikasi layanan DHCP berjalan nyata pada klien, bukan sekadar status running."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_1_07": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_1_07",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.1",
+      "retrieved": [
+        "ind:IND-V05.1",
+        "jobsheet:B03",
+        "kc:VOIP_SERVER_SETUP",
+        "jobsheet:B05"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:26+00:00",
+      "latency_ms": 1137,
+      "prompt_sha256": "b601cac855a3e16b",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "1",
+        "keyakinan": "0.95",
+        "alasan": "Menafsirkan baris interfaces untuk IP statis server Debian sesuai indikator penyiapan IP statis."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_1_08": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_1_08",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.2",
+      "retrieved": [
+        "ind:IND-V05.2",
+        "gejala:02",
+        "kc:VOIP_SERVER_SETUP",
+        "ind:IND-V05.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:26+00:00",
+      "latency_ms": 900,
+      "prompt_sha256": "c8428ee96077ba86",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.2",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.9,
+        "alasan": "Soal menanyakan nama paket DHCP pada jobsheet Asterisk, bagian dari konfigurasi isc-dhcp-server; hanya mengingat fakta."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_2_09": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_2_09",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.1",
+      "retrieved": [
+        "ind:IND-V05.1",
+        "kc:VOIP_SERVER_SETUP",
+        "mis:15",
+        "jobsheet:B03"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:28+00:00",
+      "latency_ms": 1206,
+      "prompt_sha256": "c873fc5fd00457fd",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.1",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Soal meminta langkah verifikasi setelah ubah IP statis di /etc/network/interfaces agar ip a menampilkan alamat baru."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_2_10": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_2_10",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.3",
+      "retrieved": [
+        "ind:IND-V05.3",
+        "kc:VOIP_SERVER_SETUP",
+        "mis:14",
+        "ind:IND-V09.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:29+00:00",
+      "latency_ms": 1116,
+      "prompt_sha256": "2ddaaa9334ee2ef1",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.3",
+        "bloom_level": "C2",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 1,
+        "keyakinan": 0.9,
+        "alasan": "Perintah cek status layanan isc-dhcp-server termasuk verifikasi layanan berjalan pada penyiapan server softswitch."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_3_11": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_3_11",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.2",
+      "retrieved": [
+        "ind:IND-V05.2",
+        "gejala:02",
+        "mis:14",
+        "kc:VOIP_SERVER_SETUP"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:30+00:00",
+      "latency_ms": 1308,
+      "prompt_sha256": "15c08b973099bd65",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta penyebab kegagalan start isc-dhcp-server akibat INTERFACESv4 tidak cocok dengan nama interface ens33, termasuk konfigurasi dhcpd.conf/INTERFACESv4."
+      }
+    },
+    "ITEM_VOIP_SERVER_SETUP_3_12": {
+      "item_id": "ITEM_VOIP_SERVER_SETUP_3_12",
+      "kc_id": "VOIP_SERVER_SETUP",
+      "indikator_id": "IND-V05.3",
+      "retrieved": [
+        "ind:IND-V05.3",
+        "jobsheet:B02",
+        "mis:13",
+        "ind:IND-V09.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:31+00:00",
+      "latency_ms": 1106,
+      "prompt_sha256": "1c4896b042f23516",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_SERVER_SETUP",
+        "indikator_id": "IND-V05.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Soal meminta perintah pemulihan dari cadangan konfigurasi dhcpd.conf, bagian dari membuat cadangan dan memverifikasi layanan."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_1_01": {
+      "item_id": "ITEM_VOIP_DIALPLAN_1_01",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.2",
+      "retrieved": [
+        "ind:IND-V06.2",
+        "gejala:08",
+        "kc:VOIP_DIALPLAN",
+        "mis:17"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:32+00:00",
+      "latency_ms": 1212,
+      "prompt_sha256": "835be2d682356661",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.2",
+        "bloom_level": "C1",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "1",
+        "keyakinan": "0.95",
+        "alasan": "Soal menanyakan berkas Asterisk berisi aturan dial plan, yaitu extensions.conf, sesuai indikator menyusun dial plan."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_1_02": {
+      "item_id": "ITEM_VOIP_DIALPLAN_1_02",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.1",
+      "retrieved": [
+        "ind:IND-V06.1",
+        "kc:VOIP_DIALPLAN",
+        "jobsheet:B08",
+        "gejala:05"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:34+00:00",
+      "latency_ms": 1238,
+      "prompt_sha256": "8371eeb2c6a1a6d9",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "1",
+        "keyakinan": "0.95",
+        "alasan": "Menanyakan arti parameter host=dynamic dalam konfigurasi akun extension sip.conf, sesuai indikator menyusun akun extension."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_2_03": {
+      "item_id": "ITEM_VOIP_DIALPLAN_2_03",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.2",
+      "retrieved": [
+        "ind:IND-V06.2",
+        "gejala:08",
+        "kc:VOIP_DIALPLAN",
+        "skenario:5"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:35+00:00",
+      "latency_ms": 1347,
+      "prompt_sha256": "5c16e8b3de426f20",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.2",
+        "bloom_level": "C3",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Menentukan baris dial plan di extensions.conf untuk mengarahkan nomor ke akun 33333 sesuai context."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_2_04": {
+      "item_id": "ITEM_VOIP_DIALPLAN_2_04",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.3",
+      "retrieved": [
+        "ind:IND-V06.3",
+        "skenario:7",
+        "gejala:07",
+        "mis:16"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:36+00:00",
+      "latency_ms": 904,
+      "prompt_sha256": "64e3925936ec3df4",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta langkah uji setelah konfigurasi diubah, yaitu restart/reload untuk memverifikasi akun baru muncul."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_3_05": {
+      "item_id": "ITEM_VOIP_DIALPLAN_3_05",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.1",
+      "retrieved": [
+        "jobsheet:B08",
+        "ind:IND-V06.1",
+        "kc:VOIP_DIALPLAN",
+        "skenario:5"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:37+00:00",
+      "latency_ms": 1083,
+      "prompt_sha256": "2e7f10dc40671973",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menganalisis ketidakcocokan context sip.conf dengan konteks extensions.conf sebagai penyebab panggilan gagal."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_3_06": {
+      "item_id": "ITEM_VOIP_DIALPLAN_3_06",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.3",
+      "retrieved": [
+        "ind:IND-V06.3",
+        "jobsheet:B08",
+        "ind:IND-V06.1",
+        "kc:VOIP_DIALPLAN"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:39+00:00",
+      "latency_ms": 1462,
+      "prompt_sha256": "d8c036217e83ad39",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.3",
+        "bloom_level": "C5",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menilai keamanan kredensial username=secret lemah pada sip.conf termasuk evaluasi konfigurasi dial plan."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_1_07": {
+      "item_id": "ITEM_VOIP_DIALPLAN_1_07",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.1",
+      "retrieved": [
+        "ind:IND-V06.1",
+        "kc:VOIP_DIALPLAN",
+        "mis:18",
+        "jobsheet:B08"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:40+00:00",
+      "latency_ms": 994,
+      "prompt_sha256": "163af39dc781a52b",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.1",
+        "bloom_level": "C1",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Soal menanyakan parameter kata sandi di sip.conf, sesuai indikator menyusun akun extension (secret)."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_1_08": {
+      "item_id": "ITEM_VOIP_DIALPLAN_1_08",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.2",
+      "retrieved": [
+        "ind:IND-V06.2",
+        "jobsheet:B09",
+        "skenario:6",
+        "kc:VOIP_DIALPLAN"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:40+00:00",
+      "latency_ms": 946,
+      "prompt_sha256": "31fad327d8a0fede",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "1",
+        "keyakinan": "0.95",
+        "alasan": "Soal menanyakan makna angka prioritas 1 pada baris exten Dial di extensions.conf, bagian dari penyusunan dial plan."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_2_09": {
+      "item_id": "ITEM_VOIP_DIALPLAN_2_09",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.1",
+      "retrieved": [
+        "ind:IND-V06.1",
+        "kc:VOIP_DIALPLAN",
+        "jobsheet:B08",
+        "skenario:7"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:42+00:00",
+      "latency_ms": 1039,
+      "prompt_sha256": "2a854ff42521ea9a",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.85,
+        "alasan": "Siswa menyalin blok akun sip.conf dan harus mengubah username, secret, serta context agar akun unik."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_2_10": {
+      "item_id": "ITEM_VOIP_DIALPLAN_2_10",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.2",
+      "retrieved": [
+        "jobsheet:B09",
+        "ind:IND-V06.2",
+        "kc:VOIP_DIALPLAN",
+        "skenario:6"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:43+00:00",
+      "latency_ms": 1207,
+      "prompt_sha256": "483c25fb1c1c6d0b",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Menganalisis dial plan salah arah (22222 ke SIP/11111) dan memprediksi gejala kegagalan panggilan akibat tujuan tidak sesuai."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_3_11": {
+      "item_id": "ITEM_VOIP_DIALPLAN_3_11",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.3",
+      "retrieved": [
+        "ind:IND-V06.3",
+        "gejala:07",
+        "mis:16",
+        "kc:VOIP_DIALPLAN"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:44+00:00",
+      "latency_ms": 1253,
+      "prompt_sha256": "2e4d11d4e67dcac4",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.3",
+        "bloom_level": "C2",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menanyakan tujuan perintah verifikasi dialplan setelah reload, menguji pemahaman penerapan perubahan konfigurasi."
+      }
+    },
+    "ITEM_VOIP_DIALPLAN_3_12": {
+      "item_id": "ITEM_VOIP_DIALPLAN_3_12",
+      "kc_id": "VOIP_DIALPLAN",
+      "indikator_id": "IND-V06.3",
+      "retrieved": [
+        "ind:IND-V06.3",
+        "mis:16",
+        "kc:VOIP_DIALPLAN",
+        "gejala:07"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:45+00:00",
+      "latency_ms": 1013,
+      "prompt_sha256": "71589f0094bf624c",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Soal menuntut memilih tindakan korektif tepat (reload/restart terjadwal) saat perubahan konfigurasi Asterisk bersama, sesuai indikator penerapan perubahan dan penilaian dampak."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_1_01": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_1_01",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.1",
+      "retrieved": [
+        "ind:IND-V07.1",
+        "kc:VOIP_CLIENT_REG",
+        "mis:19",
+        "jobsheet:B11"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:46+00:00",
+      "latency_ms": 846,
+      "prompt_sha256": "82f0e5d5f02a7bee",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Mengisi SIP Server Yealink adalah parameter registrasi klien; konteks menyebut prosedur pengisian SIP Server1 dengan IP Asterisk."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_1_02": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_1_02",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "retrieved": [
+        "ind:IND-V07.2",
+        "kc:VOIP_CLIENT_REG",
+        "gejala:06",
+        "gejala:05"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:47+00:00",
+      "latency_ms": 1359,
+      "prompt_sha256": "b333e7b015a8830c",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": "1",
+        "keyakinan": "0.95",
+        "alasan": "Soal menanyakan status akun Zoiper yang menunjukkan registrasi berhasil, sesuai verifikasi status registrasi klien."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_2_03": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_2_03",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.1",
+      "retrieved": [
+        "ind:IND-V07.1",
+        "gejala:05",
+        "kc:VOIP_CLIENT_REG",
+        "mis:19"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:49+00:00",
+      "latency_ms": 1284,
+      "prompt_sha256": "ce14f1330cf4f205",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.1",
+        "bloom_level": "C3",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta mengisi parameter akun klien Zoiper sesuai sip.conf, yaitu menerapkan konfigurasi registrasi klien."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_2_04": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_2_04",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "retrieved": [
+        "ind:IND-V07.2",
+        "gejala:06",
+        "kc:VOIP_CLIENT_REG",
+        "gejala:07"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:50+00:00",
+      "latency_ms": 1066,
+      "prompt_sha256": "c7fc8488ed30535d",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menafsirkan output sip show peers untuk memverifikasi status registrasi klien dari sisi server."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_3_05": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_3_05",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.3",
+      "retrieved": [
+        "ind:IND-V07.3",
+        "mis:21",
+        "kc:VOIP_CLIENT_REG",
+        "kc:VOIP_CONCEPT"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:51+00:00",
+      "latency_ms": 1068,
+      "prompt_sha256": "a6d718b4219e44b6",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta pemasangan dan pengaturan ATA agar telepon analog terhubung ke Asterisk, sesuai indikator menghubungkan telepon analog melalui ATA."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_3_06": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_3_06",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "retrieved": [
+        "ind:IND-V07.2",
+        "kc:VOIP_CLIENT_REG",
+        "mis:20",
+        "gejala:06"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:52+00:00",
+      "latency_ms": 1231,
+      "prompt_sha256": "46610813e26675c2",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.2",
+        "bloom_level": "C5",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menilai klaim bahwa Registered menjamin semua panggilan; menguji pemahaman bahwa registrasi hanya lapisan jaringan, panggilan bergantung dial plan."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_1_07": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_1_07",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.1",
+      "retrieved": [
+        "ind:IND-V07.1",
+        "kc:VOIP_CLIENT_REG",
+        "mis:19",
+        "gejala:05"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:53+00:00",
+      "latency_ms": 1314,
+      "prompt_sha256": "b4d097e7486c6503",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.1",
+        "bloom_level": "C3",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": "2",
+        "keyakinan": "0.92",
+        "alasan": "Soal meminta memilih transport/parameter akun Zoiper sesuai server Asterisk, termasuk mengisi SIP server dengan alamat server, bukan IP phone."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_1_08": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_1_08",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.3",
+      "retrieved": [
+        "ind:IND-V07.3",
+        "mis:21",
+        "kc:VOIP_CLIENT_REG",
+        "kc:VOIP_CONCEPT"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:54+00:00",
+      "latency_ms": 969,
+      "prompt_sha256": "85a842bb1eb29b06",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.3",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.86,
+        "alasan": "Soal menuntut pemahaman bahwa ATA yang mendaftar ke server SIP, bukan telepon analog, sesuai indikator menghubungkan telepon analog melalui ATA."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_2_09": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_2_09",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.1",
+      "retrieved": [
+        "ind:IND-V07.1",
+        "mis:19",
+        "kc:VOIP_CLIENT_REG",
+        "gejala:05"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:55+00:00",
+      "latency_ms": 1169,
+      "prompt_sha256": "ca729d0f0a891679",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.1",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "Memperbaiki parameter SIP Server klien yang salah agar registrasi ke Asterisk berhasil."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_2_10": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_2_10",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.2",
+      "retrieved": [
+        "ind:IND-V07.2",
+        "gejala:06",
+        "kc:VOIP_CLIENT_REG",
+        "ind:IND-V07.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:56+00:00",
+      "latency_ms": 878,
+      "prompt_sha256": "f377451a70f3596c",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Perintah server melihat akun SIP dan status registrasi termasuk verifikasi registrasi dari sisi server."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_3_11": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_3_11",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.3",
+      "retrieved": [
+        "ind:IND-V07.3",
+        "kc:VOIP_CLIENT_REG",
+        "mis:21",
+        "kc:VOIP_CONCEPT"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:58+00:00",
+      "latency_ms": 1255,
+      "prompt_sha256": "bae70611391527cc",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.82,
+        "alasan": "Gejala ATA registered tanpa dial tone menuntut dugaan penyebab; konteks ATA-telepon analog dan registrasi klien mendukung hipotesis gangguan."
+      }
+    },
+    "ITEM_VOIP_CLIENT_REG_3_12": {
+      "item_id": "ITEM_VOIP_CLIENT_REG_3_12",
+      "kc_id": "VOIP_CLIENT_REG",
+      "indikator_id": "IND-V07.3",
+      "retrieved": [
+        "ind:IND-V07.3",
+        "mis:21",
+        "kc:VOIP_CLIENT_REG",
+        "kc:VOIP_CONCEPT"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:44:58+00:00",
+      "latency_ms": 889,
+      "prompt_sha256": "43a5bbe22511a034",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_CLIENT_REG",
+        "indikator_id": "IND-V07.3",
+        "bloom_level": "C5",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.86,
+        "alasan": "Menilai usulan ganti ATA saat panggilan satu arah; menguji dugaan registrasi/konfigurasi ATA, bukan sekadar komponen."
+      }
+    },
+    "ITEM_VOIP_QOS_1_01": {
+      "item_id": "ITEM_VOIP_QOS_1_01",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "retrieved": [
+        "ind:IND-V08.1",
+        "mis:22",
+        "kc:VOIP_QOS",
+        "ind:IND-V08.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:00+00:00",
+      "latency_ms": 1713,
+      "prompt_sha256": "33ce81fe757a5131",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.1",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Soal meminta definisi istilah jitter, indikator kualitas suara, level mengingat."
+      }
+    },
+    "ITEM_VOIP_QOS_1_02": {
+      "item_id": "ITEM_VOIP_QOS_1_02",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "retrieved": [
+        "ind:IND-V08.1",
+        "kc:VOIP_QOS",
+        "mis:23",
+        "gejala:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:02+00:00",
+      "latency_ms": 1356,
+      "prompt_sha256": "6d2b97bc96379654",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.1",
+        "bloom_level": "C2",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": "2",
+        "keyakinan": "0.9",
+        "alasan": "Gejala suara putus-putus menunjukkan packet loss/jitter, termasuk parameter QoS yang harus dijelaskan."
+      }
+    },
+    "ITEM_VOIP_QOS_2_03": {
+      "item_id": "ITEM_VOIP_QOS_2_03",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.2",
+      "retrieved": [
+        "ind:IND-V08.2",
+        "kc:VOIP_QOS",
+        "mis:23",
+        "ind:IND-V08.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:03+00:00",
+      "latency_ms": 1717,
+      "prompt_sha256": "86039eda505d1eba",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta membandingkan codec G.711 vs G.729 berdasarkan bandwidth untuk memilih yang tepat, sesuai indikator QoS."
+      }
+    },
+    "ITEM_VOIP_QOS_2_04": {
+      "item_id": "ITEM_VOIP_QOS_2_04",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.3",
+      "retrieved": [
+        "ind:IND-V08.3",
+        "kc:VOIP_QOS",
+        "gejala:09",
+        "mis:24"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:05+00:00",
+      "latency_ms": 1404,
+      "prompt_sha256": "c12e31e25c20fe05",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menafsirkan WinMTR baik (loss 0%, 2ms) menyingkirkan masalah jaringan, sehingga kegagalan panggilan bukan QoS."
+      }
+    },
+    "ITEM_VOIP_QOS_3_05": {
+      "item_id": "ITEM_VOIP_QOS_3_05",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.3",
+      "retrieved": [
+        "ind:IND-V08.3",
+        "kc:VOIP_QOS",
+        "mis:24",
+        "gejala:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:06+00:00",
+      "latency_ms": 874,
+      "prompt_sha256": "1ef68a1fe0f56807",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": "2",
+        "keyakinan": "0.95",
+        "alasan": "WinMTR mengukur loss/latensi jalur; menafsirkan 18% loss dan 240 ms untuk menilai kelayakan VoIP adalah analisis/evaluasi QoS."
+      }
+    },
+    "ITEM_VOIP_QOS_3_06": {
+      "item_id": "ITEM_VOIP_QOS_3_06",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.2",
+      "retrieved": [
+        "ind:IND-V08.2",
+        "mis:23",
+        "kc:VOIP_QOS",
+        "gejala:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:07+00:00",
+      "latency_ms": 1355,
+      "prompt_sha256": "43f6ffc07905aad8",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.2",
+        "bloom_level": "C5",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menilai usulan ganti codec: bandwidth 10 panggilan jauh di bawah 100 Mbps, jadi penyebab lain (packet loss) perlu diuji."
+      }
+    },
+    "ITEM_VOIP_QOS_1_07": {
+      "item_id": "ITEM_VOIP_QOS_1_07",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "retrieved": [
+        "ind:IND-V08.1",
+        "kc:VOIP_QOS",
+        "mis:22",
+        "ind:IND-V08.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:08+00:00",
+      "latency_ms": 1229,
+      "prompt_sha256": "2ff47666a1465511",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.1",
+        "bloom_level": "C1",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 1,
+        "keyakinan": 0.95,
+        "alasan": "Soal menanyakan definisi latency, parameter kualitas suara pada indikator VOIP_QOS; hanya mengingat istilah."
+      }
+    },
+    "ITEM_VOIP_QOS_1_08": {
+      "item_id": "ITEM_VOIP_QOS_1_08",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.1",
+      "retrieved": [
+        "ind:IND-V08.1",
+        "kc:VOIP_QOS",
+        "ind:IND-V08.2",
+        "mis:23"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:10+00:00",
+      "latency_ms": 1547,
+      "prompt_sha256": "03e0837d9c10c287",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Gejala suara terlambat dan bicara bersamaan menunjuk latency/jitter tinggi; siswa harus memilih parameter QoS yang terlalu tinggi."
+      }
+    },
+    "ITEM_VOIP_QOS_2_09": {
+      "item_id": "ITEM_VOIP_QOS_2_09",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.2",
+      "retrieved": [
+        "ind:IND-V08.2",
+        "kc:VOIP_QOS",
+        "mis:23",
+        "ind:IND-V08.1"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:11+00:00",
+      "latency_ms": 846,
+      "prompt_sha256": "40683177baa2f6ff",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.2",
+        "bloom_level": "C2",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menanyakan alasan pemilihan codec G.711 di LAN, membandingkan codec berdasarkan bandwidth dan kualitas suara."
+      }
+    },
+    "ITEM_VOIP_QOS_2_10": {
+      "item_id": "ITEM_VOIP_QOS_2_10",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.3",
+      "retrieved": [
+        "ind:IND-V08.3",
+        "kc:VOIP_QOS",
+        "mis:24",
+        "gejala:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:12+00:00",
+      "latency_ms": 1374,
+      "prompt_sha256": "4b2db7240cf00aec",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.95,
+        "alasan": "WinMTR mengukur loss/latensi jalur; menafsirkan hasil untuk menilai kelayakan VoIP sesuai indikator QoS."
+      }
+    },
+    "ITEM_VOIP_QOS_3_11": {
+      "item_id": "ITEM_VOIP_QOS_3_11",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.3",
+      "retrieved": [
+        "ind:IND-V08.3",
+        "kc:VOIP_QOS",
+        "gejala:09",
+        "mis:24"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:13+00:00",
+      "latency_ms": 798,
+      "prompt_sha256": "4e94edef1405e7b7",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "WinMTR menunjukkan loss 0% namun worst 380 ms menandakan jitter/lonjakan latensi yang menyebabkan suara putus-putus."
+      }
+    },
+    "ITEM_VOIP_QOS_3_12": {
+      "item_id": "ITEM_VOIP_QOS_3_12",
+      "kc_id": "VOIP_QOS",
+      "indikator_id": "IND-V08.2",
+      "retrieved": [
+        "ind:IND-V08.2",
+        "kc:VOIP_QOS",
+        "mis:23",
+        "gejala:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:14+00:00",
+      "latency_ms": 1207,
+      "prompt_sha256": "2d51fd8104f931d6",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_QOS",
+        "indikator_id": "IND-V08.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Soal meminta membandingkan kebutuhan bandwidth codec G.711 vs G.729 terhadap kapasitas jalur 512 kbps untuk 6 panggilan."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_1_01": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_1_01",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.1",
+      "retrieved": [
+        "ind:IND-V09.1",
+        "gejala:05",
+        "mis:25",
+        "gejala:01"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:16+00:00",
+      "latency_ms": 1626,
+      "prompt_sha256": "73986920bf2cae82",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Gejala IP ada tapi registrasi gagal menunjukkan penentuan lapisan gangguan registrasi, bukan jaringan."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_1_02": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_1_02",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.1",
+      "retrieved": [
+        "ind:IND-V09.1",
+        "mis:25",
+        "skenario:5",
+        "skenario:6"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:17+00:00",
+      "latency_ms": 910,
+      "prompt_sha256": "1b4e753779bc808d",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta urutan pemeriksaan saat panggilan gagal, mencocokkan gejala dengan lapisan gangguan jaringan/registrasi/panggilan."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_2_03": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_2_03",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "retrieved": [
+        "ind:IND-V09.2",
+        "mis:26",
+        "kc:VOIP_TROUBLESHOOT",
+        "gejala:06"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:18+00:00",
+      "latency_ms": 1700,
+      "prompt_sha256": "b32b7d250567af3c",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Ping berhasil tapi registrasi timeout; siswa merumuskan dugaan penyebab di lapisan registrasi (server/alamat SIP) berdasarkan gejala."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_2_04": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_2_04",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "retrieved": [
+        "ind:IND-V09.2",
+        "mis:26",
+        "kc:VOIP_TROUBLESHOOT",
+        "ind:IND-V01.3"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:19+00:00",
+      "latency_ms": 921,
+      "prompt_sha256": "5822cba73999fda4",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta cara menguji dugaan penyebab 403 Forbidden, sesuai merumuskan dan menguji hipotesis troubleshooting registrasi."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_3_05": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_3_05",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "retrieved": [
+        "ind:IND-V09.2",
+        "mis:26",
+        "skenario:1",
+        "mis:15"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:21+00:00",
+      "latency_ms": 1450,
+      "prompt_sha256": "e2063594c116c0bc",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Gejala DHCP running tapi klien tak dapat IP; siswa merumuskan dugaan penyebab paling mungkin, sesuai fase hipotesis."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_3_06": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_3_06",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "retrieved": [
+        "ind:IND-V09.3",
+        "kc:VOIP_TROUBLESHOOT",
+        "mis:27",
+        "skenario:5"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:22+00:00",
+      "latency_ms": 1488,
+      "prompt_sha256": "f0914f7c355fb654",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.3",
+        "bloom_level": "C4",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Soal meminta bukti verifikasi setelah perbaikan context akun dan restart, sesuai fase tindakan korektif dan verifikasi panggilan dua arah."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_1_07": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_1_07",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.1",
+      "retrieved": [
+        "ind:IND-V09.1",
+        "skenario:3",
+        "mis:25",
+        "skenario:5"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:23+00:00",
+      "latency_ms": 862,
+      "prompt_sha256": "45cd072f296041a9",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Gejala terdaftar tapi panggilan ke nomor tertentu gagal; siswa menentukan lapisan panggilan/dial plan terdampak."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_1_08": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_1_08",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.1",
+      "retrieved": [
+        "ind:IND-V09.1",
+        "mis:25",
+        "gejala:01",
+        "gejala:09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:24+00:00",
+      "latency_ms": 935,
+      "prompt_sha256": "e6a2c75e06232ff1",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.1",
+        "bloom_level": "C4",
+        "jonassen_phase": "SYMPTOM_RECOGNITION",
+        "difficulty": "2",
+        "keyakinan": "0.92",
+        "alasan": "Gejala IP kosong menandakan gangguan lapisan jaringan; siswa harus mengenali gejala dan menentukan lapisan pertama yang diperiksa."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_2_09": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_2_09",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "retrieved": [
+        "ind:IND-V09.3",
+        "skenario:6",
+        "mis:27",
+        "jobsheet:B09"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:25+00:00",
+      "latency_ms": 902,
+      "prompt_sha256": "ae2ea803ae788041",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_DIALPLAN",
+        "indikator_id": "IND-V06.2",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menambahkan baris exten di extensions.conf adalah perbaikan dial plan; konteks menekankan verifikasi panggilan dua arah setelah koreksi."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_2_10": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_2_10",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "retrieved": [
+        "ind:IND-V09.3",
+        "skenario:3",
+        "mis:27",
+        "ind:IND-V09.2"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:26+00:00",
+      "latency_ms": 1174,
+      "prompt_sha256": "b33a2298b7243309",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.3",
+        "bloom_level": "C3",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Status Registered setelah perbaikan kredensial menuntut langkah verifikasi lanjutan berupa uji panggilan dua arah."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_3_11": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_3_11",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.2",
+      "retrieved": [
+        "ind:IND-V09.2",
+        "mis:26",
+        "skenario:3",
+        "kc:VOIP_TROUBLESHOOT"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:27+00:00",
+      "latency_ms": 959,
+      "prompt_sha256": "83ef6abb7a1d26c6",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.2",
+        "bloom_level": "C4",
+        "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
+        "difficulty": 2,
+        "keyakinan": 0.92,
+        "alasan": "Memilih pengamatan pembeda dua dugaan (jaringan vs kredensial) adalah pengujian hipotesis dengan bukti diagnostik."
+      }
+    },
+    "ITEM_VOIP_TROUBLESHOOT_3_12": {
+      "item_id": "ITEM_VOIP_TROUBLESHOOT_3_12",
+      "kc_id": "VOIP_TROUBLESHOOT",
+      "indikator_id": "IND-V09.3",
+      "retrieved": [
+        "ind:IND-V09.3",
+        "mis:27",
+        "kc:VOIP_TROUBLESHOOT",
+        "skenario:5"
+      ],
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "generated_at": "2026-11-24T07:45:28+00:00",
+      "latency_ms": 1128,
+      "prompt_sha256": "bb5580c1c3eec93f",
+      "status": "draf_rag",
+      "label": {
+        "kc_id": "VOIP_TROUBLESHOOT",
+        "indikator_id": "IND-V09.3",
+        "bloom_level": "C5",
+        "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
+        "difficulty": 2,
+        "keyakinan": 0.9,
+        "alasan": "Menilai pemulihan snapshot sebagai perbaikan; menuntut evaluasi apakah penyebab dihilangkan dan verifikasi panggilan dua arah."
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Secrets — never commit real API keys (use .env.example as the template)
+.env
+.env.*
+!.env.example
+
+# Local databases (may contain student interaction data)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python caches
+__pycache__/
+.pytest_cache/
+
+# Benchmark raw outputs are committed deliberately under evals/results/
+
+# Auth secrets generated on first run
+.secret_key
+teacher_password.txt
+
+# Filled expert-validation sheets hold reviewers' names (WP3): keep local, never commit
+docs/validasi_terisi/
+
+# Database backups hold class data: keep them off the public repo
+backups/
+gladi/
+
+# Filled expert sheets for media/materi validation (validators' names)
+docs/instrumen_nontes/validasi_terisi/

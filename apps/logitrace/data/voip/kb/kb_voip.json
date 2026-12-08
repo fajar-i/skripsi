@@ -1,0 +1,902 @@
+[
+  {
+    "id": "kc:VOIP_CONCEPT",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Konsep dan Komponen VoIP. Server softswitch/IP-PBX, IP phone, softphone, ATA, telepon analog; beda VoIP dan telepon analog."
+  },
+  {
+    "id": "kc:VOIP_SIGNALING",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Protokol Pensinyalan SIP dan SCCP. SIP (port 5060, REGISTER/INVITE/BYE, kode respons) dan SCCP Cisco (port 2000)."
+  },
+  {
+    "id": "kc:VOIP_NETWORK",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Jaringan untuk VoIP. IP statis server, DHCP dan gateway untuk klien, adapter VM Bridge vs NAT, uji ping."
+  },
+  {
+    "id": "kc:VOIP_SIM_CISCO",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Simulasi Telepon IP Cisco. Packet Tracer: DHCP pool + option 150, telephony-service, ephone-dn, voice VLAN."
+  },
+  {
+    "id": "kc:VOIP_SERVER_SETUP",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Penyiapan Server Softswitch. Debian: /etc/network/interfaces, apt-cdrom, isc-dhcp-server, INTERFACESv4, backup dan verifikasi layanan."
+  },
+  {
+    "id": "kc:VOIP_DIALPLAN",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Extension dan Dial Plan Asterisk. sip.conf (username, secret, host, context), extensions.conf (exten, Dial), restart/reload."
+  },
+  {
+    "id": "kc:VOIP_CLIENT_REG",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Registrasi Klien VoIP. Zoiper, Yealink (Account: user, password, SIP server), status Registered, ATA + telepon analog."
+  },
+  {
+    "id": "kc:VOIP_QOS",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Kualitas Layanan Suara. Latency, jitter, packet loss, codec dan bandwidth, pengukuran WinMTR."
+  },
+  {
+    "id": "kc:VOIP_TROUBLESHOOT",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "konsep",
+    "source": "kcs_voip.json",
+    "text": "Troubleshooting Registrasi dan Panggilan. Diagnosis berlapis jaringan -> registrasi -> panggilan, uji dugaan, verifikasi."
+  },
+  {
+    "id": "ind:IND-V01.1",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Mengidentifikasi komponen layanan VoIP (server softswitch/IP-PBX, IP phone, softphone, ATA) dan fungsinya."
+  },
+  {
+    "id": "ind:IND-V01.2",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Membedakan cara telepon analog dan VoIP mengirimkan suara."
+  },
+  {
+    "id": "ind:IND-V01.3",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Memilih komponen VoIP yang tepat untuk kebutuhan sambungan tertentu."
+  },
+  {
+    "id": "ind:IND-V02.1",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menjelaskan fungsi SIP (registrasi, membangun dan mengakhiri panggilan) beserta port standarnya."
+  },
+  {
+    "id": "ind:IND-V02.2",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Membedakan SIP dan SCCP serta perangkat yang memakainya."
+  },
+  {
+    "id": "ind:IND-V02.3",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menafsirkan kode respons SIP untuk menentukan status registrasi atau panggilan."
+  },
+  {
+    "id": "ind:IND-V03.1",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menentukan pengalamatan IP server dan klien VoIP dalam satu jaringan."
+  },
+  {
+    "id": "ind:IND-V03.2",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menjelaskan peran IP statis, DHCP, dan gateway bagi layanan VoIP."
+  },
+  {
+    "id": "ind:IND-V03.3",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Membedakan adapter VM Bridge dan NAT serta dampaknya pada layanan VoIP."
+  },
+  {
+    "id": "ind:IND-V04.1",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menjelaskan fungsi perintah DHCP pool untuk IP phone (default-router, option 150)."
+  },
+  {
+    "id": "ind:IND-V04.2",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Mengonfigurasi telephony-service dan ephone-dn untuk memberi nomor IP phone."
+  },
+  {
+    "id": "ind:IND-V04.3",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menerapkan voice VLAN dan kelengkapan perangkat untuk memverifikasi panggilan simulasi."
+  },
+  {
+    "id": "ind:IND-V05.1",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menyiapkan server Debian: IP statis dan sumber paket instalasi."
+  },
+  {
+    "id": "ind:IND-V05.2",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Mengonfigurasi isc-dhcp-server (dhcpd.conf dan INTERFACESv4)."
+  },
+  {
+    "id": "ind:IND-V05.3",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Membuat cadangan berkas konfigurasi dan memverifikasi layanan berjalan."
+  },
+  {
+    "id": "ind:IND-V06.1",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menyusun akun extension di sip.conf (username, secret, host, context)."
+  },
+  {
+    "id": "ind:IND-V06.2",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menyusun dial plan di extensions.conf yang mengarahkan nomor ke akun tujuan."
+  },
+  {
+    "id": "ind:IND-V06.3",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menerapkan perubahan konfigurasi (restart/reload) dan menilai keamanan kredensial akun."
+  },
+  {
+    "id": "ind:IND-V07.1",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Mengisi parameter akun klien (user name, password, SIP server) sesuai konfigurasi server."
+  },
+  {
+    "id": "ind:IND-V07.2",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Memverifikasi status registrasi klien dari sisi klien dan server."
+  },
+  {
+    "id": "ind:IND-V07.3",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menghubungkan telepon analog melalui ATA dan menilai kesiapan panggilan dua arah."
+  },
+  {
+    "id": "ind:IND-V08.1",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menjelaskan parameter kualitas suara (latency, jitter, packet loss) dan batas yang dianjurkan."
+  },
+  {
+    "id": "ind:IND-V08.2",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Membandingkan codec berdasarkan kebutuhan bandwidth dan kualitas suara."
+  },
+  {
+    "id": "ind:IND-V08.3",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Menafsirkan hasil pengukuran WinMTR untuk menilai kelayakan jalur VoIP."
+  },
+  {
+    "id": "ind:IND-V09.1",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Mengenali gejala gangguan dan menentukan lapisan (jaringan/registrasi/panggilan) yang terdampak."
+  },
+  {
+    "id": "ind:IND-V09.2",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Merumuskan dan menguji dugaan penyebab gangguan dengan pengamatan atau perintah yang tepat."
+  },
+  {
+    "id": "ind:IND-V09.3",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "indikator",
+    "source": "indikator_voip.json",
+    "text": "Memperbaiki gangguan dan memverifikasi layanan dengan uji panggilan dua arah."
+  },
+  {
+    "id": "mis:01",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira dua IP phone yang sudah satu jaringan dapat saling menelepon tanpa server softswitch. Nomor extension dan aturan panggilan disimpan di server, jadi tanpa server tidak ada registrasi maupun pengarahan panggilan."
+  },
+  {
+    "id": "mis:02",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira softphone berbeda fungsi dengan IP phone. Keduanya sama-sama klien SIP yang mendaftar ke server; bedanya hanya bentuk (aplikasi atau perangkat)."
+  },
+  {
+    "id": "mis:03",
+    "kc_ids": [
+      "VOIP_CONCEPT"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menyamakan port FXS dan FXO pada ATA. Port FXS menyuplai pesawat telepon analog, sedangkan FXO menerima saluran dari penyedia telepon (PSTN)."
+  },
+  {
+    "id": "mis:04",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira port 2000 pada telephony-service adalah port SIP. Port 2000 dipakai SCCP (Skinny) milik Cisco; SIP umumnya memakai port 5060."
+  },
+  {
+    "id": "mis:05",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menganggap balasan 401 Unauthorized pertama berarti registrasi gagal. Balasan 401 adalah tantangan autentikasi yang normal; registrasi berhasil bila disusul 200 OK."
+  },
+  {
+    "id": "mis:06",
+    "kc_ids": [
+      "VOIP_SIGNALING"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menganggap balasan 404 Not Found berarti jaringan putus. Server sudah menjawab, jadi jaringan dan registrasi berfungsi; tujuan tidak ditemukan di dial plan."
+  },
+  {
+    "id": "mis:07",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira adapter VM mode NAT cukup agar IP phone di switch lab memperoleh alamat dari DHCP di VM. Permintaan DHCP berupa broadcast hanya dijawab bila VM terhubung mode Bridge ke NIC yang tersambung ke switch lab."
+  },
+  {
+    "id": "mis:08",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menganggap alamat 169.254.x.x diberikan oleh server. Alamat ini dipasang sendiri oleh Windows ketika tidak ada jawaban dari server DHCP."
+  },
+  {
+    "id": "mis:09",
+    "kc_ids": [
+      "VOIP_NETWORK"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira gateway harus benar agar klien dapat menjangkau server di subnet yang sama. Gateway hanya dipakai untuk menjangkau jaringan lain."
+  },
+  {
+    "id": "mis:10",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira option 150 menyatakan jumlah alamat IP. Option 150 adalah opsi DHCP untuk alamat server TFTP tempat IP phone Cisco mengunduh konfigurasinya."
+  },
+  {
+    "id": "mis:11",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira max-dn adalah panjang digit nomor telepon. max-dn membatasi jumlah directory number (nomor) yang boleh dibuat."
+  },
+  {
+    "id": "mis:12",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira IP phone di Packet Tracer mendapat daya dari switch 2960. Switch itu tidak menyalurkan daya, sehingga IP phone perlu adaptor daya agar menyala."
+  },
+  {
+    "id": "mis:13",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira salinan cadangan tersimpan di direktori asal walaupun tujuan ditulis tanpa jalur lengkap. Tanpa jalur lengkap, salinan tersimpan di direktori kerja saat itu (misalnya /)."
+  },
+  {
+    "id": "mis:14",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira isc-dhcp-server otomatis melayani semua interface. Layanan hanya mendengarkan interface yang ditulis pada INTERFACESv4, dan namanya harus sama dengan keluaran ip a."
+  },
+  {
+    "id": "mis:15",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menganggap layanan yang berstatus running berarti klien pasti memperoleh alamat. Bukti terkuat adalah IP phone benar-benar menampilkan alamat dari rentang yang dikonfigurasi."
+  },
+  {
+    "id": "mis:16",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira perubahan sip.conf atau extensions.conf langsung berlaku. Asterisk harus di-reload atau di-restart agar membaca konfigurasi baru."
+  },
+  {
+    "id": "mis:17",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira akun yang sudah terdaftar dapat menelepon tanpa aturan dial plan. Akun hanya memakai aturan di konteks yang disebut pada context-nya."
+  },
+  {
+    "id": "mis:18",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menyamakan secret dengan nomor extension sebagai praktik yang aman. Sandi yang sama dengan nomor mudah ditebak sehingga akun dapat disalahgunakan."
+  },
+  {
+    "id": "mis:19",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengisi kolom SIP Server dengan alamat IP phone itu sendiri. Kolom itu harus berisi alamat server Asterisk tempat klien mendaftar."
+  },
+  {
+    "id": "mis:20",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menganggap status Registered menjamin semua panggilan berhasil. Registered hanya membuktikan lapisan jaringan dan registrasi; panggilan masih bergantung pada dial plan."
+  },
+  {
+    "id": "mis:21",
+    "kc_ids": [
+      "VOIP_CLIENT_REG"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira akun SIP untuk telepon analog diisi di pesawat telepon. ATA yang mendaftar ke server atas nama pesawat analog."
+  },
+  {
+    "id": "mis:22",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menyamakan jitter dengan latency. Latency adalah lamanya waktu tempuh paket, jitter adalah variasi waktu tiba antar-paket."
+  },
+  {
+    "id": "mis:23",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira mengganti codec selalu memperbaiki suara putus-putus. Bila kebutuhan bandwidth jauh di bawah kapasitas jalur, penyebab lain seperti packet loss perlu diperiksa dulu."
+  },
+  {
+    "id": "mis:24",
+    "kc_ids": [
+      "VOIP_QOS"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengira WinMTR dapat menemukan masalah registrasi atau dial plan. WinMTR hanya mengukur kualitas jalur jaringan."
+  },
+  {
+    "id": "mis:25",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Langsung mengubah konfigurasi tanpa menentukan lapisan gangguan. Pemeriksaan dimulai dari lapisan jaringan, lalu registrasi, lalu panggilan."
+  },
+  {
+    "id": "mis:26",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Mengubah banyak hal sekaligus sehingga penyebab tidak diketahui. Satu dugaan diuji dengan satu pengamatan yang hasilnya berbeda bila dugaan benar atau salah."
+  },
+  {
+    "id": "mis:27",
+    "kc_ids": [
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "miskonsepsi",
+    "source": "miskonsepsi_voip.json",
+    "text": "Menganggap layanan yang pulih dari snapshot sama dengan sudah mendiagnosis penyebab. Perbaikan yang baik menemukan dan menghilangkan penyebab, lalu diverifikasi dengan panggilan dua arah."
+  },
+  {
+    "id": "gejala:01",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Jaringan. Gejala: IP phone/Zoiper tidak dapat IP (169.254.x.x atau kosong). Cek pertama: Adapter VM Bridge? Layanan DHCP jalan?. Perintah/lokasi: VMware → Network Adapter; systemctl status isc-dhcp-server."
+  },
+  {
+    "id": "gejala:02",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Jaringan. Gejala: DHCP gagal start. Cek pertama: INTERFACESv4 terisi? Salah ketik di dhcpd.conf?. Perintah/lokasi: /etc/default/isc-dhcp-server; tail /var/log/syslog."
+  },
+  {
+    "id": "gejala:03",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Jaringan. Gejala: Klien tidak bisa ping server. Cek pertama: Kabel, IP satu jaringan, VM menyala. Perintah/lokasi: ping 11.12.13.1; ip a."
+  },
+  {
+    "id": "gejala:04",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Instalasi. Gejala: apt-get meminta memasukkan disk. Cek pertama: DVD 2 belum ditambahkan. Perintah/lokasi: apt-cdrom add."
+  },
+  {
+    "id": "gejala:05",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_DIALPLAN",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Registrasi. Gejala: Status Registration failed / 401 / 403. Cek pertama: User name dan password klien = [akun] dan secret di sip.conf?. Perintah/lokasi: /etc/asterisk/sip.conf."
+  },
+  {
+    "id": "gejala:06",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_DIALPLAN",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Registrasi. Gejala: Request timeout saat registrasi. Cek pertama: Alamat SIP Server di klien benar? Asterisk jalan?. Perintah/lokasi: Pengaturan akun klien; systemctl status asterisk."
+  },
+  {
+    "id": "gejala:07",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_DIALPLAN",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Registrasi. Gejala: Akun baru tidak dikenali. Cek pertama: Asterisk belum direstart setelah perubahan. Perintah/lokasi: /etc/init.d/asterisk restart; asterisk -rx \"sip show peers\"."
+  },
+  {
+    "id": "gejala:08",
+    "kc_ids": [
+      "VOIP_DIALPLAN",
+      "VOIP_QOS",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Panggilan. Gejala: Registered, tetapi panggilan gagal. Cek pertama: context akun = nama konteks di extensions.conf? Nomor tujuan ada di dial plan?. Perintah/lokasi: /etc/asterisk/extensions.conf; asterisk -rvvv lalu telepon dan baca log."
+  },
+  {
+    "id": "gejala:09",
+    "kc_ids": [
+      "VOIP_DIALPLAN",
+      "VOIP_QOS",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Panggilan. Gejala: Suara putus-putus. Cek pertama: Loss/latensi jalur. Perintah/lokasi: WinMTR."
+  },
+  {
+    "id": "gejala:10",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "gejala",
+    "source": "modul ajar Lampiran 3 (kartu gejala → cek)",
+    "text": "Lapisan Simulasi. Gejala: IP phone Cisco tanpa nomor. Cek pertama: telephony-service, ephone-dn, voice vlan, adaptor daya. Perintah/lokasi: show running-config."
+  },
+  {
+    "id": "skenario:1",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: Adapter VM diubah ke NAT. Gejala: IP phone tidak mendapat IP. Perbaikan: Kembalikan ke Bridge."
+  },
+  {
+    "id": "skenario:2",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: INTERFACESv4 dikosongkan. Gejala: DHCP gagal/tidak melayani. Perbaikan: Isi ens33, restart."
+  },
+  {
+    "id": "skenario:3",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_DIALPLAN",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: Kata sandi di IP phone ≠ secret. Gejala: Dapat IP, tidak Registered. Perbaikan: Samakan kredensial."
+  },
+  {
+    "id": "skenario:4",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_DIALPLAN",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: Alamat SIP Server di klien salah. Gejala: Tidak Registered. Perbaikan: Perbaiki alamat."
+  },
+  {
+    "id": "skenario:5",
+    "kc_ids": [
+      "VOIP_DIALPLAN",
+      "VOIP_QOS",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: context akun ≠ konteks di extensions.conf. Gejala: Terdaftar, panggilan gagal. Perbaikan: Samakan, restart."
+  },
+  {
+    "id": "skenario:6",
+    "kc_ids": [
+      "VOIP_DIALPLAN",
+      "VOIP_QOS",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: Extension tujuan tidak ada di dial plan. Gejala: Panggilan ke nomor itu gagal. Perbaikan: Tambah baris exten, restart."
+  },
+  {
+    "id": "skenario:7",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_DIALPLAN",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: sip.conf diubah tanpa restart. Gejala: Akun baru tidak bisa registrasi. Perbaikan: Restart/reload."
+  },
+  {
+    "id": "skenario:8",
+    "kc_ids": [
+      "VOIP_SIM_CISCO",
+      "VOIP_TROUBLESHOOT"
+    ],
+    "type": "skenario",
+    "source": "modul ajar Lampiran 5 (skenario gangguan)",
+    "text": "Gangguan: (Simulasi) ephone-dn atau voice VLAN dihapus. Gejala: IP phone 7960 tanpa nomor. Perbaikan: Tambahkan kembali."
+  },
+  {
+    "id": "jobsheet:A01",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian A",
+    "text": "1. IP router (sim_003) Router>en Router#conf term Router(config)#int fa0/0 Router(config-if)#ip address 10.11.12.1 255.255.255.0 Router(config-if)#no shut Router(config-if)#exit"
+  },
+  {
+    "id": "jobsheet:A02",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian A",
+    "text": "2. DHCP server di router (sim_007, sim_008) Router(config)#int fa0/0 Router(config-if)#ip dhcp pool voice Router(dhcp-config)#network 10.11.12.0 255.255.255.0 Router(dhcp-config)#default-router 10.11.12.1 Router(dhcp-config)#option 150 ip 10.11.12.1 Router(dhcp-config)#ex Router(config)#ip dhcp excluded-address 10.11.12.1 Catatan: ip dhcp pool diketik dari mode interface; IOS menerimanya, tetapi perintah ini sebenarnya perintah global."
+  },
+  {
+    "id": "jobsheet:A03",
+    "kc_ids": [
+      "VOIP_SIGNALING",
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian A",
+    "text": "3. Telephony service (sim_009) Router(config)#telephony-service Router(config-telephony)#ip source-address 10.11.12.1 port 2000 Router(config-telephony)#max-dn 5 Router(config-telephony)#max-ephones 5 Router(config-telephony)#auto assign 1 to 5 Router(config-telephony)#ephone-dn 1 Router(config-ephone-dn)#number 11111 Router(config-ephone-dn)#ephone-dn 2 Router(config-ephone-dn)#number 22222 Router(config-ephone-dn)#ephone-dn 3 Router(config-ephone-dn)#number 33333 Router(config-ephone-dn)#ephone-dn 4 Router(config-ephone-dn)#number 44444 Router(config-ephone-dn)#ephone-dn 5 Router(config-ephone-dn)#number 55555 Router(config-ephone-dn)#ex"
+  },
+  {
+    "id": "jobsheet:A04",
+    "kc_ids": [
+      "VOIP_SIM_CISCO"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian A",
+    "text": "4. Switch (sim_010) Switch>en Switch#conf term Switch(config)#int range fa0/1-24 Switch(config-if-range)#sw voice vlan 1 Switch(config-if-range)#ex ---"
+  },
+  {
+    "id": "jobsheet:B01",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "1. Repositori dari DVD 2 & instalasi DHCP server (ast_053, ast_054) root@ServerVoIP:/# apt-cdrom add root@ServerVoIP:/# apt-get install isc-dhcp-server -y"
+  },
+  {
+    "id": "jobsheet:B02",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "2. Backup konfigurasi DHCP (ast_055) root@ServerVoIP:/# cp -a /etc/dhcp/dhcpd.conf dhcpd.conf.asli Catatan: karena prompt berada di /, salinan tersimpan sebagai /dhcpd.conf.asli, bukan di /etc/dhcp/. Lebih aman menulis tujuan lengkap: cp -a /etc/dhcp/dhcpd.conf /etc/dhcp/dhcpd.conf.asli. Hal yang sama berlaku untuk backup sip.conf dan extensions.conf."
+  },
+  {
+    "id": "jobsheet:B03",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "3. Konfigurasi IP server (ast_056, cat /etc/network/interfaces) auto lo iface lo inet loopback allow-hotplug ens33 iface ens33 inet static address 11.12.13.1/24 gateway 11.12.13.1 dns-nameservers 11.12.13.1 dns-search voip.com"
+  },
+  {
+    "id": "jobsheet:B04",
+    "kc_ids": [
+      "VOIP_NETWORK",
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "4. /etc/dhcp/dhcpd.conf (ast_057–ast_059) — blok contoh \"internal subnet\" dihapus komentarnya lalu diubah: subnet 11.12.13.0 netmask 255.255.255.0 { range 11.12.13.10 11.12.13.100; option domain-name-servers 11.12.13.1; option domain-name \"voip.com\"; option routers 11.12.13.1; option broadcast-address 11.12.13.255; default-lease-time 600; max-lease-time 7200; }"
+  },
+  {
+    "id": "jobsheet:B05",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "5. /etc/default/isc-dhcp-server (ast_060, ast_061) INTERFACESv4=\"ens33\" INTERFACESv6=\"\""
+  },
+  {
+    "id": "jobsheet:B06",
+    "kc_ids": [
+      "VOIP_SERVER_SETUP"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "6. Restart DHCP (ast_062) root@ServerVoIP:/# /etc/init.d/isc-dhcp-server restart [ ok ] Restarting isc-dhcp-server (via systemctl): isc-dhcp-server.service."
+  },
+  {
+    "id": "jobsheet:B07",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "7. Instalasi Asterisk & backup (ast_063, ast_064) root@ServerVoIP:/# apt-get install asterisk -y root@ServerVoIP:/# cp -a /etc/asterisk/sip.conf sip.conf.asli; cp -a /etc/asterisk/extensions.conf extensions.conf.asli"
+  },
+  {
+    "id": "jobsheet:B08",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "8. /etc/asterisk/sip.conf — ditambahkan di bagian paling bawah (ast_065) [11111] context = voice type = friend username = 11111 secret = 11111 host = dynamic videosupport = yes [22222] context = voice type = friend username = 22222 secret = 22222 host = dynamic videosupport = yes"
+  },
+  {
+    "id": "jobsheet:B09",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "9. /etc/asterisk/extensions.conf — ditambahkan di bagian paling bawah (ast_066) [voice] exten => 11111,1,Dial(SIP/11111) exten => 22222,1,Dial(SIP/22222)"
+  },
+  {
+    "id": "jobsheet:B10",
+    "kc_ids": [
+      "VOIP_DIALPLAN"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "10. Restart Asterisk (ast_067) root@ServerVoIP:/# /etc/init.d/asterisk restart"
+  },
+  {
+    "id": "jobsheet:B11",
+    "kc_ids": [
+      "VOIP_CLIENT_REG",
+      "VOIP_SIGNALING"
+    ],
+    "type": "prosedur",
+    "source": "transkripsi jobsheet bagian B",
+    "text": "11. Klien - Yealink T19 E2 (ast_093): menu Account → SIP Server1: 11.12.13.1 (User Name/Password 11111/11111 dari teks jobsheet). - Zoiper5 (ast_098, ast_099): uji transport menemukan SIP UDP (SIP TCP dan IAX UDP Not found); akun aktif tampil sebagai 22222@11.12.13.1. ---"
+  }
+]

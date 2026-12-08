@@ -1,0 +1,110 @@
+{
+  "IND-V01.1": {
+    "1": "Tentukan peran perangkat dalam soal: penyedia layanan atau pengguna layanan.",
+    "3": "Setiap klien bergantung pada server untuk pendaftaran akun dan pengarahan nomor; tanpa server, klien tidak dapat saling menemukan."
+  },
+  "IND-V01.2": {
+    "1": "Perhatikan bentuk suara saat dikirim dan jalur yang dilaluinya.",
+    "3": "Pada VoIP, suara diubah menjadi data, dipecah menjadi paket, lalu dikirim lewat jaringan data yang sama dengan komputer."
+  },
+  "IND-V01.3": {
+    "1": "Mulailah dari kebutuhan yang disebut soal, lalu cocokkan dengan fungsi tiap perangkat.",
+    "3": "Pilih komponen yang memenuhi kebutuhan dengan perubahan paling sedikit; jembatani perangkat analog dengan perangkat yang sesuai jenis port-nya."
+  },
+  "IND-V02.1": {
+    "1": "Perhatikan tahap komunikasi yang dimaksud soal: mendaftar, memulai, atau mengakhiri panggilan.",
+    "3": "SIP bekerja dengan pesan permintaan dan balasan; tiap tahap panggilan memakai pesan yang berbeda di port standarnya."
+  },
+  "IND-V02.2": {
+    "1": "Bandingkan perangkat dan port yang dipakai di jobsheet simulasi dan jobsheet Asterisk.",
+    "3": "Klien hanya dapat dilayani server yang berbicara dengan protokol pensinyalan yang sama."
+  },
+  "IND-V02.3": {
+    "1": "Lihat kode balasan terakhir dan kelompok angkanya.",
+    "3": "Ada atau tidaknya balasan, serta kelompok kodenya, menunjukkan sampai lapisan mana permintaan berhasil berjalan."
+  },
+  "IND-V03.1": {
+    "1": "Bandingkan bagian jaringan pada alamat server dan alamat klien.",
+    "3": "Klien tanpa router di antaranya harus berada di jaringan yang sama dengan server, dan setiap perangkat butuh alamat yang unik."
+  },
+  "IND-V03.2": {
+    "1": "Tanyakan perangkat mana yang perlu alamat tetap dan mana yang cukup menerima alamat otomatis.",
+    "3": "Server perlu alamat yang dapat diandalkan; klien menerima alamat dari DHCP yang harus satu-satunya penyedia alamat di jaringan itu."
+  },
+  "IND-V03.3": {
+    "1": "Perhatikan cara VM tersambung ke jaringan fisik lab.",
+    "3": "Layanan di VM hanya dapat menjawab perangkat lab bila VM berada langsung di jaringan fisik yang sama, melalui NIC yang benar."
+  },
+  "IND-V04.1": {
+    "1": "Bedakan baris DHCP yang memberi alamat, gateway, dan lokasi konfigurasi telepon.",
+    "3": "IP phone Cisco butuh alamat, gateway, dan alamat server tempat mengunduh konfigurasi sebelum dapat terdaftar."
+  },
+  "IND-V04.2": {
+    "1": "Perhatikan perintah di mode telephony-service dan ephone-dn.",
+    "3": "Router harus mengizinkan jumlah telepon dan nomor yang cukup, membuat nomornya, lalu membagikannya ke telepon."
+  },
+  "IND-V04.3": {
+    "1": "Perhatikan perintah di switch dan kelengkapan fisik perangkat.",
+    "3": "Simulasi baru terbukti berhasil bila telepon menyala, terdaftar, dan panggilan antar-telepon benar-benar tersambung."
+  },
+  "IND-V05.1": {
+    "1": "Ingat berkas jaringan server dan sumber paket instalasi.",
+    "3": "Server disiapkan berurutan: alamat tetap aktif, sumber paket tersedia, baru layanan dipasang."
+  },
+  "IND-V05.2": {
+    "1": "Periksa dua berkas DHCP: isi subnet dan interface yang dilayani.",
+    "3": "Nilai di berkas DHCP harus sesuai dengan keadaan nyata server: subnet yang sama dan nama interface yang benar."
+  },
+  "IND-V05.3": {
+    "1": "Perhatikan arah salinan dan lokasi berkas cadangan.",
+    "3": "Cadangan disimpan dengan jalur lengkap; setiap perubahan dibuktikan dengan status layanan dan hasil di klien."
+  },
+  "IND-V06.1": {
+    "1": "Perhatikan isi blok akun di sip.conf baris demi baris.",
+    "3": "Setiap akun punya identitas, kata sandi, cara menemukan alamat klien, dan konteks dial plan sendiri."
+  },
+  "IND-V06.2": {
+    "1": "Baca baris exten: nomor yang ditekan, urutan langkah, dan akun yang dipanggil.",
+    "3": "Dial plan mencocokkan nomor yang ditekan di konteks penelepon, lalu menjalankan langkah-langkahnya berurutan."
+  },
+  "IND-V06.3": {
+    "1": "Tanyakan apakah Asterisk sudah membaca versi terbaru berkas konfigurasi.",
+    "3": "Perubahan berlaku setelah dimuat ulang; pilih cara memuat ulang yang paling sedikit mengganggu, dan jaga kerahasiaan kata sandi."
+  },
+  "IND-V07.1": {
+    "1": "Cocokkan setiap kolom isian klien dengan baris akun di server.",
+    "3": "Klien harus mengisi identitas, kata sandi, alamat server, dan transport yang sama persis dengan yang disiapkan server."
+  },
+  "IND-V07.2": {
+    "1": "Lihat status di layar klien dan daftar akun di server.",
+    "3": "Status pendaftaran dibuktikan dari dua sisi: klien melaporkan berhasil dan server menampilkan alamat kliennya."
+  },
+  "IND-V07.3": {
+    "1": "Pisahkan bagian ATA yang menghadap pesawat telepon dan bagian yang menghadap jaringan.",
+    "3": "ATA mendaftar ke server atas nama pesawat analog; pesawat hanya butuh sambungan fisik yang benar ke port telepon ATA."
+  },
+  "IND-V08.1": {
+    "1": "Bedakan tiga gangguan kualitas: terlambat, tidak teratur, atau hilang.",
+    "3": "Setiap gejala suara cocok dengan satu parameter; bandingkan nilainya dengan batas anjuran untuk panggilan yang nyaman."
+  },
+  "IND-V08.2": {
+    "1": "Bandingkan kebutuhan data per panggilan dengan kapasitas jalur.",
+    "3": "Pilih codec setelah menghitung total kebutuhan semua panggilan serentak; kompresi hanya perlu bila kapasitas tidak cukup."
+  },
+  "IND-V08.3": {
+    "1": "Baca kolom loss, rata-rata, dan nilai terburuk pada hop terakhir.",
+    "3": "Hasil pengukuran jalur hanya menilai lapisan jaringan; jalur sehat berarti penyebab gangguan dicari di lapisan lain."
+  },
+  "IND-V09.1": {
+    "1": "Dari gejala, tentukan lapisan mana yang sudah terbukti berfungsi.",
+    "3": "Periksa berurutan dari lapisan dasar; lapisan yang terbukti sehat tidak perlu diperiksa ulang."
+  },
+  "IND-V09.2": {
+    "1": "Rumuskan satu dugaan, lalu cari pengamatan yang hasilnya berbeda bila dugaan itu benar atau salah.",
+    "3": "Pengujian yang baik membedakan beberapa dugaan sekaligus dengan satu pengamatan, bukan mengubah banyak hal sekaligus."
+  },
+  "IND-V09.3": {
+    "1": "Tanyakan bukti apa yang menunjukkan layanan benar-benar pulih.",
+    "3": "Perbaikan selesai bila penyebab diketahui, perubahan diterapkan, dan panggilan dua arah terbukti berhasil."
+  }
+}

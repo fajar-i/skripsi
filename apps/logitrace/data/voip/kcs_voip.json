@@ -1,0 +1,113 @@
+[
+  {
+    "id": "VOIP_CONCEPT",
+    "kode": "V01",
+    "name": "Konsep dan Komponen VoIP",
+    "description": "Server softswitch/IP-PBX, IP phone, softphone, ATA, telepon analog; beda VoIP dan telepon analog.",
+    "tujuan_pembelajaran": "TP 2.3.1",
+    "is_root": true,
+    "prerequisites": [],
+    "short": "Konsep"
+  },
+  {
+    "id": "VOIP_SIGNALING",
+    "kode": "V02",
+    "name": "Protokol Pensinyalan SIP dan SCCP",
+    "description": "SIP (port 5060, REGISTER/INVITE/BYE, kode respons) dan SCCP Cisco (port 2000).",
+    "tujuan_pembelajaran": "TP 2.3.1",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_CONCEPT"
+    ],
+    "short": "SIP/SCCP"
+  },
+  {
+    "id": "VOIP_NETWORK",
+    "kode": "V03",
+    "name": "Jaringan untuk VoIP",
+    "description": "IP statis server, DHCP dan gateway untuk klien, adapter VM Bridge vs NAT, uji ping.",
+    "tujuan_pembelajaran": "TP 2.3.3",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_CONCEPT"
+    ],
+    "short": "Jaringan"
+  },
+  {
+    "id": "VOIP_SIM_CISCO",
+    "kode": "V04",
+    "name": "Simulasi Telepon IP Cisco",
+    "description": "Packet Tracer: DHCP pool + option 150, telephony-service, ephone-dn, voice VLAN.",
+    "tujuan_pembelajaran": "TP 2.3.2",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_NETWORK",
+      "VOIP_SIGNALING"
+    ],
+    "short": "Simulasi"
+  },
+  {
+    "id": "VOIP_SERVER_SETUP",
+    "kode": "V05",
+    "name": "Penyiapan Server Softswitch",
+    "description": "Debian: /etc/network/interfaces, apt-cdrom, isc-dhcp-server, INTERFACESv4, backup dan verifikasi layanan.",
+    "tujuan_pembelajaran": "TP 2.3.3",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_NETWORK"
+    ],
+    "short": "Server"
+  },
+  {
+    "id": "VOIP_DIALPLAN",
+    "kode": "V06",
+    "name": "Extension dan Dial Plan Asterisk",
+    "description": "sip.conf (username, secret, host, context), extensions.conf (exten, Dial), restart/reload.",
+    "tujuan_pembelajaran": "TP 2.3.4",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_SERVER_SETUP",
+      "VOIP_SIGNALING"
+    ],
+    "short": "Dial plan"
+  },
+  {
+    "id": "VOIP_CLIENT_REG",
+    "kode": "V07",
+    "name": "Registrasi Klien VoIP",
+    "description": "Zoiper, Yealink (Account: user, password, SIP server), status Registered, ATA + telepon analog.",
+    "tujuan_pembelajaran": "TP 2.3.5",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_DIALPLAN",
+      "VOIP_NETWORK"
+    ],
+    "short": "Registrasi"
+  },
+  {
+    "id": "VOIP_QOS",
+    "kode": "V08",
+    "name": "Kualitas Layanan Suara",
+    "description": "Latency, jitter, packet loss, codec dan bandwidth, pengukuran WinMTR.",
+    "tujuan_pembelajaran": "TP 2.3.6",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_CLIENT_REG"
+    ],
+    "short": "Kualitas"
+  },
+  {
+    "id": "VOIP_TROUBLESHOOT",
+    "kode": "V09",
+    "name": "Troubleshooting Registrasi dan Panggilan",
+    "description": "Diagnosis berlapis jaringan -> registrasi -> panggilan, uji dugaan, verifikasi.",
+    "tujuan_pembelajaran": "TP 2.3.6",
+    "is_root": false,
+    "prerequisites": [
+      "VOIP_SIM_CISCO",
+      "VOIP_CLIENT_REG",
+      "VOIP_QOS"
+    ],
+    "short": "Troubleshoot"
+  }
+]

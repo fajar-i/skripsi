@@ -1,7 +1,9 @@
 """
-LogiTrace: Agent T1 — Semantic Item Labeling & Teacher Review Service (US-05).
-Classifies new items into primary KC, secondary KCs, TOLT dimension, difficulty (1-3),
-and assigns a confidence score. Flags items with confidence < 0.60 for Teacher Review Queue.
+LogiTrace: T1 — Rule-based item labeling for teacher review (US-05).
+
+Keyword-matching classifier (no LLM call). Suggests primary KC, secondary KCs,
+Bloom level (C1-C5), nominal difficulty (1-3) and a heuristic confidence score.
+Items with confidence < 0.60 are flagged for mandatory teacher review.
 """
 
 from datetime import datetime, timezone
@@ -14,14 +16,14 @@ from typing import Dict, List, Optional, Tuple
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..content_bank import active_bank_name, load_kcs
 from ..db.models import AgentLog
 from ..schemas.labeling import ItemLabelRequest, ItemLabelResult
-from .secure_client import SecureLLMClient
 
 logger = logging.getLogger("labeling_service")
 
-# 12 KCs and their semantic keyword triggers
-KC_KEYWORDS = {
+# Wireless bank (TP 2.1-2.2): 12 KCs and their keyword triggers
+_KC_KEYWORDS_NIRKABEL = {
     "WLAN_STANDARDS": ["802.11", "standar", "throughput", "mimo", "wifi 4", "wifi 5", "wifi 6", "frekuensi nominal", "kecepatan transfer"],
     "WLAN_TOPOLOGY_BSS": ["topologi", "ad-hoc", "bss", "infrastructure", "access point", "ibss", "distribution system", "client mode"],
     "IP_PEER_CONFIG": ["ip address", "ipv4", "subnet", "cidr", "mask", "gateway", "pengalamatan", "oktet", "host id", "network id"],
@@ -36,36 +38,34 @@ KC_KEYWORDS = {
     "ICMP_TROUBLE_RTO": ["request timed out", "rto", "timeout", "drop paket", "firewall drop", "intermiten", "sinyal lemah"]
 }
 
-KC_NAMES = {
-    "WLAN_STANDARDS": "Standar Jaringan Nirkabel 802.11",
-    "WLAN_TOPOLOGY_BSS": "Topologi Jaringan WLAN (Ad-Hoc & BSS)",
-    "IP_PEER_CONFIG": "Pengalamatan IPv4 & Subnetting Peer",
-    "WLAN_FREQ_CHANNEL": "Alokasi Frekuensi & Kanal Non-Overlapping",
-    "WLAN_SECURITY_AUTH": "Keamanan & Autentikasi WLAN (WPA2/WPA3)",
-    "WLAN_HOST_HARDENING": "Penyederhanaan & Hardening Host Jaringan",
-    "WLAN_SIGNAL_PROP": "Propagasi Sinyal & Redaman RSSI",
-    "WLAN_ROAMING_PROB": "Transisi & Roaming Klien Nirkabel",
-    "WLAN_CHANNEL_COLLISION": "Kepadatan & Tabrakan Kanal (Collision)",
-    "ICMP_CONNECTIVITY": "Pengujian Konektivitas Dasar ICMP",
-    "ICMP_TROUBLE_DHU": "Diagnosa Galat Destination Host Unreachable",
-    "ICMP_TROUBLE_RTO": "Diagnosa Galat Request Timed Out"
+# VoIP bank (TP 2.3): 9 KCs and their keyword triggers
+_KC_KEYWORDS_VOIP = {
+    "VOIP_CONCEPT": ["voip", "softphone", "ip phone", "ip-pbx", "softswitch", "ata", "telepon analog", "pstn", "fxs", "fxo"],
+    "VOIP_SIGNALING": ["sip", "sccp", "skinny", "5060", "port 2000", "register", "invite", "bye", "401", "403", "404", "486", "408"],
+    "VOIP_NETWORK": ["bridge", "nat", "host-only", "adapter", "169.254", "gateway", "satu jaringan", "subnet", "ping", "ipconfig"],
+    "VOIP_SIM_CISCO": ["packet tracer", "telephony-service", "ephone-dn", "ephone", "option 150", "tftp", "voice vlan", "max-dn", "auto assign", "7960"],
+    "VOIP_SERVER_SETUP": ["debian", "/etc/network/interfaces", "isc-dhcp-server", "dhcpd.conf", "interfacesv4", "apt-cdrom", "apt-get", "systemctl", "cp -a"],
+    "VOIP_DIALPLAN": ["sip.conf", "extensions.conf", "dial plan", "exten", "dial(", "context", "secret", "reload", "konteks"],
+    "VOIP_CLIENT_REG": ["zoiper", "yealink", "registered", "registrasi", "sip server", "sip show peers", "user name", "password", "grandstream"],
+    "VOIP_QOS": ["jitter", "latency", "packet loss", "codec", "g.711", "g.729", "bandwidth", "winmtr", "kualitas suara"],
+    "VOIP_TROUBLESHOOT": ["gangguan", "troubleshoot", "diagnosis", "dugaan", "verifikasi", "lapisan", "gagal", "uji panggilan"],
 }
+_KC_KEYWORDS_BY_BANK = {"nirkabel": _KC_KEYWORDS_NIRKABEL, "voip": _KC_KEYWORDS_VOIP}
+KC_KEYWORDS = _KC_KEYWORDS_BY_BANK[active_bank_name()]
+KC_NAMES = {kc["id"]: kc["name"] for kc in load_kcs()}
 
-# TOLT Dimensions and keyword markers
-TOLT_KEYWORDS = {
-    "Controlling Variables": ["variabel", "kontrol", "tetap", "diubah", "membandingkan", "faktor", "hanya satu"],
-    "Proportional Reasoning": ["perbandingan", "proporsional", "rasio", "dbm", "jarak", "dua kali lipat", "setengah"],
-    "Probabilistic Reasoning": ["probabilitas", "peluang", "kemungkinan", "acak", "fluktuasi", "collision rate"],
-    "Correlational Reasoning": ["korelasi", "hubungan", "semakin", "mempengaruhi", "akibat", "sebab"],
-    "Combinatorial Reasoning": ["kombinasi", "alternatif", "susunan", "konfigurasi yang mungkin", "pasangan"]
-}
-
+# Bloom (revised) level suggestion from operational verbs / question forms in the stem.
+# Checked from the highest level down; the first match wins. A suggestion only.
+BLOOM_MARKERS = [
+    ("C5", ["paling tepat", "paling aman", "paling efektif", "paling optimal", "terbaik", "strategi", "rekomendasi", "evaluasi", "tidak disarankan", "lebih disarankan"]),
+    ("C4", ["akar masalah", "penyebab", "mengapa muncul", "diagnosa", "analisis", "kesimpulan", "fenomena apakah", "prosedur kontrol", "hubungan kausalitas", "membedakan"]),
+    ("C3", ["berapakah", "berapa jumlah", "hitung", "menghitung", "konfigurasi", "prefix", "alamat broadcast", "aturan firewall", "susunan"]),
+    ("C2", ["mengapa", "fungsi", "arti", "berfungsi", "dampak", "tujuan", "perbedaan", "keunggulan"]),
+    ("C1", ["disebut", "dinamakan", "adalah", "manakah", "satuan", "singkatan"]),
+]
 
 class LabelingService:
-    """Agent T1 Semantic Labeling Engine integrated with SecureLLMClient & Lexical Fallback."""
-
-    def __init__(self, llm_client: Optional[SecureLLMClient] = None):
-        self.llm_client = llm_client or SecureLLMClient()
+    """Rule-based keyword labeler (T1). Deterministic; does not call an LLM."""
 
     async def label_item(
         self,
@@ -92,14 +92,11 @@ class LabelingService:
         top_kc, top_score = ranked_kcs[0]
         second_kcs = [kc for kc, s in ranked_kcs[1:3] if s > 0.8]
 
-        # Step 2: Classify TOLT dimension
-        tolt_scores: Dict[str, float] = {}
-        for dim, kw_list in TOLT_KEYWORDS.items():
-            t_score = sum(1.0 for kw in kw_list if kw in full_text)
-            tolt_scores[dim] = t_score
-
-        best_tolt = max(tolt_scores.items(), key=lambda x: x[1])
-        predicted_tolt = best_tolt[0] if best_tolt[1] > 0 else "Correlational Reasoning"
+        # Step 2: Suggest Bloom level from the question stem only
+        stem = req.prompt_text.lower()
+        predicted_bloom = next(
+            (level for level, markers in BLOOM_MARKERS if any(m in stem for m in markers)), "C2"
+        )
 
         # Step 3: Classify nominal difficulty (1, 2, or 3)
         # 1: Identify, state, what is (factual/C1-C2)
@@ -121,13 +118,13 @@ class LabelingService:
             confidence = min(0.95, 0.70 + (top_score * 0.05))
             rationale = (
                 f"Terdeteksi kata kunci kuat untuk materi '{KC_NAMES.get(top_kc, top_kc)}' "
-                f"dengan pola penalaran {predicted_tolt} (Skor kecocokan: {top_score:.1f})."
+                f"dengan saran level kognitif {predicted_bloom} (Skor kecocokan: {top_score:.1f})."
             )
         elif top_score >= 1.5:
             confidence = min(0.75, 0.55 + (top_score * 0.05))
             rationale = (
                 f"Terdeteksi kata kunci moderat untuk materi '{KC_NAMES.get(top_kc, top_kc)}' "
-                f"dengan pola penalaran {predicted_tolt} (Skor kecocokan: {top_score:.1f})."
+                f"dengan saran level kognitif {predicted_bloom} (Skor kecocokan: {top_score:.1f})."
             )
         elif top_score > 0.0:
             confidence = 0.45
@@ -156,7 +153,7 @@ class LabelingService:
                 model_id="semantic_classifier_t1",
                 raw_output=json.dumps({
                     "primary_kc": top_kc,
-                    "tolt": predicted_tolt,
+                    "bloom_level": predicted_bloom,
                     "difficulty": diff,
                     "confidence": confidence
                 }),
@@ -171,7 +168,7 @@ class LabelingService:
             primary_kc_id=top_kc,
             primary_kc_name=KC_NAMES.get(top_kc, top_kc),
             secondary_kc_ids=second_kcs,
-            tolt_dimension=predicted_tolt,
+            bloom_level=predicted_bloom,
             nominal_difficulty=diff,
             confidence=round(confidence, 2),
             needs_teacher_review=needs_review,

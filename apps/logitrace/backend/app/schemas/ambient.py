@@ -1,6 +1,6 @@
 """
 LogiTrace: Pydantic Schemas for Teacher Ambient Awareness Dashboard (US-04).
-Implements minimal cognitive load priority cards and 34 x 12 heatmap payload.
+Implements minimal cognitive load priority cards and the student x KC heatmap payload.
 """
 
 from typing import Dict, List, Optional
@@ -14,6 +14,21 @@ class TopStuckStudent(BaseModel):
     current_mastery: float
     consecutive_errors: int
     recommended_action: str  # Actionable guidance for roving teacher in Zone B
+
+
+class RapidGuessStudent(BaseModel):
+    student_code: str
+    recent_rapid: int      # rapid guesses among the last RECENT_WINDOW answers
+    recent_window: int
+    rapid_total: int
+    answered_total: int
+
+
+class AppLeaveStudent(BaseModel):
+    student_code: str
+    leave_count: int          # leaves of >= MIN_AWAY_MS in this session
+    away_seconds_total: int
+    is_away_now: bool         # left and has not come back yet
 
 
 class HeatmapCell(BaseModel):
@@ -36,3 +51,7 @@ class TeacherAmbientState(BaseModel):
     not_started_count: Optional[int] = None
     in_progress_count: Optional[int] = None
     completed_count: Optional[int] = None
+    # Response-time effort: share of answers that were not rapid guesses (None = no answers yet)
+    class_rte: Optional[float] = None
+    rapid_guess_students: List[RapidGuessStudent] = []
+    app_leave_students: List[AppLeaveStudent] = []

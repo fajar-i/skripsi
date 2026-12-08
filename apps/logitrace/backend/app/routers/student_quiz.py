@@ -5,12 +5,14 @@ Handles question delivery, answer submission with L3 updates, and Socratic hints
 
 import json
 import os
+from datetime import timezone
 from typing import Dict, List, Optional, Set
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import desc, func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..auth import Principal, require_consented_student, require_student
 from ..db.database import get_db
 from ..db.models import (
     Student,
@@ -21,10 +23,14 @@ from ..db.models import (
     AgentLog,
     QuizSession,
     StudentAttempt,
+    HintEvent,
+    FocusEvent,
     utc_now
 )
-from ..engine.cognitive import calculate_predicted_p, update_mastery
+from ..engine.cognitive import calculate_predicted_p, update_mastery, apply_temporal_decay
 from ..engine.zpd_selector import ZPDSelector, ItemCandidate
+from .. import content_bank
+from ..engine import rte
 from ..engine.calibration import CalibrationManager, CalibrationItem
 from ..rag.hint_service import hint_service
 from .teacher_ambient import ws_manager, compute_ambient_state
@@ -33,40 +39,104 @@ from ..schemas.quiz import (
     SubmitAnswerRequest,
     SubmitAnswerResponse,
     HintRequest,
-    HintResponse
+    HintResponse,
+    FocusEventRequest,
+    FocusEventResponse,
 )
 
 router = APIRouter(prefix="/api/quiz", tags=["Student Quiz"])
 
+# Leaves shorter than this (a glance at a notification, a mis-tap) are ignored in summaries.
+MIN_AWAY_MS = 3_000
+
+
+def _elapsed_ms(start, end) -> int:
+    if start.tzinfo is None:
+        end = end.replace(tzinfo=None)
+    return max(0, int((end - start).total_seconds() * 1000))
+
 # Load DAG edges and KC IDs for prerequisite gating & cold-start calibration
-DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "data"))
-DAG_PATH = os.path.join(DATA_DIR, "l1_knowledge_base", "dag_prerequisites.json")
-KCS_PATH = os.path.join(DATA_DIR, "l1_knowledge_base", "kcs.json")
-dag_edges = []
-all_kc_ids = []
-if os.path.exists(DAG_PATH):
-    with open(DAG_PATH, "r", encoding="utf-8") as f:
-        dag_data = json.load(f)
-        dag_edges = dag_data.get("edges", [])
-        all_kc_ids = list(dag_data.get("in_degrees", {}).keys())
-if not all_kc_ids and os.path.exists(KCS_PATH):
-    with open(KCS_PATH, "r", encoding="utf-8") as f:
-        all_kc_ids = [kc["id"] for kc in json.load(f)]
+# (from the active content bank, see app/content_bank.py)
+dag_edges = content_bank.dag_edges()
+all_kc_ids = content_bank.kc_ids()
 
 zpd_selector = ZPDSelector(dag_edges)
 calibration_manager = CalibrationManager(all_kc_ids)
+
+
+def _days_since(ts) -> float:
+    """Elapsed days since a stored timestamp (SQLite returns naive datetimes = UTC)."""
+    if ts is None:
+        return 0.0
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    return max(0.0, (utc_now() - ts).total_seconds() / 86400.0)
+
+
+def _read_mastery(snapshot) -> float:
+    """On-read Ebbinghaus decay: m(t) = m(t_last) * exp(-dt / tau)."""
+    if snapshot is None:
+        return 0.25
+    return apply_temporal_decay(snapshot.current_mastery, _days_since(snapshot.last_updated_at))
+
+
+SESSION_INACTIVE_DETAIL = "SESSION_INACTIVE: Sesi ini sudah tidak aktif. Kerjakan sesi yang sedang aktif."
+
+
+async def _resolve_session(
+    db: AsyncSession,
+    student: Student,
+    session_id: Optional[str],
+    allow_completed_review: bool = False,
+):
+    """Resolve the session a student may work in.
+
+    Only the class's active session accepts answers. An explicitly requested session that is
+    inactive is rejected with 409, except (when allow_completed_review) for a student who already
+    COMPLETED it and only wants to see the result screen.
+    """
+    if session_id:
+        target_session = await db.get(QuizSession, session_id)
+        if not target_session:
+            raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+        if target_session.class_rombel != student.class_rombel:
+            raise HTTPException(status_code=403, detail="Sesi ini bukan untuk kelasmu.")
+        if not target_session.is_active:
+            if allow_completed_review:
+                att_res = await db.execute(
+                    select(StudentAttempt).where(
+                        StudentAttempt.student_id == student.id,
+                        StudentAttempt.session_id == target_session.id,
+                    )
+                )
+                att = att_res.scalars().first()
+                if att and att.status == "COMPLETED":
+                    return target_session
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=SESSION_INACTIVE_DETAIL)
+        return target_session
+
+    sess_stmt = (
+        select(QuizSession)
+        .where(QuizSession.class_rombel == student.class_rombel, QuizSession.is_active == True)
+        .order_by(desc(QuizSession.created_at))
+    )
+    sess_res = await db.execute(sess_stmt)
+    return sess_res.scalars().first()
 
 
 @router.get("/{student_code}/next", response_model=ItemPresentation)
 async def get_next_question(
     student_code: str,
     session_id: Optional[str] = None,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(require_consented_student),
 ):
     """
     Fetches the next appropriate item for the student in the active session/assignment.
     Supports resuming in-progress evaluations or restarting cleanly per session.
     """
+    principal.assert_is_student(student_code)
+
     # 1. Look up student
     stmt = select(Student).where(Student.anonymous_code == student_code)
     res = await db.execute(stmt)
@@ -74,21 +144,11 @@ async def get_next_question(
     if not student:
         raise HTTPException(status_code=404, detail=f"Student '{student_code}' not found")
 
-    # 2. Resolve active QuizSession
-    target_session = None
-    if session_id:
-        target_session = await db.get(QuizSession, session_id)
-    if not target_session:
-        # Get active session for student's class
-        sess_stmt = (
-            select(QuizSession)
-            .where(QuizSession.class_rombel == student.class_rombel, QuizSession.is_active == True)
-            .order_by(desc(QuizSession.created_at))
-        )
-        sess_res = await db.execute(sess_stmt)
-        target_session = sess_res.scalar_one_or_none()
+    # 2. Resolve the active QuizSession (inactive sessions: result screen only, if completed)
+    target_session = await _resolve_session(db, student, session_id, allow_completed_review=True)
 
     # 3. Resolve or create StudentAttempt for this session
+    attempt = None
     answered_item_ids = set()
     current_seq = 0
     max_items = target_session.max_items if target_session else 20
@@ -162,7 +222,7 @@ async def get_next_question(
         snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id == student.id)
         snap_res = await db.execute(snap_stmt)
         snapshots = snap_res.scalars().all()
-        student_mastery = {s.kc_id: s.current_mastery for s in snapshots}
+        student_mastery = {s.kc_id: _read_mastery(s) for s in snapshots}
 
         # Last KC answered
         last_int_stmt = (
@@ -211,6 +271,13 @@ async def get_next_question(
     if not selected_item:
         raise HTTPException(status_code=404, detail="No further items available in item bank")
 
+    # Remember when this item was first served (server-side response time for rapid-guess detection).
+    # Reloading the same item keeps the original time, so a reload cannot reset the clock.
+    if attempt is not None and attempt.current_item_id != selected_item.id:
+        attempt.current_item_id = selected_item.id
+        attempt.current_item_served_at = utc_now()
+        await db.commit()
+
     # Fetch KC name
     kc = await db.get(KnowledgeComponent, selected_item.primary_kc_id)
     kc_name = kc.name if kc else selected_item.primary_kc_id
@@ -231,7 +298,9 @@ async def get_next_question(
 
 
 @router.post("/submit", response_model=SubmitAnswerResponse)
-async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get_db)):
+async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get_db),
+                        principal: Principal = Depends(require_consented_student)):
+    principal.assert_is_student(req.student_code)
     """
     Evaluates response, deterministically updates cognitive mastery (< 1 ms),
     and records an append-only interaction audit row.
@@ -247,18 +316,8 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
     if not item:
         raise HTTPException(status_code=404, detail=f"Item '{req.item_id}' not found")
 
-    # 2. Resolve active QuizSession and StudentAttempt
-    target_session = None
-    if req.session_id:
-        target_session = await db.get(QuizSession, req.session_id)
-    if not target_session:
-        sess_stmt = (
-            select(QuizSession)
-            .where(QuizSession.class_rombel == student.class_rombel, QuizSession.is_active == True)
-            .order_by(desc(QuizSession.created_at))
-        )
-        sess_res = await db.execute(sess_stmt)
-        target_session = sess_res.scalar_one_or_none()
+    # 2. Resolve active QuizSession and StudentAttempt (answers into inactive sessions are rejected)
+    target_session = await _resolve_session(db, student, req.session_id)
 
     attempt = None
     max_items = target_session.max_items if target_session else 20
@@ -300,21 +359,61 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
     )
     snap_res = await db.execute(snap_stmt)
     snapshot = snap_res.scalar_one_or_none()
-    current_m = snapshot.current_mastery if snapshot else 0.25
+    current_m = _read_mastery(snapshot)
 
     # 4. Check correctness
     is_correct = (req.choice.strip().upper() == item.correct_answer.strip().upper())
     result_binary = 1 if is_correct else 0
 
     # 5. Deterministic L3 Calculations (< 1 ms)
-    p_hat = calculate_predicted_p(current_m, item.difficulty_nominal)
-    new_m = update_mastery(
-        current_m=current_m,
-        response_result=result_binary,
-        difficulty=item.difficulty_nominal,
-        used_hint=req.used_hint
+    # Hint usage is taken from the server-side hint log, not from the client flag.
+    hint_stmt = select(func.max(HintEvent.hint_level)).where(
+        HintEvent.student_id == student.id,
+        HintEvent.item_id == item.id,
+        HintEvent.session_id == (target_session.id if target_session else None),
     )
+    max_hint_level = (await db.execute(hint_stmt)).scalar() or 0
+    used_hint = max_hint_level > 0
+
+    # 5b. Rapid-guess detection: server-measured time since the item was served
+    server_ms = None
+    if attempt is not None and attempt.current_item_id == item.id and attempt.current_item_served_at:
+        served = attempt.current_item_served_at
+        now = utc_now()
+        if served.tzinfo is None:
+            now = now.replace(tzinfo=None)
+        server_ms = int((now - served).total_seconds() * 1000)
+    response_ms = rte.effective_response_ms(req.response_time_ms, server_ms)
+    rte_threshold = rte.threshold_ms(item.prompt_text, item.options)
+    rapid_guess = rte.is_rapid_guess(response_ms, rte_threshold)
+
+    p_hat = calculate_predicted_p(current_m, item.difficulty_nominal)
+    if rapid_guess:
+        new_m = current_m  # a guess made without reading says nothing about mastery
+    else:
+        new_m = update_mastery(
+            current_m=current_m,
+            response_result=result_binary,
+            difficulty=item.difficulty_nominal,
+            used_hint=used_hint
+        )
     m_delta = new_m - current_m
+
+    # 5c. Leaving the app while this item was on screen
+    left_app_count, away_ms_total = 0, 0
+    focus_stmt = select(FocusEvent).where(FocusEvent.student_id == student.id, FocusEvent.item_id == item.id)
+    if attempt is not None and attempt.current_item_served_at:
+        focus_stmt = focus_stmt.where(FocusEvent.left_at >= attempt.current_item_served_at)
+    for ev in (await db.execute(focus_stmt)).scalars().all():
+        if ev.away_ms is not None:
+            away = ev.away_ms
+        elif ev.returned_at is not None:          # 'hidden' beacon was lost: browser measurement
+            away = ev.client_away_ms or 0
+        else:                                     # still open (answered right after returning)
+            away = _elapsed_ms(ev.left_at, utc_now())
+        if away >= MIN_AWAY_MS:
+            left_app_count += 1
+            away_ms_total += away
 
     # 6. Append interaction to database (STRICTLY APPEND-ONLY)
     sess_id_val = target_session.id if target_session else None
@@ -331,9 +430,14 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
         predicted_p=round(p_hat, 4),
         mastery_before=round(current_m, 4),
         mastery_after=round(new_m, 4),
-        response_time_ms=req.response_time_ms,
-        hint_level_used=req.hint_level if req.used_hint else 0,
-        is_calibration=is_calibration
+        response_time_ms=response_ms,
+        hint_level_used=max_hint_level,
+        is_calibration=is_calibration,
+        is_rapid_guess=rapid_guess,
+        rte_threshold_ms=rte_threshold,
+        server_elapsed_ms=server_ms,
+        left_app_count=left_app_count,
+        away_ms_total=away_ms_total,
     )
     db.add(interaction)
 
@@ -342,6 +446,8 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
     if attempt:
         attempt.current_sequence = seq_num
         attempt.answered_item_ids = list(set((attempt.answered_item_ids or []) + [item.id]))
+        attempt.current_item_id = None
+        attempt.current_item_served_at = None
         if seq_num >= max_items:
             attempt.status = "COMPLETED"
             attempt.completed_at = utc_now()
@@ -349,7 +455,10 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
             is_completed = True
 
     # 8. Update mastery snapshot & estimate unmeasured KCs from prerequisite clusters (US-01)
-    if snapshot:
+    #    (skipped for rapid guesses: the estimate and its confidence stay as they were)
+    if rapid_guess:
+        pass
+    elif snapshot:
         snapshot.current_mastery = round(new_m, 4)
         snapshot.confidence = "high"
         snapshot.last_updated_at = utc_now()
@@ -409,19 +518,70 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
         is_calibration=is_calibration,
         sequence_number=seq_num,
         is_completed=is_completed,
-        session_id=sess_id_val
+        session_id=sess_id_val,
+        is_rapid_guess=rapid_guess,
     )
 
 
+@router.post("/focus", response_model=FocusEventResponse)
+async def record_focus_event(req: FocusEventRequest, db: AsyncSession = Depends(get_db),
+                             principal: Principal = Depends(require_student)):
+    """
+    The student page reports when it is hidden (tab switch, other app, screen off) and visible again.
+    'hidden' opens a row; 'visible' closes the latest open row with the server-measured time away.
+    """
+    principal.assert_is_student(req.student_code)
+    student = (await db.execute(select(Student).where(Student.anonymous_code == req.student_code))).scalar_one_or_none()
+    if not student:
+        raise HTTPException(status_code=404, detail=f"Student '{req.student_code}' not found")
+
+    now = utc_now()
+    away_ms = None
+    if req.state == "hidden":
+        db.add(FocusEvent(student_id=student.id, session_id=req.session_id, item_id=req.item_id, left_at=now))
+    else:
+        open_ev = (await db.execute(
+            select(FocusEvent)
+            .where(FocusEvent.student_id == student.id, FocusEvent.returned_at.is_(None))
+            .order_by(desc(FocusEvent.left_at)).limit(1)
+        )).scalar_one_or_none()
+        if open_ev:
+            open_ev.returned_at = now
+            open_ev.away_ms = _elapsed_ms(open_ev.left_at, now)
+            open_ev.client_away_ms = req.client_away_ms
+            away_ms = open_ev.away_ms
+        elif req.client_away_ms is not None:
+            # The 'hidden' beacon was lost (phone killed the request): keep the browser's measurement.
+            db.add(FocusEvent(student_id=student.id, session_id=req.session_id, item_id=req.item_id,
+                              left_at=now, returned_at=now, away_ms=None, client_away_ms=req.client_away_ms))
+            away_ms = req.client_away_ms
+    await db.commit()
+
+    try:
+        await ws_manager.broadcast_state((await compute_ambient_state(db)).model_dump())
+    except Exception:
+        pass
+    return FocusEventResponse(recorded=True, away_ms=away_ms)
+
+
 @router.post("/hint", response_model=HintResponse)
-async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get_db)):
+async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get_db),
+                                principal: Principal = Depends(require_consented_student)):
+    principal.assert_is_student(req.student_code)
     """
-    Generates or retrieves Socratic scaffolding hint (Agent T2).
-    Strictly verifies zero answer leakage with instant fallback (< 50 ms).
+    Socratic hint (Agent T2) via the LLM provider with a hard 3.0 s deadline and static fallback.
+    Every served hint is recorded in hint_events so the mastery update can apply h = 0.5.
     """
+    stmt = select(Student).where(Student.anonymous_code == req.student_code)
+    student = (await db.execute(stmt)).scalar_one_or_none()
+    if not student:
+        raise HTTPException(status_code=404, detail=f"Student '{req.student_code}' not found")
+
     item = await db.get(Item, req.item_id)
     if not item:
         raise HTTPException(status_code=404, detail=f"Item '{req.item_id}' not found")
+
+    target_session = await _resolve_session(db, student, req.session_id)
 
     kc = await db.get(KnowledgeComponent, item.primary_kc_id)
     kc_name = kc.name if kc else item.primary_kc_id
@@ -429,26 +589,35 @@ async def request_socratic_hint(req: HintRequest, db: AsyncSession = Depends(get
 
     correct_answer_text = item.options.get(item.correct_answer, item.correct_answer)
 
-    hint_text, source, latency_ms, is_safe = await hint_service.generate_socratic_hint(
+    hint_text, source, latency_ms, fallback_reason = await hint_service.generate_socratic_hint(
         kc_id=item.primary_kc_id,
         kc_name=kc_name,
         level=req.requested_level,
         prompt_text=item.prompt_text,
         correct_answer_text=correct_answer_text,
         options=item.options,
-        kc_description=kc_desc
+        kc_description=kc_desc,
+        indikator_id=item.indikator_id,
+        item_hint=item.hint_item,
+        item_id=item.id,
     )
 
-    # Audit log
-    agent_log = AgentLog(
+    db.add(HintEvent(
+        student_id=student.id,
+        item_id=item.id,
+        session_id=target_session.id if target_session else None,
+        hint_level=req.requested_level,
+        source=source,
+    ))
+    db.add(AgentLog(
         trigger_type="T2",
         prompt_hash=None,
-        model_id=hint_service.client.model_name if source == "rag_llm" else "static_bank",
+        model_id=hint_service.client.model_name if source.startswith("llm_") else "static_bank",
         raw_output=hint_text,
-        is_accepted=is_safe,
+        is_accepted=source.startswith("llm_"),
+        rejection_reason=(fallback_reason or "")[:255] or None,
         latency_ms=latency_ms
-    )
-    db.add(agent_log)
+    ))
     await db.commit()
 
     return HintResponse(
