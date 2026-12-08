@@ -17,4 +17,4 @@ Proyek skripsi S1 Pendidikan Ilmu Komputer UPI: LogiTrace, evaluasi formatif ada
 - Dokumen dan instrumen ditulis dalam Bahasa Indonesia formal.
 - Setelah selesai: perbarui to-do, salin berkas yang berubah ke `master/`, laporkan yang belum diverifikasi.
 
-`apps/AGENTS.md` dan `master/tanya-jawab-penguji-rag-kt.md` masih menggambarkan rancangan lama (nirkabel, Ollama, pgvector, TOLT); acuan yang berlaku adalah dokumen di atas.
+`apps/AGENTS.md` dan `master/tanya-jawab-penguji-rag-kt.md` telah diselaraskan dengan rancangan VoIP dan KM-01–KM-07 (8 Des 2026).

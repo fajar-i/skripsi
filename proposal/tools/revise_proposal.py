@@ -1,9 +1,9 @@
-"""Tracked-change revision of proposal Bab 1-3: intervention material wireless -> VoIP (TP 2.3)."""
+"""Tracked-change revision of proposal Bab 1-3: VoIP (TP 2.3) + WP12 (KM-01..KM-07)."""
 import sys
 sys.path.insert(0, sys.argv[2])
 from tracked import Doc
 
-d = Doc(sys.argv[1], "Claude (revisi VoIP)", "2026-11-19T00:00:00Z")
+d = Doc(sys.argv[1], "Claude (revisi VoIP)", "2026-12-08T00:00:00Z")
 fallbacks = []
 T_TAG = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
 
@@ -47,6 +47,13 @@ rw("2.7.4 Troubleshooting Konektivitas Nirkabel", "2.7.4 Kualitas Layanan Suara 
 rw("Lampiran 2. Kisi-kisi Rubrik Validasi Ahli Materi (Materi Jaringan Nirkabel",
    "Lampiran 2. Kisi-kisi Rubrik Validasi Ahli Materi (Materi Layanan VoIP & Penalaran Troubleshooting)", n=2)
 
+# ===================== KATA PENGANTAR / RINGKASAN
+edit("Penyusunan penelitian ini berakar dari permasalahan empiris di lapangan",
+     [("(34 siswa)", "(39 siswa)"),
+      ("model bahasa besar (Large Language Model / LLM) lokal yang dibekukan (frozen)",
+       "model bahasa besar (Large Language Model / LLM) yang dibekukan (frozen) melalui pipeline RAG di muka (DeepSeek)"),
+      ("materi teknologi jaringan nirkabel", "materi layanan Voice over IP (VoIP)")])
+
 # ===================== BAB I
 rw("Fakta kesenjangan ini terkonfirmasi secara nyata melalui studi pendahuluan",
    "Fakta kesenjangan ini terkonfirmasi melalui studi pendahuluan di SMKN 4 Bandung pada Konsentrasi Keahlian Teknik "
@@ -69,7 +76,10 @@ edit("Kondisi tersebut semakin diperberat oleh keterbatasan fasilitas laboratori
 edit("Model Deep Knowledge Tracing (DKT) monolitik konvensional",
      [("(34 siswa)", "(39 siswa)"), ("(~440 parameter per interaksi)", "(ratusan parameter per interaksi)")])
 edit("Menghadapi ketiga kesenjangan tersebut",
-     [("lokal yang dibekukan (frozen)", "yang dibekukan (frozen) dan diakses melalui gateway 9router"),
+     [("lokal yang dibekukan (frozen)",
+       "yang dibekukan (frozen) melalui penyedia DeepSeek (deepseek-chat) pada pipeline RAG yang dijalankan di muka "
+       "(retrieval BM25, pembangkitan, pemeriksa kebocoran, dan telaah guru) sehingga penyajian petunjuk di kelas "
+       "berjalan luring dalam mode pregenerated"),
       ("Knowledge Component (KC) dan dimensi Logical Thinking",
        "Knowledge Component (KC), indikator kompetensi, level kognitif (Taksonomi Bloom revisi), dan fase troubleshooting")])
 edit("Agar sistem perangkat lunak ini tidak terisolasi", [("(17 siswa)", "(±20 siswa)")])
@@ -84,6 +94,8 @@ edit("BAB IV Hasil Penelitian dan Pembahasan",
      [("profil penalaran TOLT", "profil fase troubleshooting Jonassen")])
 
 # ===================== BAB II
+rw("Representasi semantik: LLM membaca teks soal dan mencocokkan kemiripan vektor (embedding)",
+   "Representasi semantik: potongan basis pengetahuan kurikulum diambil dengan BM25 lalu LLM membaca teks soal bersama konteks hasil retrieval")
 edit("Pendekatan klasik Bayesian Knowledge Tracing (BKT)", [("(34 siswa)", "(39 siswa)")])
 rw("3. Justifikasi Ilmiah untuk Skala Kelas Vokasi (34 Siswa):", "3. Justifikasi Ilmiah untuk Skala Kelas Vokasi (39 Siswa):")
 edit("Penggunaan aturan pembaruan heuristik deterministik yang dipadukan", [("rombel 34 siswa", "rombel 39 siswa")])
@@ -107,7 +119,28 @@ rw("24 Dokumen Contoh Pengerjaan",
 edit("Mengadopsi temuan Yang et al. (2025) mengenai pemisahan",
      [("(target 180 butir)", "(108 butir; 4 butir per indikator)")])
 edit("Pelabelan Semantik Otomatis: LLM lokal membaca",
-     [("LLM lokal membaca", "LLM membaca"), ("dimensi_tolt", "indikator_id, level_bloom, fase_jonassen")])
+     [("LLM lokal membaca teks butir soal dan kunci jawaban dengan menyertakan konteks basis pengetahuan",
+       "LLM (DeepSeek) pada pipeline RAG di muka membaca teks butir soal bersama konteks basis pengetahuan hasil retrieval BM25 (tanpa opsi jawaban, kunci jawaban, maupun data siswa)"),
+      ("dimensi_tolt", "indikator_id, level_bloom, fase_jonassen")])
+rw("Vektorisasi Semantik (Text Embedding)",
+   "• Pengindeksan dan Pencarian Basis Pengetahuan (BM25): Dokumen basis pengetahuan L1 (96 potongan: KC, indikator, "
+   "miskonsepsi, kartu gejala, skenario gangguan, dan langkah jobsheet) diindeks menggunakan algoritma pencarian "
+   "leksikal BM25 (Robertson & Zaragoza, 2009) untuk memasok konteks relevan ke LLM secara ringan dan luring tanpa "
+   "memerlukan basis data vektor (pgvector/FAISS).")
+rw("Kendali Mutu dan Jejak Audit",
+   "• Kendali Mutu dan Jejak Audit: Label hasil pipeline RAG (labels_rag_voip.json) disimpan beserta daftar sumber "
+   "retrieval, nama model, waktu, dan hash prompt, lalu dibandingkan terhadap konsensus panel ahli (Jalur E1). "
+   "Status validasi butir (label_status) diperbarui menjadi divalidasi_pakar setelah lulus telaah pakar (Aiken's V ≥ 0,70).")
+edit("Perlu ditegaskan bahwa parameter",
+     [("Untuk menghindari volatilitas estimasi penguasaan yang terlalu sensitif atau terlalu lembam, "
+       "parameter-parameter dasar ini akan ",
+       "Karena tidak dilakukan uji coba terpisah sebelum intervensi (KM-02), kestabilan estimasi terhadap pilihan "
+       "parameter dasar ini "),
+      ("dikalibrasi dan disempurnakan secara empiris (empirically fine-tuned)",
+       "dievaluasi melalui analisis sensitivitas"),
+      (" pada tahap Uji Coba Terbatas (Kelompok Kecil, Minggu ke-7) berdasarkan analisis kurva karakteristik butir dan "
+       "laju respons siswa.",
+       " pasca-intervensi.")])
 edit("Seluruh 12 KC diberi nilai awal", [("Seluruh 12 KC", "Seluruh 9 KC")])
 edit("Siswa secara terstandar mengerjakan 6 butir soal kalibrasi",
      [("yang dipilih untuk mengukur konsep akar DAG", "yang mencakup minimal 4 KC materi pertemuan pertama, termasuk akar DAG")])
@@ -127,9 +160,15 @@ d.insert_after(x,
     "indikator kualitas data.", like=x)
 rw("E. Tiga Pemicu Agen RAG Tetap", "F. Tiga Pemicu Agen RAG Tetap")
 rw("Dokumen 12 KC, 5 dimensi TOLT, dan 5 butir soal termirip",
-   "Dokumen 9 KC, 27 indikator dengan level kognitif, dan 5 butir soal termirip (embedding).")
+   "Potongan basis pengetahuan L1 (9 KC, 27 indikator, miskonsepsi, kartu gejala, dan langkah jobsheet) hasil pencarian BM25.")
 rw("Menghasilkan struktur JSON usulan KC, TOLT, dan kesulitan",
-   "Menghasilkan struktur JSON usulan KC, indikator, level kognitif, dan kesulitan untuk antrean tinjauan guru.")
+   "Menghasilkan struktur JSON usulan KC, indikator, level kognitif, fase Jonassen, dan kesulitan untuk dibandingkan dengan konsensus pakar.")
+rw("Lapisan 5 (Graceful Fallback Instan < 50 ms)",
+   "5. Lapisan 5 (Penyajian Petunjuk Pregenerated & Cadangan Luring < 50 ms): Karena seluruh 324 petunjuk Sokratik "
+   "(108 butir × 3 tingkat) dibangkitkan melalui pipeline RAG di muka, melewati pemeriksa kebocoran (leakage guard), "
+   "dan ditelaah guru sebelum kelas berlangsung, penyajian saat pembelajaran berjalan dalam mode pregenerated "
+   "langsung dari berkas lokal/SQLite (< 50 ms) tanpa koneksi internet. Mode pemanggilan langsung (live) tetap "
+   "tersedia secara teknis tetapi tidak dipakai selama intervensi.")
 edit("Matriks agregat penguasaan 12 KC", [("12 KC", "9 KC")])
 
 # Station Rotation
@@ -137,8 +176,8 @@ edit("Alokasi waktu per sesi pembelajaran (standar 90 menit)",
      [("(standar 90 menit)", "(3 JP atau ±135 menit, mengikuti modul ajar VoIP)")])
 rw("Fase Pembuka & Diagnostik Awal (10 Menit)",
    "1. Fase Pembuka (10 Menit): Apersepsi, tujuan, dan titik cek praktik hari itu. Pada pertemuan pertama, guru "
-   "mencontohkan tangga bantuan dan siswa mengerjakan pre-test (30 menit); pada pertemuan terakhir, pertemuan ditutup "
-   "dengan post-test.")
+   "mencontohkan tangga bantuan dan seluruh siswa mengerjakan pre-test Bentuk A (30–40 menit, sesuai kesepakatan guru); "
+   "pada pertemuan terakhir, pertemuan ditutup dengan post-test Bentuk B dan pengisian angket SUS di aplikasi.")
 rw("Fase Rotasi Stasiun (2 x 35 Menit = 70 Menit)",
    "2. Fase Rotasi Stasiun (2 × 50 Menit + 5 Menit transisi): Rombongan belajar dibagi menjadi dua kelompok tetap "
    "berdasarkan nomor absen (Kelompok A: 20 siswa; Kelompok B: 19 siswa) yang berotasi satu kali per pertemuan, dengan "
@@ -281,16 +320,16 @@ rw("Request Timed Out (RTO): Berkorelasi",
 rw("Frontend: Framework reaktif Vue.js / React",
    "• Frontend: Halaman web ringan berbasis HTML dan JavaScript dengan Tailwind CSS, tata letak responsif mobile-first.")
 rw("Basis Data: PostgreSQL untuk data relasional",
-   "• Basis Data: SQLite berkas lokal di laptop peneliti dengan migrasi aditif; tabel log interaksi bersifat append-only.")
+   "• Basis Data: SQLite berkas lokal di laptop peneliti dengan mode WAL (Write-Ahead Logging) dan migrasi aditif; tabel log interaksi, respons tes, SUS, dan angket bersifat append-only.")
 rw("Arsitektur Model Bahasa (Hybrid Multi-Provider dengan Zero-PII Defense-in-Depth)",
-   "• Arsitektur Model Bahasa (Gateway 9router dengan Zero-PII Defense-in-Depth): Backend LogiTrace memakai modul klien "
-   "aman (SecureLLMClient) yang memanggil model bahasa melalui gateway 9router yang kompatibel dengan API OpenAI "
-   "(model yang diuji: ag/gemini-3.8-flash-low) dengan tenggat keras 3,0 detik. Uji awal menunjukkan median latensi "
-   "sekitar 4,6 detik, sehingga petunjuk terkurasi (per indikator dan per butir) disiapkan sebagai jalur cadangan yang "
-   "selalu tersedia (< 50 ms). Untuk mematuhi UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), modul "
-   "pembersih data pribadi pra-kirim (Pre-Flight Zero-PII Sanitizer) menyensor identitas siswa (nama, NISN, NIK, nomor "
-   "kontak, dan ID siswa) secara deterministik di laptop peneliti sebelum kueri dikirim. Payload yang keluar hanya berisi "
-   "teks materi kejuruan; basis data, riwayat respons, dan identitas siswa tersimpan di laptop peneliti.")
+   "• Arsitektur Model Bahasa (Pipeline RAG di Muka dengan DeepSeek dan Mode Pregenerated): Backend LogiTrace memakai "
+   "penyedia DeepSeek (deepseek-chat) pada pipeline RAG yang dijalankan di muka sebelum intervensi (basis pengetahuan "
+   "96 potongan → retrieval BM25 → pembangkitan DeepSeek → pemeriksa kebocoran jawaban → telaah guru). Setiap petunjuk "
+   "menyimpan daftar sumber retrieval, nama model, waktu, dan hash prompt agar dapat ditelusuri. Saat pembelajaran "
+   "berlangsung, aplikasi berjalan pada mode pregenerated (< 50 ms) tanpa koneksi internet; mode live tetap tersedia "
+   "secara teknis tetapi tidak dipakai di kelas. Opsi jawaban, kunci jawaban, dan data siswa tidak pernah dikirim ke "
+   "DeepSeek; hanya teks butir, KC, indikator, dan potongan basis pengetahuan yang diproses di server DeepSeek (di luar "
+   "Indonesia), sedangkan seluruh data siswa tersimpan secara eksklusif di SQLite pada laptop peneliti.")
 edit("Penentuan subjek penelitian menggunakan teknik Purposive Sampling",
      [("dan tingkat kesulitan belajar materi jaringan nirkabel tertinggi", "dan rekomendasi guru"), ("dengan 34 siswa", "dengan 39 siswa")])
 edit("Pengukuran konstruk Logical Thinking menggunakan instrumen tes objektif",
@@ -298,12 +337,24 @@ edit("Pengukuran konstruk Logical Thinking menggunakan instrumen tes objektif",
       ("pada tes 10 butir", "pada tes 20 butir")])
 rw("Melalui penskoran bergradasi ini, skor maksimal instrumen 10 butir",
    "Melalui penskoran bergradasi ini, skor maksimal 20 butir target adalah 40 poin, dan skor per fase troubleshooting "
-   "(4 butir) berada pada rentang 0 hingga 8 poin. Validitas isi instrumen diverifikasi oleh panel ahli (expert "
-   "judgment, Sari et al., 2021). Karakteristik psikometrik butir tes diuji coba secara empiris menggunakan pendekatan "
-   "Teori Tes Klasik (Classical Test Theory / CTT) merujuk pada Shofiah et al. (2023) dan Azwar (2012):")
+   "(4 butir) berada pada rentang 0 hingga 8 poin. Karena keterbatasan waktu sebelum intervensi, tidak dilakukan uji "
+   "coba butir terpisah di kelas non-sampel (KM-02). Bukti validitas sebelum intervensi diperoleh melalui validitas "
+   "isi (Aiken's V ≥ 0,70 dari 2–3 penelaah; Aiken, 1985) dan telaah kesetaraan bentuk A–B, sedangkan karakteristik "
+   "psikometrik empiris dianalisis pada data pre-test Bentuk A (n = 39) menggunakan pendekatan Teori Tes Klasik "
+   "(Crocker & Algina, 1986; Azwar, 2012) dengan aturan gugur butir yang dibekukan sebelum post-test:")
+rw("Validitas Empiris Butir:",
+   "1. Validitas Empiris Butir (Aturan Beku Pre-Test): Dihitung menggunakan korelasi skor butir terhadap skor total "
+   "terkoreksi (corrected item-total correlation) pada data pre-test Bentuk A (20 butir target, n = 39). Butir "
+   "digugurkan bila korelasi negatif, atau < 0,10 dan penghapusannya menaikkan Cronbach's α (prosedur satu putaran, "
+   "pasangan bentuk B ikut gugur, maksimum 4 butir gugur dengan minimal 3 butir per fase tersisa; rincian pada §3.4.3).")
 edit("Uji Prasyarat: Uji Normalitas menggunakan uji Shapiro-Wilk", [("N = 34", "N = 39")])
 edit("Uji Keseimbangan Antar-Dimensi (Repeated Measures ANOVA",
      [("kelima dimensi penalaran TOLT", "kelima fase troubleshooting Jonassen"), ("n = 34", "n = 39")])
+edit("KONDISI AWAL",
+     [("12 Dokumen KC, DAG Prasyarat, 5 Fase Jonassen, 24 Contoh",
+       "9 Dokumen KC, 27 Indikator, DAG Prasyarat, 5 Fase Jonassen"),
+      ("Pelabelan Ganda Otomatis LLM Lokal (Frozen)",
+       "Pipeline RAG di Muka (BM25 + DeepSeek Frozen)")])
 
 # ===================== BAB III
 edit("Analysis: Mendiagnosis kesenjangan evaluasi kejuruan",
@@ -312,14 +363,16 @@ edit("Analysis: Mendiagnosis kesenjangan evaluasi kejuruan",
 edit("Development: Mengembangkan kode perangkat lunak",
      [("(FastAPI, Vue/React, PostgreSQL, Redis,", "(FastAPI, antarmuka web mobile-first, SQLite,"),
       ("bank butir 180 soal", "bank butir 108 soal")])
+edit("4. Implementation:",
+     [("4 sesi tatap muka", "4–5 pertemuan tatap muka pada Januari 2027")])
 edit("Evaluation: Melaksanakan evaluasi formatif dan sumatif komprehensif",
      [("antar-dimensi TOLT", "antar-fase troubleshooting Jonassen")])
 d.append(d.one("Tahap ini mencakup telaah kritis hasil Tinjauan Sistematis"),
          " Studi pendahuluan dilengkapi observasi kelas pada 18 November 2026 (pola pencarian bantuan siswa) serta telaah "
          "jobsheet VoIP yang dipakai sekolah untuk menentukan cakupan materi intervensi.")
 edit("Analisis Kebutuhan Instruksional: Mengonfirmasi kendala rasio lab 1:2",
-     [("serta tingginya tingkat remedial formatif siswa kelas XI TKJ 1 pada materi jaringan nirkabel",
-       "serta kesulitan belajar praktik jaringan kelas XI TKJ 1 yang dilaporkan guru")])
+     [("infrastruktur Wi-Fi sekolah, serta tingginya tingkat remedial formatif siswa kelas XI TKJ 1 pada materi jaringan nirkabel",
+       "kebutuhan jaringan lokal terisolasi (AP khusus tanpa internet agar terpisah dari jaringan praktik VoIP), serta kesulitan belajar praktik jaringan kelas XI TKJ 1 yang dilaporkan guru")])
 rw("Analisis Kurikulum & Dekomposisi Pengetahuan: Mendekomposisi materi",
    "2. Analisis Kurikulum & Dekomposisi Pengetahuan: Mendekomposisi TP 2.3 layanan VoIP ke dalam 9 KC, 27 indikator "
    "kompetensi, dan graf dependensi prasyarat (DAG), dengan merujuk Capaian Pembelajaran, ATP guru, dan jobsheet praktik.")
@@ -329,8 +382,12 @@ rw("Analisis Karakteristik Kognitif: Mengidentifikasi defisit penalaran formal",
    "panggilan), serta pola pencarian bantuan yang langsung bergantung pada guru.")
 rw("Perancangan Arsitektur L1 (Basis Pengetahuan): Menulis 12 dokumen KC",
    "1. Perancangan Arsitektur L1 (Basis Pengetahuan): Menulis 9 dokumen KC, 1 graf dependensi DAG, kisi-kisi 27 "
-   "indikator dengan level kognitif Bloom revisi dan fase Jonassen, serta bank petunjuk terkurasi per indikator dan per "
-   "butir, mengadopsi struktur pakar Nkambou et al. (2023).")
+   "indikator dengan level kognitif Bloom revisi dan fase Jonassen, serta korpus basis pengetahuan (96 potongan) "
+   "dan bank petunjuk terkurasi, mengadopsi struktur pakar Nkambou et al. (2023).")
+rw("Perancangan Arsitektur L2 (Indeks Butir Semantik)",
+   "2. Perancangan Arsitektur L2 (Indeks Butir & Pipeline RAG di Muka): Merancang pengindeksan basis pengetahuan "
+   "menggunakan BM25, format JSON pelabelan dan 324 petunjuk Sokratik hasil DeepSeek, pemeriksa kebocoran jawaban "
+   "(leakage guard), serta lembar telaah guru, mengadopsi pemisahan kesulitan semantik Yang et al. (2025).")
 p = d.one("Merancang protokol 6 butir kalibrasi cold-start")
 d.insert_after(p,
     "▪ Merancang penjagaan kualitas data respons: penanda tebakan cepat berbasis response-time effort (Wise & Kong, "
@@ -340,9 +397,10 @@ rw("Perancangan Desain Instruksional: Menyusun RPP / Modul Ajar",
    "menerapkan strategi Device-Purpose Split, dilengkapi tangga bantuan, titik cek praktik, kartu gejala → cek, dan "
    "slip bantuan.")
 rw("Rekayasa Perangkat Lunak: Mengembangkan antarmuka web responsif",
-   "1. Rekayasa Perangkat Lunak: Mengembangkan antarmuka web responsif, API backend (FastAPI), basis data SQLite, serta "
-   "modul klien model bahasa aman (SecureLLMClient) melalui gateway 9router dengan tenggat 3 detik, sensor data pribadi "
-   "pra-kirim (PIIScrubber), dan cadangan bank petunjuk terkurasi (< 50 ms).")
+   "1. Rekayasa Perangkat Lunak: Mengembangkan antarmuka web responsif, API backend (FastAPI), basis data SQLite "
+   "(mode WAL), pipeline RAG di muka berbasis BM25 dan DeepSeek (deepseek-chat) dengan mode penyajian pregenerated "
+   "(< 50 ms tanpa internet), pemeriksa kebocoran jawaban, sensor data pribadi pra-kirim (PIIScrubber), mode tes "
+   "pre/post, halaman persetujuan partisipasi, kuesioner SUS, dan 39 akun siswa beserta kartu login.")
 rw("Konstruksi Bank Butir Soal (Pembangkitan Berbantuan AI",
    "2. Konstruksi Bank Butir Soal (Pembangkitan Berbantuan AI & Kurasi Human-in-the-Loop): Menyusun bank butir soal "
    "adaptif sebanyak 108 butir kontekstual (4 butir per indikator; 12 butir per KC dengan 4 mudah, 4 sedang, dan 4 sulit) "
@@ -354,14 +412,22 @@ rw("Konstruksi Bank Butir Soal (Pembangkitan Berbantuan AI",
    "serta 4 butir kontrol NEDV, yang tidak tumpang tindih dengan bank butir formatif.")
 edit("Validasi Ahli (Expert Judgment): Melakukan validasi kelayakan",
      [("ahli materi jaringan nirkabel", "ahli materi layanan VoIP")])
-edit("Sesi Orientasi & Pre-Test", [("(TOLT-Jaringan Bentuk A)", "(tes troubleshooting VoIP Bentuk A atau B secara bersilang)")])
+edit("Sesi Orientasi & Pre-Test", [("(TOLT-Jaringan Bentuk A)", "(tes troubleshooting VoIP Bentuk A untuk seluruh siswa, tidak bersilang, diikuti angket singkat 3 butir)")])
 edit("Pelaksanaan Sesi Intervensi: Melaksanakan 4 sesi",
      [("4 sesi pembelajaran tatap muka (@ 90 menit) materi teknologi jaringan nirkabel",
-       "4–5 pertemuan tatap muka (@ 3 JP) materi layanan VoIP pada Januari 2027")])
-edit("Sesi Post-Test & Pengisian SUS", [("(TOLT-Jaringan Bentuk B paralel)", "(bentuk paralel yang belum dikerjakan siswa)")])
+       "4–5 pertemuan tatap muka (@ 3 JP) materi layanan VoIP mulai ±12 Januari 2027"),
+      ("tanpa akses internet komersial luar untuk menjamin kecepatan respons intranet < 50 ms dan mencegah distraksi digital siswa",
+       "port WAN tidak tersambung, laptop server terhubung kabel LAN dengan IP tetap dan terpisah dari switch jaringan praktik VoIP, sehingga menjamin respons intranet < 50 ms tanpa konflik DHCP VM dan mencegah distraksi digital siswa")])
+edit("Sesi Post-Test & Pengisian SUS", [("(TOLT-Jaringan Bentuk B paralel)", "(tes troubleshooting VoIP Bentuk B paralel untuk seluruh siswa, dilanjutkan pengisian angket SUS di aplikasi)")])
 rw("Untuk memitigasi ancaman terhadap validitas internal (internal validity)",
    "Untuk memitigasi ancaman terhadap validitas internal (internal validity) dan bias perancu (confounding bias) karena "
    "ketiadaan kelompok kontrol luar, penelitian ini menerapkan enam mekanisme kontrol:")
+rw("Instrumen pre-test dan post-test menggunakan butir soal yang paralel",
+   "Instrumen pre-test dan post-test menggunakan dua bentuk tes paralel (Bentuk A pada pre-test dan Bentuk B pada "
+   "post-test untuk seluruh 39 siswa, tidak bersilang; KM-01) dengan kisi-kisi, KC, indikator, level kognitif, dan "
+   "tingkat kesukaran setara namun berbeda konteks kasus. Pembagian tidak bersilang dipilih agar analisis butir "
+   "pre-test memiliki ukuran sampel penuh n = 39; kesetaraan antarbentuk dikendalikan melalui kisi-kisi paralel dan "
+   "telaah kesetaraan oleh penelaah (Crocker & Algina, 1986).")
 rw("Instrumen tes menyisipkan 6 butir soal kontrol NEDV",
    "Instrumen tes menyisipkan 4 butir soal kontrol NEDV yang diambil secara sah dari elemen CP resmi yang sama "
    "(Teknologi Jaringan Kabel dan Nirkabel) namun mencakup Tujuan Pembelajaran yang tidak diajarkan selama intervensi "
@@ -402,52 +468,102 @@ rw("1. Bank Butir Soal Adaptif LogiTrace (180 Butir):", "1. Bank Butir Soal Adap
 rw("Disusun mencakup 12 KC, di mana setiap KC memiliki minimal 5 butir",
    "Disusun mencakup 9 KC dan 27 indikator dengan 4 butir per indikator, sehingga setiap KC memiliki 12 butir (4 mudah, "
    "4 sedang, dan 4 sulit). Jumlah ini dihitung dari kebutuhan siswa (±10 butir per kunjungan Zona B dalam 4–5 "
-   "pertemuan) ditambah cadangan untuk butir yang gugur setelah uji coba. Draf butir dibangkitkan dengan teknik "
-   "Automated Item Generation (AIG) berbantuan model bahasa besar yang dikendalikan dokumen spesifikasi KC Lapisan 1 "
-   "(Liang et al., 2023; Zhang et al., 2025), kemudian melalui pemeriksaan otomatis dan kurasi peneliti "
-   "(Human-in-the-Loop Curation) sebelum diajukan ke panel ahli. Dilengkapi 6 butir kalibrasi terstandar (2 mudah, 2 "
-   "sedang, 2 sulit dari 4 KC) yang diberi tanda is_calibration = true.")
+   "pertemuan) ditambah cadangan untuk butir yang perlu direvisi atau diganti berdasarkan hasil telaah pakar (Aiken's V). "
+   "Draf butir dibangkitkan dengan teknik Automated Item Generation (AIG) berbantuan model bahasa besar yang dikendalikan "
+   "dokumen spesifikasi KC Lapisan 1 (Liang et al., 2023; Zhang et al., 2025), kemudian melalui pemeriksaan otomatis dan "
+   "kurasi peneliti (Human-in-the-Loop Curation) sebelum diajukan ke panel ahli. Dilengkapi 6 butir kalibrasi terstandar "
+   "(2 mudah, 2 sedang, 2 sulit dari 4 KC) yang diberi tanda is_calibration = true.")
 rw("Terdiri atas paket instrumen paralel (Bentuk A untuk Pre-Test dan Bentuk B untuk Post-Test)",
-   "Terdiri atas paket instrumen paralel Bentuk A dan Bentuk B yang dibagikan bersilang (separuh kelas mengerjakan A "
-   "sebagai pre-test dan B sebagai post-test, separuh lainnya sebaliknya). Setiap bentuk memuat 20 butir target pilihan "
-   "ganda dua tingkat (two-tier multiple choice) yang mencakup 5 fase penalaran troubleshooting Jonassen (2006), "
-   "masing-masing 4 butir, dalam konteks TP 2.3 layanan VoIP (Lampiran 4). Setiap pasangan butir A–B setara dalam fase, "
-   "KC, indikator, level kognitif, dan tingkat kesulitan, tetapi berbeda konteks kasus. Penskoran menggunakan sistem "
-   "bergradasi polikotomis tiga tingkat (polytomous graded scoring) mengadopsi kerangka kerja Treagust (1988) dan Azwar (2012):")
+   "Terdiri atas paket instrumen paralel Bentuk A (disajikan pada pre-test) dan Bentuk B (disajikan pada post-test) "
+   "untuk seluruh 39 siswa secara tidak bersilang (KM-01). Setiap bentuk memuat 20 butir target pilihan ganda dua tingkat "
+   "(two-tier multiple choice) yang mencakup 5 fase penalaran troubleshooting Jonassen (2006), masing-masing 4 butir, "
+   "dalam konteks TP 2.3 layanan VoIP (Lampiran 4). Setiap pasangan butir A–B setara dalam fase, KC, indikator, level "
+   "kognitif, dan tingkat kesulitan, tetapi berbeda konteks kasus; kesetaraannya ditelaah oleh penelaah pada lembar "
+   "khusus Kesetaraan A–B. Penskoran menggunakan sistem bergradasi polikotomis tiga tingkat (polytomous graded scoring) "
+   "mengadopsi kerangka kerja Treagust (1988) dan Azwar (2012):")
 rw("Penerapan penskoran bergradasi ini menghasilkan rentang skor total 0 hingga 60 poin",
    "Penerapan penskoran bergradasi ini menghasilkan rentang skor total 0 hingga 40 poin (skor per fase 0 hingga 8 poin), "
    "sehingga memperluas varians data dan memperkuat fungsi diagnostik. Instrumen ini dilengkapi 4 butir kontrol NEDV "
-   "(TP 2.4 dan TP 2.5 Jaringan Fiber Optik) dengan format dua tingkat dan penskoran setara (skor 0–2), sehingga total "
-   "24 butir per paket tes. Skor NEDV dianalisis terpisah sebagai variabel kontrol validitas internal dan tidak "
-   "diakumulasikan ke skor penalaran troubleshooting. Dengan 24 butir dua tingkat, alokasi waktu pre-test dan post-test "
-   "perlu ditinjau (30–40 menit).")
+   "(TP 2.4 dan TP 2.5 Jaringan Fiber Optik; versi A pada pre-test dan versi B pada post-test) dengan format dua tingkat "
+   "dan penskoran setara (skor 0–2), sehingga total 24 butir per paket tes. Skor NEDV dianalisis terpisah sebagai "
+   "variabel kontrol validitas internal dan tidak diakumulasikan ke skor penalaran troubleshooting. Durasi pengerjaan "
+   "pre-test dan post-test (30–40 menit, usul 40 menit) disepakati bersama guru mitra.")
+rw("Mengacu pada Shofiah et al. (2023) dan Azwar (2012), butir tes diuji coba secara empiris:",
+   "Karena keterbatasan waktu sebelum intervensi (±12 Januari 2027), tidak dilakukan uji coba butir terpisah di kelas "
+   "non-sampel (KM-02). Bukti validitas sebelum intervensi diperoleh melalui validitas isi oleh 2–3 penelaah (Aiken's V "
+   "≥ 0,70; KM-03) dan telaah kesetaraan Bentuk A–B. Analisis butir empiris dijalankan hanya pada data pre-test Bentuk A "
+   "(20 butir target, n = 39, skor polikotomis 0/1/2) menggunakan skrip analisis_butir_prepost.py yang dibekukan "
+   "(di-commit dengan hash SHA-256 tercatat sebelum pre-test berlangsung; KM-07) agar keputusan gugur butir tidak "
+   "dipengaruhi hasil post-test:")
+rw("Validitas Butir: Rumus korelasi Pearson Product Moment",
+   "• Validitas Butir & Aturan Gugur Beku (KM-02, KM-07): Dihitung korelasi butir-total terkoreksi (corrected item-total "
+   "correlation) pada 20 butir target pre-test (4 butir NEDV dilaporkan deskriptif dan tidak pernah digugurkan). Butir "
+   "target digugurkan dalam satu putaran bila korelasi butir-total terkoreksi negatif, atau < 0,10 dan penghapusannya "
+   "menaikkan Cronbach's α (pembagi varians n − 1). Jawaban kosong karena waktu habis atau tes ditutup diberi skor 0; "
+   "butir tanpa variasi ditandai tetapi tidak digugurkan; kesukaran rendah saja bukan alasan gugur karena pre-test "
+   "dikerjakan sebelum materi diajarkan. Bila butir A-k gugur, pasangannya B-k ikut gugur dari skor pre-test maupun "
+   "post-test. Batas maksimum 4 butir target gugur dengan minimal 3 butir tersisa pada setiap fase Jonassen; bila "
+   "kandidat melampaui batas tersebut, seluruh butir dipertahankan dan dilaporkan sebagai keterbatasan. Statistik "
+   "post-test tetap dihitung dan dilaporkan, tetapi tidak dipakai untuk menggugurkan butir.")
+rw("• Reliabilitas Tes: Mengingat data respon bersifat polikotomis bergradasi",
+   "• Reliabilitas Tes: Estimasi reliabilitas dihitung pada data pre-test (dan dilaporkan pula pada post-test) "
+   "menggunakan Cronbach's Alpha (α) dengan target α ≥ 0,70 (batas penerimaan minimal 0,60 untuk tes penalaran dua "
+   "tingkat; Azwar, 2012; Crocker & Algina, 1986). Bank 108 butir formatif dianalisis terpisah dari log interaksi "
+   "LogiTrace setelah intervensi.")
+rw("Tingkat Kesukaran & Daya Pembeda:",
+   "• Tingkat Kesukaran & Daya Pembeda (Pelengkap): Dilaporkan indeks kesukaran p (rerata skor ÷ 2) dan daya pembeda D "
+   "(selisih proporsi skor kelompok atas–bawah 27%; Ebel & Frisbie, 1991) sebagai informasi diagnostik pelengkap, tidak "
+   "dipakai secara berdiri sendiri untuk menggugurkan butir.")
+rw("Efektivitas Distraktor:",
+   "• Efektivitas Distraktor (Pelengkap): Dilaporkan sebaran proporsi pemilih setiap opsi tingkat 1 dan alasan tingkat 2 "
+   "pada pre-test; pengecoh yang dipilih kurang dari 5% siswa ditandai untuk evaluasi.")
 rw("Sistem LogiTrace mencatat interaksi siswa ke dalam basis data PostgreSQL",
-   "Sistem LogiTrace mencatat interaksi siswa ke dalam basis data SQLite dengan aturan integritas append-only (tabel "
-   "interaksi tidak boleh diubah atau dihapus) untuk menjamin transparansi data audit. Tabel inti meliputi: students, kc, "
-   "items, interactions, mastery_snapshot, hint_events, focus_events, agent_logs, quiz_sessions, dan student_attempts. "
-   "Setiap baris interaksi juga menyimpan penanda tebakan cepat (is_rapid_guess), ambang waktunya, waktu respons yang "
-   "diukur server, serta jumlah dan lama keluar aplikasi selama butir ditampilkan.")
+   "Sistem LogiTrace mencatat interaksi siswa ke dalam basis data SQLite (mode WAL dengan busy_timeout 30 detik agar "
+   "tahan akses serentak 39 siswa) dengan aturan integritas append-only (tabel log tidak boleh diubah atau dihapus) "
+   "untuk menjamin transparansi audit. Tabel inti meliputi: students (termasuk kolom consent_at dan consent_version), "
+   "kc, items, interactions, mastery_snapshot, hint_events, focus_events, agent_logs, quiz_sessions, student_attempts, "
+   "test_sessions, test_attempts, test_responses, sus_responses, dan angket_responses. Setiap baris interaksi juga "
+   "menyimpan penanda tebakan cepat (is_rapid_guess), ambang waktunya, waktu respons yang diukur server, serta jumlah "
+   "dan lama keluar aplikasi selama butir ditampilkan.")
+rw("• Tujuan: Menguji akurasi pelabelan otomatis LLM pada Lapisan 2",
+   "• Tujuan: Menguji validitas isi bank butir dan tes oleh panel ahli serta akurasi pelabelan otomatis pipeline RAG di muka (Lapisan 2) tanpa memerlukan data respons siswa.")
 rw("Prosedur: Seluruh 180 butir soal dinilai secara independen",
-   "• Prosedur: Seluruh 108 butir soal dinilai secara independen oleh panel ahli yang melibatkan dosen ahli pendidikan "
-   "ilmu komputer dan guru TKJ senior untuk menentukan label konsensus KC, indikator, level kognitif, dan fase Jonassen.")
+   "• Prosedur: Panel terdiri atas 2–3 penelaah (guru TKJ mitra, satu dosen ahli, dan bila memungkinkan satu guru TKJ "
+   "lain; KM-03) yang menilai kesesuaian indikator pada skala 1–4 serta memberi komentar kejelasan dan pengecoh untuk "
+   "108 butir bank formatif, 40 butir target tes (Bentuk A dan B), dan 8 butir NEDV, ditambah penilaian kesetaraan "
+   "pasangan A–B. Label konsensus pakar sekaligus menjadi rujukan pembanding untuk label hasil pipeline RAG di muka "
+   "(labels_rag_voip.json).")
+rw("• Metrik & Target: Kesepakatan antar-penilai antara label LLM dan label konsensus pakar",
+   "• Metrik & Target: Validitas isi dihitung menggunakan Aiken's V = Σ(r − 1)/[n(c − 1)] (c = 4; Aiken, 1985) dengan "
+   "target V ≥ 0,70 per butir (butir V < 0,70 direvisi sebelum 12 Januari; bila hanya 2 penelaah, V dilaporkan secara "
+   "deskriptif). Kesepakatan antara label pipeline RAG dan label konsensus pakar dihitung menggunakan Cohen's Kappa (κ) "
+   "dengan target κ ≥ 0,60; matriks konfusi disajikan untuk menganalisis misklasifikasi konsep.")
+rw("Prosedur: Mengambil sampel acak berstrata sebanyak 30 petunjuk",
+   "• Prosedur: Seluruh 324 petunjuk Sokratik (108 butir × 3 tingkat) yang dibangkitkan pipeline RAG di muka ditelaah "
+   "oleh guru mitra (keputusan Setuju/Revisi/Tolak serta skor 1–4 pada empat dimensi: relevansi konsep, kesesuaian "
+   "tingkat bantuan, ketiadaan kebocoran jawaban terutama kebocoran makna pada L2, dan kejelasan instruksi; petunjuk "
+   "yang ditolak dibangkitkan ulang dan ditelaah kembali). Selain itu, subsampel berstrata dinilai oleh 2–3 penilai "
+   "independen untuk mengukur konsistensi antar-penilai.")
 rw("Prosedur: Pada setiap siswa, butir 1–6 dialokasikan khusus",
    "• Prosedur: Pada setiap siswa, butir 1–6 dialokasikan khusus sebagai fase kalibrasi cold-start. Evaluasi akurasi "
    "prediksi dilakukan pada butir ke-7 hingga butir ke-20 saja (paling banyak 14 × 39 = 546 prediksi); respons yang "
    "ditandai sebagai tebakan cepat dikecualikan.")
-rw("3.5.4 Jalur E4", "3.5.4 Jalur E4 — Pengujian Reliabilitas dan Stabilitas Model Bahasa (Gateway 9router)", n=2)
+rw("3.5.4 Jalur E4", "3.5.4 Jalur E4 — Pengujian Reproduktifitas Pipeline RAG dan Efektivitas Pengaman (DeepSeek)", n=2)
 rw("Tujuan: Menguji ketahanan, reproduktifitas, dan stabilitas inferensi model bahasa",
-   "• Tujuan: Menguji ketahanan, reproduktifitas, dan stabilitas inferensi model bahasa melalui modul klien aman "
-   "(SecureLLMClient) dan gateway 9router.")
+   "• Tujuan: Menguji reproduktifitas pipeline RAG di muka berbasis DeepSeek (deepseek-chat) dan efektivitas lapis "
+   "pengaman (leakage guard serta PIIScrubber), menggantikan pengujian multi-penyedia real-time (KM-04).")
 rw("Prosedur: Menjalankan inferensi pelabelan sebanyak 3 kali pengulangan",
-   "• Prosedur: Menjalankan inferensi pelabelan sebanyak 3 kali pengulangan pada temperature = 0 (target konsistensi "
-   "≥ 95% identik), menguji ketahanan terhadap dua variasi redaksi prompt, menguji efektivitas penyensoran PIIScrubber, "
-   "serta mengukur latensi dan kepatuhan tenggat 3 detik pada beban konkuren 1–17 permintaan.")
+   "• Prosedur: Menjalankan ulang pipeline RAG pada subsampel butir sebanyak 3 kali pengulangan pada temperature = 0 "
+   "(target konsistensi ≥ 95% identik), menguji ketahanan terhadap dua variasi redaksi prompt, melaporkan tingkat "
+   "penangkapan kebocoran harfiah oleh leakage guard (uji awal 24 November 2026: 3 dari 324 petunjuk ditolak guard) "
+   "serta efektivitas penyensoran PIIScrubber.")
 rw("Pengukuran Teknis: Latensi waktu pemrosesan diukur",
-   "• Pengukuran Teknis: Latensi diukur pada persentil ke-50 (p50) dan ke-95 (p95) untuk inferensi aturan (< 10 ms) dan "
-   "pemanggilan agen RAG (tenggat 3,0 detik). Uji awal pada gateway 9router menunjukkan median sekitar 4,6 detik, "
-   "sehingga sistem menguji ketahanan arsitektur cadangan (graceful fallback): bila terjadi gangguan jaringan, batas "
-   "kuota, atau tenggat terlampaui, respons dialihkan dalam < 50 ms ke bank petunjuk terkurasi agar alur rotasi kelas "
-   "tidak terputus. Biaya dan pemakaian kuota model dicatat secara transparan.")
+   "• Pengukuran Teknis: Karena intervensi berjalan pada mode pregenerated tanpa internet, latensi panggilan LLM "
+   "real-time tidak lagi menjadi kriteria utama (latensi pembangkitan di muka DeepSeek tetap dilaporkan: uji 24 "
+   "November 2026 p50 = 1,5 detik, p95 = 2,2 detik). Pengukuran teknis difokuskan pada latensi mesin deterministik L3 "
+   "(< 10 ms), waktu saji dan ketersediaan petunjuk pregenerated (< 50 ms), serta kestabilan server lokal SQLite mode "
+   "WAL pada beban serentak 39 siswa melalui AP khusus tanpa internet (uji beban awal: 0 galat, p95 kirim jawaban tes "
+   "0,07 detik). Biaya pemakaian API DeepSeek untuk pembangkitan di muka dicatat secara transparan.")
 edit("Pengukuran Usability: Dihitung rata-rata skor SUS dari 34 siswa", [("34 siswa", "39 siswa")])
 for old, new in [("Dimensi 1: Controlling Variables", "Fase 1: Symptom Recognition"),
                  ("Dimensi 2: Proportional Reasoning", "Fase 2: Problem Space Construction"),
@@ -472,64 +588,116 @@ edit("Untuk membuktikan bahwa sistem benar-benar beroperasi secara adaptif selam
      [("selama 4 sesi implementasi", "selama 4–5 pertemuan implementasi")])
 p = d.one("Verifikasi bahwa tepat 6 butir kalibrasi disajikan")
 d.insert_after(p, "6. Proporsi respons yang menunjukkan usaha (RTE) dan frekuensi keluar aplikasi per pertemuan.")
-edit("Informed Consent & Perizinan: Memperoleh izin resmi", [("seluruh 34 siswa", "seluruh 39 siswa")])
+rw("Informed Consent & Perizinan: Memperoleh izin resmi",
+   "1. Perizinan & Persetujuan Partisipasi Elektronik (KM-06): Memperoleh izin resmi dari pihak manajemen SMKN 4 "
+   "Bandung serta persetujuan partisipasi (assent) secara elektronik melalui halaman syarat dan ketentuan yang wajib "
+   "dicentang siswa saat pertama kali masuk ke aplikasi LogiTrace. Halaman tersebut menjelaskan tujuan penelitian, data "
+   "yang dicatat (kode anonim, jawaban, waktu respons, petunjuk, dan keluar aplikasi), pemrosesan teks butir oleh "
+   "layanan DeepSeek tanpa data siswa, hak menolak atau mundur kapan saja tanpa konsekuensi nilai, serta kontak peneliti. "
+   "Waktu dan versi persetujuan dicatat per siswa; siswa yang tidak menyetujui tetap mengikuti pembelajaran reguler "
+   "dengan LKPD tanpa pencatatan data penelitian.")
 rw("Kedaulatan dan Privasi Data (Protokol Pre-Flight Zero-PII Sanitization)",
-   "2. Kedaulatan dan Privasi Data (Protokol Pre-Flight Zero-PII Sanitization): Seluruh data sensitif siswa (nama asli, "
-   "NISN, NIK, nomor telepon, dan identitas rombel) disimpan secara eksklusif di basis data SQLite pada laptop peneliti. "
-   "Ketika sistem memanggil model bahasa melalui gateway 9router, modul PIIScrubber menyensor entitas identitas pribadi "
-   "secara lokal (pre-flight redaction) sebelum transmisi HTTPS terenkripsi dilakukan, sehingga data yang dikirim hanya "
-   "berupa teks materi kejuruan tanpa metadata personal. Cadangan bank petunjuk terkurasi berjalan sepenuhnya luring "
-   "(< 50 ms). Dengan demikian, kepatuhan terhadap UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) tetap terjaga.")
+   "2. Kedaulatan dan Privasi Data (Protokol Pre-Flight Zero-PII Sanitization): Seluruh data siswa (kode anonim, "
+   "riwayat jawaban, waktu respons, dan persetujuan) disimpan secara eksklusif di basis data SQLite pada laptop peneliti "
+   "dan tidak pernah dikirim ke layanan model bahasa. Pemrosesan oleh penyedia DeepSeek (deepseek-chat) hanya dilakukan "
+   "di muka pada teks butir soal, KC, indikator, dan potongan basis pengetahuan (tanpa opsi jawaban, kunci, maupun data "
+   "siswa) di server DeepSeek di luar Indonesia, dilengkapi modul PIIScrubber sebagai pengaman berlapis. Saat kelas "
+   "berlangsung, aplikasi beroperasi sepenuhnya luring (< 50 ms) pada mode pregenerated melalui AP khusus tanpa internet.")
 d.append(d.one("Etika Dasbor Guru: Dasbor guru hanya menampilkan visualisasi"),
          " Daftar \"menjawab terlalu cepat\" dan \"keluar dari LogiTrace\" bersifat deskriptif (jumlah dan lama), hanya "
          "mencatat fakta keluar-masuk aplikasi tanpa isi aktivitas siswa, dan diberitahukan kepada siswa sejak pertemuan pertama.")
 rw("Peneliti menyatakan tujuh keterbatasan metodologis secara transparan:",
-   "Peneliti menyatakan sembilan keterbatasan metodologis secara transparan:")
+   "Peneliti menyatakan dua belas keterbatasan metodologis secara transparan:")
 edit("Ukuran Bank Butir Soal: Bank butir terdiri atas 180 soal",
      [("terdiri atas 180 soal", "terdiri atas 108 soal (4 butir per indikator)")])
 p = d.one("Retensi Memori Jangka Panjang: Pengukuran dampak belajar")
 x = d.insert_after(p,
-    "8. Keterbatasan Penanda Kualitas Data: Ambang tebakan cepat masih berbasis panjang teks (belum normatif dari data "
-    "uji coba), dan pencatatan keluar aplikasi tidak dapat membedakan layar yang terkunci dari perpindahan aplikasi, "
+    "8. Keterbatasan Penanda Kualitas Data: Ambang tebakan cepat masih berbasis perkiraan kecepatan baca (bukan norma "
+    "empiris), dan pencatatan keluar aplikasi tidak dapat membedakan layar yang terkunci dari perpindahan aplikasi, "
     "serta tidak mendeteksi perangkat kedua atau tampilan layar terbagi.")
-d.insert_after(x,
+x = d.insert_after(x,
     "9. Efek Kebaruan: Antusiasme siswa saat memegang alat baru, yang teramati pada observasi pendahuluan, dapat menurun "
     "antarpertemuan; perubahan keterlibatan dari pertemuan pertama ke terakhir dilaporkan dan dibahas.", like=x)
+x = d.insert_after(x,
+    "10. Perbedaan Kesukaran Antarbentuk Tes (Tidak Bersilang): Karena seluruh 39 siswa mengerjakan Bentuk A pada "
+    "pre-test dan Bentuk B pada post-test (KM-01), perbedaan kesukaran antarbentuk berpotensi tercampur dengan perubahan "
+    "skor; hal ini dikendalikan melalui pasangan butir paralel dan telaah kesetaraan oleh penelaah.", like=x)
+x = d.insert_after(x,
+    "11. Analisis Butir Tanpa Uji Coba Terpisah: Karena keterbatasan waktu sebelum intervensi 12 Januari 2027, analisis "
+    "butir empiris dilakukan pada data pre-test (n = 39) tanpa uji coba awal di kelas non-sampel (KM-02); risiko bias "
+    "analisis dikendalikan dengan membekukan skrip aturan gugur butir sebelum post-test.", like=x)
+d.insert_after(x,
+    "12. Persetujuan Partisipasi Elektronik pada Siswa di Bawah 18 Tahun: Persetujuan dikumpulkan secara elektronik dari "
+    "siswa (usia ±17 tahun) tanpa formulir tertulis orang tua/wali (KM-06), sedangkan UU No. 27 Tahun 2022 tentang "
+    "Pelindungan Data Pribadi memperlakukan orang di bawah 18 tahun sebagai anak yang memerlukan persetujuan orang "
+    "tua/wali; risiko ini dicatat secara terbuka dan pemberitahuan orang tua (opt-out) melalui sekolah dapat ditambahkan "
+    "bila dipersyaratkan.", like=x)
 
 # Roadmap table (Tabel 3.1)
 rw("Penulisan tuntas 12 dokumen KC",
-   "Penulisan 9 dokumen KC, 1 graf dependensi DAG, kisi-kisi 27 indikator (level kognitif dan fase Jonassen), serta bank "
-   "petunjuk terkurasi per indikator dan per butir.")
+   "Penulisan 9 dokumen KC, 1 graf dependensi DAG, kisi-kisi 27 indikator (level kognitif dan fase Jonassen), serta "
+   "korpus basis pengetahuan 96 potongan dan bank petunjuk terkurasi.")
 rw("Pembangkitan draf 180 butir kuis adaptif",
    "Pembangkitan draf 108 butir kuis adaptif kontekstual berbantuan AI berbasis dokumen L1, pemeriksaan otomatis dan "
    "kurasi peneliti (human-in-the-loop), serta penyusunan tes troubleshooting VoIP 20 butir dua tingkat (Bentuk A/B) "
    "dan 4 butir kontrol NEDV.")
-edit("Pelabelan otomatis L2 via LLM lokal", [("via LLM lokal", "via LLM")])
+rw("Pelabelan otomatis L2 via LLM lokal",
+   "Pipeline RAG di muka (BM25 + DeepSeek) untuk 108 label dan 324 petunjuk; telaah 2–3 penelaah untuk Aiken's V "
+   "(≥ 0,70), kesetaraan A–B, Cohen's κ (Jalur E1), serta telaah 324 petunjuk oleh guru (Jalur E2).")
+rw("Uji Coba Terbatas (Kelompok Kecil)", "Gladi Teknis Laboratorium & Pembekuan Aturan Analisis")
+rw("Uji coba pada 9–12 siswa (2 sesi)",
+   "Gladi teknis jaringan AP khusus tanpa internet untuk 39 ponsel, uji beban basis data SQLite WAL, pencetakan 39 "
+   "kartu login, serta pembekuan skrip analisis butir pre-test sebelum 12 Januari 2027 (tanpa uji coba butir terpisah).")
 rw("Pelaksanaan 4 sesi pembelajaran tatap muka model Station Rotation pada 34 siswa",
-   "Pelaksanaan 4–5 pertemuan tatap muka model Station Rotation pada 39 siswa kelas XI TKJ 1 SMKN 4 Bandung pada "
-   "Januari 2027 (perkiraan ±1.500–2.300 interaksi log).")
+   "Pelaksanaan 4–5 pertemuan tatap muka model Station Rotation pada 39 siswa kelas XI TKJ 1 SMKN 4 Bandung mulai "
+   "±12 Januari 2027 (perkiraan ±1.500–2.300 interaksi log).")
 
 # Diagram + LORI + materi rubric + lampiran 4/5
-edit("RENCANA EVALUASI EMPIRIS (E1 HINGGA E6)", [("(180 butir,", "(108 butir,")])
+edit("RENCANA EVALUASI EMPIRIS (E1 HINGGA E6)",
+     [("E1: Validitas Isi & Akurasi Pemetaan (180 butir, Cohen's κ ≥ 0,60, Aiken's V)",
+       "E1: Validitas Isi & Pemetaan (108+48 butir, Aiken's V ≥ 0,70, Cohen's κ ≥ 0,60)"),
+      ("E2: Mutu Petunjuk Sokratik RAG (30 sampel, 3 pakar, 4 dimensi, ICC ≥ 0,70)",
+       "E2: Mutu Petunjuk RAG (324 petunjuk telaah guru + subsampel ICC ≥ 0,70)    "),
+      ("E3: Akurasi Prediksi Pasca-Kalibrasi (476 prediksi vs 3 baseline tanpa-latih)",
+       "E3: Akurasi Prediksi Pasca-Kalibrasi (maks. 546 prediksi vs 3 baseline)      "),
+      ("E4: Reliabilitas Sistem LLM Lokal (Run consistency ≥ 95% pada T=0, 3B vs 7B)",
+       "E4: Reproduktifitas Pipeline RAG DeepSeek (T=0, variasi prompt, guard)      "),
+      ("E5: Kelayakan Teknis & Usability Pengguna (Latensi < 3s, Biaya 0, SUS ≥ 68)",
+       "E5: Kelayakan Teknis & Usability (L3 < 10 ms, pregenerated < 50 ms, SUS ≥ 68)"),
+      ("RM-ANOVA 5 Dimensi, NEDV",
+       "RM-ANOVA 5 Fase, NEDV   ")])
 edit("Kesesuaian butir kuis dengan Capaian Pembelajaran (CP) Fase F",
-     [("indikator 5 dimensi Logical Thinking (TOLT)", "indikator kompetensi TP 2.3 serta level kognitif")])
+     [("indikator 5 dimensi Logical Thinking (TOLT)", "indikator kompetensi TP 2.3.1–2.3.6 serta ringkasan per KC di dasbor guru")])
 edit("Kualitas estetika tata letak, keterbacaan tipografi teks",
-     [("diagram topologi jaringan nirkabel", "diagram topologi layanan VoIP")])
+     [("diagram topologi jaringan nirkabel", "potongan konfigurasi/pesan galat dan diagram layanan VoIP di layar ponsel")])
+d.insert_row_after(d.one("Aksesibilitas (Accessibility)"), [
+    "Ketergunaan Ulang (Reusability)",
+    "Bank butir, KC, dan petunjuk dapat diganti untuk materi lain tanpa mengubah kode program; aplikasi dapat dipakai "
+    "pada rombongan belajar lain dengan pengaturan sederhana."
+])
 rw("Substansi Materi Jaringan Nirkabel", "Substansi Materi Layanan VoIP")
 rw("Akurasi konsep topologi Ad-Hoc vs Infrastruktur",
-   "Akurasi konsep komponen dan protokol VoIP (SIP vs SCCP); kebenaran konfigurasi server softswitch (DHCP, sip.conf, "
-   "extensions.conf); kebenaran prosedur registrasi klien dan uji panggilan.")
+   "Akurasi konsep komponen dan protokol VoIP (SIP vs SCCP); kebenaran konfigurasi server softswitch (IP statis, DHCP, "
+   "option 150, sip.conf, extensions.conf); kebenaran prosedur registrasi klien dan troubleshooting berlapis.")
+d.insert_row_after(d.one("Substansi Materi Layanan VoIP"), [
+    "Kesesuaian dengan CP/ATP Fase F",
+    "Sembilan KC dan 27 indikator mencakup TP 2.3.1–2.3.6 serta sebaran level kognitif butir (C1–C5) sesuai rumusan TP."
+])
 rw("Keselarasan butir kuis dan butir tes dengan 5 fase kognitif",
-   "Keselarasan butir kuis dan butir tes dengan 5 fase kognitif penalaran troubleshooting Jonassen (2006) (Symptom "
-   "Recognition, Problem Space Construction, Fault Hypothesis Generation, Hypothesis Testing & Evaluation, Corrective "
-   "Action & Verification).")
+   "Keselarasan butir tes dengan 5 fase kognitif penalaran troubleshooting Jonassen & Hung (2006) serta ketepatan "
+   "4 butir kontrol NEDV (fiber optik) sebagai materi yang tidak diajarkan selama intervensi.")
 rw("Ketepatan dekomposisi materi teknologi jaringan nirkabel ke dalam 12 KC",
-   "Ketepatan dekomposisi materi layanan VoIP ke dalam 9 KC dan 27 indikator serta kesahihan relasi ketergantungan pada "
-   "graf dependensi prasyarat (DAG).")
+   "Ketepatan dekomposisi materi layanan VoIP ke dalam 9 KC yang atomik dan 27 indikator serta kesahihan 13 relasi "
+   "ketergantungan pada graf dependensi prasyarat (DAG).")
+d.insert_row_after(d.one("Kualitas Soal & Rubrik Penskoran"), [
+    "Petunjuk Bertahap",
+    "Gradasi petunjuk tingkat 1–3 dari arahan umum ke langkah lebih rinci, ketiadaan kebocoran jawaban, dan kesesuaian "
+    "bahasa bagi siswa SMK."
+])
 rw("Paket instrumen paralel (Bentuk A dan Bentuk B) masing-masing memuat 36 butir",
-   "Paket instrumen paralel (Bentuk A dan Bentuk B) masing-masing memuat 24 butir soal pilihan ganda beralasan dua "
-   "tingkat (two-tier multiple choice), terdiri atas 20 butir materi target (5 fase Jonassen × 4 butir) dan 4 butir "
-   "kontrol NEDV:")
+   "Paket instrumen paralel Bentuk A (pre-test) dan Bentuk B (post-test) disajikan secara tidak bersilang untuk seluruh "
+   "39 siswa (KM-01). Masing-masing bentuk memuat 24 butir soal pilihan ganda beralasan dua tingkat (two-tier multiple "
+   "choice), terdiri atas 20 butir materi target (5 fase Jonassen × 4 butir) dan 4 butir kontrol NEDV:")
 rw("Skor Maksimal Total Tes Target (Butir 1–30)",
    "Skor Maksimal Total Tes Target (Butir 1–20) = 40 Poin (Skor per fase = 0 s.d. 8 poin).")
 rw("Skor Butir NEDV (Butir 31–36", "Skor Butir NEDV (Butir 21–24, skor 0–2 per butir) dianalisis terpisah murni sebagai "
@@ -602,9 +770,14 @@ lamp = [p for p in paras[i0:] if d.text(p).strip() == "LAMPIRAN"][0]
 refs = [p for p in paras[i0 + 1:paras.index(lamp)] if d.text(p).strip()]
 NEW_REFS = [
  "Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). A taxonomy for learning, teaching, and assessing: A revision of Bloom's taxonomy of educational objectives. Longman.",
+ "Crocker, L., & Algina, J. (1986). Introduction to classical and modern test theory. Holt, Rinehart and Winston.",
+ "Ebel, R. L., & Frisbie, D. A. (1991). Essentials of educational measurement (5th ed.). Prentice Hall.",
  "International Telecommunication Union. (2003). ITU-T Recommendation G.114: One-way transmission time. ITU.",
  "Jonassen, D. H., & Hung, W. (2006). Learning to troubleshoot: A new theory-based design architecture. Educational Psychology Review, 18(1), 77–114.",
+ "Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. Advances in Neural Information Processing Systems, 33, 9459–9474.",
  "Nelson-Le Gall, S. (1981). Help-seeking: An understudied problem-solving skill in children. Developmental Review, 1(3), 224–246.",
+ "Republik Indonesia. (2022). Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi. Lembaran Negara RI Tahun 2022, No. 196. Sekretariat Negara.",
+ "Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. Foundations and Trends in Information Retrieval, 3(4), 333–389.",
  "Rosenberg, J., Schulzrinne, H., Camarillo, G., Johnston, A., Peterson, J., Sparks, R., Handley, M., & Schooler, E. (2002). SIP: Session Initiation Protocol (RFC 3261). Internet Engineering Task Force.",
  "Treagust, D. F. (1988). Development and use of diagnostic tests to evaluate students' misconceptions in science. International Journal of Science Education, 10(2), 159–169.",
  "Van Meggelen, J., Madsen, L., & Smith, J. (2007). Asterisk: The future of telephony (2nd ed.). O'Reilly Media.",

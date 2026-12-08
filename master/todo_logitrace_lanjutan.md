@@ -1,4 +1,4 @@
-# To-Do LogiTrace (per 6 Des 2026)
+# To-Do LogiTrace (per 8 Des 2026)
 
 **Target:** semua instrumen selesai dan valid sebelum ±12 Januari 2027 (arahan dosen pembimbing; cara diserahkan ke peneliti).
 **Cara mengerjakan setiap paket (WP), definisi "selesai", aturan kerja, dan perintah:** `master/panduan_pengerjaan_instrumen.md`.
@@ -20,7 +20,7 @@ Status: ✔ selesai · ▶ sedang · ☐ belum · ⏸ menunggu pihak lain. Siapa
 | I8 | Pedoman wawancara guru | ✔ | `docs/instrumen_nontes/pedoman_wawancara_guru.docx` |
 | I9 | Modul ajar final | ⏸ | v1 siap; isian guru (WP11) |
 | I10 | Aplikasi siap lapangan | ▶ | RTE, keluar aplikasi, bank VoIP, DeepSeek, RAG, mode pre/post, persetujuan, 39 akun, SUS ✔; kurang kontak peneliti di `.env`, cetak kartu, gladi |
-| I11 | Bab 3 proposal selaras | ☐ | WP12 |
+| I11 | Bab 3 proposal selaras | ✔ | Tracked changes KM-01–KM-07 + Lampiran 1–4 (8 Des); lulus validasi OOXML & Word COM |
 
 ## Paket kerja
 
@@ -37,8 +37,8 @@ Status: ✔ selesai · ▶ sedang · ☐ belum · ⏸ menunggu pihak lain. Siapa
 | WP9 | Telaah petunjuk RAG → impor → E1/E2 | Guru → AI | ⏸ | Lembar ke guru |
 | WP10 | LORI, ahli materi, observasi, wawancara, angket | AI | ✔ | Peneliti: kirim lembar ke ahli media & materi; WP12: Lampiran 1 tambah Reusability, Lampiran 2 versi VoIP |
 | WP11 | Modul ajar final | Peneliti + Guru → AI | ⏸ | Isian guru |
-| WP12 | Bab 3 proposal (tracked changes) | AI | ☐ | WP1–WP6 stabil |
-| WP13 | AGENTS.md, tanya-jawab penguji, commit/push/PR | AI + Peneliti | ☐ | — |
+| WP12 | Bab 3 proposal (tracked changes) | AI | ✔ | Selesai 8 Des (KM-01–KM-07 + Lampiran 1–4) |
+| WP13 | AGENTS.md, tanya-jawab penguji, commit/push/PR | AI + Peneliti | ▶ | Bagian AI ✔ (8 Des); Peneliti: commit, tag beku, push, perbarui PR #2 |
 
 ## Tindakan peneliti minggu ini
 
@@ -76,3 +76,4 @@ Status: ✔ selesai · ▶ sedang · ☐ belum · ⏸ menunggu pihak lain. Siapa
 - **6 Des (WP5):** SUS 10 butir (kalimat Lampiran 3 proposal, skala 1–5) di aplikasi: muncul setelah siswa menyelesaikan tes akhir (tombol "Isi angket") dan sebagai kartu di halaman kelas sampai diisi; server menolak bila siswa belum memulai tes akhir, satu jawaban per siswa, tabel `sus_responses` append-only, skor Brooke dihitung server dan tidak ditampilkan ke siswa. Guru: rekap di panel "Tes awal & tes akhir" (n, rerata, SD, keberterimaan Bangor 2008, kata sifat terdekat Bangor 2009, target ≥ 68) + CSV. `tools/sus_skor.py` menghitung ulang skor dari CSV (ekspor aplikasi atau Google Form cadangan). Diuji di browser (ukuran ponsel): 1 siswa uji, pola 4-2-4-2… → skor 75 tersimpan benar. 114 test lulus.
 - **6 Des (WP8, bagian AI):** `docs/panduan_ap_lab.md` (topologi AP tanpa WAN 192.168.50.0/24, laptop IP tetap .10 via kabel, perintah IP/profil Private/firewall/daya, `.env`, DB penelitian baru, kartu, gladi 11 langkah pada salinan DB, hari pelaksanaan, cadangan, masalah umum). `jalankan_kelas.bat` (cek kesiapan + uvicorn satu proses tanpa reload). `tools/cek_kesiapan.py` (OK/PERIKSA/GAGAL; tidak menampilkan nilai rahasia). `tools/cadangkan_db.py` (backup API SQLite + cek integritas). `LOGITRACE_STUDENT_URL` agar kartu/QR memuat alamat AP. **Uji beban** `tools/uji_beban.py` (39 siswa tes awal serentak + 20 kuis): menemukan 9/1.515 permintaan gagal "database is locked" → diperbaiki dengan SQLite WAL + busy_timeout 30 s; setelahnya 0 galat, p95 kirim jawaban tes 0,07 s pada tempo dekat kelas. `.gitignore`: `*.db-wal`, `*.db-shm`, `backups/`, `gladi/`. 114 test lulus.
 - **6 Des (WP10):** `tools/build_instrumen_nontes.py` → `docs/instrumen_nontes/`: lembar validasi ahli media (LORI 2.0, 9 dimensi + dukungan penalaran logis, 25 indikator, skala 1–4) dan ahli materi versi VoIP (7 aspek, 17 indikator, lembar Daftar KC + prasyarat + TP), salinan per validator V1/V2; lembar observasi keterlaksanaan (16 aspek sintaks, skor Ya/Sebagian/Tidak → %, tally Lampiran 7, kendala teknis, catatan refleksivitas; 3 halaman lanskap, dicek lewat Word); pedoman wawancara guru (9 pertanyaan + penggalian). `tools/rekap_validasi_ahli.py` (rerata, %, kategori interval sama lebar, Aiken's V; tanpa nama validator). Angket 3 butir (modul ajar Lampiran 6) di aplikasi: setelah tes awal 3 butir, setelah tes akhir butir 3 lalu SUS; rekap + CSV di panel guru. Diuji di browser (ukuran ponsel). 117 test lulus.
+- **8 Des (WP12 & WP13 bagian AI):** WP12 — `proposal/tools/tracked.py` (+ `insert_row_after`) dan `proposal/tools/revise_proposal.py` diperbarui untuk seluruh dampak KM-01–KM-07: tes A/B tidak bersilang, aturan analisis butir pre-test tanpa uji coba beserta rincian KM-07, Aiken's V 2–3 penelaah, pipeline RAG di muka berbasis BM25 + DeepSeek (`pregenerated`, tanpa 9router/pgvector/embedding/`item_labels_history`/Redis), rumusan ulang E1/E2/E4/E5, AP khusus tanpa internet, persetujuan elektronik (§3.6) + 3 keterbatasan baru (§3.7, total 12), jadwal 12 Jan 2027, Lampiran 1 (+ Reusability LORI 2.0), Lampiran 2 (7 aspek ahli materi VoIP), Lampiran 4, dan Daftar Pustaka; `proposal_skripsi_bab_1_2_3_revisi_voip.docx` dibangun ulang dari berkas asli dengan 251 operasi tracked changes (`Claude (revisi VoIP)`), lulus `validate.py` dan dibuka bersih di Word COM (130 halaman, 459 revisi), disalin ke `master/`. WP13 (bagian AI) — `apps/AGENTS.md` dan `master/tanya-jawab-penguji-rag-kt.md` diperbarui penuh ke rancangan VoIP (39 siswa, 9 KC, 108 butir, DeepSeek/BM25/SQLite WAL, KM-01–KM-07); `master/README.md` dan `CLAUDE.md` diselaraskan. Sisa WP13 (Peneliti): commit, tag `aturan-analisis-butir-beku`, push, dan perbarui deskripsi PR #2.

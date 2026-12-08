@@ -211,5 +211,33 @@ class Doc:
         trpr.append(self.mark("del"))
         self.log.append(("delete_row", self.text(p)[:40]))
 
+    def insert_row_after(self, p, cell_texts):
+        tr = p
+        while tr is not None and tr.tag != q("tr"):
+            tr = tr.getparent()
+        if tr is None:
+            raise ValueError("not in a table row")
+        new_tr = copy.deepcopy(tr)
+        trpr = new_tr.find(q("trPr"))
+        if trpr is None:
+            trpr = etree.Element(q("trPr"))
+            new_tr.insert(0, trpr)
+        for old in trpr.findall(q("ins")) + trpr.findall(q("del")):
+            trpr.remove(old)
+        trpr.append(self.mark("ins"))
+        tcs = new_tr.findall(q("tc"))
+        if len(tcs) != len(cell_texts):
+            raise ValueError(f"insert_row_after: {len(cell_texts)} texts for {len(tcs)} cells")
+        for tc, text in zip(tcs, cell_texts):
+            orig_ps = tc.findall(q("p"))
+            template_p = orig_ps[0]
+            for extra in orig_ps[1:]:
+                tc.remove(extra)
+            new_p = self._new_para(template_p, text)
+            tc.replace(template_p, new_p)
+        tr.addnext(new_tr)
+        self.log.append(("insert_row", cell_texts[0][:40]))
+        return new_tr
+
     def save(self):
         self.tree.write(self.path, xml_declaration=True, encoding="UTF-8", standalone=True)
