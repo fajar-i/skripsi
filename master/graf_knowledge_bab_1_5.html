@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graf Knowledge Bab I–V — Skripsi LogiTrace (VoIP TP 2.3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --bg-dot: #dedad0;
+      --surface: #ffffff;
+      --surface-soft: #faf9f5;
+      --surface-hover: #fffdf9;
+      --border: #e4e0d5;
+      --border-strong: #cbc4b5;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --text-dim: #8a837b;
+      --shadow-sm: 0 2px 6px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08);
+      --shadow-lg: 0 18px 42px rgba(28, 25, 23, 0.14);
+
+      /* Chapter semantic colors */
+      --c1: #b45309;
+      --c1-bg: #fffbeb;
+      --c1-bd: #fde68a;
+      --c1-zone: rgba(245, 158, 11, 0.045);
+
+      --c2: #1d4ed8;
+      --c2-bg: #eff6ff;
+      --c2-bd: #bfdbfe;
+      --c2-zone: rgba(37, 99, 235, 0.045);
+
+      --c3: #0f766e;
+      --c3-bg: #f0fdfa;
+      --c3-bd: #99f6e4;
+      --c3-zone: rgba(13, 148, 136, 0.045);
+
+      --c4: #6d28d9;
+      --c4-bg: #f5f3ff;
+      --c4-bd: #ddd6fe;
+      --c4-zone: rgba(124, 58, 237, 0.045);
+
+      --c5: #15803d;
+      --c5-bg: #f0fdf4;
+      --c5-bd: #bbf7d0;
+      --c5-zone: rgba(22, 163, 74, 0.045);
+
+      --edge-idle: #b8b2a6;
+      --edge-active: #1d4ed8;
+      --edge-upstream: #d97706;
+      --edge-downstream: #0f766e;
+      --edge-limit: #be123c;
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e1116;
+      --bg-dot: #1f2530;
+      --surface: #161b22;
+      --surface-soft: #1b222c;
+      --surface-hover: #1e2632;
+      --border: #2b3442;
+      --border-strong: #3d4859;
+      --text: #f3f4f6;
+      --text-muted: #a1aab8;
+      --text-dim: #707a8a;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.6);
+
+      --c1: #f59e0b;
+      --c1-bg: rgba(245, 158, 11, 0.14);
+      --c1-bd: rgba(245, 158, 11, 0.35);
+      --c1-zone: rgba(245, 158, 11, 0.05);
+
+      --c2: #60a5fa;
+      --c2-bg: rgba(59, 130, 246, 0.14);
+      --c2-bd: rgba(59, 130, 246, 0.35);
+      --c2-zone: rgba(59, 130, 246, 0.05);
+
+      --c3: #2dd4bf;
+      --c3-bg: rgba(20, 184, 166, 0.14);
+      --c3-bd: rgba(20, 184, 166, 0.35);
+      --c3-zone: rgba(20, 184, 166, 0.05);
+
+      --c4: #a78bfa;
+      --c4-bg: rgba(139, 92, 246, 0.14);
+      --c4-bd: rgba(139, 92, 246, 0.35);
+      --c4-zone: rgba(139, 92, 246, 0.05);
+
+      --c5: #4ade80;
+      --c5-bg: rgba(34, 197, 94, 0.14);
+      --c5-bd: rgba(34, 197, 94, 0.35);
+      --c5-zone: rgba(34, 197, 94, 0.05);
+
+      --edge-idle: #475569;
+      --edge-active: #60a5fa;
+      --edge-upstream: #fbbf24;
+      --edge-downstream: #2dd4bf;
+      --edge-limit: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--c2), var(--c3));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 225px;
+      padding: 6px 28px 6px 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.16s ease, width 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--c2);
+      background: var(--surface);
+      width: 260px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .icon-btn.active {
+      background: var(--c2-bg);
+      color: var(--c2);
+      border-color: var(--c2-bd);
+    }
+
+    /* Filter & Navigation Subbar (only on Graph View) */
+    .subbar {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .subbar.hidden {
+      display: none;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .group-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chap-jump {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chap-jump:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    /* Main Content Views */
+    .main-area {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .view-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Graph Viewport */
+    .graph-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .graph-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .canvas-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2630px;
+      height: 760px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .canvas-stage.animate-pan {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Chapter Zone Backdrops */
+    .chapter-zone {
+      position: absolute;
+      top: 16px;
+      bottom: 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .chapter-zone[data-chap="1"] { background: var(--c1-zone); border-color: var(--c1-bd); }
+    .chapter-zone[data-chap="2"] { background: var(--c2-zone); border-color: var(--c2-bd); }
+    .chapter-zone[data-chap="3"] { background: var(--c3-zone); border-color: var(--c3-bd); }
+    .chapter-zone[data-chap="4"] { background: var(--c4-zone); border-color: var(--c4-bd); border-style: dashed; }
+    .chapter-zone[data-chap="5"] { background: var(--c5-zone); border-color: var(--c5-bd); border-style: dashed; }
+
+    .chapter-header {
+      padding: 10px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .chapter-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .chapter-zone[data-chap="1"] .chapter-title { color: var(--c1); }
+    .chapter-zone[data-chap="2"] .chapter-title { color: var(--c2); }
+    .chapter-zone[data-chap="3"] .chapter-title { color: var(--c3); }
+    .chapter-zone[data-chap="4"] .chapter-title { color: var(--c4); }
+    .chapter-zone[data-chap="5"] .chapter-title { color: var(--c5); }
+
+    .chapter-sub {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .subcol-label {
+      position: absolute;
+      top: 66px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    /* SVG Edges Layer */
+    .edges-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke: var(--edge-idle);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      opacity: 0.62;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .edge-path.is-dashed {
+      stroke-dasharray: 5 4;
+    }
+
+    .edge-path.is-dimmed {
+      opacity: 0.1;
+    }
+
+    .edge-path.is-active {
+      opacity: 0.96;
+      stroke-width: 2.6;
+      stroke: var(--edge-active);
+    }
+
+    .edge-path.is-upstream {
+      stroke: var(--edge-upstream);
+      stroke-width: 2.7;
+      opacity: 0.98;
+    }
+
+    .edge-path.is-downstream {
+      stroke: var(--edge-downstream);
+      stroke-width: 2.7;
+      opacity: 0.98;
+    }
+
+    .edge-path.is-limit-active {
+      stroke: var(--edge-limit);
+    }
+
+    .edge-path.flow-anim {
+      stroke-dasharray: 7 5;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .edge-label-pill {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .edge-label-pill.visible {
+      opacity: 1;
+    }
+
+    .edge-label-bg {
+      fill: var(--surface);
+      stroke: var(--border-strong);
+      stroke-width: 1;
+    }
+
+    .edge-label-txt {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      fill: var(--text);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Node Cards */
+    .nodes-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .node-card {
+      position: absolute;
+      width: 234px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      box-shadow: var(--shadow-sm);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+    }
+
+    .node-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 3.5px;
+      border-radius: 0 3px 3px 0;
+      background: var(--node-accent, var(--c2));
+    }
+
+    .node-card[data-chap="1"] { --node-accent: var(--c1); }
+    .node-card[data-chap="2"] { --node-accent: var(--c2); }
+    .node-card[data-chap="3"] { --node-accent: var(--c3); }
+    .node-card[data-chap="4"] { --node-accent: var(--c4); }
+    .node-card[data-chap="5"] { --node-accent: var(--c5); }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--node-accent);
+      z-index: 12;
+    }
+
+    .node-card.is-dimmed {
+      opacity: 0.22;
+      filter: grayscale(0.4);
+    }
+
+    .node-card.is-related {
+      opacity: 1;
+      border-color: var(--border-strong);
+    }
+
+    .node-card.is-upstream {
+      border-color: var(--edge-upstream);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.16), var(--shadow-sm);
+    }
+
+    .node-card.is-downstream {
+      border-color: var(--edge-downstream);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16), var(--shadow-sm);
+    }
+
+    .node-card.is-selected {
+      opacity: 1;
+      border-color: var(--node-accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2), var(--shadow-md);
+      z-index: 15;
+    }
+
+    .node-card.is-search-hit {
+      border-color: var(--c1);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25), var(--shadow-md);
+    }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .node-ref {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--node-accent);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .node-status {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+    }
+
+    .node-status.ok {
+      color: var(--c5);
+      background: var(--c5-bg);
+    }
+
+    .node-status.plan {
+      color: var(--c4);
+      background: var(--c4-bg);
+    }
+
+    .node-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .node-short {
+      font-size: 0.69rem;
+      line-height: 1.3;
+      color: var(--text-muted);
+    }
+
+    .node-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .ntag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Floating Controls & Legend */
+    .canvas-hud-bottom {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .legend-card {
+      pointer-events: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-line {
+      width: 18px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-line.dashed {
+      background: repeating-linear-gradient(90deg, var(--edge-limit) 0 4px, transparent 4px 7px);
+    }
+
+    .zoom-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .zoom-pct {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .zoom-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
+    .zoom-btn.mode-active {
+      background: var(--c2-bg);
+      color: var(--c2);
+    }
+
+    /* Inspector Drawer */
+    .inspector {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 64px;
+      width: 375px;
+      max-width: calc(100vw - 28px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(410px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .inspector.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .insp-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .insp-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .insp-chap-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .insp-title {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .insp-body {
+      padding: 12px 15px 15px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .insp-summary {
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .insp-section-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .insp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .insp-list li {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .insp-list li::before {
+      content: '•';
+      position: absolute;
+      left: 2px;
+      color: var(--c2);
+      font-weight: 700;
+    }
+
+    .trace-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trace-chip {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .trace-chip:hover {
+      border-color: var(--c2);
+      background: var(--surface-hover);
+      transform: translateX(2px);
+    }
+
+    .trace-verb {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .trace-chip.up .trace-verb { color: var(--edge-upstream); }
+    .trace-chip.down .trace-verb { color: var(--edge-downstream); }
+
+    .trace-target {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .insp-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 0 0 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* View 2 & View 3 Scrollable Pages */
+    .doc-scroll {
+      height: 100%;
+      overflow-y: auto;
+      padding: 24px 28px 60px;
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .doc-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-card h2 {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .section-card .lead {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* VoIP DAG View */
+    .dag-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .dag-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dag-canvas-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    .kc-node-g {
+      cursor: pointer;
+    }
+
+    .kc-box {
+      fill: var(--surface);
+      stroke: var(--border-strong);
+      stroke-width: 1.5;
+      rx: 9;
+      transition: all 0.16s ease;
+    }
+
+    .kc-node-g:hover .kc-box {
+      stroke: var(--c2);
+    }
+
+    .kc-node-g.selected .kc-box {
+      stroke: var(--c2);
+      stroke-width: 2.5;
+      fill: var(--c2-bg);
+    }
+
+    .kc-node-g.prereq .kc-box {
+      stroke: var(--edge-upstream);
+      stroke-width: 2.2;
+      fill: var(--c1-bg);
+    }
+
+    .kc-node-g.unlocked .kc-box {
+      stroke: var(--edge-downstream);
+      stroke-width: 2.2;
+      fill: var(--c3-bg);
+    }
+
+    .kc-node-g.dimmed {
+      opacity: 0.25;
+    }
+
+    .kc-detail-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .jonassen-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .jonassen-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .j-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--c3);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .j-card .j-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--c3);
+      margin-bottom: 4px;
+    }
+
+    .j-card h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .j-card p {
+      font-size: 0.74rem;
+      line-height: 1.42;
+      color: var(--text-muted);
+    }
+
+    /* Alignment Matrix Table */
+    .matrix-wrap {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table.trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      min-width: 960px;
+    }
+
+    table.trace-table th {
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1.5px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.trace-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    table.trace-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.trace-table td strong {
+      color: var(--text);
+    }
+
+    .km-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .km-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .km-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--c3);
+      margin-bottom: 4px;
+    }
+
+    .km-card h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .km-card p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">KT</div>
+        <div class="brand-text">
+          <h1>Peta Pengetahuan Skripsi LogiTrace (Bab I – Bab V)</h1>
+          <p>Evaluasi Formatif Adaptif RAG-KT · Station Rotation · Layanan VoIP TP 2.3 (SMKN 4 Bandung, n = 39)</p>
+        </div>
+      </div>
+
+      <div class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-view="graph" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 11l8-5M8 13l8 5"/></svg>
+          Graf Bab I–V
+        </button>
+        <button class="tab-btn" data-view="voip" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="9" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v2.5h11V10M12.5 12.5V14"/></svg>
+          DAG 9 KC VoIP &amp; Jonassen
+        </button>
+        <button class="tab-btn" data-view="matrix" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18M9 3v18"/></svg>
+          Matriks RM1–RM4 &amp; KM-01–07
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <div class="search-wrap" id="searchBoxWrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Cari konsep, KM, E1–E6 (/)" />
+          <button id="searchClear" class="search-clear" title="Bersihkan pencarian">&times;</button>
+        </div>
+        <button id="traceModeBtn" class="icon-btn active" title="Alihkan kedalaman penelusuran saat simpul diklik">
+          Rantai Penuh (1→5)
+        </button>
+        <button id="themeBtn" class="icon-btn" title="Ganti tema terang/gelap">
+          Tema
+        </button>
+      </div>
+    </header>
+
+    <!-- Subbar: Thread Filters & Quick Chapter Jump -->
+    <div class="subbar" id="graphSubbar">
+      <div class="pill-group" id="threadFilters">
+        <span class="group-label">Benang Merah:</span>
+        <button class="pill active" data-thread="ALL">Semua Graf (30 Simpul)</button>
+        <button class="pill" data-thread="T1"><span class="dot" style="background:var(--c2)"></span>RM1 · Arsitektur RAG-KT</button>
+        <button class="pill" data-thread="T2"><span class="dot" style="background:var(--c3)"></span>RM2 · Kelayakan &amp; Validasi</button>
+        <button class="pill" data-thread="T3"><span class="dot" style="background:var(--c4)"></span>RM3 · Prediksi Tanpa-Latih (E3)</button>
+        <button class="pill" data-thread="T4"><span class="dot" style="background:var(--c1)"></span>RM4 · Penalaran VoIP &amp; Rotasi</button>
+        <button class="pill" data-thread="T5"><span class="dot" style="background:var(--edge-limit)"></span>KM-01–07 · Etika &amp; Batas</button>
+      </div>
+
+      <div class="pill-group">
+        <span class="group-label">Fokus:</span>
+        <button class="chap-jump" data-jump="1">Bab I</button>
+        <button class="chap-jump" data-jump="2">Bab II</button>
+        <button class="chap-jump" data-jump="3">Bab III</button>
+        <button class="chap-jump" data-jump="4">Bab IV</button>
+        <button class="chap-jump" data-jump="5">Bab V</button>
+        <button class="chap-jump" data-jump="fit">Fit Semua</button>
+      </div>
+    </div>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- VIEW 1: Interactive Knowledge Graph -->
+      <section class="view-panel active" id="view-graph">
+        <div class="graph-viewport" id="graphViewport">
+          <div class="canvas-stage" id="canvasStage">
+            <!-- Chapter Backdrops -->
+            <div class="chapter-zone" data-chap="1" style="left:20px; width:538px;">
+              <div class="chapter-header">
+                <span class="chapter-title">BAB I · Pendahuluan</span>
+                <span class="chapter-sub">Masalah, Gap SLR &amp; RM1–RM4</span>
+              </div>
+            </div>
+            <div class="chapter-zone" data-chap="2" style="left:590px; width:538px;">
+              <div class="chapter-header">
+                <span class="chapter-title">BAB II · Tinjauan Pustaka</span>
+                <span class="chapter-sub">Teori, Domain VoIP &amp; Arsitektur L1–L3</span>
+              </div>
+            </div>
+            <div class="chapter-zone" data-chap="3" style="left:1160px; width:538px;">
+              <div class="chapter-header">
+                <span class="chapter-title">BAB III · Metodologi</span>
+                <span class="chapter-sub">ADDIE, KM-01–07, E1–E6 &amp; Etika</span>
+              </div>
+            </div>
+            <div class="chapter-zone" data-chap="4" style="left:1730px; width:538px;">
+              <div class="chapter-header">
+                <span class="chapter-title">BAB IV · Hasil &amp; Pembahasan</span>
+                <span class="chapter-sub">Teknis Awal + Rencana Data Jan 2027</span>
+              </div>
+            </div>
+            <div class="chapter-zone" data-chap="5" style="left:2300px; width:278px;">
+              <div class="chapter-header">
+                <span class="chapter-title">BAB V · Penutup</span>
+                <span class="chapter-sub">Simpulan &amp; Implikasi</span>
+              </div>
+            </div>
+
+            <!-- Sub-column Headers -->
+            <div class="subcol-label" style="left:36px;">1A · Masalah &amp; Kesenjangan</div>
+            <div class="subcol-label" style="left:308px;">1B · Paradigma &amp; RM1–RM4</div>
+            <div class="subcol-label" style="left:606px;">2A · Landasan &amp; Domain</div>
+            <div class="subcol-label" style="left:878px;">2B · Lapisan RAG &amp; Runtime</div>
+            <div class="subcol-label" style="left:1176px;">3A · Prosedur, Desain &amp; Tes</div>
+            <div class="subcol-label" style="left:1448px;">3B · Jalur E1–E6 &amp; Etika</div>
+            <div class="subcol-label" style="left:1746px;">4A · Hasil Teknis &amp; E1–E6</div>
+            <div class="subcol-label" style="left:2018px;">4B · Pembahasan Terpadu</div>
+            <div class="subcol-label" style="left:2322px;">5 · Simpulan &amp; Rekomendasi</div>
+
+            <!-- Edges SVG Layer -->
+            <svg class="edges-svg" id="edgesSvg" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-idle" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-idle)" />
+                </marker>
+                <marker id="arr-active" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-active)" />
+                </marker>
+                <marker id="arr-up" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-upstream)" />
+                </marker>
+                <marker id="arr-down" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-downstream)" />
+                </marker>
+                <marker id="arr-limit" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-limit)" />
+                </marker>
+              </defs>
+              <g id="edgesGroup"></g>
+              <g id="edgeLabelsGroup"></g>
+            </svg>
+
+            <!-- HTML Nodes Layer -->
+            <div class="nodes-layer" id="nodesLayer"></div>
+          </div>
+
+          <!-- Bottom Legend HUD -->
+          <div class="canvas-hud-bottom">
+            <div class="legend-card">
+              <span class="legend-item"><span class="swatch-line" style="background:var(--edge-upstream)"></span>Hulu (Mendasari)</span>
+              <span class="legend-item"><span class="swatch-line" style="background:var(--edge-downstream)"></span>Hilir (Diturunkan)</span>
+              <span class="legend-item"><span class="swatch-line dashed"></span>Batas / Refleksi</span>
+              <span class="legend-item" id="controlHintText" style="color:var(--text-dim)">Geser 2 jari untuk pan · Cubit / Ctrl+Scroll untuk zoom · Klik simpul untuk telusuri</span>
+            </div>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div class="zoom-controls">
+            <button class="zoom-btn mode-active" id="inputModeBtn" title="Ganti mode navigasi antara Touchpad dan Mouse">Touchpad</button>
+            <span class="zoom-sep"></span>
+            <button class="zoom-btn" id="zoomOutBtn" title="Perkecil (−)">−</button>
+            <span class="zoom-pct" id="zoomPct">100%</span>
+            <button class="zoom-btn" id="zoomInBtn" title="Perbesar (+)">+</button>
+            <button class="zoom-btn" id="zoomFitBtn" title="Tampilkan seluruh graf (0)">Fit</button>
+          </div>
+
+          <!-- Inspector Drawer -->
+          <aside class="inspector" id="inspector">
+            <div class="insp-head">
+              <div>
+                <div class="insp-badges" id="inspBadges"></div>
+                <h3 class="insp-title" id="inspTitle">Judul Simpul</h3>
+              </div>
+              <button class="close-btn" id="inspCloseBtn" title="Tutup detail (Esc)">&times;</button>
+            </div>
+            <div class="insp-body">
+              <p class="insp-summary" id="inspSummary"></p>
+              <div id="inspBulletsWrap">
+                <div class="insp-section-title">Poin &amp; Angka Kunci</div>
+                <ul class="insp-list" id="inspBullets"></ul>
+              </div>
+              <div id="inspUpWrap">
+                <div class="insp-section-title">← Hulu (Landasan / Penyebab)</div>
+                <div class="trace-links" id="inspUpLinks"></div>
+              </div>
+              <div id="inspDownWrap">
+                <div class="insp-section-title">Hilir (Turunan / Pengujian / Hasil) →</div>
+                <div class="trace-links" id="inspDownLinks"></div>
+              </div>
+            </div>
+            <div class="insp-footer">
+              <span id="inspCounter"></span>
+              <span>Klik tautan di atas untuk menelusuri</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: VoIP 9 KC DAG & 5 Fase Jonassen -->
+      <section class="view-panel" id="view-voip">
+        <div class="doc-scroll">
+          <div class="doc-container">
+            <div class="section-card">
+              <h2>Sub-Graf Domain L1: 9 Knowledge Components VoIP (TP 2.3) &amp; 13 Sisi DAG Prasyarat</h2>
+              <p class="lead">
+                Di jantung Bab II (§2.4.1, §2.7), Bab III (§3.4.2), dan Bab IV (§4.2), materi Layanan VoIP didekomposisi menjadi 9 KC (<code>V01</code>–<code>V09</code>), 27 indikator, dan 108 butir formatif. Aturan gating L3: butir KC anak hanya dibuka jika seluruh prasyarat induknya mencapai <code>m ≥ 0,60</code>. Klik salah satu KC untuk melihat prasyarat hulu dan cabang hilirnya.
+              </p>
+
+              <div class="dag-layout">
+                <div class="dag-canvas-box">
+                  <svg id="voipDagSvg" viewBox="0 0 880 420" width="100%" style="min-width:680px; height:auto; display:block;">
+                    <defs>
+                      <marker id="kc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-idle)" />
+                      </marker>
+                      <marker id="kc-arr-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-upstream)" />
+                      </marker>
+                      <marker id="kc-arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--edge-downstream)" />
+                      </marker>
+                    </defs>
+                    <g id="voipDagEdges"></g>
+                    <g id="voipDagNodes"></g>
+                  </svg>
+                </div>
+
+                <div class="kc-detail-panel" id="kcDetailPanel">
+                  <div class="insp-section-title">Detail Knowledge Component</div>
+                  <h3 id="kcDetTitle" style="font-family:var(--font-serif); font-size:1.1rem; margin-bottom:6px;">Pilih salah satu KC pada graf</h3>
+                  <div id="kcDetMeta" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--c2); margin-bottom:8px;"></div>
+                  <p id="kcDetDesc" style="font-size:0.82rem; line-height:1.5; color:var(--text-muted); margin-bottom:12px;">
+                    Klik simpul V01–V09 di sebelah kiri untuk menelusuri dependensi prasyarat (warna jingga) dan konsep lanjutan yang terbuka setelahnya (warna hijau toska).
+                  </p>
+                  <div id="kcDetRel" style="font-size:0.78rem; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h2>Konstruk Kognitif: 5 Fase Penalaran Troubleshooting Jonassen &amp; Hung (2006)</h2>
+              <p class="lead">
+                Menggantikan TOLT (eksperimen sains abstrak) dalam mengukur <em>Logical Thinking</em> (§2.6). Setiap fase diwakili oleh <strong>4 butir two-tier</strong> pada Bentuk A (pre) &amp; Bentuk B (post) dengan skor polikotomis 0/1/2 (maks. 8 poin/fase; total target 40 poin + 4 NEDV Fiber Optik maks. 8 poin), dan profil peningkatannya diuji via <strong>RM-ANOVA / Friedman + Radar d<sub>z</sub></strong> (Jalur E6).
+              </p>
+              <div class="jonassen-grid">
+                <div class="j-card">
+                  <div class="j-num">FASE 1 · 4 Butir</div>
+                  <h4>Symptom Recognition</h4>
+                  <p>Membedakan gejala klien tanpa IP, gagal <em>register</em> (401/403/timeout), dan terdaftar tapi gagal panggilan (404 Not Found).</p>
+                </div>
+                <div class="j-card">
+                  <div class="j-num">FASE 2 · 4 Butir</div>
+                  <h4>Problem Space Construction</h4>
+                  <p>Membatasi ruang masalah pada tiga lapisan VoIP (Jaringan → Registrasi → Panggilan) agar tidak mengubah konfigurasi secara acak.</p>
+                </div>
+                <div class="j-card">
+                  <div class="j-num">FASE 3 · 4 Butir</div>
+                  <h4>Fault Hypothesis Generation</h4>
+                  <p>Merumuskan dugaan akar penyebab kausal: VM masih NAT (bukan Bridge), <code>INTERFACESv4</code> kosong, <code>context</code> tidak cocok, atau belum <em>reload</em>.</p>
+                </div>
+                <div class="j-card">
+                  <div class="j-num">FASE 4 · 4 Butir</div>
+                  <h4>Hypothesis Testing &amp; Evaluation</h4>
+                  <p>Memilih pengamatan pembeda yang tepat (<code>sip show peers</code>, <code>dialplan show</code>, <code>ping</code>, WinMTR) untuk menguji dugaan.</p>
+                </div>
+                <div class="j-card">
+                  <div class="j-num">FASE 5 · 4 Butir</div>
+                  <h4>Corrective Action &amp; Verification</h4>
+                  <p>Menentukan tindakan perbaikan konfigurasi yang akurat lalu memverifikasi keberhasilan registrasi dan panggilan dua arah.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Traceability Matrix & KM-01–KM-07 -->
+      <section class="view-panel" id="view-matrix">
+        <div class="doc-scroll">
+          <div class="doc-container">
+            <div class="section-card">
+              <h2>Matriks Keterlacakan Lintas Bab (RM1–RM4: Bab I → Bab V)</h2>
+              <p class="lead">
+                Ringkasan benang merah vertikal dan horizontal dari perumusan masalah hingga rancangan simpulan akhir skripsi.
+              </p>
+              <div class="matrix-wrap">
+                <table class="trace-table">
+                  <thead>
+                    <tr>
+                      <th style="width:14%;">Rumusan Masalah</th>
+                      <th style="width:17%;">BAB I (Masalah &amp; Gap)</th>
+                      <th style="width:18%;">BAB II (Teori &amp; Sistem)</th>
+                      <th style="width:18%;">BAB III (Metode &amp; Jalur)</th>
+                      <th style="width:18%;">BAB IV (Temuan &amp; Pembahasan)</th>
+                      <th style="width:15%;">BAB V (Simpulan &amp; Dampak)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>RM1 · Rancang Bangun RAG-KT</strong></td>
+                      <td>Gap SLR data kecil + rasio lab 1:2 + asesmen statis → pergeseran ke <em>Content Corpus</em> (§1.1).</td>
+                      <td>Arsitektur 3 Lapis L1 (9 KC, DAG, 96 KB) · L2 (108 butir, BM25, DeepSeek di muka) · L3 (aturan &lt;1 ms, ZPD, T1–T3) + <em>Station Rotation</em> (§2.4–2.5).</td>
+                      <td>Prosedur ADDIE 14 minggu, FastAPI + SQLite WAL (<em>append-only</em>), <strong>KM-04</strong> <code>pregenerated</code>, <strong>KM-05</strong> AP khusus tanpa internet (§3.1–3.2, §3.4.4).</td>
+                      <td>Artefak web terbangun, 117 test lulus, uji beban 39 siswa 0 galat (p95 0,07 s), latensi L3 &lt;10 ms, saji &lt;50 ms, <strong>E4</strong> reproduktifitas <code>temp=0</code> &amp; <em>guard</em> (3/324 awal).</td>
+                      <td>Simpulan produk L1–L3 + implikasi teknis AP luring &amp; sifat <em>plug-in</em> lintas TP (§5.1–5.2).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>RM2 · Kelayakan &amp; Kepraktisan</strong></td>
+                      <td>Pencarian bantuan eksekutif siswa &amp; kebutuhan media ajar yang valid untuk guru/siswa (§1.1).</td>
+                      <td><em>Scaffolding</em> ZPD <em>Guiding, Not Solving</em> (Wang 2026), 9 dimensi LORI 2.0, SUS Brooke, serta materi VoIP TP 2.3 (§2.2, §2.7, §2.8.3).</td>
+                      <td><strong>KM-03</strong> Aiken's V ≥ 0,70 (2–3 penelaah) + Kesetaraan A–B; <strong>E1</strong> κ ≥ 0,60; <strong>E2</strong> telaah 324 petunjuk + ICC ≥ 0,70; <strong>E5</strong> SUS ≥ 68 + wawancara 3 guru (§3.4.1, §3.5.1–3.5.5).</td>
+                      <td>Rekap validasi ahli media (LORI) &amp; materi, V Aiken, κ final (awal vs draf: 0,95/0,92), ICC(2,1), skor SUS siswa, tematik wawancara, &amp; observasi keterlaksanaan.</td>
+                      <td>Simpulan kelayakan isi, mutu petunjuk Sokratik, &amp; kepraktisan orkestrasi dasbor guru (§5.1–5.2).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>RM3 · Akurasi Prediksi KT (E3)</strong></td>
+                      <td>DKT butuh ≥10⁵ data (<em>overfitting</em> pada 39 siswa, F₁=0,0; CLST butuh LoRA) (§1.1).</td>
+                      <td>Klarifikasi ontologis <em>rule-based</em> vs <em>latent neural</em> (§2.3.2), aturan pembaruan <em>m</em>, peluruhan τ=60 hari, kalibrasi 6 butir, &amp; RTE (§2.4.3).</td>
+                      <td>Protokol <strong>E3</strong> pada butir 7–20 (maks. 546 observasi tanpa RTE) vs 3 <em>baseline</em> tanpa-latih via McNemar, Brier Score, AUC &amp; bootstrap 1000× (§3.5.3).</td>
+                      <td>Akurasi L3 vs <em>Base Rate</em>, <em>Running Accuracy</em>, &amp; <em>Difficulty-Only</em> (target +5 pp), analisis sensitivitas (α₀, γ₀, τ), &amp; kejujuran batas <em>training-free</em>.</td>
+                      <td>Kontribusi teoretis bukti &amp; batas <em>Training-Free KT</em> pada <em>small-data regime</em> + rekomendasi uji banding DKT (§5.1–5.3).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>RM4 · Dampak Penalaran &amp; Dosis</strong></td>
+                      <td>Kelemahan penalaran kausal di lab &amp; fenomena <em>dominant-passive pair</em> pada rasio 1:2 (§1.1).</td>
+                      <td>5 Fase Jonassen &amp; Hung (2006) ganti TOLT, <em>Device-Purpose Split</em> (1 PC:1 siswa), CTT polikotomis 0/1/2, N-Gain, Cohen's d<sub>z</sub>, RM-ANOVA (§2.5–2.8).</td>
+                      <td><em>One-Group Pre–Post</em> sensus 39 siswa (d<sub>z</sub>≥0,46), <strong>KM-01</strong> A→B tak bersilang, <strong>KM-02/07</strong> CTT beku pre-test, 4 NEDV Fiber Optik, <strong>E6</strong> RM-ANOVA + dosis-respons + <em>fidelity</em> (§3.3–3.6).</td>
+                      <td>Keluaran CTT beku (α, gugur maks 4), N-Gain &amp; d<sub>z</sub>, radar 5 fase Jonassen (RM-ANOVA/Friedman), NEDV (p&gt;0,05?), korelasi dosis-respons (r≥0,35), &amp; pembahasan 12 batas.</td>
+                      <td>Simpulan efektivitas ekosistem sosio-teknis, implikasi desain kelas 1:1 tanpa PC baru, refleksi §3.7, &amp; 4 agenda lanjutan (§5.1–5.3).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h2>Keputusan Metodologis Mengikat (KM-01 s.d. KM-07) yang Menjembatani Bab II–V</h2>
+              <p class="lead">
+                Seluruh keputusan terdokumentasi di <code>catatan_keputusan_metodologis.md</code> dan telah diselaraskan ke proposal Bab 1–3 (8 Desember 2026).
+              </p>
+              <div class="km-grid">
+                <div class="km-card">
+                  <div class="km-code">KM-01 · Tes Tidak Bersilang</div>
+                  <h4>Bentuk A (Pre) → Bentuk B (Post)</h4>
+                  <p>Seluruh 39 siswa mengerjakan A saat pre-test &amp; B saat post-test agar analisis butir pre-test punya <code>n=39</code> utuh; kesetaraan A–B dikontrol lewat kisi paralel &amp; telaah kesetaraan.</p>
+                </div>
+                <div class="km-card">
+                  <div class="km-code">KM-02 &amp; KM-07 · Aturan Beku CTT</div>
+                  <h4>Analisis Butir Pre-Test Tanpa Uji Coba</h4>
+                  <p>Aturan gugur satu putaran (r negatif atau r &lt; 0,10 &amp; α naik; maks 4 gugur; min 3/fase; pasangan B ikut gugur) dikodekan di <code>analisis_butir_prepost.py</code> + hash SHA-256 &amp; tag Git sebelum pre-test.</p>
+                </div>
+                <div class="km-card">
+                  <div class="km-code">KM-03 · Validitas Isi</div>
+                  <h4>Aiken's V dari 2–3 Penelaah</h4>
+                  <p>Skala 1–4 pada 108 butir bank + 40 butir target + 8 NEDV; ambang <code>V ≥ 0,70</code> sebelum 12 Jan 2027. Konsensus pakar sekaligus menjadi pembanding Jalur E1.</p>
+                </div>
+                <div class="km-card">
+                  <div class="km-code">KM-04 · Pipeline RAG di Muka</div>
+                  <h4>DeepSeek + BM25 → Pregenerated</h4>
+                  <p>Pembangkitan 108 label &amp; 324 petunjuk sebelum kelas (tanpa pgvector/Redis/9router). Opsi, kunci, &amp; data siswa tidak pernah dikirim ke DeepSeek. Kelas jalan luring &lt; 50 ms.</p>
+                </div>
+                <div class="km-card">
+                  <div class="km-code">KM-05 · Infrastruktur Kelas</div>
+                  <h4>AP Khusus Tanpa Internet + 4–5 Pertemuan</h4>
+                  <p>Router khusus port WAN kosong (<code>192.168.50.10</code>) terpisah dari switch VM DHCP VoIP; durasi pre-test 30–40 mnt (usul 40 mnt) &amp; subnet VM disepakati bersama guru.</p>
+                </div>
+                <div class="km-card">
+                  <div class="km-code">KM-06 · Etika Partisipasi</div>
+                  <h4>Persetujuan Elektronik (Assent) + Risiko UU PDP</h4>
+                  <p>Siswa mencentang S&amp;K di aplikasi sebelum kuis/tes (<code>consent_at</code> tercatat); penolak tetap belajar pakai LKPD. Risiko UU PDP No. 27/2022 (&lt; 18 thn) diakui terbuka di §3.7 (opsi <em>opt-out</em> tersedia).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MODEL: 30 NODES ACROSS BAB I - BAB V
+    // =========================================================================
+    const NODES = [
+      // --- BAB I (col 1A: x=40, col 1B: x=310) ---
+      {
+        id: 'b1-slr', chap: 1, subcol: '1A', x: 36, y: 94,
+        ref: '§1.1 · Latar Belakang', status: 'Naskah Final', statusKind: 'ok',
+        title: '3 Kesenjangan SLR (2021–2026)',
+        short: 'DKT overfitting pada data kecil, nihil konstruk logis di TKJ, LLM instant solver.',
+        tags: ['21/17 Artikel', 'F1 = 0,0', '0 Dataset TKJ'],
+        threads: ['T1', 'T3', 'T5'],
+        summary: 'Tinjauan sistematis literatur Scopus 2021–2026 (34 rekaman → 21 laporan dinilai → 17 artikel disintesis) mengungkap tiga celah kritis yang membuat model neural KT konvensional gagal pada skala satu kelas SMK.',
+        bullets: [
+          'Small-data regime: DKT standar gagal memprediksi kelas langka (F1 = 0,0; Nkambou et al., 2023); CLST hanya mencapai AUC 0,635–0,689 pada 8 siswa dan masih perlu LoRA.',
+          'Kekosongan domain vokasi: riset KT terkonsentrasi di matematika (ASSISTments/EdNet) & pemrograman; tidak ada dataset publik atau konstruk penalaran logis TKJ.',
+          'Intervensi kelas & pedagogi: mayoritas evaluasi berjalan luring, sementara LLM umum cenderung menjadi penjawab instan yang merusak productive struggle (Wang et al., 2026).'
+        ]
+      },
+      {
+        id: 'b1-bantuan', chap: 1, subcol: '1A', x: 36, y: 270,
+        ref: '§1.1 · Obs. 18 Nov', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Asesmen Statis & Bantuan Eksekutif',
+        short: 'Evaluasi formatif seragam; siswa macet langsung memanggil guru alih-alih melacak mandiri.',
+        tags: ['Obs. 18 Nov 2026', 'Help-Seeking'],
+        threads: ['T1', 'T2'],
+        summary: 'Studi pendahuluan dan observasi di XI TKJ 1 SMKN 4 Bandung mencatat kesenjangan antara evaluasi formatif diagnostik yang ideal dengan praktik kelas sehari-hari.',
+        bullets: [
+          'Asesmen formatif masih seragam/statis tanpa memetakan lintasan pemahaman tiap siswa; perlakuan individual hanya muncul manual saat remedial.',
+          'Saat praktik terhenti, sebagian besar siswa langsung memanggil guru (pencarian bantuan eksekutif; Nelson-Le Gall, 1981) meski jawaban tersedia di LKPD.',
+          'Waktu guru tersita berkeliling untuk memastikan siswa bekerja, sementara siswa kurang melatih penalaran diagnosis mandiri.'
+        ]
+      },
+      {
+        id: 'b1-lab', chap: 1, subcol: '1A', x: 36, y: 452,
+        ref: '§1.1 · Masalah Lab', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Rasio Lab 1:2 & Materi VoIP TP 2.3',
+        short: '20 PC untuk 39 siswa memicu dominant-passive pair; VoIP menuntut diagnosis berlapis.',
+        tags: ['39 Siswa', '20 PC (1:2)', 'VoIP TP 2.3'],
+        threads: ['T1', 'T2', 'T4'],
+        summary: 'Keterbatasan perangkat keras laboratorium komputer bercampur dengan karakteristik materi kejuruan yang menuntut ketelitian penalaran kausal.',
+        bullets: [
+          'Rasio 20 unit PC untuk 39 siswa (1:2) memicu pasangan dominan-pasif: siswa aktif memegang keyboard/mouse, pasangannya pasif mengamati, sehingga penilaian individu bias.',
+          'Materi intervensi disepakati bersama guru: Layanan Voice over IP (TP 2.3, mulai ±12 Jan 2027) menggantikan nirkabel yang telah selesai diajarkan.',
+          'VoIP menuntut diagnosis berlapis secara runtut: lapisan jaringan (IP/DHCP/Bridge) → registrasi SIP/SCCP → dial plan & panggilan.'
+        ]
+      },
+      {
+        id: 'b1-paradigma', chap: 1, subcol: '1B', x: 308, y: 94,
+        ref: '§1.1 · Kebaruan', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Pergeseran Paradigma: Content Corpus',
+        short: 'Menggeser kebutuhan data dari korpus perilaku siswa ke korpus konten kurikulum (RAG-KT).',
+        tags: ['Training-Free KT', 'Content Corpus'],
+        threads: ['T1', 'T3'],
+        summary: 'Rumusan kebaruan fundamental penelitian: alih-alih memaksakan pelatihan jaringan saraf pada log perilaku yang tidak tersedia, representasi pengetahuan dipindahkan ke korpus konten kurikulum.',
+        bullets: [
+          'Kalimat kunci: "Kebutuhan data bergeser dari korpus perilaku siswa ke korpus konten kurikulum."',
+          'Melahirkan pendekatan Training-Free Knowledge Tracing yang diwujudkan melalui sistem LogiTrace.',
+          'LLM tidak melatih bobot probabilistik siswa; ia membaca konten kurikulum & soal untuk pelabelan dan petunjuk Sokratik, sementara status penguasaan dihitung secara deterministik.'
+        ]
+      },
+      {
+        id: 'b1-rm12', chap: 1, subcol: '1B', x: 308, y: 270,
+        ref: '§1.2–1.3 · RM1 & RM2', status: 'Naskah Final', statusKind: 'ok',
+        title: 'RM1 & RM2: Rancang Bangun & Kelayakan',
+        short: 'Merancang arsitektur 3 lapis dalam Station Rotation serta menguji validitas, mutu petunjuk & SUS.',
+        tags: ['RM1', 'RM2', 'Tujuan 1–2'],
+        threads: ['T1', 'T2'],
+        summary: 'Dua rumusan masalah pertama berfokus pada rekayasa artefak perangkat lunak-pedagogis dan pengujian kelayakannya oleh ahli, guru, dan siswa.',
+        bullets: [
+          'RM1: Bagaimana rancang bangun sistem web LogiTrace 3 lapis (KB, Indeks Butir, Mesin Deterministik + Agen RAG) yang terintegrasi ke model Station Rotation?',
+          'RM2: Bagaimana kelayakan (validitas isi Aiken’s V & LORI 2.0, kesepakatan pelabelan Cohen’s κ, mutu petunjuk Sokratik ICC, serta kepraktisan SUS)?'
+        ]
+      },
+      {
+        id: 'b1-rm34', chap: 1, subcol: '1B', x: 308, y: 452,
+        ref: '§1.2–1.5 · RM3 & RM4', status: 'Naskah Final', statusKind: 'ok',
+        title: 'RM3, RM4, Manfaat & Peta Bab I–V',
+        short: 'Menguji akurasi prediksi vs 3 baseline, dampak Logical Thinking Jonassen & dosis-respons.',
+        tags: ['RM3', 'RM4', 'Manfaat §1.4'],
+        threads: ['T3', 'T4'],
+        summary: 'Dua rumusan masalah lanjutan menguji validitas empiris model kognitif serta dampak pembelajaran ekosistem Station Rotation berbantuan LogiTrace, beserta sistematika utuh Bab I–V (§1.5).',
+        bullets: [
+          'RM3: Bagaimana akurasi prediksi pasca-kalibrasi LogiTrace dibandingkan 3 model pembanding tanpa-latih (base rate, running accuracy, difficulty-only)?',
+          'RM4: Bagaimana peningkatan Logical Thinking (5 fase troubleshooting Jonassen), profil ukuran efek antar-fase, dan kontribusi spesifik interaksi digital (dosis-respons)?',
+          'Manfaat (§1.4): bukti empiris training-free KT pada vokasi, solusi rasio PC 1:1 tanpa pengadaan hardware baru, dan asesmen ZPD individual.'
+        ]
+      },
+
+      // --- BAB II (col 2A: x=610, col 2B: x=880) ---
+      {
+        id: 'b2-ontologi', chap: 2, subcol: '2A', x: 606, y: 94,
+        ref: '§2.1, §2.3, §2.9', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Klarifikasi Ontologis & 4 Arus KT',
+        short: 'L3 bukan estimator variabel laten neural, melainkan aturan deterministik white-box + semantik.',
+        tags: ['4 Arus SLR', 'White-Box', 'Bukan Neural'],
+        threads: ['T1', 'T3'],
+        summary: 'Menempatkan LogiTrace secara jujur di antara 4 arus arsitektur KT (Psikometrik, Sekuensial-Pakar, Graf/Hipergraf, LLM) dengan batas epistemologis yang eksplisit.',
+        bullets: [
+          'Berbeda dengan BKT/DKT yang memperlakukan pemahaman sebagai variabel laten via EM/backpropagation, L3 LogiTrace memakai metrik penguasaan berbasis aturan m ∈ [0,02; 0,98].',
+          'Beban representasi domain dipindahkan dari matriks bobot saraf ke basis pengetahuan semantik kurikulum L1 & L2.',
+          'Menjamin zero convergence failure, eksekusi < 1 ms, keterlacakan audit 100% oleh guru, dan adaptasi materi baru tanpa retraining.'
+        ]
+      },
+      {
+        id: 'b2-l1-voip', chap: 2, subcol: '2A', x: 606, y: 226,
+        ref: '§2.4.1, §2.7', status: 'Tersusun (VOIP)', statusKind: 'ok',
+        title: 'L1: Basis Pengetahuan VoIP (9 KC & DAG)',
+        short: 'TP 2.3 didekomposisi menjadi 9 KC (V01–V09), 27 indikator, 13 sisi DAG, dan 96 potongan KB.',
+        tags: ['9 KC (V01–V09)', '13 Sisi DAG', '96 KB'],
+        threads: ['T1', 'T2', 'T4'],
+        summary: 'Lapisan fondasi domain yang disusun bersama guru mitra dari CP/ATP Fase F TKJ serta jobsheet simulasi Cisco Packet Tracer dan server Asterisk Debian.',
+        bullets: [
+          '9 KC: V01 Konsep VoIP (akar) → V02 Protokol SIP/SCCP & V03 Jaringan → V04 Simulasi Cisco & V05 Server Softswitch → V06 Dial Plan → V07 Registrasi Klien → V08 QoS → V09 Troubleshooting.',
+          '27 indikator kompetensi dipetakan ke level Bloom revisi (C1–C5) dan fase troubleshooting Jonassen; aturan gating DAG mewajibkan seluruh induk m ≥ 0,60.',
+          'Dilengkapi 96 potongan basis pengetahuan terstruktur serta bank petunjuk terkurasi L1/L3 per indikator dan L2 per butir.'
+        ]
+      },
+      {
+        id: 'b2-jonassen', chap: 2, subcol: '2A', x: 606, y: 360,
+        ref: '§2.6 · Konstruk', status: 'Naskah Final', statusKind: 'ok',
+        title: '5 Fase Troubleshooting Jonassen & Hung',
+        short: 'Menggantikan TOLT dengan penalaran kausal 5 fase yang selaras diagnosis berlapis VoIP.',
+        tags: ['5 Fase Jonassen', 'Ganti TOLT', 'Bloom C1–C5'],
+        threads: ['T4'],
+        summary: 'Operasionalisasi konstruk Logical Thinking ke domain jaringan komputer. TOLT (Tobin & Capie, 1981) diganti karena berbasis eksperimen sains abstrak (bandul/kelereng) yang kurang autentik untuk konfigurasi VoIP.',
+        bullets: [
+          'Fase 1 Symptom Recognition: membedakan klien tanpa IP, gagal register (401/403), dan gagal panggilan (404).',
+          'Fase 2 Problem Space Construction: mengisolasi lapisan jaringan, registrasi, atau panggilan.',
+          'Fase 3 Fault Hypothesis Generation · Fase 4 Hypothesis Testing & Evaluation · Fase 5 Corrective Action & Verification.'
+        ]
+      },
+      {
+        id: 'b2-station', chap: 2, subcol: '2A', x: 606, y: 494,
+        ref: '§2.5 · Model Kelas', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Station Rotation & Device-Purpose Split',
+        short: 'Rotasi 1 ruang lab (Zona A: 20 PC 1:1; Zona B: HP pribadi LogiTrace) + roving teacher.',
+        tags: ['Single-Room', 'PC 1:1', 'Roving Teacher'],
+        threads: ['T2', 'T4'],
+        summary: 'Ekosistem pembelajaran terpadu (Horn & Staker, 2014) yang memecah kelas (20 + 19 siswa) dalam satu laboratorium untuk mengatasi rasio 1:2 tanpa transit antar-ruangan.',
+        bullets: [
+          'Zona A (Praktik): 20 PC lab dipakai rasio 1 PC : 1 siswa dengan VM masing-masing (fitur snapshot) untuk praktik Packet Tracer, Asterisk, Yealink & ATA.',
+          'Zona B (Asesmen Adaptif): siswa mengerjakan LogiTrace di ponsel pribadi (pure individual cognitive trace) + kartu gejala & tangga bantuan 4 langkah.',
+          'Peneliti/guru berperan sebagai roving teacher memantau dasbor real-time dan mendatangi siswa macet secara privat bebas stigma remedial.'
+        ]
+      },
+      {
+        id: 'b2-metodologi', chap: 2, subcol: '2A', x: 606, y: 628,
+        ref: '§2.8, §2.10', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Kajian Metodologis & Kerangka Berpikir',
+        short: 'ADDIE + Judijanto, LORI 2.0, SUS, One-Group Pre–Post, CTT 0/1/2, N-Gain, RM-ANOVA.',
+        tags: ['ADDIE', 'LORI & SUS', 'CTT 0/1/2', 'RM-ANOVA'],
+        threads: ['T1', 'T2', 'T3', 'T4'],
+        summary: 'Fondasi metodologis yang menghubungkan kerangka berpikir konseptual (§2.10) dengan prosedur pengembangan dan analisis inferensial pada Bab III.',
+        bullets: [
+          'Pengembangan R&D: model ADDIE (Branch, 2009) diselaraskan dengan alur umum R&D (Judijanto et al., 2024).',
+          'Kelayakan & Usabilitas: LORI 2.0 (9 dimensi + Reusability, skala 1–4) dan SUS (Brooke, 1996; kategori Bangor et al., 2008/2009).',
+          'Pengukuran & Statistik: penskoran polikotomis two-tier (0/1/2), CTT, N-Gain Hake, Shapiro-Wilk, Paired t-Test/Wilcoxon, & One-Way RM-ANOVA / Friedman.'
+        ]
+      },
+      {
+        id: 'b2-l3', chap: 2, subcol: '2B', x: 878, y: 94,
+        ref: '§2.4.3 · Mesin L3', status: 'Terimplementasi', statusKind: 'ok',
+        title: 'L3: Mesin Deterministik, ZPD & Penjaga Data',
+        short: 'Pembaruan m (<1 ms), seleksi ZPD (0,60–0,85), 6 kalibrasi, peluruhan 60h, RTE & 3 pemicu.',
+        tags: ['< 1 ms', 'ZPD 0,60–0,85', '6 Kalibrasi', 'RTE'],
+        threads: ['T1', 'T3', 'T4', 'T5'],
+        summary: 'Mesin runtime deterministik yang memisahkan inferensi numerik (< 1 ms, bebas halusinasi) dari pemrosesan bahasa alami oleh LLM.',
+        bullets: [
+          'Model logistik p̂ = σ(logit(m) + θ_d) dengan θ = +0,9 / 0,0 / -0,9; pembaruan m memakai α₀=0,30, γ₀=0,25, β=0,4, h ∈ {1,0; 0,5}, serta peluruhan Ebbinghaus τ = 60 hari.',
+          'Seleksi adaptif ZPD menargetkan pita 0,60 ≤ p̂ ≤ 0,85 (titik tengah 0,72); siswa baru memulai dengan 6 butir kalibrasi (m₀ = 0,25).',
+          'Penjagaan kualitas data: penanda tebakan cepat (RTE, 3–10 s server-side, tidak ubah m) & log keluar aplikasi (focus_events); 3 pemicu agen (T1–T3) & 5 lapis Defense-in-Depth.'
+        ]
+      },
+      {
+        id: 'b2-l2', chap: 2, subcol: '2B', x: 878, y: 245,
+        ref: '§2.2, §2.4.2, §2.8.2', status: 'Terimplementasi', statusKind: 'ok',
+        title: 'L2: Bank 108 Butir, BM25 & RAG di Muka',
+        short: 'Retrieval BM25 + DeepSeek di muka → 108 label & 324 petunjuk Sokratik mode pregenerated.',
+        tags: ['108 Butir', 'BM25', '324 Petunjuk', '< 50 ms'],
+        threads: ['T1', 'T2'],
+        summary: 'Mengadopsi pemisahan kesulitan semantik (Yang et al., 2025) dan prinsip Guiding, Not Solving (Wang et al., 2026) melalui pipeline RAG luring yang dijalankan sebelum kelas.',
+        bullets: [
+          'Bank soal 108 butir kontekstual (4/indikator; 12/KC = 4 mudah, 4 sedang, 4 sulit) disusun via AIG + kurasi peneliti.',
+          'Indeks leksikal BM25 pada 96 potongan KB memasok konteks ke DeepSeek (deepseek-chat) di muka untuk menghasilkan 108 label JSON & 324 petunjuk Sokratik (L1–L3).',
+          'Seluruh petunjuk melewati Leakage Guard (≤60 kata, anti-bocor kunci) & telaah guru; saat kelas disajikan dari SQLite/JSON lokal (< 50 ms) tanpa internet.'
+        ]
+      },
+
+      // --- BAB III (col 3A: x=1180, col 3B: x=1450) ---
+      {
+        id: 'b3-addie-infra', chap: 3, subcol: '3A', x: 1176, y: 245,
+        ref: '§3.1–3.2, §3.4.1, §3.4.4', status: 'Siap Lapangan*', statusKind: 'ok',
+        title: 'Prosedur ADDIE, Non-Tes & AP (KM-04, KM-05)',
+        short: 'ADDIE 14 minggu, FastAPI + SQLite WAL append-only, AP khusus tanpa internet & instrumen non-tes.',
+        tags: ['ADDIE 14 Mgg', 'KM-04/05', 'SQLite WAL'],
+        threads: ['T1', 'T2'],
+        summary: 'Operasionalisasi 5 tahap ADDIE (Analysis → Design → Development → Implementation 4–5 pertemuan Jan 2027 → Evaluation), instrumen non-tes, serta infrastruktur kelas luring.',
+        bullets: [
+          'Teknis aplikasi: FastAPI, web mobile-first, SQLite mode WAL (busy_timeout 30 s) dengan tabel append-only, 39 akun siswa + kartu login, halaman SUS & angket 3 butir.',
+          'KM-04 & KM-05: mode pregenerated luring dijalankan lewat AP/router khusus tanpa internet (laptop kabel LAN 192.168.50.10), terpisah dari switch VM DHCP VoIP.',
+          'Instrumen non-tes: lembar LORI 2.0, ahli materi VoIP (7 aspek), SUS, lembar observasi keterlaksanaan + tally, serta pedoman wawancara guru (belum gladi lab & isian modul ajar).'
+        ]
+      },
+      {
+        id: 'b3-instrumen-tes', chap: 3, subcol: '3A', x: 1176, y: 405,
+        ref: '§3.4.2, §3.4.3', status: 'Skrip Beku SIAP', statusKind: 'ok',
+        title: 'Tes A/B Tak Bersilang & CTT Beku (KM-01, 02, 07)',
+        short: 'Bentuk A (pre) → B (post) 20 target + 4 NEDV; aturan gugur CTT dibekukan sebelum post-test.',
+        tags: ['KM-01 A→B', 'KM-02/07 Beku', 'Skor 0/1/2'],
+        threads: ['T4', 'T5'],
+        summary: 'Spesifikasi instrumen tes penalaran troubleshooting dua tingkat dan protokol analisis kualitas butir tanpa uji coba terpisah.',
+        bullets: [
+          'KM-01: Bentuk A untuk pre-test & Bentuk B untuk post-test pada seluruh 39 siswa (tidak bersilang) agar sampel analisis butir pre-test utuh n = 39; 40 menit.',
+          'Penskoran polikotomis 0/1/2: 20 butir target (maks 40 poin; 4/fase Jonassen) + 4 butir NEDV (maks 8 poin, terpisah).',
+          'KM-02 & KM-07: skrip analisis_butir_prepost.py (SHA-256 tercatat & ditag Git) gugurkan butir satu putaran dari pre-test A saja (r < 0 atau r < 0,10 & α naik; maks 4 gugur; min 3/fase; pasangan B ikut gugur).'
+        ]
+      },
+      {
+        id: 'b3-desain', chap: 3, subcol: '3A', x: 1176, y: 565,
+        ref: '§3.3 · Desain Uji', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Desain Sensus 39 Siswa & 6 Kontrol Internal',
+        short: 'One-Group Pre–Post (dz ≥ 0,46) dengan tes paralel, 4 NEDV Fiber Optik & analisis dosis-respons.',
+        tags: ['Sensus n=39', 'dz ≈ 0,46', '4 NEDV Fiber'],
+        threads: ['T4', 'T5'],
+        summary: 'Desain pra-eksperimen yang memandang perlakuan sebagai satu ekosistem sosio-teknis terpadu dengan enam pengendali validitas internal.',
+        bullets: [
+          'Sensus 39 siswa XI TKJ 1 SMKN 4 Bandung (power 80%, α = 0,05 → efek minimal terdeteksi d_z ≈ 0,46).',
+          '6 Kontrol Internal: (1) Bentuk paralel A/B; (2) 4 butir kontrol NEDV bermateri Fiber Optik TP 2.4–2.5 yang tidak diajarkan; (3) Analisis korelasi dosis-respons.',
+          '(4) Penegasan konstruk penalaran tertulis (bukan psikomotorik); (5) Kode anonim std_01–std_39; (6) Indikator kualitas RTE & keluar aplikasi.'
+        ]
+      },
+      {
+        id: 'b3-e3', chap: 3, subcol: '3B', x: 1448, y: 94,
+        ref: '§3.5.3 · Jalur E3', status: 'Protokol Siap', statusKind: 'ok',
+        title: 'Jalur E3: Uji Akurasi Prediksi vs 3 Baseline',
+        short: 'Maks 546 prediksi pasca-kalibrasi (butir 7–20, tanpa RTE) vs 3 baseline tanpa-latih.',
+        tags: ['Maks 546 Prediksi', 'Target +5 pp', 'McNemar'],
+        threads: ['T3'],
+        summary: 'Protokol pengujian ketat untuk membuktikan apakah model heuristik deterministik LogiTrace mampu mengungguli pembanding sederhana tanpa pelatihan.',
+        bullets: [
+          'Sampel evaluasi: interaksi butir ke-7 s.d. ke-20 (maks. 39 × 14 = 546 prediksi); butir kalibrasi 1–6 dan respons tebakan cepat (RTE) dikeluarkan.',
+          '3 Baseline tanpa-latih: (1) Base Rate Kelas, (2) Running Accuracy Siswa, dan (3) Difficulty-Only Model.',
+          'Metrik: Akurasi Klasifikasi (target unggul ≥ 5 poin persentase), Brier Score, AUC (95% CI bootstrap 1.000×), dan uji signifikansi McNemar (p < 0,05).'
+        ]
+      },
+      {
+        id: 'b3-e1-e2-e4', chap: 3, subcol: '3B', x: 1448, y: 245,
+        ref: '§3.5.1, §3.5.2, §3.5.4', status: 'Lembar Siap', statusKind: 'ok',
+        title: 'Jalur E1, E2, E4 & Aiken’s V (KM-03)',
+        short: 'Validasi isi Aiken V ≥ 0,70, kesepakatan κ ≥ 0,60, mutu petunjuk ICC ≥ 0,70, & reproduktifitas RAG.',
+        tags: ['KM-03 V≥0,70', 'κ ≥ 0,60', 'ICC ≥ 0,70'],
+        threads: ['T2'],
+        summary: 'Tiga jalur evaluasi pra-intervensi dan kualitas AI yang memastikan isi soal, pemetaan label, dan bimbingan Sokratik sahih sebelum dipakai siswa.',
+        bullets: [
+          'E1 (Validitas & Pemetaan): KM-03 Aiken’s V ≥ 0,70 oleh 2–3 penelaah pada 108 butir bank + 48 butir tes + Kesetaraan A–B; Cohen’s κ ≥ 0,60 antara label RAG dan konsensus pakar.',
+          'E2 (Mutu Petunjuk): telaah guru atas seluruh 324 petunjuk (Setuju/Revisi/Tolak + skor 1–4) dan subsampel 2–3 penilai untuk ICC(2,1) ≥ 0,70.',
+          'E4 (Reproduktifitas & Guard): 3× pengulangan pipeline DeepSeek pada temperature = 0 (target ≥ 95% identik), uji variasi prompt, efektivitas Leakage Guard & PIIScrubber.'
+        ]
+      },
+      {
+        id: 'b3-e5-e6', chap: 3, subcol: '3B', x: 1448, y: 405,
+        ref: '§3.5.5–3.5.7 · E5 & E6', status: 'Protokol Siap', statusKind: 'ok',
+        title: 'Jalur E5 (Teknis/SUS) & E6 (Dampak/Fidelity)',
+        short: 'Latensi, SUS ≥ 68, N-Gain, RM-ANOVA 5 fase Jonassen, Dosis-Respons, NEDV & 6 bukti fidelity.',
+        tags: ['SUS ≥ 68', 'RM-ANOVA', 'Dosis r≥0,35'],
+        threads: ['T1', 'T2', 'T4'],
+        summary: 'Protokol pengukuran kelayakan teknis, penerimaan pengguna, dampak belajar komprehensif, serta pembuktian bahwa sistem benar-benar bekerja adaptif di kelas.',
+        bullets: [
+          'E5: latensi L3 < 10 ms, saji pregenerated < 50 ms, stabilitas AP 39 siswa, biaya API DeepSeek, skor SUS ≥ 68,0 (Bangor 2008/2009), & wawancara 3 guru.',
+          'E6: N-Gain, Paired t-Test/Wilcoxon, Cohen’s d_z; profil 5 fase Jonassen via RM-ANOVA (Mauchly + GG/HF) / Friedman + radar d_z; Dosis-Respons (r ≥ 0,35); NEDV (p > 0,05).',
+          'Treatment Fidelity (§3.5.7): 6 bukti log termasuk korelasi positif m vs kesulitan butir d, tepat 6 butir kalibrasi awal, frekuensi T1–T3, & tren RTE.'
+        ]
+      },
+      {
+        id: 'b3-etika-batas', chap: 3, subcol: '3B', x: 1448, y: 565,
+        ref: '§3.6, §3.7 · KM-06', status: 'Naskah Final', statusKind: 'ok',
+        title: 'Etika KM-06 (UU PDP) & 12 Keterbatasan',
+        short: 'Persetujuan elektronik di aplikasi, Zero-PII ke DeepSeek, dan pengakuan terbuka 12 batas desain.',
+        tags: ['KM-06 Assent', 'Zero-PII', '12 Batas §3.7'],
+        threads: ['T5'],
+        summary: 'Protokol perlindungan subjek remaja (16–17 tahun) dan deklarasi transparan batas metodologis penelitian sebelum pengumpulan data.',
+        bullets: [
+          'KM-06: halaman S&K wajib dicentang di aplikasi (consent_at tercatat); siswa menolak tetap belajar memakai LKPD; risiko UU PDP No. 27/2022 (<18 thn) diakui terbuka (opsi opt-out tersedia).',
+          'Kedaulatan data: data siswa tersimpan lokal di SQLite laptop peneliti dengan kode anonim; opsi/kunci/data siswa tidak pernah dikirim ke DeepSeek; dasbor dilarang melabeli vonis psikologis.',
+          '12 Keterbatasan §3.7: satu rombel tanpa kontrol luar (compound treatment), bias KB, bank 108 butir, batas generalisasi, retensi, A/B tak bersilang, tanpa uji coba, ambang RTE, & novelty effect.'
+        ]
+      },
+
+      // --- BAB IV (col 4A: x=1750, col 4B: x=2020) ---
+      {
+        id: 'b4-e3-prediksi', chap: 4, subcol: '4A', x: 1746, y: 94,
+        ref: '§4.2 · Rencana E3', status: 'Menunggu Data Jan 2027', statusKind: 'plan',
+        title: 'Hasil Akurasi Prediksi (E3) & Sensitivitas',
+        short: 'Komparasi akurasi, Brier Score & AUC (maks 546 prediksi) vs 3 baseline + sensitivitas parameter.',
+        tags: ['Output E3', 'McNemar', 'Sensitivitas'],
+        threads: ['T3'],
+        summary: 'Bagian Bab IV yang akan menyajikan bukti empiris apakah aturan deterministik L3 mengungguli 3 model baseline tanpa-latih, atau di mana batasnya.',
+        bullets: [
+          'Tabel perbandingan Akurasi Klasifikasi, Brier Score, & AUC (95% CI bootstrap) pada butir ke-7–20 setelah mengeksklusi tebakan cepat (RTE).',
+          'Hasil Uji McNemar melawan pembanding terbaik (target selisih ≥ +5 poin persentase, p < 0,05).',
+          'Analisis sensitivitas pasca-intervensi terhadap variasi parameter apriori (α₀, γ₀, τ) guna memastikan hasil tidak rapuh terhadap pilihan heuristik.'
+        ]
+      },
+      {
+        id: 'b4-validasi', chap: 4, subcol: '4A', x: 1746, y: 226,
+        ref: '§4.1 · E1, E2, E4', status: 'Data Awal + Menunggu Pakar', statusKind: 'plan',
+        title: 'Hasil Validasi Ahli, E1, E2 & E4',
+        short: 'Guard awal 3/324 & κ draf 0,95/0,92; menunggu rekapan LORI, Aiken V, ICC & temp=0.',
+        tags: ['3/324 Guard', 'κ Awal 0,95', 'Aiken & ICC'],
+        threads: ['T2'],
+        summary: 'Menyatukan hasil pembangkitan RAG pra-kelas yang sudah terukur dengan hasil validasi ahli media, ahli materi, penelaah Aiken’s V, dan guru mitra.',
+        bullets: [
+          'Capaian pra-kelas (24 Nov): 108 butir, 108 label & 324 petunjuk dibangkitkan; Leakage Guard menolak 3/324 petunjuk; κ awal vs draf: KC = 0,95, indikator = 0,92.',
+          'Menunggu pengisian & rekap (WP3/WP9/WP10): LORI 2.0 (9 dimensi), Ahli Materi VoIP (7 aspek), Aiken’s V (≥ 0,70) & Kesetaraan A–B, κ final vs pakar (E1).',
+          'Menunggu telaah guru atas 324 petunjuk + ICC(2,1) subsampel (E2) serta uji reproduktifitas 3× DeepSeek pada temperature = 0 (E4).'
+        ]
+      },
+      {
+        id: 'b4-ctt-pretest', chap: 4, subcol: '4A', x: 1746, y: 360,
+        ref: '§4.2 · Output KM-07', status: 'Menunggu Data Jan 2027', statusKind: 'plan',
+        title: 'Hasil Analisis Butir Pre-Test (Skrip Beku)',
+        short: 'Keluaran analisis_butir_prepost.py (SHA-256) pada pre-test Bentuk A: α, r, butir gugur & pengecoh.',
+        tags: ['Output KM-07', 'α Cronbach', 'Maks 4 Gugur'],
+        threads: ['T4', 'T5'],
+        summary: 'Laporan psikometrik transparan dari pre-test Bentuk A (n = 39) menggunakan skrip beku yang di-commit dan di-tag sebelum pengumpulan data.',
+        bullets: [
+          'Pelaporan koefisien korelasi butir-total terkoreksi, reliabilitas Cronbach’s α (target ≥ 0,70), tingkat kesukaran p, daya pembeda D (27% atas–bawah), & distraktor < 5%.',
+          'Keputusan gugur satu putaran (maks. 4 butir target, min. 3 butir/fase Jonassen; pasangan Bentuk B ikut gugur) beserta skor siswa sebelum & sesudah penyaringan.',
+          'Statistik post-test Bentuk B turut dilaporkan secara deskriptif tanpa pernah dipakai menggugurkan butir.'
+        ]
+      },
+      {
+        id: 'b4-dampak-e6', chap: 4, subcol: '4A', x: 1746, y: 494,
+        ref: '§4.2 · Rencana E6', status: 'Menunggu Data Jan–Feb 2027', statusKind: 'plan',
+        title: 'Hasil Dampak Belajar, 5 Fase & Dosis-Respons',
+        short: 'N-Gain, dz, RM-ANOVA / Radar 5 fase Jonassen, uji kontrol NEDV Fiber Optik & korelasi dosis.',
+        tags: ['N-Gain & dz', 'Radar 5 Fase', 'NEDV & Dosis'],
+        threads: ['T4'],
+        summary: 'Inti pengujian efektivitas pembelajaran ekosistem Station Rotation berbantuan LogiTrace dan isolasi ancaman validitas internal.',
+        bullets: [
+          'Capaian Pre-Test (A) vs Post-Test (B): gain mentah, N-Gain (target ≥ 0,30), Paired t-Test/Wilcoxon, dan Cohen’s d_z (batas resolusi 0,46).',
+          'Profil 5 fase Jonassen: uji RM-ANOVA (Mauchly + GG/HF) atau Friedman + diagram radar d_z & 95% CI (mencegah Accepting the Null Fallacy).',
+          'Verifikasi kausalitas internal: uji beda 4 butir NEDV Fiber Optik (diharapkan p > 0,05) dan korelasi Dosis-Respons (h, m, volume sah RTE vs N-Gain, target r ≥ 0,35).'
+        ]
+      },
+      {
+        id: 'b4-teknis-sus', chap: 4, subcol: '4A', x: 1746, y: 628,
+        ref: '§4.1 · E5 & Fidelity', status: 'Uji Teknis OK + Kelas', statusKind: 'ok',
+        title: 'Hasil Teknis (E5), SUS, Wawancara & Fidelity',
+        short: '117 test lulus; uji beban 39 siswa 0 galat (0,07 s); menunggu SUS ≥ 68, wawancara & fidelity.',
+        tags: ['117 Test OK', '0 Galat (0,07s)', 'SUS & Fidelity'],
+        threads: ['T1', 'T2'],
+        summary: 'Menggabungkan bukti benchmark rekayasa perangkat lunak yang telah lulus di laptop uji dengan hasil kepraktisan dan kesetiaan implementasi di kelas.',
+        bullets: [
+          'Terverifikasi pra-lapangan: 117 automated test lulus; uji beban 39 siswa serentak (SQLite WAL) 0 galat dengan p95 kirim jawaban 0,07 s; L3 < 10 ms; saji < 50 ms; DeepSeek pra-kelas p50 1,5 s / p95 2,2 s.',
+          'Menunggu kelas: skor SUS (Brooke, n = 39, target ≥ 68 / Bangor), analisis tematik wawancara 3 guru, & observasi keterlaksanaan + tally per pertemuan.',
+          'Laporan 6 metrik Treatment Fidelity: korelasi positif m vs kesulitan butir d, tepat 6 butir kalibrasi awal, serta tren RTE dan keluar aplikasi antar-pertemuan.'
+        ]
+      },
+      {
+        id: 'b4-pembahasan', chap: 4, subcol: '4B', x: 2018, y: 340,
+        ref: '§4.2 · Pembahasan', status: 'Kerangka Pembahasan', statusKind: 'plan',
+        title: 'Pembahasan Terpadu Lintas E1–E6 & Teori',
+        short: 'Menafsirkan temuan empiris kembali ke teori Bab II, 3 gap SLR Bab I, serta batas/hasil negatif.',
+        tags: ['Sintesis E1–E6', 'Dialog Teori/SLR', 'Kejujuran Batas'],
+        threads: ['T1', 'T2', 'T3', 'T4', 'T5'],
+        summary: 'Ruang sintesis Bab IV yang menjahit hasil seluruh jalur E1–E6 dengan kerangka teoretis Bab II dan kesenjangan SLR Bab I secara kritis dan jujur.',
+        bullets: [
+          'Menjelaskan kontribusi perangkat lunak adaptif di dalam ekosistem 1 PC : 1 siswa lewat bukti dosis-respons dan peta kelebihan/kelemahan per fase Jonassen.',
+          'Mengevaluasi kinerja & batas pendekatan training-free KT (baik jika E3 unggul maupun jika hasil negatif/netral sebagai batas empiris ilmiah).',
+          'Mengaitkan dinamika kelas nyata (novelty effect, tren RTE, efektivitas roving teacher bebas stigma, serta risiko UU PDP & A/B tak bersilang) ke simpulan akhir.'
+        ]
+      },
+
+      // --- BAB V (col 5: x=2310) ---
+      {
+        id: 'b5-implikasi-teori', chap: 5, subcol: '5', x: 2322, y: 120,
+        ref: '§1.5, §5.2 · Teoretis', status: 'Kerangka Bab V', statusKind: 'plan',
+        title: 'Implikasi Teoretis (AIEd & Domain Vokasi)',
+        short: 'Validasi paradigma Content Corpus & operasionalisasi 5 fase Jonassen × KC dalam sistem white-box.',
+        tags: ['Small-Data KT', 'White-Box Audit', 'Peta Jonassen'],
+        threads: ['T1', 'T3'],
+        summary: 'Kontribusi konseptual penelitian bagi literatur Artificial Intelligence in Education (AIEd) dan pendidikan kejuruan.',
+        bullets: [
+          'Membuktikan sejauh mana paradigma pergeseran dari behavioral corpus ke content corpus dapat melayani kelas SMK tanpa dataset publik.',
+          'Menyumbang skema pemetaan berlapis 9 KC VoIP × indikator Bloom × 5 fase troubleshooting Jonassen dalam mesin aturan yang transparan dan dapat diaudit.'
+        ]
+      },
+      {
+        id: 'b5-simpulan', chap: 5, subcol: '5', x: 2322, y: 280,
+        ref: '§1.5, §5.1 · Simpulan', status: 'Kerangka Bab V', statusKind: 'plan',
+        title: 'Simpulan Akhir (Menjawab RM1–RM4)',
+        short: 'Ringkasan terpadu rancang bangun L1–L3, kelayakan (E1/E2/E5), akurasi E3, & dampak E6.',
+        tags: ['Jawab RM1–RM4', 'Konklusif'],
+        threads: ['T1', 'T2', 'T3', 'T4'],
+        summary: 'Jawaban langsung, bernomor, dan berbasis angka atas keempat Rumusan Masalah yang diajukan pada Bab I (§1.2).',
+        bullets: [
+          'Simpulan 1 (RM1): Rancang bangun LogiTrace 3 lapis + Station Rotation berhasil direalisasikan & siap operasi luring.',
+          'Simpulan 2 (RM2): Tingkat kelayakan ahli (LORI/materi/Aiken), kesepakatan label E1, mutu petunjuk E2, dan usabilitas SUS E5.',
+          'Simpulan 3 (RM3) & 4 (RM4): Capaian/batas akurasi prediksi E3 vs 3 baseline serta efektivitas peningkatan penalaran VoIP E6 (N-Gain, profil Jonassen, dosis-respons, & NEDV).'
+        ]
+      },
+      {
+        id: 'b5-implikasi-praktis', chap: 5, subcol: '5', x: 2322, y: 440,
+        ref: '§1.5, §5.2 · Praktis', status: 'Kerangka Bab V', statusKind: 'plan',
+        title: 'Implikasi Pedagogis & Teknis Sekolah',
+        short: 'Solusi lab 1:1 tanpa tambah PC, arsitektur luring AP terisolasi, & desain plug-in lintas materi.',
+        tags: ['Lab 1:1 Tanpa PC', 'AP Luring', 'Plug-In LORI'],
+        threads: ['T1', 'T4'],
+        summary: 'Dampak terapan bagi guru TKJ, sekolah mitra, dan pengembang sistem pembelajaran adaptif berbiaya rendah.',
+        bullets: [
+          'Model Station Rotation + Device-Purpose Split mengubah rasio praktik 1:2 menjadi 1:1 tanpa investasi pengadaan PC tambahan.',
+          'Arsitektur pregenerated BM25 + DeepSeek melalui AP khusus tanpa internet menjaga kelas bebas kendala jaringan/GPU, biaya API minimal, dan data siswa lokal.',
+          'Struktur plug-in pada L1 (dimensi Reusability LORI 2.0) memungkinkan sekolah mengadaptasi LogiTrace ke TP/materi kejuruan lain.'
+        ]
+      },
+      {
+        id: 'b5-batas-rekomendasi', chap: 5, subcol: '5', x: 2322, y: 600,
+        ref: '§3.7, §5.3 · Q45', status: 'Kerangka Bab V', statusKind: 'plan',
+        title: 'Refleksi Batas & 4 Rekomendasi Lanjutan',
+        short: 'Refleksi 12 batas (§3.7) serta agenda kuasi-eksperimen, retensi, uji banding DKT & kalibrasi RTE.',
+        tags: ['Refleksi §3.7', '4 Agenda Lanjut'],
+        threads: ['T1', 'T3', 'T4', 'T5'],
+        summary: 'Merangkum pelajaran keterbatasan implementasi lapangan sekaligus merumuskan peta jalan riset lanjutan (selaras §3.7 dan Q45).',
+        bullets: [
+          'Refleksi batas: desain pra-eksperimen satu rombel tanpa kontrol luar, A/B tak bersilang, analisis butir pre-test tanpa uji coba, dan catatan UU PDP (< 18 tahun).',
+          'Rekomendasi 1–2: kuasi-eksperimen dengan kelas pembanding serta uji retensi memori jangka panjang (3–6 bulan pasca-intervensi).',
+          'Rekomendasi 3–4: perbandingan langsung melawan model DKT terlatih ketika korpus interaksi memadai, serta kalibrasi empiris ambang RTE dan parameter (α, γ, τ).'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. DIRECTED EDGES (CAUSAL / TRACEABILITY RELATIONSHIPS)
+    // =========================================================================
+    const EDGES = [
+      // Bab I -> Bab I & Bab II
+      { from: 'b1-slr', to: 'b1-paradigma', label: 'melahirkan', threads: ['T1', 'T3'] },
+      { from: 'b1-slr', to: 'b1-rm34', label: 'memicu RM3', threads: ['T3'] },
+      { from: 'b1-paradigma', to: 'b1-rm12', label: 'memicu RM1', threads: ['T1'] },
+      { from: 'b1-bantuan', to: 'b1-rm12', label: 'memicu RM1–2', threads: ['T2'] },
+      { from: 'b1-lab', to: 'b1-rm34', label: 'memicu RM4', threads: ['T4'] },
+
+      // Bab I -> Bab II
+      { from: 'b1-paradigma', to: 'b2-ontologi', label: 'diteorikan menjadi', threads: ['T1', 'T3'] },
+      { from: 'b1-bantuan', to: 'b2-l2', label: 'dijawab Sokratik', threads: ['T2'] },
+      { from: 'b1-lab', to: 'b2-l1-voip', label: 'didekomposisi TP 2.3', threads: ['T1', 'T2', 'T4'] },
+      { from: 'b1-lab', to: 'b2-jonassen', label: 'menuntut konstruk', threads: ['T4'] },
+      { from: 'b1-lab', to: 'b2-station', label: 'diatasi Device-Split', threads: ['T4'] },
+      { from: 'b1-rm12', to: 'b2-metodologi', label: 'menetapkan uji produk', threads: ['T1', 'T2'] },
+      { from: 'b1-rm34', to: 'b2-metodologi', label: 'menetapkan uji dampak', threads: ['T3', 'T4'] },
+
+      // Bab II internal (2A -> 2B)
+      { from: 'b2-ontologi', to: 'b2-l3', label: 'diwujudkan di L3', threads: ['T1', 'T3'] },
+      { from: 'b2-ontologi', to: 'b2-l2', label: 'dialihkan ke indeks L2', threads: ['T1'] },
+      { from: 'b2-l1-voip', to: 'b2-l3', label: 'mengatur gating DAG', threads: ['T1', 'T3'] },
+      { from: 'b2-l1-voip', to: 'b2-l2', label: 'memasok 96 potongan KB', threads: ['T1', 'T2'] },
+
+      // Bab II -> Bab III
+      { from: 'b2-l3', to: 'b3-e3', label: 'diuji akurasi E3', threads: ['T3'] },
+      { from: 'b2-l2', to: 'b3-e1-e2-e4', label: 'divalidasi E1, E2, E4', threads: ['T2'] },
+      { from: 'b2-l2', to: 'b3-addie-infra', label: 'mode pregenerated KM-04', threads: ['T1'] },
+      { from: 'b2-metodologi', to: 'b3-addie-infra', label: 'dieksekusi via ADDIE', threads: ['T1', 'T2'] },
+      { from: 'b2-l1-voip', to: 'b3-instrumen-tes', label: 'dipetakan ke soal A/B', threads: ['T2', 'T4'] },
+      { from: 'b2-jonassen', to: 'b3-instrumen-tes', label: '4 butir/fase two-tier', threads: ['T4'] },
+      { from: 'b2-station', to: 'b3-desain', label: 'membentuk intervensi X', threads: ['T4'] },
+      { from: 'b2-metodologi', to: 'b3-desain', label: 'mendasari O1–X–O2', threads: ['T4'] },
+      { from: 'b2-station', to: 'b3-e5-e6', label: 'dipantau fidelity', threads: ['T2', 'T4'] },
+      { from: 'b2-l3', to: 'b3-e5-e6', label: 'log m, RTE & h ke E6', threads: ['T3', 'T4'] },
+      { from: 'b2-l3', to: 'b3-etika-batas', label: 'Zero-PII & audit non-vonis', threads: ['T5'], kind: 'dashed', arcY: 76, labelT: 0.74 },
+
+      // Bab III internal (3A -> 3B)
+      { from: 'b3-addie-infra', to: 'b3-e5-e6', label: 'diuji beban, AP & SUS', threads: ['T1', 'T2'] },
+      { from: 'b3-instrumen-tes', to: 'b3-etika-batas', label: 'KM-02 masuk batas §3.7', threads: ['T5'], kind: 'dashed' },
+      { from: 'b3-desain', to: 'b3-etika-batas', label: 'sensus & kontrol batas', threads: ['T5'], kind: 'dashed' },
+
+      // Bab III -> Bab IV (4A)
+      { from: 'b3-e3', to: 'b4-e3-prediksi', label: 'menghasilkan uji E3', threads: ['T3'] },
+      { from: 'b3-e1-e2-e4', to: 'b4-validasi', label: 'menghasilkan V, κ, ICC', threads: ['T2'] },
+      { from: 'b3-instrumen-tes', to: 'b4-ctt-pretest', label: 'disaring skrip beku KM-07', threads: ['T4', 'T5'] },
+      { from: 'b3-desain', to: 'b4-dampak-e6', label: 'kontrol NEDV & dosis', threads: ['T4'] },
+      { from: 'b3-e5-e6', to: 'b4-dampak-e6', label: 'menghasilkan N-Gain & dz', threads: ['T4'] },
+      { from: 'b3-e5-e6', to: 'b4-teknis-sus', label: 'menghasilkan E5 & SUS', threads: ['T1', 'T2'] },
+
+      // Bab IV (4A -> 4B)
+      { from: 'b4-ctt-pretest', to: 'b4-dampak-e6', label: 'memfilter skor pre/post', threads: ['T4', 'T5'] },
+      { from: 'b4-e3-prediksi', to: 'b4-pembahasan', label: 'ditafsirkan batas KT', threads: ['T3'] },
+      { from: 'b4-validasi', to: 'b4-pembahasan', label: 'konfirmasi mutu konten', threads: ['T2'] },
+      { from: 'b4-dampak-e6', to: 'b4-pembahasan', label: 'uji hipotesis & kausalitas', threads: ['T4'] },
+      { from: 'b4-teknis-sus', to: 'b4-pembahasan', label: 'evaluasi teknis & guru', threads: ['T1', 'T2'] },
+      { from: 'b3-etika-batas', to: 'b4-pembahasan', label: 'membingkai interpretasi', threads: ['T5'], kind: 'dashed', arcPos: 'bottom1' },
+
+      // Bab IV -> Bab V (plus closing loops)
+      { from: 'b4-pembahasan', to: 'b5-simpulan', label: 'merumuskan RM1–RM4', threads: ['T1', 'T2', 'T3', 'T4'] },
+      { from: 'b4-pembahasan', to: 'b5-implikasi-teori', label: 'menyumbang teori AIEd', threads: ['T1', 'T3'] },
+      { from: 'b4-pembahasan', to: 'b5-implikasi-praktis', label: 'rekomendasi kelas SMK', threads: ['T1', 'T4'] },
+      { from: 'b4-pembahasan', to: 'b5-batas-rekomendasi', label: 'agenda riset lanjutan', threads: ['T1', 'T3', 'T4', 'T5'], kind: 'dashed' },
+      { from: 'b3-etika-batas', to: 'b5-batas-rekomendasi', label: 'refleksi 12 batas §3.7', threads: ['T5'], kind: 'dashed', arcPos: 'bottom2' },
+      { from: 'b1-slr', to: 'b5-implikasi-teori', label: 'menutup celah riset SLR', threads: ['T1', 'T3'], kind: 'dashed', arcPos: 'top' }
+    ];
+
+    // =========================================================================
+    // 3. VOIP 9 KC DAG DATA (VIEW 2)
+    // =========================================================================
+    const KCS = [
+      { id: 'VOIP_CONCEPT', code: 'V01', name: 'Konsep & Komponen', sub: 'VoIP / Softswitch', tp: 'TP 2.3.1', x: 20, y: 170, prereq: [], desc: 'Server softswitch/IP-PBX, IP phone, softphone, ATA; perbedaan VoIP dan telepon analog.' },
+      { id: 'VOIP_SIGNALING', code: 'V02', name: 'Protokol Pensinyalan', sub: 'SIP (5060) & SCCP', tp: 'TP 2.3.1', x: 190, y: 78, prereq: ['VOIP_CONCEPT'], desc: 'SIP (port 5060, REGISTER/INVITE/BYE, kode respons 1xx–6xx) dan SCCP Cisco (port 2000).' },
+      { id: 'VOIP_NETWORK', code: 'V03', name: 'Jaringan untuk VoIP', sub: 'IP, DHCP & Bridge VM', tp: 'TP 2.3.3', x: 190, y: 262, prereq: ['VOIP_CONCEPT'], desc: 'IP statis server, DHCP dan gateway untuk klien, adapter VM Bridge vs NAT, uji ping.' },
+      { id: 'VOIP_SIM_CISCO', code: 'V04', name: 'Simulasi Telepon IP', sub: 'Packet Tracer Cisco', tp: 'TP 2.3.2', x: 375, y: 45, prereq: ['VOIP_NETWORK', 'VOIP_SIGNALING'], desc: 'Packet Tracer: DHCP pool + option 150 (TFTP), telephony-service, ephone-dn, voice VLAN.' },
+      { id: 'VOIP_SERVER_SETUP', code: 'V05', name: 'Server Softswitch', sub: 'Debian & isc-dhcp', tp: 'TP 2.3.3', x: 375, y: 195, prereq: ['VOIP_NETWORK'], desc: 'Debian: /etc/network/interfaces, apt-cdrom, isc-dhcp-server, INTERFACESv4, backup dan verifikasi layanan.' },
+      { id: 'VOIP_DIALPLAN', code: 'V06', name: 'Extension & Dial Plan', sub: 'sip & extensions.conf', tp: 'TP 2.3.4', x: 375, y: 325, prereq: ['VOIP_SERVER_SETUP', 'VOIP_SIGNALING'], desc: 'sip.conf (username, secret, host, context), extensions.conf (exten, Dial), restart/reload.' },
+      { id: 'VOIP_CLIENT_REG', code: 'V07', name: 'Registrasi Klien VoIP', sub: 'Zoiper, Yealink & ATA', tp: 'TP 2.3.5', x: 560, y: 262, prereq: ['VOIP_DIALPLAN', 'VOIP_NETWORK'], desc: 'Zoiper5, Yealink T19 E2 (Account: user, password, SIP server), status Registered, ATA + telepon analog.' },
+      { id: 'VOIP_QOS', code: 'V08', name: 'Kualitas Suara (QoS)', sub: 'Codec, Jitter & WinMTR', tp: 'TP 2.3.6', x: 560, y: 112, prereq: ['VOIP_CLIENT_REG'], desc: 'Latency (≤150 ms), jitter, packet loss, codec (G.711 vs G.729) & bandwidth, pengukuran WinMTR.' },
+      { id: 'VOIP_TROUBLESHOOT', code: 'V09', name: 'Troubleshooting VoIP', sub: 'Jaringan→Reg→Call', tp: 'TP 2.3.6', x: 725, y: 185, prereq: ['VOIP_SIM_CISCO', 'VOIP_CLIENT_REG', 'VOIP_QOS'], desc: 'Diagnosis berlapis jaringan → registrasi → panggilan, uji dugaan, dan verifikasi perbaikan.' }
+    ];
+
+    const KC_EDGES = [
+      ['VOIP_CONCEPT', 'VOIP_SIGNALING'],
+      ['VOIP_CONCEPT', 'VOIP_NETWORK'],
+      ['VOIP_NETWORK', 'VOIP_SIM_CISCO'],
+      ['VOIP_SIGNALING', 'VOIP_SIM_CISCO'],
+      ['VOIP_NETWORK', 'VOIP_SERVER_SETUP'],
+      ['VOIP_SERVER_SETUP', 'VOIP_DIALPLAN'],
+      ['VOIP_SIGNALING', 'VOIP_DIALPLAN'],
+      ['VOIP_DIALPLAN', 'VOIP_CLIENT_REG'],
+      ['VOIP_NETWORK', 'VOIP_CLIENT_REG'],
+      ['VOIP_CLIENT_REG', 'VOIP_QOS'],
+      ['VOIP_SIM_CISCO', 'VOIP_TROUBLESHOOT'],
+      ['VOIP_CLIENT_REG', 'VOIP_TROUBLESHOOT'],
+      ['VOIP_QOS', 'VOIP_TROUBLESHOOT']
+    ];
+
+    // =========================================================================
+    // 4. STATE & ELEMENTS
+    // =========================================================================
+    const state = {
+      view: 'graph',
+      thread: 'ALL',
+      selectedId: null,
+      hoveredId: null,
+      fullChain: true,
+      inputMode: 'touchpad',
+      gestureCooldownUntil: 0,
+      search: '',
+      scale: 0.65,
+      tx: 20,
+      ty: 20,
+      selectedKc: 'VOIP_CONCEPT'
+    };
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+    const viewportEl = document.getElementById('graphViewport');
+    const stageEl = document.getElementById('canvasStage');
+    const nodesLayerEl = document.getElementById('nodesLayer');
+    const edgesGroupEl = document.getElementById('edgesGroup');
+    const edgeLabelsGroupEl = document.getElementById('edgeLabelsGroup');
+    const inspectorEl = document.getElementById('inspector');
+
+    // =========================================================================
+    // 5. GRAPH RENDERING & ANTI-OVERLAP LAYOUT
+    // =========================================================================
+    function renderNodes() {
+      nodesLayerEl.innerHTML = '';
+      for (const n of NODES) {
+        const card = document.createElement('div');
+        card.className = 'node-card';
+        card.id = 'node-' + n.id;
+        card.dataset.id = n.id;
+        card.dataset.chap = n.chap;
+        card.style.left = n.x + 'px';
+        card.style.top = n.y + 'px';
+
+        const statusCls = n.statusKind === 'ok' ? 'ok' : 'plan';
+        card.innerHTML = `
+          <div class="node-top">
+            <span class="node-ref">${n.ref}</span>
+            <span class="node-status ${statusCls}">${n.status}</span>
+          </div>
+          <div class="node-title">${n.title}</div>
+          <div class="node-short">${n.short}</div>
+          <div class="node-tags">${n.tags.map(t => `<span class="ntag">${t}</span>`).join('')}</div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectNode(n.id);
+        });
+        card.addEventListener('mouseenter', () => {
+          if (performance.now() < state.gestureCooldownUntil) return;
+          state.hoveredId = n.id;
+          updateHighlight();
+        });
+        card.addEventListener('mouseleave', () => {
+          if (state.hoveredId === n.id) {
+            state.hoveredId = null;
+            updateHighlight();
+          }
+        });
+
+        nodesLayerEl.appendChild(card);
+        n.el = card;
+      }
+    }
+
+    function resolveOverlapsAndMeasure() {
+      // Group nodes by subcol and sort by intended y, ensuring at least 20px vertical breathing room
+      const bySubcol = {};
+      for (const n of NODES) {
+        n.w = n.el.offsetWidth;
+        n.h = n.el.offsetHeight;
+        if (!bySubcol[n.subcol]) bySubcol[n.subcol] = [];
+        bySubcol[n.subcol].push(n);
+      }
+
+      let maxNodeBottom = 700;
+      for (const colKey of Object.keys(bySubcol)) {
+        const list = bySubcol[colKey].sort((a, b) => a.y - b.y);
+        let cursor = 94;
+        for (const n of list) {
+          const finalY = Math.max(n.y, cursor);
+          n.y = finalY;
+          n.el.style.top = finalY + 'px';
+          cursor = finalY + n.h + 18;
+          if (finalY + n.h > maxNodeBottom) maxNodeBottom = finalY + n.h;
+        }
+      }
+
+      state.maxNodeBottom = maxNodeBottom;
+      stageEl.style.height = (maxNodeBottom + 64) + 'px';
+      drawEdges();
+    }
+
+    function computeEdgeGeometry(e) {
+      const s = nodeMap[e.from];
+      const t = nodeMap[e.to];
+      const x1 = s.x + s.w;
+      const y1 = s.y + s.h / 2;
+      const x2 = t.x;
+      const y2 = t.y + t.h / 2;
+
+      let customArcY = e.arcY;
+      if (e.arcPos === 'top') customArcY = 76;
+      if (e.arcPos === 'bottom1') customArcY = (state.maxNodeBottom || 900) + 18;
+      if (e.arcPos === 'bottom2') customArcY = (state.maxNodeBottom || 900) + 36;
+
+      const tPos = e.labelT || 0.5;
+      function bezPt(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+      }
+
+      if (customArcY !== undefined) {
+        const cp1x = x1 + (x2 - x1) * 0.25;
+        const cp2x = x1 + (x2 - x1) * 0.75;
+        const d = `M ${x1} ${y1} C ${cp1x} ${customArcY}, ${cp2x} ${customArcY}, ${x2} ${y2}`;
+        const lx = bezPt(x1, cp1x, cp2x, x2, tPos);
+        const ly = bezPt(y1, customArcY, customArcY, y2, tPos);
+        return { d, lx, ly };
+      }
+
+      const dx = Math.max(36, Math.abs(x2 - x1) * 0.5);
+      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      const lx = bezPt(x1, x1 + dx, x2 - dx, x2, tPos);
+      const ly = bezPt(y1, y1, y2, y2, tPos);
+      return { d, lx, ly };
+    }
+
+    function drawEdges() {
+      edgesGroupEl.innerHTML = '';
+      edgeLabelsGroupEl.innerHTML = '';
+
+      EDGES.forEach((e, idx) => {
+        const geom = computeEdgeGeometry(e);
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', geom.d);
+        path.setAttribute('class', 'edge-path' + (e.kind === 'dashed' ? ' is-dashed' : ''));
+        path.setAttribute('marker-end', 'url(#arr-idle)');
+        path.dataset.idx = idx;
+        edgesGroupEl.appendChild(path);
+        e.pathEl = path;
+
+        // Label Pill (visible when highlighted)
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'edge-label-pill');
+        g.setAttribute('transform', `translate(${geom.lx}, ${geom.ly})`);
+
+        const textW = Math.max(54, e.label.length * 6.1 + 14);
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('class', 'edge-label-bg');
+        rect.setAttribute('x', -textW / 2);
+        rect.setAttribute('y', -10);
+        rect.setAttribute('width', textW);
+        rect.setAttribute('height', 20);
+        rect.setAttribute('rx', 6);
+
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('class', 'edge-label-txt');
+        txt.textContent = e.label;
+
+        g.appendChild(rect);
+        g.appendChild(txt);
+        edgeLabelsGroupEl.appendChild(g);
+        e.labelEl = g;
+      });
+
+      updateHighlight();
+    }
+
+    // =========================================================================
+    // 6. GRAPH REACHABILITY & HIGHLIGHTING (HULU - HILIR TRACE)
+    // =========================================================================
+    function getAncestors(startId, full) {
+      const visited = new Set();
+      const edgeIndices = new Set();
+      const queue = [startId];
+      while (queue.length) {
+        const cur = queue.shift();
+        EDGES.forEach((e, idx) => {
+          if (e.to === cur) {
+            edgeIndices.add(idx);
+            if (!visited.has(e.from)) {
+              visited.add(e.from);
+              if (full) queue.push(e.from);
+            }
+          }
+        });
+        if (!full) break;
+      }
+      return { nodes: visited, edges: edgeIndices };
+    }
+
+    function getDescendants(startId, full) {
+      const visited = new Set();
+      const edgeIndices = new Set();
+      const queue = [startId];
+      while (queue.length) {
+        const cur = queue.shift();
+        EDGES.forEach((e, idx) => {
+          if (e.from === cur) {
+            edgeIndices.add(idx);
+            if (!visited.has(e.to)) {
+              visited.add(e.to);
+              if (full) queue.push(e.to);
+            }
+          }
+        });
+        if (!full) break;
+      }
+      return { nodes: visited, edges: edgeIndices };
+    }
+
+    function updateHighlight() {
+      const focusId = state.hoveredId || state.selectedId;
+      const query = state.search.trim().toLowerCase();
+      const hasThreadFilter = state.thread !== 'ALL';
+
+      let up = { nodes: new Set(), edges: new Set() };
+      let down = { nodes: new Set(), edges: new Set() };
+
+      if (focusId) {
+        up = getAncestors(focusId, state.fullChain);
+        down = getDescendants(focusId, state.fullChain);
+      }
+
+      // Search matches
+      const searchHits = new Set();
+      if (query) {
+        for (const n of NODES) {
+          const hay = (n.title + ' ' + n.short + ' ' + n.ref + ' ' + n.tags.join(' ') + ' ' + n.summary + ' ' + n.bullets.join(' ')).toLowerCase();
+          if (hay.includes(query)) searchHits.add(n.id);
+        }
+      }
+
+      // Update nodes
+      for (const n of NODES) {
+        const el = n.el;
+        el.classList.remove('is-dimmed', 'is-related', 'is-upstream', 'is-downstream', 'is-selected', 'is-search-hit');
+
+        if (n.id === state.selectedId) {
+          el.classList.add('is-selected');
+        }
+
+        if (query && searchHits.has(n.id)) {
+          el.classList.add('is-search-hit');
+        }
+
+        if (focusId) {
+          if (n.id === focusId) {
+            el.classList.add('is-related');
+          } else if (up.nodes.has(n.id)) {
+            el.classList.add('is-related', 'is-upstream');
+          } else if (down.nodes.has(n.id)) {
+            el.classList.add('is-related', 'is-downstream');
+          } else {
+            el.classList.add('is-dimmed');
+          }
+        } else if (hasThreadFilter) {
+          if (n.threads.includes(state.thread)) {
+            el.classList.add('is-related');
+          } else {
+            el.classList.add('is-dimmed');
+          }
+        } else if (query) {
+          if (!searchHits.has(n.id)) {
+            el.classList.add('is-dimmed');
+          }
+        }
+      }
+
+      // Update edges
+      EDGES.forEach((e, idx) => {
+        const p = e.pathEl;
+        const lbl = e.labelEl;
+        if (!p || !lbl) return;
+
+        p.classList.remove('is-dimmed', 'is-active', 'is-upstream', 'is-downstream', 'is-limit-active', 'flow-anim');
+        lbl.classList.remove('visible');
+        p.setAttribute('marker-end', 'url(#arr-idle)');
+
+        if (focusId) {
+          const isUp = up.edges.has(idx);
+          const isDown = down.edges.has(idx);
+          if (isUp) {
+            p.classList.add('is-active', 'is-upstream');
+            if (e.kind !== 'dashed') p.classList.add('flow-anim');
+            p.setAttribute('marker-end', 'url(#arr-up)');
+            // Only show labels for direct edges or when hovered/selected to avoid label crowding
+            if (e.to === focusId || !state.fullChain || up.edges.size <= 7) lbl.classList.add('visible');
+          } else if (isDown) {
+            p.classList.add('is-active', 'is-downstream');
+            if (e.kind !== 'dashed') p.classList.add('flow-anim');
+            p.setAttribute('marker-end', 'url(#arr-down)');
+            if (e.from === focusId || !state.fullChain || down.edges.size <= 7) lbl.classList.add('visible');
+          } else {
+            p.classList.add('is-dimmed');
+          }
+        } else if (hasThreadFilter) {
+          if (e.threads.includes(state.thread)) {
+            p.classList.add('is-active');
+            if (state.thread === 'T5' || e.kind === 'dashed') {
+              p.classList.add('is-limit-active');
+              p.setAttribute('marker-end', 'url(#arr-limit)');
+            } else {
+              p.classList.add('flow-anim');
+              p.setAttribute('marker-end', 'url(#arr-active)');
+            }
+          } else {
+            p.classList.add('is-dimmed');
+          }
+        } else if (query) {
+          if (searchHits.has(e.from) && searchHits.has(e.to)) {
+            p.classList.add('is-active');
+            p.setAttribute('marker-end', 'url(#arr-active)');
+          } else {
+            p.classList.add('is-dimmed');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. NODE INSPECTOR DRAWER
+    // =========================================================================
+    const CHAP_NAMES = {
+      1: 'BAB I · Pendahuluan',
+      2: 'BAB II · Tinjauan Pustaka',
+      3: 'BAB III · Metodologi',
+      4: 'BAB IV · Hasil & Pembahasan',
+      5: 'BAB V · Simpulan & Rekomendasi'
+    };
+
+    function selectNode(id, centerOnNode = false) {
+      const n = nodeMap[id];
+      if (!n) return;
+      state.selectedId = id;
+      updateHighlight();
+
+      // Populate inspector
+      const badgesEl = document.getElementById('inspBadges');
+      badgesEl.innerHTML = `
+        <span class="insp-chap-badge" style="color:var(--c${n.chap}); background:var(--c${n.chap}-bg); border:1px solid var(--c${n.chap}-bd);">
+          ${CHAP_NAMES[n.chap]}
+        </span>
+        <span class="node-ref">${n.ref}</span>
+        <span class="node-status ${n.statusKind === 'ok' ? 'ok' : 'plan'}">${n.status}</span>
+      `;
+      document.getElementById('inspTitle').textContent = n.title;
+      document.getElementById('inspSummary').textContent = n.summary;
+
+      const ul = document.getElementById('inspBullets');
+      ul.innerHTML = n.bullets.map(b => `<li>${b}</li>`).join('');
+
+      // Incoming & outgoing direct links
+      const inEdges = EDGES.filter(e => e.to === id);
+      const outEdges = EDGES.filter(e => e.from === id);
+
+      const upWrap = document.getElementById('inspUpWrap');
+      const upLinks = document.getElementById('inspUpLinks');
+      if (inEdges.length) {
+        upWrap.style.display = 'block';
+        upLinks.innerHTML = inEdges.map(e => {
+          const src = nodeMap[e.from];
+          return `
+            <button class="trace-chip up" data-jump-node="${src.id}">
+              <span class="trace-verb">Bab ${src.chap} · ${e.label} →</span>
+              <span class="trace-target">${src.title}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        upWrap.style.display = 'none';
+      }
+
+      const downWrap = document.getElementById('inspDownWrap');
+      const downLinks = document.getElementById('inspDownLinks');
+      if (outEdges.length) {
+        downWrap.style.display = 'block';
+        downLinks.innerHTML = outEdges.map(e => {
+          const dst = nodeMap[e.to];
+          return `
+            <button class="trace-chip down" data-jump-node="${dst.id}">
+              <span class="trace-verb">→ ${e.label} · Bab ${dst.chap}</span>
+              <span class="trace-target">${dst.title}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        downWrap.style.display = 'none';
+      }
+
+      // Hook click handlers on trace chips
+      inspectorEl.querySelectorAll('[data-jump-node]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectNode(btn.dataset.jumpNode, true);
+        });
+      });
+
+      const fullUp = getAncestors(id, true).nodes.size;
+      const fullDown = getDescendants(id, true).nodes.size;
+      document.getElementById('inspCounter').textContent = `Jejak penuh: ${fullUp} simpul hulu · ${fullDown} simpul hilir`;
+
+      inspectorEl.classList.add('open');
+
+      if (centerOnNode) {
+        focusNodeInViewport(n);
+      }
+    }
+
+    function closeInspector() {
+      state.selectedId = null;
+      inspectorEl.classList.remove('open');
+      updateHighlight();
+    }
+
+    // =========================================================================
+    // 8. PAN, ZOOM & TOUCHPAD/MOUSE/TOUCH CAMERA CONTROLS
+    // =========================================================================
+    function clampScale(s) {
+      return Math.max(0.28, Math.min(1.5, s));
+    }
+
+    function clampCamera() {
+      const vw = viewportEl.clientWidth;
+      const vh = viewportEl.clientHeight;
+      const sw = (stageEl.offsetWidth || 2630) * state.scale;
+      const sh = (stageEl.offsetHeight || 1060) * state.scale;
+      if (!vw || !vh) return;
+      const minVisibleX = Math.min(180, sw * 0.45);
+      const minVisibleY = Math.min(140, sh * 0.45);
+      state.tx = Math.max(minVisibleX - sw, Math.min(vw - minVisibleX, state.tx));
+      state.ty = Math.max(minVisibleY - sh, Math.min(vh - minVisibleY, state.ty));
+    }
+
+    function zoomAroundPoint(mx, my, nextScale, animate = false) {
+      const clamped = clampScale(nextScale);
+      const ratio = clamped / state.scale;
+      state.tx = mx - (mx - state.tx) * ratio;
+      state.ty = my - (my - state.ty) * ratio;
+      state.scale = clamped;
+      clampCamera();
+      applyTransform(animate);
+    }
+
+    function pauseHoverDuringGesture() {
+      state.gestureCooldownUntil = performance.now() + 200;
+      if (state.hoveredId) {
+        state.hoveredId = null;
+        updateHighlight();
+      }
+    }
+
+    function applyTransform(animate = false) {
+      if (animate) {
+        stageEl.classList.add('animate-pan');
+        clearTimeout(applyTransform._t);
+        applyTransform._t = setTimeout(() => stageEl.classList.remove('animate-pan'), 380);
+      } else {
+        stageEl.classList.remove('animate-pan');
+      }
+      stageEl.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+      document.getElementById('zoomPct').textContent = Math.round(state.scale * 100) + '%';
+    }
+
+    function fitView(animate = true) {
+      const vw = viewportEl.clientWidth;
+      const vh = viewportEl.clientHeight;
+      const sw = stageEl.offsetWidth || 2600;
+      const sh = stageEl.offsetHeight || 760;
+      if (!vw || !vh) return;
+      const padX = 36;
+      const padY = 56;
+      const s = Math.max(0.32, Math.min(1.0, Math.min((vw - padX) / sw, (vh - padY) / sh)));
+      state.scale = s;
+      state.tx = (vw - sw * s) / 2;
+      state.ty = Math.max(12, (vh - sh * s) / 2 - 10);
+      applyTransform(animate);
+    }
+
+    function jumpToChapter(chapNum) {
+      if (chapNum === 'fit') {
+        fitView(true);
+        return;
+      }
+      const zone = document.querySelector(`.chapter-zone[data-chap="${chapNum}"]`);
+      if (!zone) return;
+      const vw = viewportEl.clientWidth - (inspectorEl.classList.contains('open') ? 380 : 0);
+      const vh = viewportEl.clientHeight;
+      const zx = parseFloat(zone.style.left);
+      const zw = parseFloat(zone.style.width);
+      const sh = stageEl.offsetHeight || 760;
+      const targetScale = Math.max(0.62, Math.min(0.98, Math.min((vw - 48) / zw, (vh - 60) / sh)));
+      state.scale = targetScale;
+      state.tx = (vw - zw * targetScale) / 2 - zx * targetScale;
+      state.ty = Math.max(12, (vh - sh * targetScale) / 2 - 8);
+      applyTransform(true);
+    }
+
+    function focusNodeInViewport(n) {
+      const vw = viewportEl.clientWidth - 390;
+      const vh = viewportEl.clientHeight;
+      const targetScale = Math.max(state.scale, 0.85);
+      state.scale = Math.min(1.1, targetScale);
+      state.tx = vw / 2 - (n.x + n.w / 2) * state.scale;
+      state.ty = vh / 2 - (n.y + n.h / 2) * state.scale;
+      applyTransform(true);
+    }
+
+    // Drag to pan (mouse / touchpad click-drag)
+    let drag = { active: false, moved: false, sx: 0, sy: 0, stx: 0, sty: 0 };
+    viewportEl.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest('.node-card') || e.target.closest('.inspector') || e.target.closest('.zoom-controls') || e.target.closest('.canvas-hud-bottom')) return;
+      drag = { active: true, moved: false, sx: e.clientX, sy: e.clientY, stx: state.tx, sty: state.ty };
+      viewportEl.classList.add('dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!drag.active) return;
+      const dx = e.clientX - drag.sx;
+      const dy = e.clientY - drag.sy;
+      if (Math.hypot(dx, dy) > 7) {
+        drag.moved = true;
+        pauseHoverDuringGesture();
+      }
+      state.tx = drag.stx + dx;
+      state.ty = drag.sty + dy;
+      clampCamera();
+      applyTransform(false);
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!drag.active) return;
+      const wasMoved = drag.moved;
+      drag.active = false;
+      viewportEl.classList.remove('dragging');
+      if (!wasMoved && !e.target.closest('.node-card')) {
+        closeInspector();
+      }
+    });
+
+    // Double-click empty canvas to Fit All
+    viewportEl.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.node-card') || e.target.closest('.inspector') || e.target.closest('.zoom-controls') || e.target.closest('.canvas-hud-bottom')) return;
+      fitView(true);
+    });
+
+    // Wheel: Touchpad 2-finger pan + pinch-zoom (ctrlKey), or Mouse scroll zoom
+    viewportEl.addEventListener('wheel', (e) => {
+      const inInspector = !!e.target.closest('.inspector');
+      const isPinchOrCtrl = e.ctrlKey || e.metaKey;
+
+      // Let Inspector scroll naturally with 2 fingers unless pinching
+      if (inInspector && !isPinchOrCtrl) return;
+
+      e.preventDefault();
+      pauseHoverDuringGesture();
+
+      // Normalize deltaMode (0: pixel, 1: line, 2: page)
+      const unitScale = e.deltaMode === 1 ? 28 : (e.deltaMode === 2 ? 400 : 1);
+      let dx = e.deltaX * unitScale;
+      let dy = e.deltaY * unitScale;
+
+      if (isPinchOrCtrl) {
+        // Touchpad pinch-to-zoom or Ctrl+Scroll
+        const rect = viewportEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const clampedDy = Math.max(-80, Math.min(80, dy));
+        const factor = Math.exp(-clampedDy * 0.011);
+        zoomAroundPoint(mx, my, state.scale * factor, false);
+        return;
+      }
+
+      if (state.inputMode === 'touchpad') {
+        // Two-finger swipe on touchpad -> smooth 2D panning
+        if (e.shiftKey && dx === 0) {
+          dx = dy;
+          dy = 0;
+        }
+        state.tx -= dx;
+        state.ty -= dy;
+        clampCamera();
+        applyTransform(false);
+      } else {
+        // Mouse mode: Shift+Scroll pans horizontally, normal Scroll zooms toward cursor
+        if (e.shiftKey) {
+          state.tx -= (dx || dy);
+          clampCamera();
+          applyTransform(false);
+        } else {
+          const rect = viewportEl.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          const clampedDy = Math.max(-120, Math.min(120, dy));
+          const factor = Math.exp(-clampedDy * 0.0022);
+          zoomAroundPoint(mx, my, state.scale * factor, false);
+        }
+      }
+    }, { passive: false });
+
+    // Touch events (1-finger pan, 2-finger pinch-zoom + pan for touchscreens)
+    let touchState = { mode: null, sx: 0, sy: 0, stx: 0, sty: 0, dist: 0, midX: 0, midY: 0, startScale: 1 };
+    function touchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+    viewportEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.inspector') || e.target.closest('.zoom-controls') || e.target.closest('.canvas-hud-bottom')) return;
+      if (e.touches.length === 1 && !e.target.closest('.node-card')) {
+        const t = e.touches[0];
+        touchState = { mode: 'pan', sx: t.clientX, sy: t.clientY, stx: state.tx, sty: state.ty };
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        pauseHoverDuringGesture();
+        const [t1, t2] = e.touches;
+        const rect = viewportEl.getBoundingClientRect();
+        touchState = {
+          mode: 'pinch',
+          dist: Math.max(10, touchDist(t1, t2)),
+          midX: (t1.clientX + t2.clientX) / 2 - rect.left,
+          midY: (t1.clientY + t2.clientY) / 2 - rect.top,
+          startScale: state.scale,
+          stx: state.tx,
+          sty: state.ty
+        };
+      }
+    }, { passive: false });
+
+    viewportEl.addEventListener('touchmove', (e) => {
+      if (!touchState.mode) return;
+      if (touchState.mode === 'pan' && e.touches.length === 1) {
+        e.preventDefault();
+        const t = e.touches[0];
+        pauseHoverDuringGesture();
+        state.tx = touchState.stx + (t.clientX - touchState.sx);
+        state.ty = touchState.sty + (t.clientY - touchState.sy);
+        clampCamera();
+        applyTransform(false);
+      } else if (touchState.mode === 'pinch' && e.touches.length === 2) {
+        e.preventDefault();
+        pauseHoverDuringGesture();
+        const [t1, t2] = e.touches;
+        const rect = viewportEl.getBoundingClientRect();
+        const curDist = Math.max(10, touchDist(t1, t2));
+        const curMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
+        const curMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
+        const nextScale = clampScale(touchState.startScale * (curDist / touchState.dist));
+        const ratio = nextScale / touchState.startScale;
+        state.scale = nextScale;
+        state.tx = curMidX - (touchState.midX - touchState.stx) * ratio;
+        state.ty = curMidY - (touchState.midY - touchState.sty) * ratio;
+        clampCamera();
+        applyTransform(false);
+      }
+    }, { passive: false });
+
+    viewportEl.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) touchState.mode = null;
+    });
+
+    // Input Mode Toggle (Touchpad <-> Mouse)
+    const inputModeBtn = document.getElementById('inputModeBtn');
+    const controlHintText = document.getElementById('controlHintText');
+    function updateInputModeUI() {
+      const isTp = state.inputMode === 'touchpad';
+      inputModeBtn.textContent = isTp ? 'Touchpad' : 'Mouse';
+      inputModeBtn.classList.toggle('mode-active', isTp);
+      controlHintText.textContent = isTp
+        ? 'Geser 2 jari untuk pan · Cubit / Ctrl+Scroll untuk zoom · Klik simpul untuk telusuri'
+        : 'Scroll untuk zoom · Shift+Scroll / Seret untuk geser · Klik simpul untuk telusuri';
+    }
+    inputModeBtn.addEventListener('click', () => {
+      state.inputMode = state.inputMode === 'touchpad' ? 'mouse' : 'touchpad';
+      updateInputModeUI();
+    });
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      zoomAroundPoint(viewportEl.clientWidth / 2, viewportEl.clientHeight / 2, state.scale * 1.18, true);
+    });
+
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      zoomAroundPoint(viewportEl.clientWidth / 2, viewportEl.clientHeight / 2, state.scale * 0.84, true);
+    });
+
+    document.getElementById('zoomFitBtn').addEventListener('click', () => fitView(true));
+    document.getElementById('inspCloseBtn').addEventListener('click', closeInspector);
+
+    // =========================================================================
+    // 9. VOIP 9 KC DAG RENDERER (VIEW 2)
+    // =========================================================================
+    function renderVoipDag() {
+      const svgEdges = document.getElementById('voipDagEdges');
+      const svgNodes = document.getElementById('voipDagNodes');
+      const kcMap = Object.fromEntries(KCS.map(k => [k.id, k]));
+      const W = 136;
+      const H = 60;
+
+      svgEdges.innerHTML = '';
+      svgNodes.innerHTML = '';
+
+      const sel = state.selectedKc;
+      const selKc = kcMap[sel];
+      const prereqSet = new Set(selKc ? selKc.prereq : []);
+      const unlockedSet = new Set(KCS.filter(k => k.prereq.includes(sel)).map(k => k.id));
+
+      KC_EDGES.forEach(([u, v]) => {
+        const a = kcMap[u];
+        const b = kcMap[v];
+        const x1 = a.x + W;
+        const y1 = a.y + H / 2;
+        const x2 = b.x;
+        const y2 = b.y + H / 2;
+        const dx = Math.max(24, (x2 - x1) * 0.5);
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+
+        let stroke = 'var(--edge-idle)';
+        let sw = 1.6;
+        let op = 0.55;
+        let marker = 'url(#kc-arr)';
+
+        if (v === sel) {
+          stroke = 'var(--edge-upstream)';
+          sw = 2.6;
+          op = 1;
+          marker = 'url(#kc-arr-up)';
+        } else if (u === sel) {
+          stroke = 'var(--edge-downstream)';
+          sw = 2.6;
+          op = 1;
+          marker = 'url(#kc-arr-down)';
+        } else if (sel) {
+          op = 0.16;
+        }
+
+        path.setAttribute('stroke', stroke);
+        path.setAttribute('stroke-width', sw);
+        path.setAttribute('opacity', op);
+        path.setAttribute('marker-end', marker);
+        svgEdges.appendChild(path);
+      });
+
+      KCS.forEach(k => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        let cls = 'kc-node-g';
+        if (k.id === sel) cls += ' selected';
+        else if (prereqSet.has(k.id)) cls += ' prereq';
+        else if (unlockedSet.has(k.id)) cls += ' unlocked';
+        else if (sel) cls += ' dimmed';
+        g.setAttribute('class', cls);
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('class', 'kc-box');
+        rect.setAttribute('x', k.x);
+        rect.setAttribute('y', k.y);
+        rect.setAttribute('width', W);
+        rect.setAttribute('height', H);
+
+        const tCode = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tCode.setAttribute('x', k.x + 9);
+        tCode.setAttribute('y', k.y + 17);
+        tCode.setAttribute('font-family', 'var(--font-mono)');
+        tCode.setAttribute('font-size', '9.5');
+        tCode.setAttribute('font-weight', '700');
+        tCode.setAttribute('fill', 'var(--c2)');
+        tCode.textContent = `${k.code} · ${k.tp}`;
+
+        const tName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tName.setAttribute('x', k.x + 9);
+        tName.setAttribute('y', k.y + 34);
+        tName.setAttribute('font-family', 'var(--font-sans)');
+        tName.setAttribute('font-size', '10.5');
+        tName.setAttribute('font-weight', '700');
+        tName.setAttribute('fill', 'var(--text)');
+        tName.textContent = k.name;
+
+        const tSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tSub.setAttribute('x', k.x + 9);
+        tSub.setAttribute('y', k.y + 49);
+        tSub.setAttribute('font-family', 'var(--font-mono)');
+        tSub.setAttribute('font-size', '8.8');
+        tSub.setAttribute('fill', 'var(--text-muted)');
+        tSub.textContent = k.sub;
+
+        g.appendChild(rect);
+        g.appendChild(tCode);
+        g.appendChild(tName);
+        g.appendChild(tSub);
+        g.addEventListener('click', () => {
+          state.selectedKc = k.id;
+          renderVoipDag();
+        });
+        svgNodes.appendChild(g);
+      });
+
+      // Update detail panel
+      if (selKc) {
+        document.getElementById('kcDetTitle').textContent = `${selKc.code} — ${selKc.name}`;
+        document.getElementById('kcDetMeta').textContent = `ID: ${selKc.id} · ${selKc.tp} · 3 Indikator · 12 Butir Formatif (4 Mudah, 4 Sedang, 4 Sulit)`;
+        document.getElementById('kcDetDesc').textContent = selKc.desc;
+        const preNames = selKc.prereq.length
+          ? selKc.prereq.map(pid => `${kcMap[pid].code} (${kcMap[pid].name})`).join(', ')
+          : 'Akar DAG (langsung terbuka di kalibrasi awal)';
+        const nextNames = [...unlockedSet].length
+          ? [...unlockedSet].map(nid => `${kcMap[nid].code} (${kcMap[nid].name})`).join(', ')
+          : 'Simpul Puncak (muara seluruh prasyarat VoIP)';
+        document.getElementById('kcDetRel').innerHTML = `
+          <div><strong style="color:var(--edge-upstream)">← Prasyarat wajib (m ≥ 0,60):</strong> ${preNames}</div>
+          <div><strong style="color:var(--edge-downstream)">→ Membuka KC lanjutan:</strong> ${nextNames}</div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 10. UI EVENTS (TABS, THREADS, SEARCH, THEME, KEYBOARD)
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.view;
+        state.view = v;
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('view-' + v).classList.add('active');
+        document.getElementById('graphSubbar').classList.toggle('hidden', v !== 'graph');
+        document.getElementById('searchBoxWrap').style.display = v === 'graph' ? 'flex' : 'none';
+        document.getElementById('traceModeBtn').style.display = v === 'graph' ? 'inline-flex' : 'none';
+        if (v === 'graph') {
+          setTimeout(() => fitView(false), 30);
+        }
+      });
+    });
+
+    document.querySelectorAll('#threadFilters .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#threadFilters .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        state.thread = p.dataset.thread;
+        if (state.thread !== 'ALL') {
+          closeInspector();
+          fitView(true);
+        } else {
+          updateHighlight();
+        }
+      });
+    });
+
+    document.querySelectorAll('.chap-jump').forEach(b => {
+      b.addEventListener('click', () => jumpToChapter(b.dataset.jump));
+    });
+
+    const traceModeBtn = document.getElementById('traceModeBtn');
+    traceModeBtn.addEventListener('click', () => {
+      state.fullChain = !state.fullChain;
+      traceModeBtn.classList.toggle('active', state.fullChain);
+      traceModeBtn.textContent = state.fullChain ? 'Rantai Penuh (1→5)' : '1 Langkah Langsung';
+      updateHighlight();
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    searchInput.addEventListener('input', () => {
+      state.search = searchInput.value;
+      searchClear.classList.toggle('visible', state.search.length > 0);
+      updateHighlight();
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && state.search.trim()) {
+        const hit = NODES.find(n => n.el.classList.contains('is-search-hit'));
+        if (hit) selectNode(hit.id, true);
+      }
+    });
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      state.search = '';
+      searchClear.classList.remove('visible');
+      updateHighlight();
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput && state.view === 'graph') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        if (document.activeElement === searchInput) {
+          searchInput.blur();
+        } else {
+          closeInspector();
+        }
+      } else if (document.activeElement !== searchInput && state.view === 'graph' && !e.ctrlKey && !e.metaKey) {
+        if (e.key === '=' || e.key === '+') {
+          e.preventDefault();
+          zoomAroundPoint(viewportEl.clientWidth / 2, viewportEl.clientHeight / 2, state.scale * 1.16, true);
+        } else if (e.key === '-') {
+          e.preventDefault();
+          zoomAroundPoint(viewportEl.clientWidth / 2, viewportEl.clientHeight / 2, state.scale * 0.86, true);
+        } else if (e.key === '0') {
+          e.preventDefault();
+          fitView(true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault(); state.tx += 150; clampCamera(); applyTransform(true);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault(); state.tx -= 150; clampCamera(); applyTransform(true);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault(); state.ty += 120; clampCamera(); applyTransform(true);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault(); state.ty -= 120; clampCamera(); applyTransform(true);
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.view === 'graph') {
+        drawEdges();
+      }
+    });
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    renderNodes();
+    renderVoipDag();
+    resolveOverlapsAndMeasure();
+    fitView(false);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        resolveOverlapsAndMeasure();
+        fitView(false);
+      });
+    }
+  </script>
+</body>
+</html>

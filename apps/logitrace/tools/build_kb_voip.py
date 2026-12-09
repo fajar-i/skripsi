@@ -4,7 +4,7 @@ LogiTrace: build the VoIP knowledge base (L1) used for retrieval.
 Sources (all curriculum content written by the researcher/teacher, no student data):
   - data/voip/kcs_voip.json, indikator_voip.json      KC definitions and competence indicators
   - data/voip/kb/miskonsepsi_voip.json                common misconceptions per KC
-  - modul_ajar/draf_modul_ajar_voip_v1.md             Lampiran 3 (symptom -> check card), Lampiran 5 (fault scenarios)
+  - modul_ajar/old/draf_modul_ajar_voip_v1.md         Lampiran 3 (symptom -> check card), Lampiran 5 (fault scenarios)
   - modul_ajar/rujukan/transkripsi_perintah_jobsheet.md  configuration steps from the school's jobsheets
 
 Usage:
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.abspath(os.path.join(HERE, ".."))
 REPO = os.path.abspath(os.path.join(APP, "..", ".."))
 DATA = os.path.join(APP, "data", "voip")
-MODUL = os.path.join(REPO, "modul_ajar", "draf_modul_ajar_voip_v1.md")
+MODUL = os.path.join(REPO, "modul_ajar", "old", "draf_modul_ajar_voip_v1.md")
 TRANSKRIPSI = os.path.join(REPO, "modul_ajar", "rujukan", "transkripsi_perintah_jobsheet.md")
 OUT = os.path.join(DATA, "kb", "kb_voip.json")
 
