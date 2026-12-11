@@ -2,7 +2,7 @@
 
 **Dibuat:** 25 November 2026. **Target:** semua instrumen penelitian **selesai dan valid sebelum ±12 Januari 2027** (awal intervensi). Libur akhir Desember dianggap tidak dapat dipakai untuk kegiatan di sekolah.
 
-> **Baca dulu, berurutan:** (1) berkas ini, (2) `master/catatan_keputusan_metodologis.md` (KM-01–KM-07, alasan setiap keputusan), (3) `paper SLR/todo_logitrace_lanjutan.md` (status terkini). Jangan memutuskan ulang hal yang sudah ada di catatan keputusan; bila menemukan alasan kuat untuk mengubahnya, tanyakan pengguna dan catat sebagai entri KM baru.
+> **Baca dulu, berurutan:** (1) berkas ini, (2) `master/catatan_keputusan_metodologis.md` (KM-01–KM-07, alasan setiap keputusan), (3) `master/todo_logitrace_lanjutan.md` (status terkini). Jangan memutuskan ulang hal yang sudah ada di catatan keputusan; bila menemukan alasan kuat untuk mengubahnya, tanyakan pengguna dan catat sebagai entri KM baru.
 
 ---
 
@@ -43,15 +43,15 @@ Instrumen dianggap selesai bila **semua** baris berikut berstatus ✔. Status te
 |---|---|
 | Dokumen versi terbaru (salinan) | `master/` (indeks: `master/README.md`) |
 | Catatan keputusan | `master/catatan_keputusan_metodologis.md` |
-| To-do | `paper SLR/todo_logitrace_lanjutan.md` (salin ke `master/` setelah diubah) |
+| To-do | `master/todo_logitrace_lanjutan.md` (rujukan utama; salinan arsip `paper SLR/` di `master/old/slr/paper SLR/`) |
 | Proposal (revisi, tracked changes) | `proposal/proposal_skripsi_bab_1_2_3_revisi_voip.docx` (berkas asli `proposal_skripsi_bab_1_2_3.docx` **jangan diubah**) |
-| Alat revisi docx | `proposal/tools/tracked.py` (mesin tracked changes) + `revise_proposal.py` (spesifikasi revisi 19 & 24 Nov, diterapkan ke berkas asli) |
-| Modul ajar | `modul_ajar/draf_modul_ajar_voip_v1.md` |
+| Alat revisi docx | `proposal/tools/tracked.py` (mesin tracked changes) + `revise_proposal.py` (spesifikasi revisi 19 & 24 Nov, serta 8 Des, diterapkan ke berkas asli) |
+| Modul ajar | `modul_ajar/Modul_Ajar_VoIP_TP2.3_v2.docx` & `modul_ajar/_sumber_md/draf_modul_ajar_voip_v2.md` (`v1` diarsipkan di `old/`) |
 | Aplikasi | `apps/logitrace/` (backend `backend/app/`, frontend `frontend/`, data `data/`, alat `tools/`, test `tests/`) |
 | Bank VoIP + tes + RAG | `apps/logitrace/data/voip/` (README di sana menjelaskan setiap berkas) |
 | Lembar telaah | `apps/logitrace/docs/kisi_kisi_bank_soal_voip.xlsx`, `tes_pre_post_voip_telaah.xlsx`, `telaah_petunjuk_rag_voip.xlsx` |
-| Audit terakhir | `paper SLR/audit_master_2026-11-24.md` |
-| Artikel | `paper SLR/draf_artikel_logitrace_sinta3_v3.md` (sumber; v4 nanti) |
+| Audit terakhir | `master/old/slr/paper SLR/audit_master_2026-11-24.md` |
+| Artikel | `master/draf_artikel_logitrace_sinta3_v3.md` (sumber arsip di `master/old/slr/paper SLR/`; v4 nanti) |
 
 ## 4. Aturan kerja wajib
 
@@ -59,7 +59,7 @@ Instrumen dianggap selesai bila **semua** baris berikut berstatus ✔. Status te
 2. **Kunci API** (`DEEPSEEK_API_KEY`) diisi pengguna sendiri. Pipeline yang memanggil DeepSeek hanya mengirim teks butir/KC/indikator/potongan basis pengetahuan; **opsi jawaban, kunci, dan data siswa tidak pernah dikirim**.
 3. **Jangan menjalankan ulang generator** `apps/logitrace/data/voip/_build_voip_bank_draft.py` atau `_build_voip_prepost_draft.py`: keduanya menimpa JSON yang sudah ditelaah. Ubah JSON langsung, lalu jalankan validator.
 4. **Proposal docx:** semua perubahan sebagai *tracked changes* atas nama "Claude (revisi VoIP)". Sebelum menimpa berkas revisi, cek apakah pengguna sudah mengubahnya (bandingkan waktu ubah dengan `master/` atau tanyakan). Bila pengguna sudah meng-Accept/Reject di Word, jangan membangun ulang dari berkas asli; unpack berkas revisi dan terapkan edit baru dengan `tracked.py`. Validasi dengan skrip `validate.py` dari skill docx dan buka di Word (COM) untuk memastikan berkas terbaca.
-5. **Test harus lulus** setelah setiap perubahan kode: `cd apps/logitrace && python -m pytest -q` (saat ini 91 lulus). Test regresi lama memakai bank nirkabel (diatur di `tests/conftest.py`); bank VoIP diuji di `tests/test_voip_bank.py`.
+5. **Test harus lulus** setelah setiap perubahan kode: `cd apps/logitrace && python -m pytest -q` (saat ini 117+ lulus). Test regresi lama memakai bank nirkabel (diatur di `tests/conftest.py`); bank VoIP diuji di `tests/test_voip_bank.py`.
 6. **Tidak ada uji coba butir** (KM-02). Jangan menyarankannya lagi; validitas isi lewat Aiken's V, analisis empiris dari pre-test dengan aturan yang dibekukan sebelum post-test.
 7. **Jangan mengklaim fitur yang tidak ada** di naskah (pelajaran dari audit: embedding/pgvector, LLM real-time sebagai inti). RAG di LogiTrace = basis pengetahuan + BM25 + pembangkitan DeepSeek di muka + guard + telaah guru.
 8. Setelah selesai satu paket kerja: perbarui to-do (status + tanggal), salin berkas yang berubah ke `master/`, dan sebutkan apa yang belum diverifikasi.
@@ -76,7 +76,7 @@ python tools/rag_pregenerate.py --task hints|labels   # pipeline RAG (butuh DEEP
 python tools/rag_review.py export|import              # lembar telaah petunjuk RAG
 python data/l2_item_bank/export_kisi_kisi.py --items data/voip/items_voip.json --indikator data/voip/indikator_voip.json --kcs data/voip/kcs_voip.json --title "Kisi-kisi Bank Soal VoIP (TP 2.3) LogiTrace" --out docs/kisi_kisi_bank_soal_voip.xlsx
 python data/voip/export_prepost_telaah.py             # lembar telaah tes pre/post
-# server lokal (dari folder apps/): python -m uvicorn logitrace.backend.app.main:app --host 0.0.0.0 --port 8000
+# server lokal (dari folder apps/logitrace/): python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
 Variabel lingkungan aplikasi: `LOGITRACE_BANK=voip`, `LOGITRACE_LLM_PROVIDER=deepseek`, `LOGITRACE_HINT_MODE=pregenerated`, `LOGITRACE_RTE=on` (lihat `apps/logitrace/.env.example`).
@@ -156,13 +156,13 @@ Setiap paket: tujuan → langkah → berkas → kriteria selesai. **Siapa:** *AI
 - Peneliti mengisi bersama guru: tanggal, 4/5 pertemuan, durasi JP & pre-test, model IP phone, langkah ATA, subnet VM per meja/switch terpisah, istilah profil pelajar, bentuk KKTP, templat sekolah.
 - AI: terapkan isian, hapus ⟦…⟧, sesuaikan kegiatan P1 (pre-test Bentuk A) dan pertemuan terakhir (post-test Bentuk B + SUS), ekspor docx/pdf (Times New Roman 12, rata kiri-kanan) ke `modul_ajar/` dan `master/`.
 
-### WP12 — Selaraskan Bab 3 proposal (AI)
+### WP12 — Selaraskan Bab 3 proposal (AI) — ✔ selesai 8 Des 2026
 - Tambah tracked changes ke berkas revisi sesuai kolom "Dampak ke instrumen" di KM-01–KM-07: tidak bersilang, aturan analisis butir tanpa uji coba beserta rinciannya (KM-07), Aiken's V 2–3 penelaah, pipeline RAG di muka + DeepSeek (hapus embedding/pgvector/`item_labels_history`/Redis; rumuskan ulang E1, E2, E4), AP terisolasi, persetujuan (§3.6) + risikonya (§3.7), jadwal 12 Jan, sisa "34 siswa"/"4 sesi"/"LLM lokal".
 - Ikuti aturan kerja no. 4.
 
-### WP13 — Penutup (AI + Peneliti)
-- Perbarui `apps/AGENTS.md` (masih menyebut Ollama/pgvector/TOLT) dan `master/tanya-jawab-penguji-rag-kt.md`.
-- Commit bertahap dengan pesan jelas; push; perbarui PR (#2 deskripsi usang). Pengguna yang memutuskan merge.
+### WP13 — Penutup (AI + Peneliti) — ▶ bagian AI selesai 8–9 Des 2026
+- Perbarui `apps/AGENTS.md`, `master/tanya-jawab-penguji-rag-kt.md`, PRD, desain sistem, dan aset frontend luring bebas CDN.
+- Commit bertahap dengan pesan jelas; push; perbarui deskripsi PR/rilis. Pengguna yang memutuskan merge.
 
 ## 7. Jadwal yang disarankan
 

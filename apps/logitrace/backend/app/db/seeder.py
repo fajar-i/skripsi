@@ -137,7 +137,7 @@ async def seed_database(session: AsyncSession) -> Dict[str, int]:
         classroom = ClassRoom(
             name="XI TKJ 1",
             subject="Teknologi Jaringan Kabel dan Nirkabel",
-            teacher_name="Pak Budi"
+            teacher_name="Guru TKJ XI"
         )
         session.add(classroom)
         await session.flush()

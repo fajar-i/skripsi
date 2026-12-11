@@ -1,6 +1,6 @@
 # Panduan Jaringan Kelas dan Gladi LogiTrace
 
-**Berlaku untuk:** intervensi XI TKJ 1 SMKN 4 Bandung, mulai ±12 Januari 2027. **Dasar keputusan:** KM-05 (AP khusus tanpa internet) dan KM-04 (mode petunjuk `pregenerated`, kelas tidak membutuhkan internet). **Status:** siap dipakai untuk gladi; hasil gladi dicatat di `paper SLR/todo_logitrace_lanjutan.md`.
+**Berlaku untuk:** intervensi XI TKJ 1 SMKN 4 Bandung, mulai ±12 Januari 2027. **Dasar keputusan:** KM-05 (AP khusus tanpa internet) dan KM-04 (mode petunjuk `pregenerated`, kelas tidak membutuhkan internet). **Status:** siap dipakai untuk gladi; hasil gladi dicatat di `master/todo_logitrace_lanjutan.md`.
 
 Panduan ini menggantikan bagian jaringan di `06_PANDUAN_OPERASIONAL_DAN_DEPLOYMENT.md` (yang masih memakai `--reload`, alamat contoh lama, dan rancangan nirkabel).
 
@@ -91,7 +91,7 @@ Basis data pengembangan (`logitrace.db`) berisi akun dan jawaban uji coba. **Seb
 ## 6. Kartu login
 
 1. Cetak kartu dari dasbor guru: **Kelola → Kartu → Cetak semua**. PIN dibuat saat halaman kartu dibuka; mencetak ulang membuat PIN baru dan kartu lama tidak berlaku.
-2. Pustaka QR dimuat dari internet. Cetak kartu saat laptop terhubung internet (mis. di rumah); alamat di kartu tetap benar karena diambil dari `LOGITRACE_STUDENT_URL`.
+2. Pustaka QR sudah dibundel lokal (`/assets/qrcode.js`), sehingga pencetakan kartu dan QR tetap bekerja luring tanpa internet; pastikan `LOGITRACE_STUDENT_URL` sudah disetel di `.env` agar alamat di kartu sesuai dengan IP tetap laptop server.
 3. Simpan kartu di amplop per siswa. Kartu memuat kode anonim dan PIN, tanpa nama; daftar pasangan nama–kode disimpan guru di luar aplikasi.
 
 ## 7. Gladi (sebelum libur Desember)

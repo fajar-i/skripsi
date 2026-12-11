@@ -92,7 +92,7 @@ class PIIScrubber:
 
 
 # ---------------------------------------------------------------------------
-# 2. PROVIDER CONFIGURATION (9router only)
+# 2. PROVIDER CONFIGURATION (DeepSeek default; 9router optional)
 # ---------------------------------------------------------------------------
 def mask_secret(secret: Optional[str]) -> str:
     """Masks secrets for logging. Reveals at most the last 4 characters."""

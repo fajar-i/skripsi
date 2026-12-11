@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Bimbingan Dosen — LogiTrace (VoIP TP 2.3)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --navy: #1b365d;
+      --navy-soft: #eef3f9;
+      --teal: #0f766e;
+      --teal-soft: #ecfdf5;
+      --teal-border: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+      --radius: 12px;
+      --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --navy: #93c5fd;
+      --navy-soft: #172554;
+      --teal: #2dd4bf;
+      --teal-soft: #042f2e;
+      --teal-border: #115e59;
+      --amber: #fbbf24;
+      --amber-soft: #2e1b05;
+      --amber-border: #78350f;
+      --blue: #60a5fa;
+      --blue-soft: #172554;
+      --blue-border: #1e40af;
+      --danger: #fb7185;
+      --danger-soft: #4c0519;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1b365d, #0f766e);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .brand small {
+      display: block;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    /* Search & Tabs row */
+    .toolbar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 220px;
+    }
+    .search-wrap input[type="text"] {
+      width: 100%;
+      padding: 9px 70px 9px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .search-wrap input:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-btn.active {
+      background: #1b365d;
+      color: #fff;
+      border-color: #1b365d;
+    }
+    [data-theme="dark"] .tab-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+    .tab-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255,255,255,0.2);
+      color: inherit;
+    }
+    .tab-btn:not(.active) .tab-badge {
+      background: var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn-primary {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-navy {
+      background: #1b365d;
+      color: #fff;
+      border-color: #1b365d;
+    }
+    .btn-navy:hover { filter: brightness(1.1); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+    .btn-danger { color: var(--danger); border-color: #fecdd3; background: var(--danger-soft); }
+
+    /* Main container */
+    .container {
+      max-width: 1280px;
+      margin: 22px auto 64px;
+      padding: 0 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin: 2px 0 0;
+    }
+
+    /* Form controls */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    textarea { min-height: 95px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    /* KPI / Decision cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--text-dim); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--navy); }
+    .kpi-note { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .decision-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+    }
+    .decision-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .decision-top strong { font-size: 14px; }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 680px) { .decision-grid { grid-template-columns: 1fr; } }
+
+    /* Script blocks */
+    .script-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .script-layout { grid-template-columns: 1fr; } }
+    .toc {
+      position: sticky;
+      top: 126px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .toc h4 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+    .toc a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .toc a:hover { background: var(--surface-soft); text-decoration: none; color: var(--text); }
+    .script-sec {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .script-sec.present-mode { font-size: 17px; line-height: 1.75; }
+    .script-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .script-head h3 { margin: 0; font-size: 16px; color: var(--navy); }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+    .pill-teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .quote-block {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--blue);
+      padding: 12px 15px;
+      border-radius: 0 9px 9px 0;
+      color: var(--text);
+    }
+    .quote-block p { margin: 0 0 8px; }
+    .quote-block p:last-child { margin-bottom: 0; }
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+    .qa-item summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .qa-item p { margin: 8px 0 0; color: var(--text-muted); }
+
+    /* Screenshot gallery */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .shot-img-wrap {
+      background: #e2e8f0;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    [data-theme="dark"] .shot-img-wrap { background: #0f172a; }
+    .shot-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .shot-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .shot-body h4 { margin: 0; font-size: 15px; }
+    .shot-body p { margin: 0; font-size: 13px; color: var(--text-muted); flex: 1; }
+    .shot-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    /* To-Do list */
+    .todo-item {
+      display: grid;
+      grid-template-columns: 28px 100px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      margin-bottom: 8px;
+    }
+    .todo-item.is-done { opacity: 0.72; }
+    .todo-item.is-done .todo-title { text-decoration: line-through; }
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: #0f766e;
+      cursor: pointer;
+    }
+    .todo-title { font-weight: 800; font-size: 14px; }
+    .todo-desc { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .todo-note-input {
+      margin-top: 6px;
+      padding: 5px 9px !important;
+      font-size: 12px !important;
+      background: var(--surface) !important;
+    }
+    @media (max-width: 680px) {
+      .todo-item { grid-template-columns: 24px 1fr; }
+      .todo-status-col { grid-column: 2; }
+    }
+
+    /* File table */
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .file-table th, .file-table td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .file-table th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      background: var(--surface-soft);
+    }
+    .file-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow: auto;
+      flex: 1;
+    }
+    .md-preview {
+      width: 100%;
+      min-height: 420px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      color: var(--text);
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 76vh;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .highlight-mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">LT</div>
+        <div>
+          <h1>Workspace Bimbingan Dosen — Skripsi LogiTrace</h1>
+          <small>VoIP TP 2.3 &bull; XI TKJ 1 SMKN 4 Bandung (39 siswa) &bull; Fajari Arkan Fadhlurrahman</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="autosave-status" class="save-pill"><span class="dot"></span> <span id="autosave-text">Tersimpan lokal</span></span>
+        <button type="button" class="btn btn-primary" onclick="downloadMarkdown()">&#11015; Tulis &amp; Unduh Hasil (.md)</button>
+        <button type="button" class="btn btn-navy" onclick="copyMarkdown()">&#128203; Salin .md</button>
+        <button type="button" class="btn" onclick="openMdPreview()">Pratinjau .md</button>
+        <button type="button" class="btn" onclick="toggleTheme()" id="btn-theme">&#127769; Gelap</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input id="global-search" type="text" placeholder="Cari apa saja: Jonassen, NEDV, judul, Aiken, file, screenshot, WP... (Ctrl+K)" oninput="applyGlobalSearch()" />
+        <button type="button" class="search-clear hidden" id="btn-clear-search" onclick="clearSearch()">Reset</button>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="catatan" onclick="switchTab('catatan')">Catatan Bimbingan <span class="tab-badge" id="badge-tab-catatan">Sesi</span></button>
+        <button type="button" class="tab-btn" data-tab="skrip" onclick="switchTab('skrip')">Penjelasan Skripsi <span class="tab-badge" id="badge-tab-skrip">7+8</span></button>
+        <button type="button" class="tab-btn" data-tab="screenshot" onclick="switchTab('screenshot')">Screenshot Produk <span class="tab-badge" id="badge-tab-screenshot">9</span></button>
+        <button type="button" class="tab-btn" data-tab="todo" onclick="switchTab('todo')">To-Do List <span class="tab-badge" id="badge-tab-todo">0/0</span></button>
+        <button type="button" class="tab-btn" data-tab="files" onclick="switchTab('files')">File Lokal <span class="tab-badge" id="badge-tab-files">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="search-banner" class="card hidden" style="border-left:4px solid var(--amber); background:var(--amber-soft); padding:12px 16px;">
+      <strong id="search-summary">Hasil pencarian:</strong>
+      <span id="search-hint" style="font-size:13px; color:var(--text-muted); margin-left:8px;"></span>
+    </div>
+
+    <!-- TAB 1: CATATAN BIMBINGAN & KEPUTUSAN -->
+    <section id="panel-catatan" class="panel active">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Target Siap Penuh</div>
+          <div class="kpi-val">&plusmn;12 Jan 2027</div>
+          <div class="kpi-note">Pre-test Bentuk A (XI TKJ 1)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Skala &amp; Materi</div>
+          <div class="kpi-val">39 Siswa &bull; 9 KC</div>
+          <div class="kpi-note">27 indikator &bull; 108 butir &bull; 324 hints</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">To-Do Tercentang</div>
+          <div class="kpi-val" id="kpi-todo-progress">0 / 0</div>
+          <div class="kpi-note">Tersinkron ke ekspor Markdown</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Sesi Bimbingan</div>
+          <div class="kpi-val" id="kpi-session-count">1</div>
+          <div class="kpi-note">Riwayat tersimpan di browser</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Log &amp; Notulensi Sesi Bimbingan (Auto-Save)</h2>
+            <p class="card-sub">Setiap ketikan otomatis tersimpan di <code>localStorage</code>. Klik <strong>Tulis &amp; Unduh Hasil (.md)</strong> untuk menghasilkan notulensi Markdown siap simpan ke folder <code>master/</code> atau laporan log bimbingan.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="session-selector" onchange="selectSession(this.value)" style="width:auto; min-width:210px;"></select>
+            <button type="button" class="btn btn-sm btn-primary" onclick="createNewSession()">+ Sesi Baru</button>
+            <button type="button" class="btn btn-sm" onclick="exportJsonBackup()">Backup JSON</button>
+            <label class="btn btn-sm" style="margin:0; cursor:pointer;">Impor JSON<input type="file" accept=".json" style="display:none" onchange="importJsonBackup(event)"></label>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteCurrentSession()">Hapus Sesi</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label for="f-date">Tanggal Bimbingan</label>
+              <input id="f-date" type="date" oninput="updateSessionField('date', this.value)" />
+            </div>
+            <div class="field">
+              <label for="f-advisor">Dosen Pembimbing</label>
+              <input id="f-advisor" type="text" placeholder="Contoh: Dosen Pembimbing 1 / 2" oninput="updateSessionField('advisor', this.value)" />
+            </div>
+            <div class="field">
+              <label for="f-mode">Tempat / Mode Pertemuan</label>
+              <input id="f-mode" type="text" placeholder="Contoh: Ruang Dosen FPMIPA / Zoom" oninput="updateSessionField('mode', this.value)" />
+            </div>
+            <div class="field">
+              <label for="f-agenda">Agenda Utama Bimbingan</label>
+              <textarea id="f-agenda" placeholder="Mis. Paparan desain VoIP dari awal, peninjauan tracked changes Bab 1-3, penetapan judul &amp; validator..." oninput="updateSessionField('agenda', this.value)"></textarea>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="f-feedback">Masukan, Kritik, &amp; Arahan Dosen Pembimbing</label>
+              <textarea id="f-feedback" style="min-height: 155px;" placeholder="Catat seluruh saran atau pertanyaan dosen selama bimbingan..." oninput="updateSessionField('feedback', this.value)"></textarea>
+            </div>
+            <div class="field">
+              <label for="f-next">Tindak Lanjut &amp; Target Berikutnya</label>
+              <textarea id="f-next" style="min-height: 112px;" placeholder="Mis. Accept All proposal, kirim P1-P3 ke validator, isi 12 ⟦…⟧ modul ajar v2 bersama Pak Yofi..." oninput="updateSessionField('nextAction', this.value)"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Status 5 Poin Keputusan yang Dimintakan ke Pembimbing</h2>
+            <p class="card-sub">Otomatis masuk ke tabel ringkasan saat Anda menekan tombol ekspor <code>.md</code>.</p>
+          </div>
+        </div>
+        <div id="decisions-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEKS PENJELASAN SKRIPSI DARI AWAL -->
+    <section id="panel-skrip" class="panel">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 18px;">
+        <div>
+          <strong>Naskah Paparan Skripsi dari Awal</strong>
+          <span style="font-size:13px; color:var(--text-muted); margin-left:6px;">Sumber: <a href="file:///c:/kuliah/semester_7/skripsi/master/skrip_bimbingan_dosen.md">skrip_bimbingan_dosen.md</a> (asumsi dosen lupa semua detail awal)</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="togglePresentMode()" id="btn-present-mode">&#128269; Mode Baca Besar</button>
+          <a class="btn btn-sm" href="file:///c:/kuliah/semester_7/skripsi/master/skrip_bimbingan_dosen.md">Buka File .md</a>
+        </div>
+      </div>
+
+      <div class="script-layout">
+        <aside class="toc">
+          <h4>Alur Paparan (&plusmn;7-10 Menit)</h4>
+          <a href="#sec-1">1. Latar Belakang Lab</a>
+          <a href="#sec-2">2. VoIP &amp; 5 Fase Jonassen</a>
+          <a href="#sec-3">3. Cara Kerja KT &amp; RAG</a>
+          <a href="#sec-4">4. Desain &amp; KM-01&ndash;KM-07</a>
+          <a href="#sec-5">5. Progres Selesai</a>
+          <a href="#sec-6">6. Poin Arahan Pembimbing</a>
+          <a href="#sec-7">7. Linimasa Pra-12 Jan</a>
+          <a href="#sec-qa">Kartu Saku Q&amp;A (8)</a>
+        </aside>
+        <div id="script-content-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GALERI SCREENSHOT PRODUK -->
+    <section id="panel-screenshot" class="panel">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px;">
+        <div>
+          <h2 class="card-title" style="margin:0;">Tangkapan Layar Produk LogiTrace Terbaru (Versi VoIP &bull; 39 Siswa &bull; 9 KC)</h2>
+          <p class="card-sub">Klik gambar untuk memperbesar layar penuh saat presentasi ke dosen. Sumber tersimpan di <a href="file:///c:/kuliah/semester_7/skripsi/Paket_Bimbingan_Dosen/05_Screenshot_Produk">05_Screenshot_Produk/</a> dan <a href="file:///c:/kuliah/semester_7/skripsi/apps/screenshots_voip">apps/screenshots_voip/</a>.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary shot-filter active" data-filter="all" onclick="filterShots('all', this)">Semua (9)</button>
+          <button type="button" class="btn btn-sm shot-filter" data-filter="siswa" onclick="filterShots('siswa', this)">Layar Siswa (6)</button>
+          <button type="button" class="btn btn-sm shot-filter" data-filter="guru" onclick="filterShots('guru', this)">Dasbor Guru (2)</button>
+          <button type="button" class="btn btn-sm shot-filter" data-filter="beranda" onclick="filterShots('beranda', this)">Beranda (1)</button>
+        </div>
+      </div>
+      <div id="shots-grid" class="shot-grid"></div>
+    </section>
+
+    <!-- TAB 4: TO-DO LIST -->
+    <section id="panel-todo" class="panel">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px;">
+        <div>
+          <h2 class="card-title">To-Do List Lapangan, Instrumen (I1&ndash;I11), &amp; Paket Kerja (WP1&ndash;WP13)</h2>
+          <p class="card-sub">Centang progres &amp; isi catatan di tiap item &mdash; otomatis tersimpan dan ikut terekspor ke Markdown. Sumber resmi: <a href="file:///c:/kuliah/semester_7/skripsi/master/todo_logitrace_lanjutan.md">master/todo_logitrace_lanjutan.md</a>.</p>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary todo-filter" onclick="filterTodos('all', this)">Semua</button>
+          <button type="button" class="btn btn-sm todo-filter" onclick="filterTodos('pending', this)">Belum / Menunggu</button>
+          <button type="button" class="btn btn-sm todo-filter" onclick="filterTodos('done', this)">Selesai</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="resetTodoState()">Reset Bawaan</button>
+        </div>
+      </div>
+
+      <div id="todo-sections"></div>
+    </section>
+
+    <!-- TAB 5: FILE LOKAL -->
+    <section id="panel-files" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daftar Berkas Lokal untuk Bimbingan &amp; Eksekusi Sekolah</h2>
+            <p class="card-sub">Klik nama berkas untuk membuka tautan <span class="mono">file:///</span> langsung di komputer Anda, atau klik <strong>Salin Path</strong> untuk membuka di Explorer / Word / Excel. Bundel siap bawa ada di <a href="file:///c:/kuliah/semester_7/skripsi/Paket_Bimbingan_Dosen">Paket_Bimbingan_Dosen/</a> dan <a href="file:///c:/kuliah/semester_7/skripsi/Paket_Siap_Sekolah_SMKN4">Paket_Siap_Sekolah_SMKN4/</a>.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary file-cat-btn" onclick="filterFiles('all', this)">Semua</button>
+            <button type="button" class="btn btn-sm file-cat-btn" onclick="filterFiles('inti', this)">Inti Bimbingan</button>
+            <button type="button" class="btn btn-sm file-cat-btn" onclick="filterFiles('validasi', this)">Validasi &amp; Telaah</button>
+            <button type="button" class="btn btn-sm file-cat-btn" onclick="filterFiles('ajar', this)">Modul &amp; Perangkat v2</button>
+            <button type="button" class="btn btn-sm file-cat-btn" onclick="filterFiles('pendukung', this)">Sistem, UPI &amp; Arsip SLR</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="file-table">
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                <th>Nama Berkas &amp; Kegunaan</th>
+                <th>Tautan Lokal (Asli &amp; Paket Bimbingan)</th>
+              </tr>
+            </thead>
+            <tbody id="files-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MD Preview Modal -->
+  <div id="modal-md" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-md')">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Pratinjau Hasil Bimbingan (.md)</strong>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="downloadMarkdown()">Unduh .md</button>
+          <button type="button" class="btn btn-sm btn-navy" onclick="copyMarkdown()">Salin .md</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-md')">Tutup</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre id="md-preview-box" class="md-preview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="modal-img" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-img')">
+    <div class="modal" style="max-width:1040px;">
+      <div class="modal-head">
+        <strong id="lightbox-title">Screenshot Produk</strong>
+        <button type="button" class="btn btn-sm" onclick="closeModal('modal-img')">Tutup</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="lightbox-pic" class="lightbox-img" src="" alt="" />
+        <p id="lightbox-cap" style="margin:12px 0 0; font-size:14px; color:var(--text-muted);"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = "logitrace_bimbingan_dosen_v1";
+const REPO_WIN = "c:\\kuliah\\semester_7\\skripsi\\";
+const REPO_URI = "file:///c:/kuliah/semester_7/skripsi/";
+
+const DECISIONS_SCHEMA = [
+  {
+    id: "d1_judul",
+    title: "1. Judul Skripsi Final (Penyesuaian DKT → Training-Free KT & RAG VoIP)",
+    statusOptions: ["Belum dibahas", "Disetujui Opsi A", "Disetujui Opsi B", "Disetujui Judul Kustom", "Perlu Revisi"],
+    defaultNote: "Opsi A: Pengembangan Sistem Evaluasi Formatif Adaptif Berbasis Knowledge Tracing Tanpa-Latih dan RAG dalam Pembelajaran Station Rotation untuk Meningkatkan Penalaran Troubleshooting Layanan VoIP Siswa SMK."
+  },
+  {
+    id: "d2_validator",
+    title: "2. Penetapan Penelaah Aiken's V (P1–P3) & Validator Ahli LORI / Materi",
+    statusOptions: ["Belum dibahas", "Sudah ditunjuk", "Menunggu konfirmasi dosen"],
+    defaultNote: "Target 2–3 penelaah soal (guru mitra + dosen ahli + guru TKJ lain) dan validator ahli media/materi."
+  },
+  {
+    id: "d3_proposal",
+    title: "3. Persetujuan Tracked Changes Proposal Bab 1–3 & Lampiran 1–4 (459 revisi)",
+    statusOptions: ["Belum dibahas", "Disetujui (siap Accept All)", "Revisi minor", "Tinjau ulang bab tertentu"],
+    defaultNote: "Termasuk KM-01–KM-07, Lampiran 1 (+ Reusability LORI 2.0), dan Lampiran 2 (7 aspek materi VoIP)."
+  },
+  {
+    id: "d4_consent",
+    title: "4. Kecukupan Persetujuan Elektronik Siswa (KM-06 / UU PDP usia ±17 tahun)",
+    statusOptions: ["Belum dibahas", "Cukup di aplikasi", "Tambah surat opt-out orang tua"],
+    defaultNote: "Saat ini siswa mencentang S&K saat login pertama (consent.py); siswa menolak belajar memakai LKPD."
+  },
+  {
+    id: "d5_rte",
+    title: "5. Ambang Keputusan Pasca-P1 Response-Time Effort (Modul Ajar v2 ⟦…⟧)",
+    statusOptions: ["Belum dibahas", "Sepakat < 0,80", "Disepakati nilai lain"],
+    defaultNote: "Jika proporsi respons berusaha di P1 di bawah ambang, tata cara LKPD/durasi Zona B disesuaikan sekali."
+  }
+];
+
+const SCRIPT_SECTIONS = [
+  {
+    id: "sec-1",
+    num: "Bagian 1",
+    dur: "±1 menit",
+    title: "Pembukaan & Latar Belakang Masalah",
+    paragraphs: [
+      "Selamat pagi/siang Pak/Bu. Izin melaporkan perkembangan skripsi saya sekaligus menyegarkan kembali gambaran utuhnya dari awal, agar Bapak/Ibu bisa melihat posisi sekarang dan memberi arahan pada beberapa keputusan yang masih terbuka.",
+      "Penelitian saya berfokus pada pengembangan aplikasi web evaluasi formatif adaptif bernama LogiTrace dalam pembelajaran Station Rotation untuk melatih penalaran troubleshooting (berpikir logis) siswa SMK TKJ.",
+      "Lokasi penelitian di SMKN 4 Bandung, kelas XI TKJ 1 — total 39 siswa (sensus satu kelas). Dari studi pendahuluan, wawancara guru mitra (Bapak Yofi), dan observasi kelas pada 18 November 2026, ada dua masalah nyata di lab: (1) Rasio komputer 1:2 (hanya 20 PC untuk 39 siswa) memicu fenomena dominant-passive pair; (2) Saat praktik macet, siswa langsung memanggil guru (pencarian bantuan eksekutif) bahkan untuk hal yang sudah ada di jobsheet.",
+      "Solusi yang dirancang adalah Station Rotation dua zona dalam satu ruang lab: kelas dibagi dua kelompok tetap (20 dan 19 siswa). Zona A praktik langsung di PC dengan rasio 1 PC : 1 VM pribadi, sedangkan Zona B mengerjakan asesmen adaptif lewat LogiTrace di ponsel dengan Tangga Bantuan 4 langkah, dan guru berperan sebagai roving teacher dibantu dasbor real-time."
+    ]
+  },
+  {
+    id: "sec-2",
+    num: "Bagian 2",
+    dur: "±1 menit",
+    title: "Materi VoIP (TP 2.3) & Konstruk 5 Fase Jonassen & Hung (2006)",
+    paragraphs: [
+      "Materi intervensi yang dipakai sesuai jadwal semester genap SMKN 4 Bandung adalah Layanan Voice over IP (VoIP) — TP 2.3, mulai sekitar 12 Januari 2027 selama 4–5 pertemuan (@ 3 JP / ±135 menit). Materi ini menuntut diagnosis berlapis: jaringan → registrasi → panggilan.",
+      "Konstruk berpikir logisnya diganti dari adaptasi TOLT (yang berbasis eksperimen sains abstrak) ke 5 fase penalaran troubleshooting Jonassen & Hung (2006) — penalaran kausal berbasis model mental sistem yang cocok 1-ke-1 dengan VoIP:",
+      "1) Identifikasi gejala (Symptom Recognition) · 2) Konstruksi ruang masalah (Problem Space Construction) · 3) Perumusan hipotesis gangguan (Fault Hypothesis Generation) · 4) Pengujian & evaluasi hipotesis (Hypothesis Testing & Evaluation) · 5) Tindakan korektif & verifikasi (Corrective Action & Verification).",
+      "Seluruh materi TP 2.3 didekomposisi menjadi 9 Knowledge Components (V01–V09) dalam graf prasyarat (DAG), 27 indikator kompetensi (dipetakan ke Bloom C1–C5 & 5 fase Jonassen), dan 108 butir soal formatif kontekstual (4 butir per indikator) yang terhubung ke Modul Ajar v2 serta LKPD 1–4."
+    ]
+  },
+  {
+    id: "sec-3",
+    num: "Bagian 3",
+    dur: "±1,5 menit",
+    title: "Cara Kerja LogiTrace: Training-Free KT & RAG di Muka (Luring)",
+    paragraphs: [
+      "Pada proposal awal sampul menyebut Deep Knowledge Tracing (DKT), padahal dari temuan SLR terhadap 21 artikel Scopus, DKT konvensional butuh ratusan ribu data interaksi. Dengan hanya 39 siswa dan tanpa dataset publik VoIP SMK, DKT pasti overfitting.",
+      "Karena itu LogiTrace menerapkan Training-Free Knowledge Tracing (menggeser kebutuhan data ke korpus kurikulum) dengan dua komponen utama:",
+      "Pertama, mesin pelacakan penguasaan deterministik (< 10 ms): 6 butir kalibrasi awal lalu pembaruan penguasaan m per KC yang transparan dan dapat diaudit dari log append-only SQLite WAL, memilih soal berikutnya pada pita ZPD (peluang benar 0,60–0,85) mengikuti DAG, disertai deteksi tebakan cepat (Response-Time Effort, Wise & Kong 2005) dan pencatatan keluar aplikasi.",
+      "Kedua, pipeline RAG di muka dengan DeepSeek (KM-04): 96 potongan basis pengetahuan diindeks memakai BM25; sebelum pelajaran dimulai, DeepSeek membangkitkan 108 label butir dan 324 petunjuk Sokratik (3 tingkat). Semua petunjuk lolos guard kebocoran jawaban dan telaah guru. Saat kelas, aplikasi berjalan luring (< 50 ms) dalam mode pregenerated lewat Access Point khusus tanpa internet (192.168.50.10) yang terpisah dari switch praktik VoIP — opsi jawaban, kunci, dan data siswa tidak pernah dikirim ke DeepSeek."
+    ]
+  },
+  {
+    id: "sec-4",
+    num: "Bagian 4",
+    dur: "±2 menit",
+    title: "Desain Penelitian, Kontrol Internal, & Keputusan KM-01–KM-07",
+    paragraphs: [
+      "Desain penelitian: pra-eksperimen satu kelompok pretest–posttest (sensus n = 39, daya uji minimal dz ≈ 0,46) dengan 6 kontrol internal, termasuk 4 butir kontrol NEDV bermateri Fiber Optik TP 2.4–2.5 (yang belum diajarkan) serta analisis dosis-respons.",
+      "Empat keputusan metodologis krusial (catatan_keputusan_metodologis.md, sudah diselaraskan ke Bab 3 Proposal):",
+      "• KM-01 (Tidak bersilang): Seluruh 39 siswa mengerjakan Bentuk A di pre-test dan Bentuk B di post-test (20 butir target skor 0/1/2 maks 40 + 4 NEDV maks 8), agar n = 39 utuh untuk analisis butir. Kesetaraan dikontrol lewat kisi-kisi paralel & lembar Kesetaraan penelaah.",
+      "• KM-02 & KM-07 (Tanpa uji coba terpisah): Validitas awal lewat Aiken's V ≥ 0,70 oleh 2–3 penelaah (KM-03). Analisis butir empiris dijalankan hanya pada pre-test Bentuk A memakai skrip Python yang dibekukan di Git (tag aturan-analisis-butir-beku). Post-test tidak pernah dipakai menggugurkan butir.",
+      "• Evaluasi 6 jalur (E1–E6): E1 (Aiken's V & κ label RAG), E2 (mutu 324 petunjuk), E3 (akurasi prediksi pasca-kalibrasi vs 3 baseline tanpa-latih, McNemar & bootstrap), E4 (reproduktifitas RAG temperature=0 & guard), E5 (uji beban & SUS target ≥ 68 + wawancara guru), E6 (N-Gain, dz, profil 5 fase Jonassen + RM-ANOVA, dosis-respons, kontrol NEDV).",
+      "• KM-06 (Persetujuan elektronik): Centang S&K saat login pertama (consent.py); siswa yang menolak tetap belajar dengan LKPD tanpa pencatatan. Risiko UU PDP untuk usia < 18 tahun dicatat eksplisit di keterbatasan Bab 3."
+    ]
+  },
+  {
+    id: "sec-5",
+    num: "Bagian 5",
+    dur: "±1 menit",
+    title: "Status Progres Terkini — Apa yang Sudah Selesai",
+    paragraphs: [
+      "Aplikasi LogiTrace siap lapangan: mode kuis adaptif, pre/post-test, persetujuan elektronik, 39 akun + kartu login, SUS & angket 3 butir di aplikasi, SQLite WAL. Sebanyak 117 automated test lulus, dan uji beban 39 siswa serentak mencatat 0 galat dengan p95 kirim jawaban 0,07 detik.",
+      "Seluruh instrumen & lembar validasi siap: kisi-kisi 108 butir, lembar telaah tes A/B, telaah 324 petunjuk RAG, lembar Aiken's V + skrip hitung, lembar ahli media (LORI 2.0) & ahli materi VoIP + skrip rekap, observasi keterlaksanaan, wawancara guru, serta panduan AP & gladi lab.",
+      "Perangkat ajar lengkap siap pakai: Modul Ajar VoIP v2 (terhubung langsung ke 9 KC, 27 indikator, 5 fase Jonassen, & rubrik Sikap/K3/Praktik/LKPD), 7 berkas perangkat cetak siswa (Bahan Ajar, LKPD 1–4, Kartu Gejala, Slip Bantuan), 4 dek slide Media Ajar P1–P4, serta bundel siap bawa ke sekolah.",
+      "Proposal Bab 1–3 & Lampiran 1–4 sudah diselaraskan penuh dengan Tracked Changes di Word (130 halaman, 459 revisi)."
+    ]
+  },
+  {
+    id: "sec-6",
+    num: "Bagian 6",
+    dur: "±1 menit",
+    title: "Lima Poin Arahan yang Dimohonkan Hari Ini",
+    paragraphs: [
+      "1) Judul skripsi final (mengganti Deep Knowledge Tracing di sampul menjadi Training-Free KT / pelacakan deterministik & RAG VoIP).",
+      "2) Kesediaan pembimbing atau rekomendasi dosen ahli untuk menjadi penelaah Aiken's V (P1–P3) dan validator LORI / ahli materi (V1–V2).",
+      "3) Persetujuan atas revisi Tracked Changes Proposal Bab 1–3 sebelum Accept All Changes.",
+      "4) Apakah persetujuan elektronik (consent.py) cukup untuk kelas XI (±17 tahun), atau perlu ditambah surat pemberitahuan orang tua (opt-out).",
+      "5) Kesepakatan ambang batas keputusan pasca-P1 (response-time effort, usulan < 0,80) di Catatan Pelaksanaan Penelitian Modul Ajar v2."
+    ]
+  },
+  {
+    id: "sec-7",
+    num: "Bagian 7",
+    dur: "±30 detik",
+    title: "Rencana Kerja Sampai ±12 Januari 2027",
+    paragraphs: [
+      "Minggu ini (9–13 Des): kirim lembar telaah 324 petunjuk RAG, kisi-kisi, & tes A/B ke guru mitra; kirim lembar Aiken's V (P1–P3) dan LORI/materi (V1–V2) ke penelaah/validator; sepakati 11 isian guru pada Modul Ajar v2.",
+      "Minggu depan (14–20 Des): gladi teknis AP tanpa internet (≥ 45 klien) + 39 ponsel di lab SMKN 4 Bandung, hitung Aiken's V & rekap ahli, revisi butir < 0,70, impor telaah RAG, dan finalisasi Modul Ajar v2 (WP11).",
+      "±12 Januari 2027: mulai intervensi di XI TKJ 1 dengan Pre-test Bentuk A."
+    ]
+  }
+];
+
+const QA_CARDS = [
+  {
+    q: "Kenapa pakai troubleshooting Jonassen & Hung (2006), bukan TOLT?",
+    a: "Karena TOLT berbasis eksperimen sains abstrak (bandul, kelereng) yang kurang autentik untuk praktik jaringan SMK. Jonassen & Hung (2006) merumuskan troubleshooting sebagai penalaran kausal berbasis model mental sistem (5 fase) yang cocok 1-ke-1 dengan diagnosis VoIP berlapis (jaringan → registrasi → panggilan) dan dapat dipetakan secara diagnostik per fase."
+  },
+  {
+    q: "Kenapa tidak pakai regresi linear untuk melacak penguasaan atau analisis dosis-respons?",
+    a: "Untuk pelacakan pengetahuan real-time, regresi linear tetap memerlukan data latih (terkena cold start pada n = 39), tidak menjamin probabilitas di [0,1] untuk respons biner, serta mengasumsikan hubungan linear konstan alih-alih pembaruan sekuensial per soal. Untuk dosis-respons (E6), korelasi Pearson/Spearman lebih tepat karena n = 39 kecil dan beberapa komponen dosis tidak linear serta berkolinearitas tinggi."
+  },
+  {
+    q: "Apa itu kontrol NEDV dan siapa peneliti terdahulu yang memvalidasinya?",
+    a: "NEDV (Non-Equivalent Dependent Variable) adalah 4 butir bermateri Fiber Optik (TP 2.4–2.5, belum diajarkan selama intervensi) dalam tes yang sama untuk mendeteksi testing effect atau kematangan: jika skor VoIP naik signifikan tetapi NEDV tidak (p > 0,05), validitas internal menguat. Konstruk ini mapan dalam tradisi kuasi-eksperimen oleh Cook & Campbell (1979), Shadish, Cook, & Campbell (2002), Coryn & Hobson (2011), serta diformalkan sebagai negative control outcome oleh Lipsitch et al. (2010)."
+  },
+  {
+    q: "Kenapa tidak melakukan uji coba empiris soal dulu sebelum penelitian?",
+    a: "Kalender akademik SMKN 4 sebelum libur akhir Desember tidak memungkinkan uji coba di kelas non-sampel lain. Mitigasinya dibuat dua lapis (KM-02 & KM-03): validasi isi Aiken's V ≥ 0,70 oleh 2–3 penelaah sebelum intervensi, lalu analisis butir dari data pre-test (n = 39) dengan aturan gugur yang sudah dibekukan di Git (tag aturan-analisis-butir-beku + SHA-256) sebelum post-test dilakukan."
+  },
+  {
+    q: "Kenapa tes Bentuk A dan B tidak bersilang (counterbalancing)?",
+    a: "Jika 39 siswa disilang, tiap bentuk hanya dikerjakan ±19 siswa saat pre-test sehingga korelasi butir-total tidak stabil. Tanpa silang (KM-01), seluruh n = 39 mengerjakan Bentuk A di pre-test dan Bentuk B di post-test; kesetaraan antarbentuk diaudit melalui kisi-kisi paralel dan lembar Kesetaraan oleh penelaah."
+  },
+  {
+    q: "Kenapa RAG dijalankan di muka sebelum pelajaran, bukan real-time saat siswa klik petunjuk?",
+    a: "Secara definisi (Lewis et al., 2020), RAG memadukan retrieval basis pengetahuan dan pembangkitan LLM — waktunya tidak harus saat jam kelas. Pembangkitan di muka (KM-04) menjamin kelas berjalan 100% luring (< 50 ms) tanpa internet, bebas latensi/kegagalan API, dan seluruh 324 petunjuk ditelaah guru sebelum dilihat siswa."
+  },
+  {
+    q: "Apakah data siswa dan kunci jawaban aman dari DeepSeek?",
+    a: "Aman. Opsi jawaban, kunci jawaban, jawaban siswa, dan identitas siswa tidak pernah dikirim ke DeepSeek. Aplikasi menyimpan data secara lokal di SQLite laptop peneliti dengan kode anonim std_01–std_39."
+  },
+  {
+    q: "Angka-angka kunci yang wajib langsung ingat saat ditanya",
+    a: "39 siswa · 20 PC (1:2 di kelas reguler, 1:1 per rotasi di Zona A) · 4–5 pertemuan (@ 3 JP) · 9 KC · 27 indikator · 108 butir bank · 324 petunjuk RAG · 96 potongan KB · 24 butir/tes (20 target maks 40 + 4 NEDV maks 8, skor 0/1/2) · 6 butir kalibrasi · maks 546 prediksi E3 · daya minimal dz ≈ 0,46 · 117 automated test lulus · uji beban 0 galat (p95 0,07 detik)."
+  }
+];
+
+const SCREENSHOTS_DATA = [
+  {
+    file: "01_landing_voip.png",
+    cat: "beranda",
+    badge: "Beranda Web (Desktop)",
+    title: "Halaman Beranda & Simulasi Interaktif LogiTrace",
+    caption: "Tampilan awal aplikasi web LogiTrace dengan akses tombol Masuk sebagai Siswa, Buka Panel Guru, serta pratinjau simulasi kuis adaptif dan petunjuk Sokratik."
+  },
+  {
+    file: "02_student_login_voip.png",
+    cat: "siswa",
+    badge: "Siswa • Autentikasi",
+    title: "Login Anonim 39 Siswa (std_01–std_39) + PIN + Kode Kelas",
+    caption: "Dropdown siswa memuat seluruh 39 akun anonim XI TKJ 1 yang dipasangkan dengan PIN kartu login dan kode kelas sesi aktif dari guru."
+  },
+  {
+    file: "03_student_consent_km06.png",
+    cat: "siswa",
+    badge: "Siswa • Etik KM-06",
+    title: "Halaman Persetujuan Partisipasi Elektronik",
+    caption: "Menjelaskan tujuan penelitian VoIP, data anonim yang dicatat, penggunaan AI DeepSeek di muka (tanpa opsi/kunci/data siswa), hak menolak tanpa memengaruhi nilai, dan kontak peneliti."
+  },
+  {
+    file: "04_student_classroom_voip.png",
+    cat: "siswa",
+    badge: "Siswa • Daftar Tugas",
+    title: "Layar Kelas Siswa: Layanan Voice over IP (TP 2.3)",
+    caption: "Memuat kartu akses Tes Awal / Tes Akhir (input kode 6 karakter dari guru) serta daftar sesi evaluasi formatif adaptif VoIP di Zona B."
+  },
+  {
+    file: "05_student_pretest_twotier.png",
+    cat: "siswa",
+    badge: "Siswa • Tes Two-Tier",
+    title: "Pre-test Bentuk A Two-Tier (Penalaran Troubleshooting VoIP)",
+    caption: "Menampilkan kasus diagnostik Yealink ('Registration failed' dengan IP 11.12.13.45), pewaktu hitung mundur 40 menit, Bagian 1 pilihan A–D, dan Bagian 2 alasan 1–3 tanpa petunjuk/umpan balik."
+  },
+  {
+    file: "06_student_quiz_hint_voip.png",
+    cat: "siswa",
+    badge: "Siswa • Petunjuk Sokratik",
+    title: "Kuis Adaptif VoIP + Petunjuk Sokratik Bertahap (Lv 1–3)",
+    caption: "Menunjukkan tombol pemilihan level panduan (Lv 1, Lv 2, Lv 3) dari basis pengetahuan terkurasi tanpa membocorkan jawaban benar."
+  },
+  {
+    file: "07_student_feedback_voip.png",
+    cat: "siswa",
+    badge: "Siswa • Umpan Balik & RTE",
+    title: "Umpan Balik Instan + Deteksi Tebakan Cepat (Response-Time Effort)",
+    caption: "Menampilkan penjelasan konsep VoIP dan mekanisme pengamanan data ketika jawaban dikirim lebih cepat dari ambang waktu membaca: penguasaan m tidak berubah (0.47 → 0.47)."
+  },
+  {
+    file: "08_teacher_dashboard_voip.png",
+    cat: "guru",
+    badge: "Guru • Real-Time",
+    title: "Dasbor Guru: Sesi VoIP, Kartu Bantu Sekarang, & Peringatan Tebakan Cepat",
+    caption: "Menampilkan progres 39 siswa XI TKJ 1, kode kelas sesi, rerata penguasaan kelas (42%), daftar prioritas 'Bantu sekarang' (std_03, std_04, std_01), dan persentase jawaban serius kelas (64%)."
+  },
+  {
+    file: "09_teacher_tests_sus_panel.png",
+    cat: "guru",
+    badge: "Guru • Heatmap 39×9 & Tes/SUS",
+    title: "Peta Penguasaan 39 Siswa × 9 KC, Kontrol Tes A/B, & Rekap SUS",
+    caption: "Memperlihatkan baris lengkap hingga std_39 pada matriks penguasaan, panel buka/tutup Tes Awal (Bentuk A) & Tes Akhir (Bentuk B) lengkap dengan kode tes dan ekspor CSV, serta panel Angket SUS."
+  }
+];
+
+const TODO_SECTIONS = [
+  {
+    id: "lapangan",
+    title: "A. Tindakan Peneliti Saat Ini (Bimbingan, Sekolah, Teknis AP, & Hari-H)",
+    items: [
+      { id: "T1", code: "Bimbingan-1", title: "Konsultasi Proposal Bab 1–3 (Tracked Changes) & 5 Keputusan Pembimbing", desc: "Tinjau proposal_skripsi_bab_1_2_3_revisi_voip.docx, tetapkan judul final, mekanisme UU PDP/opt-out, penelaah Aiken's V & LORI/materi, dan ambang RTE pasca-P1.", defaultDone: false, statusText: "Siap bimbingan" },
+      { id: "T2", code: "Guru-Kirim", title: "Kirim Paket Telaah ke Guru Mitra (Bapak Yofi)", desc: "Kirim telaah_petunjuk_rag_voip.xlsx (324 hints, cek kebocoran L2), kisi_kisi_bank_soal_voip.xlsx, tes_pre_post_voip_telaah.xlsx, serta sepakati 11 isian ⟦…⟧ Modul Ajar v2.", defaultDone: false, statusText: "Minggu ini" },
+      { id: "T3", code: "Validator-Kirim", title: "Kirim Lembar Aiken's V (P1–P3) & Validasi Ahli Media/Materi (V1–V2)", desc: "Distribusikan salinan per penelaah dari Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/. Ingatkan sel Petunjuk!B5 tidak diubah & isi lembar Kesetaraan A–B.", defaultDone: false, statusText: "Minggu ini" },
+      { id: "T4", code: "Teknis-AP", title: "Siapkan .env Lokal, Router/AP (≥ 45 perangkat), & Gladi Lab 11 Langkah", desc: "Isi LOGITRACE_RESEARCHER_CONTACT & LOGITRACE_STUDENT_URL di apps/logitrace/.env; siapkan AP terpisah dari switch VoIP; buat DB penelitian baru; cetak 39 kartu; uji gladi.", defaultDone: false, statusText: "14–20 Des" },
+      { id: "T5", code: "Pasca-Val", title: "Rekap Validasi (WP3, WP9, WP10) & Finalisasi Modul Ajar v2 (WP11)", desc: "Jalankan tools/aiken_v.py, rag_review.py import, rekap_validasi_ahli.py; revisi butir < 0,70; terapkan isian guru pada Modul_Ajar_VoIP_TP2.3_v2.docx (WP11).", defaultDone: false, statusText: "14–20 Des" },
+      { id: "T6", code: "Hari-H", title: "Pelaksanaan ±12 Jan 2027 & Analisis Butir Pre-test Sebelum Post-test", desc: "Jalankan cek_kesiapan.py & cadangkan_db.py tiap sesi; cetak perangkat_siswa & observasi; jalankan analisis_butir_prepost.py pre <csv> sesudah Pre-test Bentuk A.", defaultDone: false, statusText: "±12 Jan 2027" }
+    ]
+  },
+  {
+    id: "instrumen",
+    title: "B. Status Instrumen (I1–I11)",
+    items: [
+      { id: "I1", code: "I1", title: "Bank soal formatif 108 butir (9 KC, 27 indikator)", desc: "Draf & kisi-kisi siap; lembar validasi pakar siap; menunggu isian penelaah (WP3).", defaultDone: false, statusText: "Berjalan" },
+      { id: "I2", code: "I2", title: "Tes pre/post (A pre, B post, tidak bersilang)", desc: "Selaras KM-01 & terpasang di app; aturan analisis butir dikodekan (WP4); menunggu penelaah.", defaultDone: false, statusText: "Berjalan" },
+      { id: "I3", code: "I3", title: "324 Petunjuk Sokratik RAG terkurasi", desc: "Sudah dibangkitkan DeepSeek + guard (WP9); menunggu telaah guru.", defaultDone: false, statusText: "Berjalan" },
+      { id: "I4", code: "I4", title: "Lembar validasi ahli media (LORI 2.0) & ahli materi VoIP", desc: "Lembar V1/V2 & skrip rekap_validasi_ahli.py siap (WP10); menunggu validator.", defaultDone: false, statusText: "Berjalan" },
+      { id: "I5", code: "I5", title: "Kuesioner SUS 10 butir Bahasa Indonesia (WP5)", desc: "Tertanam di aplikasi setelah tes akhir + skrip skor Brooke.", defaultDone: true, statusText: "Selesai" },
+      { id: "I6", code: "I6", title: "Angket singkat 3 butir (Lampiran 6 modul ajar)", desc: "Tertanam di aplikasi setelah pre-test & butir 3 diulang setelah post-test.", defaultDone: true, statusText: "Selesai" },
+      { id: "I7", code: "I7", title: "Lembar observasi keterlaksanaan + tally observer", desc: "docs/instrumen_nontes/lembar_observasi_keterlaksanaan.docx siap cetak per pertemuan.", defaultDone: true, statusText: "Selesai" },
+      { id: "I8", code: "I8", title: "Pedoman wawancara guru", desc: "docs/instrumen_nontes/pedoman_wawancara_guru.docx siap dipakai.", defaultDone: true, statusText: "Selesai" },
+      { id: "I9", code: "I9", title: "Modul ajar VoIP v2 + perangkat_siswa + media_ajar (WP11)", desc: "v2 (.md & .docx), 7 berkas perangkat_siswa, & 4 slide media_ajar siap; menunggu 11 isian ⟦…⟧ guru + 1 ambang dosen.", defaultDone: false, statusText: "Menunggu konfirmasi" },
+      { id: "I10", code: "I10", title: "Aplikasi LogiTrace siap lapangan", desc: "117 test lulus, uji beban 0 galat; tinggal isi .env, buat DB bersih, cetak 39 kartu, & gladi.", defaultDone: false, statusText: "Berjalan" },
+      { id: "I11", code: "I11", title: "Bab 3 Proposal selaras KM-01–KM-07 (WP12)", desc: "Tracked changes 459 revisi lulus validate.py & Word COM (130 hal); siap ditinjau pembimbing.", defaultDone: true, statusText: "Selesai" }
+    ]
+  },
+  {
+    id: "wp",
+    title: "C. Paket Kerja (WP1–WP13)",
+    items: [
+      { id: "WP1", code: "WP1", title: "Selaraskan tes pre/post dengan KM-01 (tidak bersilang)", desc: "JSON, lembar telaah, dan skrip selaras.", defaultDone: true, statusText: "Selesai 6 Des" },
+      { id: "WP2", code: "WP2", title: "Mode pre/post-test di aplikasi (/api/tests)", desc: "Layar two-tier tanpa petunjuk/umpan balik + ekspor CSV.", defaultDone: true, statusText: "Selesai 6 Des" },
+      { id: "WP3", code: "WP3", title: "Validasi isi Aiken's V oleh 2–3 penelaah", desc: "Bagian AI ✔; menunggu isian penelaah → aiken_v.py → revisi butir V < 0,70.", defaultDone: false, statusText: "Menunggu penelaah" },
+      { id: "WP4", code: "WP4", title: "Skrip analisis butir pre-test dibekukan (KM-02, KM-07)", desc: "tools/analisis_butir_prepost.py sudah di-commit & di-tag aturan-analisis-butir-beku di GitHub.", defaultDone: true, statusText: "Selesai & Tag Beku" },
+      { id: "WP5", code: "WP5", title: "SUS di aplikasi + skrip sus_skor.py", desc: "Skor Brooke otomatis + rekap Bangor.", defaultDone: true, statusText: "Selesai 6 Des" },
+      { id: "WP6", code: "WP6", title: "Halaman persetujuan elektronik (KM-06)", desc: "Teks + consent_at aktif; peneliti isi LOGITRACE_RESEARCHER_CONTACT di .env.", defaultDone: true, statusText: "Selesai (isi .env)" },
+      { id: "WP7", code: "WP7", title: "39 akun XI TKJ 1 + kartu login QR", desc: "Seeder 39 siswa + panel cetak kartu siap; dicetak saat gladi.", defaultDone: true, statusText: "Selesai 6 Des" },
+      { id: "WP8", code: "WP8", title: "Jaringan AP khusus & gladi lab 11 langkah", desc: "Panduan AP & uji beban ✔; peneliti siapkan AP ≥ 45 klien, DB baru, & gladi.", defaultDone: false, statusText: "Menunggu gladi" },
+      { id: "WP9", code: "WP9", title: "Telaah 324 petunjuk RAG oleh guru → impor → E1/E2", desc: "Menunggu isian guru pada telaah_petunjuk_rag_voip.xlsx.", defaultDone: false, statusText: "Menunggu guru" },
+      { id: "WP10", code: "WP10", title: "Instrumen non-tes (LORI, ahli materi, observasi, wawancara, angket)", desc: "Seluruh berkas siap kirim; menunggu pengisian validator ahli.", defaultDone: true, statusText: "Selesai 6 Des" },
+      { id: "WP11", code: "WP11", title: "Modul ajar VoIP final tanpa ⟦…⟧", desc: "Menunggu kesepakatan isian guru mitra & pembimbing untuk v2 final.", defaultDone: false, statusText: "Menunggu guru" },
+      { id: "WP12", code: "WP12", title: "Selaraskan Bab 1–3 Proposal & Lampiran 1–4", desc: "Tracked changes selesai 8 Des; siap di-review pembimbing.", defaultDone: true, statusText: "Selesai 8 Des" },
+      { id: "WP13", code: "WP13", title: "Penyelarasan dokumen & push ke origin/main", desc: "AGENTS.md, tanya-jawab, Modul Ajar v2, paket sekolah & bimbingan selesai; siap sync commit terbaru bila diminta.", defaultDone: true, statusText: "Selesai (main 143a868)" }
+    ]
+  }
+];
+
+const FILES_DATA = [
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "Proposal Skripsi Bab 1–3 & Lampiran 1–4 (Tracked Changes)",
+    desc: "130 halaman, 459 revisi 'Claude (revisi VoIP)' — tinjau bersama pembimbing sebelum Accept All Changes.",
+    mainRel: "master/proposal_skripsi_bab_1_2_3_revisi_voip.docx",
+    packRel: "Paket_Bimbingan_Dosen/01_Proposal_Revisi/proposal_skripsi_bab_1_2_3_revisi_voip.docx"
+  },
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "Skrip Bimbingan Dosen (Paparan 7–10 Menit + Kartu Saku Q&A)",
+    desc: "Naskah lengkap menjelaskan dari awal hingga rencana kerja + jawaban atas 7 pertanyaan penguji.",
+    mainRel: "master/skrip_bimbingan_dosen.md",
+    packRel: "Paket_Bimbingan_Dosen/00_Daftar_dan_Skrip_Bimbingan/skrip_bimbingan_dosen.md"
+  },
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "Daftar File Bimbingan Dosen (.md)",
+    desc: "Daftar terstruktur berkas bimbingan beserta 5 poin keputusan pembimbing.",
+    mainRel: "master/daftar_file_bimbingan_dosen.md",
+    packRel: "Paket_Bimbingan_Dosen/00_Daftar_dan_Skrip_Bimbingan/daftar_file_bimbingan_dosen.md"
+  },
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "Catatan Keputusan Metodologis (KM-01–KM-07)",
+    desc: "Bukti rasional tes tidak bersilang, tanpa uji coba, Aiken's V, RAG di muka, AP terisolasi, & etik UU PDP.",
+    mainRel: "master/catatan_keputusan_metodologis.md",
+    packRel: "Paket_Bimbingan_Dosen/00_Daftar_dan_Skrip_Bimbingan/catatan_keputusan_metodologis.md"
+  },
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "To-Do List & Riwayat Progres LogiTrace",
+    desc: "Status instrumen I1–I11, WP1–WP13, & tindakan lapangan hingga 12 Jan 2027.",
+    mainRel: "master/todo_logitrace_lanjutan.md",
+    packRel: "Paket_Bimbingan_Dosen/00_Daftar_dan_Skrip_Bimbingan/todo_logitrace_lanjutan.md"
+  },
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "Tanya-Jawab Penguji RAG-KT (Versi VoIP Lengkap)",
+    desc: "Daftar argumen pertahanan metodologis & teknis jika dosen menggali mendalam.",
+    mainRel: "master/tanya-jawab-penguji-rag-kt.md",
+    packRel: "Paket_Bimbingan_Dosen/00_Daftar_dan_Skrip_Bimbingan/tanya-jawab-penguji-rag-kt.md"
+  },
+  {
+    cat: "inti", catLabel: "Inti Bimbingan",
+    name: "Graf Knowledge Bab 1–5 (HTML Interaktif)",
+    desc: "Peta visual hubungan masalah → teori → metode → evaluasi Bab 1–5.",
+    mainRel: "master/graf_knowledge_bab_1_5.html",
+    packRel: "Paket_Bimbingan_Dosen/00_Daftar_dan_Skrip_Bimbingan/graf_knowledge_bab_1_5.html"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Lembar Validasi Pakar Soal & Tes (Templat + Salinan P1, P2, P3)",
+    desc: "Bank 108 butir + Pre/Post A & B + Kesetaraan A–B untuk penelaah Aiken's V.",
+    mainRel: "master/lembar_validasi_pakar_voip.xlsx",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/lembar_validasi_pakar_voip_P1.xlsx"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Lembar Validasi Ahli Media LORI 2.0 (Templat + V1, V2)",
+    desc: "9 dimensi LORI 2.0 + dukungan penalaran logis (25 indikator).",
+    mainRel: "master/lembar_validasi_ahli_media_lori.xlsx",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/lembar_validasi_ahli_media_lori_V1.xlsx"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Lembar Validasi Ahli Materi VoIP (Templat + V1, V2)",
+    desc: "7 aspek ahli materi VoIP + keselarasan KC/indikator/TP.",
+    mainRel: "master/lembar_validasi_ahli_materi_voip.xlsx",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/lembar_validasi_ahli_materi_voip_V1.xlsx"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Kisi-Kisi 108 Butir, Tes Pre/Post Telaah, & Telaah 324 Petunjuk RAG",
+    desc: "Tiga berkas telaah guru mitra untuk bank soal, tes A/B, & petunjuk Sokratik.",
+    mainRel: "master/telaah_petunjuk_rag_voip.xlsx",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/kisi_kisi_bank_soal_voip.xlsx"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Tes Pre/Post VoIP Telaah (.xlsx)",
+    desc: "Daftar paralel 20 target + 4 NEDV untuk Bentuk A & Bentuk B.",
+    mainRel: "master/tes_pre_post_voip_telaah.xlsx",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/tes_pre_post_voip_telaah.xlsx"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Lembar Observasi Keterlaksanaan & Pedoman Wawancara Guru",
+    desc: "Instrumen observasi sintaks Station Rotation + tally Lampiran 7 dan pedoman wawancara.",
+    mainRel: "master/lembar_observasi_keterlaksanaan.docx",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/pedoman_wawancara_guru.docx"
+  },
+  {
+    cat: "validasi", catLabel: "Validasi & Telaah",
+    name: "Naskah Persetujuan Elektronik Siswa (consent.py — KM-06)",
+    desc: "Teks persetujuan resmi di aplikasi untuk konsultasi kecukupan UU PDP / opt-out orang tua.",
+    mainRel: "apps/logitrace/backend/app/consent.py",
+    packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/consent.py"
+  },
+  {
+    cat: "ajar", catLabel: "Modul & Perangkat v2",
+    name: "Modul Ajar VoIP v2 (.docx & Naskah Lengkap .md)",
+    desc: "Selaras 9 KC, 27 indikator, Bloom C1–C5, 5 fase Jonassen & Hung, serta rubrik Sikap/K3/Praktik/LKPD (12 isian ⟦…⟧).",
+    mainRel: "modul_ajar/Modul_Ajar_VoIP_TP2.3_v2.docx",
+    packRel: "Paket_Bimbingan_Dosen/03_Perangkat_Ajar_VoIP_v2/draf_modul_ajar_voip_v2.md"
+  },
+  {
+    cat: "ajar", catLabel: "Modul & Perangkat v2",
+    name: "Bahan Ajar Ringkas, Kartu Gejala → Cek, & Slip Bantuan (Siswa)",
+    desc: "Dokumen cetak pendamping Zona A & Tangga Bantuan 4 langkah.",
+    mainRel: "modul_ajar/perangkat_siswa/00_Bahan_Ajar_Ringkas_VoIP.docx",
+    packRel: "Paket_Bimbingan_Dosen/03_Perangkat_Ajar_VoIP_v2/perangkat_siswa/05_Kartu_Gejala_Cek_VoIP.docx"
+  },
+  {
+    cat: "ajar", catLabel: "Modul & Perangkat v2",
+    name: "LKPD 4 — Troubleshooting 5 Fase Jonassen & Pengukuran WinMTR",
+    desc: "Contoh LKPD paling relevan untuk ditunjukkan kepada pembimbing terkait alur 5 fase troubleshooting.",
+    mainRel: "modul_ajar/perangkat_siswa/04_LKPD_4_Troubleshooting_Layanan_VoIP.docx",
+    packRel: "Paket_Bimbingan_Dosen/03_Perangkat_Ajar_VoIP_v2/perangkat_siswa/04_LKPD_4_Troubleshooting_Layanan_VoIP.docx"
+  },
+  {
+    cat: "ajar", catLabel: "Modul & Perangkat v2",
+    name: "Paket Siap Bawa ke Sekolah (Folder Lengkap P1–P4 + Telaah + Izin)",
+    desc: "Folder siap salin flashdisk untuk konsultasi ke SMKN 4 Bandung (termasuk LKPD 1–4 & Slide PPTX P1–P4).",
+    mainRel: "Paket_Siap_Sekolah_SMKN4/00_PANDUAN_PAKET_DAN_CETAK.txt",
+    packRel: "Paket_Siap_Sekolah_SMKN4/"
+  },
+  {
+    cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
+    name: "PRD & Desain Final Sistem LogiTrace",
+    desc: "Spesifikasi arsitektur deterministik KT, ZPD + DAG, RTE, dan RAG di muka.",
+    mainRel: "master/PRD-LogiTrace-RAG-KT.md",
+    packRel: "Paket_Bimbingan_Dosen/04_Pendukung_Sistem_Observasi_UPI/desain-final-rag-kt-logitrace.md"
+  },
+  {
+    cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
+    name: "Skrip Analisis Butir Pre-test Beku (Tag aturan-analisis-butir-beku)",
+    desc: "Aturan gugur butir pre-test (n=39) yang sudah dibekukan sebelum intervensi.",
+    mainRel: "apps/logitrace/tools/analisis_butir_prepost.py",
+    packRel: "Paket_Bimbingan_Dosen/04_Pendukung_Sistem_Observasi_UPI/analisis_butir_prepost.py"
+  },
+  {
+    cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
+    name: "Panduan AP Lab & Gladi 39 Ponsel",
+    desc: "Checklist topologi router tanpa internet 192.168.50.10, firewall, & 11 langkah gladi.",
+    mainRel: "master/panduan_ap_lab.md",
+    packRel: "Paket_Bimbingan_Dosen/04_Pendukung_Sistem_Observasi_UPI/panduan_ap_lab.md"
+  },
+  {
+    cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
+    name: "Hasil Studi Pendahuluan SMKN 4 (18 Nov 2026)",
+    desc: "Dasar empiris rasio 20 PC : 39 siswa dan kebiasaan langsung memanggil guru.",
+    mainRel: "master/hasil_observasi_smkn4_2026-11-18.md",
+    packRel: "Paket_Bimbingan_Dosen/04_Pendukung_Sistem_Observasi_UPI/hasil_observasi_smkn4_2026-11-18.md"
+  },
+  {
+    cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
+    name: "Draf Artikel SINTA 3 LogiTrace (v3) & Pedoman UPI 2024",
+    desc: "Naskah artikel sistem LogiTrace (v3 VoIP) dan Pedoman Penyelenggaraan Pendidikan UPI 2024.",
+    mainRel: "master/draf_artikel_logitrace_sinta3_v3.md",
+    packRel: "Paket_Bimbingan_Dosen/04_Pendukung_Sistem_Observasi_UPI/Pedoman_Penyelenggaran_Pendidikan_UPI_Tahun_2024.pdf"
+  },
+  {
+    cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
+    name: "Arsip SLR & Paket J-KIP (Sudah Selesai — di folder old/)",
+    desc: "Seluruh berkas SLR, PRISMA-ScR, 21 artikel, & J-KIP yang sudah selesai kini disimpan rapi di master/old/slr/.",
+    mainRel: "master/old/slr/naskah_J-KIP_ringkas.docx",
+    packRel: "master/old/slr/naskah_slr_lengkap(8).md"
+  }
+];
+
+let state = loadState();
+let currentShotFilter = "all";
+let currentTodoFilter = "all";
+let currentFileFilter = "all";
+let presentMode = false;
+
+function defaultDecisions() {
+  const obj = {};
+  for (const d of DECISIONS_SCHEMA) {
+    obj[d.id] = { status: d.statusOptions[0], note: d.defaultNote };
+  }
+  return obj;
+}
+
+function defaultState() {
+  const today = new Date().toISOString().slice(0, 10);
+  const todos = {};
+  for (const sec of TODO_SECTIONS) {
+    for (const it of sec.items) {
+      todos[it.id] = { done: !!it.defaultDone, note: "" };
+    }
+  }
+  return {
+    theme: "light",
+    activeTab: "catatan",
+    currentSessionId: "sesi_1",
+    sessions: [
+      {
+        id: "sesi_1",
+        date: today,
+        advisor: "Dosen Pembimbing Skripsi",
+        mode: "Tatap Muka / Bimbingan Skripsi",
+        agenda: "1. Pemaparan menyeluruh desain VoIP LogiTrace (TP 2.3, 5 fase Jonassen, Training-Free KT + RAG offline)\n2. Peninjauan tracked changes Proposal Bab 1–3\n3. Penetapan 5 poin keputusan (judul final, penelaah Aiken's V & LORI/materi, consent UU PDP, ambang RTE)",
+        feedback: "",
+        nextAction: "",
+        decisions: defaultDecisions()
+      }
+    ],
+    todos
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    return {
+      ...base,
+      ...parsed,
+      todos: { ...base.todos, ...(parsed.todos || {}) },
+      sessions: Array.isArray(parsed.sessions) && parsed.sessions.length ? parsed.sessions : base.sessions
+    };
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState(label) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    document.getElementById("autosave-text").textContent = (label || "Tersimpan otomatis") + ` ${hh}:${mm}:${ss}`;
+  } catch (e) {
+    document.getElementById("autosave-text").textContent = "Gagal simpan lokal";
+  }
+}
+
+function currentSession() {
+  return state.sessions.find(s => s.id === state.currentSessionId) || state.sessions[0];
+}
+
+function switchTab(tabId) {
+  state.activeTab = tabId;
+  saveState("Tab tersimpan");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tabId}`));
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("btn-theme").innerHTML = state.theme === "dark" ? "&#9728; Terang" : "&#127769; Gelap";
+  saveState("Tema tersimpan");
+}
+
+function togglePresentMode() {
+  presentMode = !presentMode;
+  document.querySelectorAll(".script-sec").forEach(el => el.classList.toggle("present-mode", presentMode));
+  document.getElementById("btn-present-mode").textContent = presentMode ? "Ukuran Normal" : "🔍 Mode Baca Besar";
+}
+
+function escHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderSessionUI() {
+  const sel = document.getElementById("session-selector");
+  sel.innerHTML = state.sessions.map((s, idx) =>
+    `<option value="${escHtml(s.id)}" ${s.id === state.currentSessionId ? "selected" : ""}>Sesi ${idx + 1} (${escHtml(s.date || "—")})</option>`
+  ).join("");
+  document.getElementById("kpi-session-count").textContent = String(state.sessions.length);
+
+  const cur = currentSession();
+  if (!cur.decisions) cur.decisions = defaultDecisions();
+  document.getElementById("f-date").value = cur.date || "";
+  document.getElementById("f-advisor").value = cur.advisor || "";
+  document.getElementById("f-mode").value = cur.mode || "";
+  document.getElementById("f-agenda").value = cur.agenda || "";
+  document.getElementById("f-feedback").value = cur.feedback || "";
+  document.getElementById("f-next").value = cur.nextAction || "";
+
+  const decBox = document.getElementById("decisions-container");
+  decBox.innerHTML = DECISIONS_SCHEMA.map(d => {
+    const val = cur.decisions[d.id] || { status: d.statusOptions[0], note: d.defaultNote };
+    const opts = d.statusOptions.map(o => `<option value="${escHtml(o)}" ${val.status === o ? "selected" : ""}>${escHtml(o)}</option>`).join("");
+    return `
+      <div class="decision-box">
+        <div class="decision-top">
+          <strong>${escHtml(d.title)}</strong>
+        </div>
+        <div class="decision-grid">
+          <select onchange="updateDecision('${d.id}', 'status', this.value)">${opts}</select>
+          <input type="text" value="${escHtml(val.note)}" placeholder="Catatan kesepakatan / arahan dosen..." oninput="updateDecision('${d.id}', 'note', this.value)" />
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function selectSession(id) {
+  state.currentSessionId = id;
+  saveState("Ganti sesi");
+  renderSessionUI();
+}
+
+function createNewSession() {
+  const id = "sesi_" + Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  const prev = currentSession();
+  state.sessions.push({
+    id,
+    date: today,
+    advisor: prev ? prev.advisor : "Dosen Pembimbing Skripsi",
+    mode: prev ? prev.mode : "Tatap Muka",
+    agenda: "",
+    feedback: "",
+    nextAction: "",
+    decisions: JSON.parse(JSON.stringify(prev ? prev.decisions : defaultDecisions()))
+  });
+  state.currentSessionId = id;
+  saveState("Sesi baru dibuat");
+  renderSessionUI();
+  showToast("Sesi bimbingan baru ditambahkan.");
+}
+
+function deleteCurrentSession() {
+  if (state.sessions.length <= 1) {
+    showToast("Minimal harus menyisakan 1 sesi bimbingan.");
+    return;
+  }
+  if (!confirm("Hapus catatan sesi bimbingan ini?")) return;
+  state.sessions = state.sessions.filter(s => s.id !== state.currentSessionId);
+  state.currentSessionId = state.sessions[0].id;
+  saveState("Sesi dihapus");
+  renderSessionUI();
+  showToast("Sesi dihapus.");
+}
+
+function updateSessionField(key, val) {
+  currentSession()[key] = val;
+  saveState();
+}
+
+function updateDecision(id, field, val) {
+  const cur = currentSession();
+  if (!cur.decisions[id]) cur.decisions[id] = { status: "", note: "" };
+  cur.decisions[id][field] = val;
+  saveState();
+}
+
+function renderScripts(q = "") {
+  const container = document.getElementById("script-content-container");
+  let matches = 0;
+  let html = "";
+  for (const s of SCRIPT_SECTIONS) {
+    const text = (s.title + " " + s.paragraphs.join(" ")).toLowerCase();
+    const ok = !q || text.includes(q);
+    if (ok) matches++;
+    if (!ok) continue;
+    const paras = s.paragraphs.map(p => `<p>${escHtml(p)}</p>`).join("");
+    html += `
+      <article class="script-sec ${presentMode ? "present-mode" : ""}" id="${s.id}">
+        <div class="script-head">
+          <h3>${escHtml(s.num)} &mdash; ${escHtml(s.title)}</h3>
+          <span class="pill">${escHtml(s.dur)}</span>
+        </div>
+        <div class="quote-block">${paras}</div>
+      </article>`;
+  }
+
+  let qaHtml = "";
+  let qaMatches = 0;
+  for (const qa of QA_CARDS) {
+    const ok = !q || (qa.q + " " + qa.a).toLowerCase().includes(q);
+    if (!ok) continue;
+    qaMatches++;
+    matches++;
+    qaHtml += `
+      <details class="qa-item" ${q ? "open" : ""}>
+        <summary>${escHtml(qa.q)}</summary>
+        <p>${escHtml(qa.a)}</p>
+      </details>`;
+  }
+  if (qaMatches > 0) {
+    html += `
+      <article class="script-sec ${presentMode ? "present-mode" : ""}" id="sec-qa">
+        <div class="script-head">
+          <h3>Kartu Saku Tanya-Jawab Kritis Dosen</h3>
+          <span class="pill pill-teal">${qaMatches} topik</span>
+        </div>
+        ${qaHtml}
+      </article>`;
+  }
+  if (!html) {
+    html = `<div class="card">Tidak ada bagian naskah paparan yang cocok dengan pencarian "<b>${escHtml(q)}</b>".</div>`;
+  }
+  container.innerHTML = html;
+  return matches;
+}
+
+function filterShots(cat, btn) {
+  currentShotFilter = cat;
+  document.querySelectorAll(".shot-filter").forEach(b => b.classList.remove("btn-primary"));
+  if (btn) btn.classList.add("btn-primary");
+  renderScreenshots(document.getElementById("global-search").value.trim().toLowerCase());
+}
+
+function renderScreenshots(q = "") {
+  const grid = document.getElementById("shots-grid");
+  let count = 0;
+  const cards = SCREENSHOTS_DATA.filter(s => {
+    const catOk = currentShotFilter === "all" || s.cat === currentShotFilter;
+    const qOk = !q || (s.title + " " + s.caption + " " + s.badge + " " + s.file).toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  count = cards.length;
+  grid.innerHTML = cards.length ? cards.map(s => {
+    const packSrc = `05_Screenshot_Produk/${s.file}`;
+    const repoSrc = `../apps/screenshots_voip/${s.file}`;
+    const uriPack = `${REPO_URI}Paket_Bimbingan_Dosen/05_Screenshot_Produk/${s.file}`;
+    const uriApps = `${REPO_URI}apps/screenshots_voip/${s.file}`;
+    return `
+      <article class="shot-card">
+        <div class="shot-img-wrap" onclick="openLightbox('${escHtml(s.title)}', '${escHtml(s.caption)}', '${packSrc}', '${repoSrc}')">
+          <img src="${packSrc}" onerror="this.onerror=null; this.src='${repoSrc}';" alt="${escHtml(s.title)}" loading="lazy" />
+        </div>
+        <div class="shot-body">
+          <div><span class="pill">${escHtml(s.badge)}</span></div>
+          <h4>${escHtml(s.title)}</h4>
+          <p>${escHtml(s.caption)}</p>
+          <div class="shot-foot">
+            <a href="${uriPack}">Buka gambar</a>
+            <a href="${uriApps}" style="color:var(--text-dim);">Salinan apps/</a>
+          </div>
+        </div>
+      </article>`;
+  }).join("") : `<div class="card">Tidak ada tangkapan layar yang cocok dengan filter/pencarian.</div>`;
+  return count;
+}
+
+function openLightbox(title, caption, primarySrc, fallbackSrc) {
+  document.getElementById("lightbox-title").textContent = title;
+  document.getElementById("lightbox-cap").textContent = caption;
+  const img = document.getElementById("lightbox-pic");
+  img.onerror = function() { this.onerror = null; this.src = fallbackSrc; };
+  img.src = primarySrc;
+  document.getElementById("modal-img").classList.add("open");
+}
+
+function filterTodos(mode, btn) {
+  currentTodoFilter = mode;
+  document.querySelectorAll(".todo-filter").forEach(b => b.classList.remove("btn-primary"));
+  if (btn) btn.classList.add("btn-primary");
+  renderTodos(document.getElementById("global-search").value.trim().toLowerCase());
+}
+
+function renderTodos(q = "") {
+  const host = document.getElementById("todo-sections");
+  let totalAll = 0, doneAll = 0, visibleMatches = 0;
+  let html = "";
+
+  for (const sec of TODO_SECTIONS) {
+    let secHtml = "";
+    for (const it of sec.items) {
+      totalAll++;
+      const st = state.todos[it.id] || { done: !!it.defaultDone, note: "" };
+      if (st.done) doneAll++;
+
+      const filterOk = currentTodoFilter === "all" || (currentTodoFilter === "done" && st.done) || (currentTodoFilter === "pending" && !st.done);
+      const qOk = !q || (it.code + " " + it.title + " " + it.desc + " " + st.note + " " + it.statusText).toLowerCase().includes(q);
+      if (!filterOk || !qOk) continue;
+
+      visibleMatches++;
+      const pillCls = st.done ? "pill-teal" : (it.statusText.toLowerCase().includes("menunggu") ? "pill-amber" : "");
+      secHtml += `
+        <div class="todo-item ${st.done ? "is-done" : ""}">
+          <input type="checkbox" ${st.done ? "checked" : ""} onchange="toggleTodo('${it.id}', this.checked)" />
+          <div class="todo-status-col">
+            <span class="pill ${pillCls}">${st.done ? "Selesai" : escHtml(it.statusText)}</span>
+          </div>
+          <div>
+            <div class="todo-title"><span class="mono" style="color:var(--navy);">[${escHtml(it.code)}]</span> ${escHtml(it.title)}</div>
+            <div class="todo-desc">${escHtml(it.desc)}</div>
+            <input class="todo-note-input" type="text" value="${escHtml(st.note)}" placeholder="Tambahkan catatan bimbingan / progres item ini..." oninput="updateTodoNote('${it.id}', this.value)" />
+          </div>
+        </div>`;
+    }
+    if (secHtml) {
+      html += `<div class="card"><div class="card-header"><h3 class="card-title">${escHtml(sec.title)}</h3></div>${secHtml}</div>`;
+    }
+  }
+  if (!html) html = `<div class="card">Tidak ada item to-do yang cocok.</div>`;
+  host.innerHTML = html;
+  document.getElementById("kpi-todo-progress").textContent = `${doneAll} / ${totalAll}`;
+  document.getElementById("badge-tab-todo").textContent = q ? String(visibleMatches) : `${doneAll}/${totalAll}`;
+  return visibleMatches;
+}
+
+function toggleTodo(id, checked) {
+  if (!state.todos[id]) state.todos[id] = { done: false, note: "" };
+  state.todos[id].done = checked;
+  saveState("Checklist tersimpan");
+  renderTodos(document.getElementById("global-search").value.trim().toLowerCase());
+}
+
+function updateTodoNote(id, val) {
+  if (!state.todos[id]) state.todos[id] = { done: false, note: "" };
+  state.todos[id].note = val;
+  saveState();
+}
+
+function resetTodoState() {
+  if (!confirm("Kembalikan status centang dan catatan to-do ke bawaan 9 Des 2026?")) return;
+  for (const sec of TODO_SECTIONS) {
+    for (const it of sec.items) {
+      state.todos[it.id] = { done: !!it.defaultDone, note: "" };
+    }
+  }
+  saveState("To-do direset");
+  renderTodos(document.getElementById("global-search").value.trim().toLowerCase());
+}
+
+function filterFiles(cat, btn) {
+  currentFileFilter = cat;
+  document.querySelectorAll(".file-cat-btn").forEach(b => b.classList.remove("btn-primary"));
+  if (btn) btn.classList.add("btn-primary");
+  renderFiles(document.getElementById("global-search").value.trim().toLowerCase());
+}
+
+function renderFiles(q = "") {
+  const tbody = document.getElementById("files-tbody");
+  const rows = FILES_DATA.filter(f => {
+    const catOk = currentFileFilter === "all" || f.cat === currentFileFilter;
+    const qOk = !q || (f.catLabel + " " + f.name + " " + f.desc + " " + f.mainRel + " " + f.packRel).toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  tbody.innerHTML = rows.length ? rows.map(f => {
+    const uriMain = REPO_URI + f.mainRel;
+    const uriPack = REPO_URI + f.packRel;
+    const winMain = REPO_WIN + f.mainRel.replace(/\//g, "\\");
+    return `
+      <tr>
+        <td style="white-space:nowrap;"><span class="pill">${escHtml(f.catLabel)}</span></td>
+        <td>
+          <strong>${escHtml(f.name)}</strong>
+          <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">${escHtml(f.desc)}</div>
+        </td>
+        <td>
+          <div class="file-row-actions">
+            <a class="btn btn-sm btn-primary" href="${escHtml(uriMain)}">Buka Sumber</a>
+            <a class="btn btn-sm" href="${escHtml(uriPack)}">Salinan Paket</a>
+            <button type="button" class="btn btn-sm" onclick="copyText('${escHtml(winMain.replace(/\\/g, "\\\\"))}', 'Path Windows disalin')">Salin Path</button>
+          </div>
+          <div class="mono" style="font-size:11.5px; color:var(--text-dim); margin-top:4px;">${escHtml(f.mainRel)}</div>
+        </td>
+      </tr>`;
+  }).join("") : `<tr><td colspan="3">Tidak ada berkas yang cocok dengan pencarian.</td></tr>`;
+  return rows.length;
+}
+
+function applyGlobalSearch() {
+  const input = document.getElementById("global-search");
+  const q = input.value.trim().toLowerCase();
+  document.getElementById("btn-clear-search").classList.toggle("hidden", !q);
+
+  const sCount = renderScripts(q);
+  const shCount = renderScreenshots(q);
+  const tCount = renderTodos(q);
+  const fCount = renderFiles(q);
+
+  document.getElementById("badge-tab-skrip").textContent = String(sCount);
+  document.getElementById("badge-tab-screenshot").textContent = String(shCount);
+  document.getElementById("badge-tab-files").textContent = String(fCount);
+
+  const banner = document.getElementById("search-banner");
+  if (q) {
+    banner.classList.remove("hidden");
+    document.getElementById("search-summary").textContent = `Filter "${input.value.trim()}":`;
+    document.getElementById("search-hint").textContent =
+      `Penjelasan (${sCount}) · Screenshot (${shCount}) · To-Do (${tCount}) · Berkas (${fCount})`;
+  } else {
+    banner.classList.add("hidden");
+  }
+}
+
+function clearSearch() {
+  document.getElementById("global-search").value = "";
+  applyGlobalSearch();
+}
+
+function buildMarkdownReport() {
+  const cur = currentSession();
+  const decLines = DECISIONS_SCHEMA.map(d => {
+    const v = (cur.decisions && cur.decisions[d.id]) || { status: d.statusOptions[0], note: d.defaultNote };
+    return `| ${d.title} | ${v.status} | ${String(v.note || "-").replace(/\|/g, "/")} |`;
+  }).join("\n");
+
+  const doneList = [];
+  const pendingList = [];
+  for (const sec of TODO_SECTIONS) {
+    for (const it of sec.items) {
+      const st = state.todos[it.id] || { done: !!it.defaultDone, note: "" };
+      const noteTxt = st.note ? ` *(Catatan: ${st.note})*` : "";
+      const line = `- [${st.done ? "x" : " "}] **${it.code}** — ${it.title}${noteTxt}`;
+      if (st.done) doneList.push(line);
+      else pendingList.push(line);
+    }
+  }
+
+  return `# Catatan Hasil Bimbingan Skripsi — LogiTrace (VoIP TP 2.3)
+
+- **Tanggal:** ${cur.date || "-"}
+- **Mahasiswa:** Fajari Arkan Fadhlurrahman
+- **Dosen Pembimbing:** ${cur.advisor || "-"}
+- **Tempat / Mode:** ${cur.mode || "-"}
+- **Lokasi Penelitian:** XI TKJ 1 SMKN 4 Bandung (39 siswa) · Target Intervensi ±12 Januari 2027
+
+---
+
+## 1. Agenda Bimbingan
+${cur.agenda || "_Belum diisi._"}
+
+## 2. Masukan & Arahan Dosen Pembimbing
+${cur.feedback || "_Belum diisi._"}
+
+## 3. Keputusan pada Lima Poin Pembimbing
+
+| Poin Keputusan | Status | Catatan / Kesepakatan |
+|---|---|---|
+${decLines}
+
+## 4. Tindak Lanjut Berikutnya
+${cur.nextAction || "_Belum diisi._"}
+
+---
+
+## 5. Status To-Do List Saat Ini
+
+### Belum Selesai / Menunggu (${pendingList.length})
+${pendingList.length ? pendingList.join("\n") : "- Semua item selesai."}
+
+### Sudah Selesai (${doneList.length})
+${doneList.length ? doneList.join("\n") : "- Belum ada item selesai."}
+
+---
+
+## 6. Rujukan Berkas Utama
+- \`master/proposal_skripsi_bab_1_2_3_revisi_voip.docx\` (Tracked Changes Bab 1–3)
+- \`master/skrip_bimbingan_dosen.md\` & \`master/daftar_file_bimbingan_dosen.md\`
+- \`master/catatan_keputusan_metodologis.md\` (KM-01–KM-07)
+- \`modul_ajar/Modul_Ajar_VoIP_TP2.3_v2.docx\` & \`modul_ajar/perangkat_siswa/\`
+- \`Paket_Bimbingan_Dosen/\` & \`Paket_Siap_Sekolah_SMKN4/\`
+`;
+}
+
+function downloadMarkdown() {
+  const md = buildMarkdownReport();
+  const dateStr = (currentSession().date || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, "");
+  const fname = `notulensi_bimbingan_logitrace_${dateStr}.md`;
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 500);
+  showToast(`Berhasil menulis ${fname}`);
+}
+
+function copyMarkdown() {
+  copyText(buildMarkdownReport(), "Hasil bimbingan format .md disalin ke clipboard");
+}
+
+function openMdPreview() {
+  document.getElementById("md-preview-box").textContent = buildMarkdownReport();
+  document.getElementById("modal-md").classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function copyText(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  } else {
+    fallbackCopy(txt, okMsg);
+  }
+}
+
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(okMsg);
+  } catch (e) {
+    showToast("Gagal menyalin; buka Pratinjau .md untuk salin manual.");
+  }
+  ta.remove();
+}
+
+function exportJsonBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_bimbingan_logitrace_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast("Backup JSON diunduh.");
+}
+
+function importJsonBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !Array.isArray(parsed.sessions)) throw new Error("Format tidak valid");
+      state = parsed;
+      saveState("Backup dipulihkan");
+      initApp();
+      showToast("Data bimbingan dipulihkan dari backup.");
+    } catch (e) {
+      showToast("Berkas JSON tidak valid.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function initApp() {
+  document.documentElement.setAttribute("data-theme", state.theme || "light");
+  document.getElementById("btn-theme").innerHTML = state.theme === "dark" ? "&#9728; Terang" : "&#127769; Gelap";
+  renderSessionUI();
+  applyGlobalSearch();
+  switchTab(state.activeTab || "catatan");
+}
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    document.getElementById("global-search").focus();
+  }
+  if (e.key === "Escape") {
+    closeModal("modal-md");
+    closeModal("modal-img");
+  }
+});
+
+initApp();
+</script>
+</body>
+</html>

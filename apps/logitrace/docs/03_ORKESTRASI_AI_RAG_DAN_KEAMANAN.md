@@ -1,154 +1,68 @@
-# MODUL 03: ORKESTRASI AGEN AI (RAG) & ARSITEKTUR KEAMANAN
+# MODUL 03: ORKESTRASI RAG DI MUKA, LAYANAN GURU, & KEAMANAN
 
-> **Pembaruan 19 November 2026.** Bank aktif runtime kini **VoIP (TP 2.3): 9 KC, 27 indikator, 108 butir** (`LOGITRACE_BANK=voip`, lihat `backend/app/content_bank.py`); bank nirkabel (12 KC, 180 butir) tetap tersedia dengan `LOGITRACE_BANK=nirkabel`. Subjek 39 siswa. LLM hanya melalui 9router. Petunjuk statis: L1/L3 per indikator, L2 per butir, lalu per KC. Fitur baru: penanda tebakan cepat (`engine/rte.py`, `LOGITRACE_RTE`) dan pencatatan keluar aplikasi (`POST /api/quiz/focus`, tabel `focus_events`). Angka 12 KC/180 butir/34 siswa/TOLT di bawah ini merujuk rancangan nirkabel.
+> **Baseline Terkini (Desember 2026):** Selaras dengan **KM-04 & KM-06** (`master/catatan_keputusan_metodologis.md`) dan `apps/AGENTS.md`. Pipeline RAG dijalankan **di muka** menggunakan **BM25 + DeepSeek (`deepseek-chat`)**; saat kelas berlangsung, sistem berjalan **luring tanpa internet** pada mode `LOGITRACE_HINT_MODE=pregenerated` (< 50 ms) dan tanpa `pgvector` atau `Ollama`.
 
-## Tri-Agent Specialization, Privacy-Preserving Zero-PII Cloud Call, & Defense-in-Depth
+## Pipeline RAG Terkendali, Zero-Answer/Zero-PII Isolation, & Pelindungan Data
 
 ---
 
-### 1. Arsitektur Tri-Agent LogiTrace
+### 1. Spesialisasi Layanan Pedagogis LogiTrace
 
-Sistem LogiTrace menerapkan spesialisasi tiga agen AI cerdas (*Tri-Agent Pattern*) yang beroperasi pada konteks pedagogis yang berbeda:
+| Layanan | Implementasi | Kapan Berjalan | Mekanisme Aktual |
+|:---|:---|:---|:---|
+| **T1 — Pelabelan Butir** | `tools/rag_pregenerate.py --task labels` (riset) & `rag/labeling_service.py` (dasbor) | **Di muka** (bank riset) & *offline* (antrean guru) | Pipeline riset memakai BM25 + DeepSeek (`labels_rag_voip.json`) untuk dibandingkan vs konsensus pakar (E1). Dasbor guru memakai pencocokan kata kunci deterministik (tanpa LLM/pgvector). |
+| **T2 — Petunjuk Sokratik** | `tools/rag_pregenerate.py --task hints` & `rag/hint_service.py` | **Di muka** (pembangkitan) → **Saat kelas (`pregenerated`)** | 324 petunjuk (108 × 3 level, ≤ 60 kata) dibangkitkan di muka via BM25 + DeepSeek, disaring `AnswerLeakageGuard`, lalu ditelaah guru (`ditinjau_guru`). Saat kelas disajikan lokal (< 50 ms) dengan penalti $h = 0{,}5$. |
+| **T3 — Dasbor & Ringkasan Sesi** | `routers/teacher_ambient.py` & `rag/summary_service.py` | **Real-time / Akhir sesi** | WebSocket memantau *Top-3 Stuck Students*, peta panas $39 \times 9$, RTE, dan keluar aplikasi. Ringkasan sesi & *peer-tutoring* (Tutor $m \ge 0{,}70$, Mentee $m \le 0{,}45$, maks 2 mentee/tutor) otomatis memakai *deterministic fallback* lokal saat luring. |
+
+---
+
+### 2. Alur Pipeline RAG di Muka & Penyajian Luring (KM-04)
 
 ```text
-+-----------------------------------------------------------------------------------+
-|                        ORKESTRASI TRI-AGEN LOGITRACE (RAG-KT)                     |
-+-----------------------------------------------------------------------------------+
-|  AGEN T1: Semantic Item Labeler (Kurasi Bank Butir Soal Baru)                    |
-|  - Waktu Aktif: Pra-pembelajaran (Di luar jam tatap muka oleh guru/kurikulum)     |
-|  - Tugas: Analisis semantik teks soal baru -> Klasifikasi 12 KCs, estimasi d(1-3) |
-|  - Fitur: Review Queue dengan persetujuan manusia (Human-in-the-Loop Approval)   |
-+-----------------------------------------------------------------------------------+
-|  AGEN T2: Socratic Hint Scaffolding (Bantuan Belajar Real-Time Siswa)             |
-|  - Waktu Aktif: Saat pengerjaan butir adaptif 7-20 di Zona B                      |
-|  - Tugas: Membimbing penalaran teknis siswa tanpa membocorkan kunci jawaban       |
-|  - Batasan: Maksimal 60 kata, 'Guiding, Not Solving', penalti mastery h = 0.5    |
-|  - Pengaman: Pre-flight Zero-PII, Regex Answer Leakage Guard, Fallback < 50 ms   |
-+-----------------------------------------------------------------------------------+
-|  AGEN T3: Session Narrative Reflection & Peer-Tutoring Pairing Matrix             |
-|  - Waktu Aktif: Fase 5 (Menit 77-85 / Sesi Pleno Refleksi Akhir Kelas)            |
-|  - Tugas: Agregasi data 34 siswa -> Sintesis narasi refleksi capaian 12 KCs       |
-|  - Algoritma: Bipartite Matching Tutor Sebaya (Tutor m >= 0.65 <-> Mentee <= 0.45)|
-+-----------------------------------------------------------------------------------+
+[TAHAP PERSIAPAN DI MUKA — Daring oleh Peneliti sebelum Kelas]
+  KB VoIP (96 potongan) ──► BM25 Retriever (`kb_retriever.py`)
+                                  │
+  Stem Butir + KC/Indikator ──────┼──► `PIIScrubber` (Tanpa Opsi, Kunci, atau Data Siswa)
+                                  ▼
+                       `SecureLLMClient` -> DeepSeek (`deepseek-chat`, T=0)
+                                  │
+                                  ▼
+                       `AnswerLeakageGuard` + Anti-XSS (`guardrails.py`)
+                                  │
+                                  ▼
+                       Telaah Guru (`tools/rag_review.py` -> `ditinjau_guru`)
+
+[TAHAP PELAKSANAAN DI KELAS — Luring Penuh via AP Khusus Tanpa Internet]
+  Siswa Klik "Minta Petunjuk" ──► `HintService` (`LOGITRACE_HINT_MODE=pregenerated`)
+                                      ├─ 1. Petunjuk RAG berstatus `ditinjau_guru`/`divalidasi_pakar` (< 50 ms)
+                                      ├─ 2. Cadangan terkurasi (Indikator L1/L3 → Butir L2 → KC) (< 50 ms)
+                                      └─ 3. Petunjuk generik (jika cadangan belum tersedia)
 ```
 
----
-
-### 2. Agen T1: Semantic Item Labeler (Kurasi Bank Soal)
-- **Implementasi:** [`logitrace/backend/app/rag/labeling_service.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/rag/labeling_service.py)
-- **Cara Kerja:**
-  1. Guru mengunggah teks butir soal baru pada antarmuka *Review Queue*.
-  2. Agen T1 menghitung representasi semantik soal dan mencocokkannya dengan taksonomi 12 KCs.
-  3. Sistem mengevaluasi taksonomi kognitif butir untuk menentukan estimasi tingkat kesulitan ($d \in \{1, 2, 3\}$), dimensi TOLT, dan teks penalaran pendukung.
-  4. Sistem menyajikan kartu telaah (*review card*) kepada guru.
-  5. Butir baru dapat dipublikasikan setelah disetujui (*approved*) oleh guru manusia (*Human-in-the-Loop*). Butir dengan keyakinan $< 0.60$ wajib ditinjau secara manual.
+*Catatan:* Mode `live` (memanggil LLM saat kelas dengan batas 3,0 detik) dan penyedia alternatif `9router` tetap tersedia secara teknis di `secure_client.py`, namun **tidak dipakai** dalam intervensi Januari 2027 (KM-04).
 
 ---
 
-### 3. Agen T2: Socratic Hint Scaffolding (Guiding, Not Solving)
-- **Implementasi:** [`logitrace/backend/app/rag/hint_service.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/rag/hint_service.py) & [`logitrace/backend/app/rag/secure_client.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/rag/secure_client.py)
-- **Prinsip Utama Pedagogis:**
-  - **Panjang Teks Maksimal 60 Kata:** Menghindari beban kognitif berlebih (*cognitive overload*) pada siswa SMK.
-  - **Pertanyaan Penuntun (Socratic Questioning):** Memberikan pertanyaan pemicu atau analogi kejuruan daripada penjelasan teoretis panjang.
-  - **Tiga Tingkat Bantuan Bertingkat (Levels 1–3):**
-    - *Level 1 (Directing Attention):* Mengarahkan fokus perhatian pada kata kunci soal (misal: frekuensi, netmask, konektor).
-    - *Level 2 (Intermediate Step):* Mengingatkan formula atau tahapan antara (misal: jumlah bit subnet, urutan pinout).
-    - *Level 3 (Conceptual Framework):* Memberikan analogi konsep atau kerangka kerja troubleshooting terstruktur.
-  - **Penalti Perolehan Penguasaan ($h = 0.5$):** Jika siswa menggunakan petunjuk dan berhasil menjawab benar, penambahan masterynya hanya sebesar $50\%$ dibanding siswa yang menjawab mandiri.
+### 3. Arsitektur Keamanan & Kepatuhan Pelindungan Data (KM-06 & UU PDP)
+
+#### A. Prinsip Zero-Answer & Zero-PII Isolation
+1. **Tidak Pernah Mengirim Data Siswa atau Kunci Jawaban ke LLM:** Opsi jawaban, kunci jawaban, serta data siswa (`std_01`–`std_39`, riwayat jawaban, waktu respons, persetujuan) **tidak pernah keluar dari SQLite lokal laptop peneliti**.
+2. **Pre-Flight Sanitization (`PIIScrubber`):** Sebagai lapisan pengaman tambahan di `secure_client.py`, regex menyensor NISN, NIK, nomor telepon (`+62`/`08xx`), email, kode siswa, nama yang diperkenalkan eksplisit, dan nama sekolah sebelum pemanggilan API.
+3. **Keterangan pada Halaman Persetujuan (`consent.py`):** Siswa diberi tahu secara eksplisit bahwa teks soal/materi diproses di muka oleh DeepSeek tanpa data siswa atau kunci jawaban, dan data interaksi disimpan secara anonim di laptop peneliti.
+
+#### B. Credential, Transport, & Post-Flight Guardrail
+- **Kredensial Lokal:** `DEEPSEEK_API_KEY`, `LOGITRACE_TEACHER_PASSWORD`, `LOGITRACE_SECRET_KEY`, dan `LOGITRACE_RESEARCHER_CONTACT` disimpan hanya di `.env` lokal (di-ignore Git; tidak pernah dikirim ke browser siswa dan disensor dalam log).
+- **Post-Flight Guard (`guardrails.py` & Telaah Guru):**
+  - `AnswerLeakageGuard` menolak petunjuk yang menyebut opsi atau teks kunci jawaban maupun frasa pembocor (uji 24 Nov 2026: menangkap dan menolak 3 dari 324 petunjuk mentah).
+  - `html.escape()` membersihkan keluaran HTML.
+  - Guru mitra menelaah seluruh 324 petunjuk (`Setuju/Revisi/Tolak` + skor 1–4) terutama untuk menyaring kebocoran makna tersirat pada Level 2.
 
 ---
 
-### 4. Agen T3: Refleksi Sesi & Rekomendasi Peer-Tutoring
-- **Implementasi:** [`logitrace/backend/app/rag/summary_service.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/rag/summary_service.py)
-- **Cara Kerja:**
-  1. Pada akhir pembelajaran, guru menekan tombol **"Generate Summary & Peer Tutoring"** di Dasbor Ambient.
-  2. Sistem mengagregasi nilai mastery $m$ dari 34 siswa pada seluruh 12 KCs dan mengidentifikasi miskonsepsi umum.
-  3. **Algoritma Bipartite Matching Peer-Tutoring:**
-     - Siswa dengan $m \ge 0.65$ pada KC tertentu diklasifikasikan sebagai kandidat **Tutor Sebaya**.
-     - Siswa dengan $m \le 0.45$ diklasifikasikan sebagai **Mentee**.
-     - Algoritma memasangkan mereka dengan aturan: 1 Tutor mendampingi maksimal 2 Mentee.
-     - Proteksi *Anti-Self-Pairing:* Siswa tidak pernah dipasangkan dengan dirinya sendiri.
-     - Jika seluruh siswa berada pada baseline tanpa tutor yang memenuhi syarat, sistem secara otomatis menugaskan *"Guru Pendamping (Zona B)"* sebagai tutor.
-  4. LLM menghasilkan narasi refleksi kelas 3 paragraf dalam Bahasa Indonesia formal untuk dipaparkan di proyektor kelas.
+### 4. Penyedia LLM yang Didukung (`backend/app/rag/secure_client.py`)
 
----
-
-### 5. Arsitektur Keamanan Bertingkat (Defense-in-Depth & Zero-PII)
-
-Untuk memastikan sistem dapat beroperasi secara cepat, murah, dan aman dari pelanggaran data pribadi siswa (UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi / UU PDP):
-
-#### A. Layer 1: Pre-Flight Zero-PII Sanitization (`PIIScrubber`)
-Sebelum teks apapun dikirim ke API internet (DeepSeek / Groq), modul `PIIScrubber` memindai dan menyensor secara ketat:
-- **NISN (10 digit) & NIK (16 digit):** Disensor menjadi `[REDACTED_NISN]`
-- **Nomor Telepon (+62 / 08xx):** Disensor menjadi `[REDACTED_PHONE]`
-- **Alamat Email:** Disensor menjadi `[REDACTED_EMAIL]`
-- **Identitas Siswa (`std_01`, `S01`, `Siswa S12`):** Disensor menjadi `[REDACTED_ID]`
-- **Nama Sekolah:** Disensor menjadi `[REDACTED_SCHOOL]`
-- **Hasil:** AI di Cloud hanya menerima teks butir soal teknis tanpa pernah mengetahui identitas siswa. Identitas asli siswa tetap 100% tersimpan aman di database lokal laptop penguji.
-
-#### B. Layer 2: Credential & Transport Security
-- Token API (`DEEPSEEK_API_KEY`, `GROQ_API_KEY`) hanya disimpan pada file `.env` di server backend. Token tidak pernah dikirim ke browser siswa.
-- Token otomatis disensor (*masked*) pada log sistem (`sk-d****cdef`).
-- Wajib HTTPS dengan verifikasi sertifikat SSL TLS 1.2+.
-
-#### C. Layer 3: Strict SLA Timeout (3.0 Detik)
-- Batas waktu tunggu panggilan API cloud ditetapkan secara tegas maksimal **3,0 detik**.
-- Mencegah siswa menunggu terlalu lama saat jaringan internet sekolah mengalami fluktuasi.
-
-#### D. Layer 4: Post-Flight Leakage Guard & Anti-XSS Sanitizer
-- **Regex Answer Leakage Guard:** Memindai respons AI terhadap frasa pembocor (*"jawabannya adalah"*, *"pilihlah opsi A"*) dan kemunculan teks jawaban yang benar.
-- **Anti-XSS Sanitizer:** Menyaring karakter khusus HTML (`<`, `>`, `&`, `"`) menggunakan `html.escape()` untuk mencegah serangan injeksi skrip di peramban siswa.
-
-#### E. Layer 5: Instant Graceful Fallback (< 50 ms)
-- Jika panggilan API gagal akibat: (1) Internet putus, (2) Batas waktu 3,0 detik terlampaui, (3) Rate limit HTTP 429, atau (4) Teks petunjuk mengandung indikasi kebocoran kunci;
-- Sistem **secara instan (< 50 milidetik)** mengalihkan output ke *Curated Static Hint Bank*.
-- Tingkat kegagalan layanan (*service outage*) terjamin **0%**.
-
----
-
-### 6. Dukungan Provider Multi-Backend & Integrasi 9router
-
-Untuk memberikan fleksibilitas operasional optimal di laboratorium sekolah tanpa membebani laptop penguji dengan spesifikasi terbatas (misal RAM 8 GB tanpa GPU diskrit), modul [`SecureLLMClient`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/rag/secure_client.py) mendukung 4 mode inferensi yang dapat dipilih secara transparan:
-
-```text
-+-------------------------------------------------------------------------------------------------+
-|                                 LOGITRACE SECURE LLM CLIENT ARCHITECTURE                        |
-+-------------------------------------------------------------------------------------------------+
-|                                  [PIIScrubber: Redact PII]                                      |
-|                                             |                                                   |
-|             +-------------------------------+-------------------------------+                   |
-|             |                               |                               |                   |
-|             v                               v                               v                   |
-|     [Mode 1: 9router]             [Mode 2: Direct Cloud]            [Mode 3: Ollama CPU]        |
-|  - Local OpenAI Proxy           - DeepSeek / Groq API             - Local CPU (Qwen2.5-3B)      |
-|  - Port: localhost:20128        - HTTPS Endpoint TLS 1.2+         - Port: localhost:11434       |
-|  - Model: ag/gemini-3.8-flash   - Latensi: 0.5 - 0.8s             - Latensi: 1.5 - 4.5s         |
-|  - Zero Setup GPU Lokal         - Biaya: ~$0.14/1M token          - Bebas Kuota / 100% Offline  |
-|             |                               |                               |                   |
-|             +-------------------------------+-------------------------------+                   |
-|                                             |                                                   |
-|                             [AnswerLeakageGuard & Anti-XSS]                                     |
-|                                             |                                                   |
-|                       +---------------------+---------------------+                             |
-|                       | (Valid & Safe)                            | (Timeout / Leaked / Error)  |
-|                       v                                           v                             |
-|               [Socratic Hint Out]                     [Curated Static Fallback Bank]            |
-+-------------------------------------------------------------------------------------------------+
-```
-
-#### Spesifikasi Integrasi 9router:
-- **Protokol:** OpenAI Chat Completions API (`POST /v1/chat/completions`)
-- **Default Endpoint:** `http://localhost:20128/v1/chat/completions`
-- **Model Aktif:** `ag/gemini-3.8-flash` (atau model kompatibel yang dikonfigurasi pada 9router)
-- **Parameter Khusus:** Parameter `"stream": False` wajib diatur eksplisit pada payload untuk mencegah respons terpecah menjadi Server-Sent Events (SSE).
-- **Proteksi Data:** Data prompt tetap melewati `PIIScrubber` sebelum diteruskan ke 9router, menjamin tidak ada PII siswa yang terekam pada router proxy.
-
-#### Matriks Perbandingan Provider di Lingkungan Uji:
-
-| Provider | Endpoint | Latensi Tipikal | Kebutuhan RAM | Biaya / Akses | Rekomendasi Penggunaan |
-|:---|:---|:---|:---|:---|:---|
-| **9router (Local Proxy)** | `http://localhost:20128/v1` | ~3.0 – 6.0 s | Ringan (< 50 MB) | Fleksibel via proxy | **Default Pengembangan & Uji Terkoneksi** |
-| **DeepSeek Cloud** | `https://api.deepseek.com/v1` | ~0.6 – 0.9 s | Nol (Cloud) | Sangat hemat (~$0.14/1M) | Produksi Sekolah Terkoneksi Internet Cepat |
-| **Groq Cloud** | `https://api.groq.com/openai/v1` | ~0.3 – 0.5 s | Nol (Cloud) | Free Tier tersedia | Uji Kecepatan Tinggi & Latensi Minimum |
-| **Ollama Local CPU** | `http://localhost:11434/api` | ~1.8 – 5.2 s | Berat (~4.5 GB) | 100% Gratis & Mandiri | Kelas Tertutup / Lab Tanpa Akses Internet |
-
+| Penyedia | Status | Endpoint | Model Default | Pemakaian |
+|:---|:---|:---|:---|:---|
+| **DeepSeek API** | **Default (KM-04)** | `https://api.deepseek.com/chat/completions` | `deepseek-chat` | Pembangkitan label & petunjuk **di muka** (`tools/rag_pregenerate.py`) |
+| **9router (Local Proxy)** | Opsi teknis lama | `http://localhost:20128/v1/chat/completions` | `ag/gemini-3.8-flash-low` | Dipertahankan di kode untuk uji/kompatibilitas; tidak dipakai di kelas |
+| **Ollama / Groq** | Tidak digunakan | — | — | Dihapus dari konfigurasi runtime |

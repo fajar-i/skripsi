@@ -27,6 +27,7 @@ from ..schemas.summary import (
     SessionSummaryResponse
 )
 
+from ..content_bank import bank_setting
 from .secure_client import SecureLLMClient
 
 logger = logging.getLogger("summary_service")
@@ -91,7 +92,7 @@ class SummaryService:
             target_session = res_active.scalar_one_or_none()
 
         sess_id = target_session.id if target_session else "session_01"
-        sess_title = target_session.title if target_session else "Sesi 1: Evaluasi Adaptif Instalasi Jaringan (TP 2.1 & 2.2)"
+        sess_title = target_session.title if target_session else (bank_setting("session_title") or "Sesi 1: Evaluasi Formatif Adaptif (Layanan VoIP - TP 2.3)")
         class_rombel = target_session.class_rombel if target_session else "XI TKJ 1"
 
         # 2. Fetch all students

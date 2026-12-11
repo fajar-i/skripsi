@@ -90,7 +90,7 @@ function renderSessionSummary(data) {
 
   const pill = document.getElementById("summary-source-pill");
   if (pill) {
-    pill.textContent = data.source === "llm_9router" ? "Disusun AI" : "Otomatis";
+    pill.textContent = String(data.source || "").startsWith("llm_") ? "Disusun AI" : "Otomatis";
     pill.title = `Disusun dalam ${data.latency_ms} ms`;
   }
 

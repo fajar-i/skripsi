@@ -1,15 +1,15 @@
-# Desain Sistem RAG-KT "LogiTrace"
+# Desain Sistem RAG-KT "LogiTrace" (Versi VoIP, per Desember 2026)
 
-> **Pembaruan 19 November 2026 (baca dulu).** Dokumen ini merekam rasional desain awal untuk materi jaringan nirkabel. Nilai berikut sudah diganti: materi intervensi kini **layanan VoIP (TP 2.3)**; L1/L2 menjadi **9 KC, 27 indikator, 108 butir** (bukan 12 KC / 180 butir); dimensi **TOLT diganti** level kognitif Bloom revisi + fase troubleshooting Jonassen; subjek **39 siswa**; LLM hanya melalui **9router** (tanpa Ollama/Groq); petunjuk terkurasi per indikator dan per butir; ditambah **penanda tebakan cepat (RTE)** dan **pencatatan keluar aplikasi**; tes pre/post 20 butir two-tier + 4 butir kontrol NEDV fiber optik. Rujukan terkini: `apps/PRD-LogiTrace-RAG-KT.md` v2.1, `apps/logitrace/data/voip/README.md`, dan `modul_ajar/draf_modul_ajar_voip_v1.md`.
+> **Status Dokumen:** Diselaraskan penuh per 9 Desember 2026 dengan `master/catatan_keputusan_metodologis.md` (KM-01–KM-07), `master/draf_modul_ajar_voip_v2.md`, `master/panduan_ap_lab.md`, `apps/AGENTS.md`, dan `proposal/proposal_skripsi_bab_1_2_3_revisi_voip.docx`.
 
 ## Evaluasi Formatif Adaptif Berbasis Penalaran untuk SMK TKJ — Desain Sistem dan Ekosistem Pembelajaran Terpadu
 
-**Konteks:** Skripsi R&D (ADDIE) · 1 SMK (SMKN 4 Bandung) · 1 kelas sensus (34 siswa XI TKJ 1) · 4 sesi intervensi tatap muka (@ 90 menit) · Laboratorium komputer dengan rasio fisik 1 PC : 2 Siswa  
+**Konteks:** Skripsi R&D (ADDIE) · 1 SMK (SMKN 4 Bandung) · 1 kelas sensus (39 siswa XI TKJ 1) · 4–5 pertemuan intervensi tatap muka (@ 3 JP / ±135 menit, mulai ±12 Januari 2027) · Laboratorium komputer 20 PC (rasio fisik 1:2 untuk 39 siswa → 1:1 per siswa di Zona A)  
 **Elemen Kurikulum:** *Teknologi Jaringan Kabel dan Nirkabel* (Kurikulum Merdeka Fase F TKJ)  
-* **Target Intervensi (4 Sesi):** TP 2.1 (Instalasi Jaringan Kabel dan Nirkabel) & TP 2.2 (Perawatan dan Perbaikan Jaringan Kabel dan Nirkabel)
-* **Kontrol NEDV (Non-Equivalent Dependent Variable, 6 Butir):** TP 2.3 (Layanan Voice over IP / VoIP, 2 butir) & TP 2.4–2.5 (Jaringan Fiber Optik, 4 butir)  
-**Status Desain:** Final untuk Dijalankan · **Tingkat Kematangan:** Prototipe Teruji dengan Evaluasi Formatif (L3)  
-**Prinsip Utama:** Tidak ada model yang dilatih dari nol (*training-free*). LLM lokal dijalankan secara beku (*frozen*), hanya difungsikan untuk memahami makna semantik teks soal dan menyusun petunjuk Sokratik. Mesin inferensi penguasaan beroperasi menggunakan aturan heuristik deterministik (< 1 ms) yang dipadukan dengan indeks semantik kurikulum.
+* **Target Intervensi (4–5 Pertemuan):** **TP 2.3 — Menerapkan instalasi dan konfigurasi layanan Voice over IP (VoIP)** (`2.3.1`–`2.3.6`)  
+* **Kompetensi Prasyarat:** TP 2.1–2.2 (jaringan kabel & nirkabel, sudah diajarkan pada semester ganjil; bank butir nirkabel tetap tersimpan untuk uji regresi)  
+* **Kontrol NEDV (*Non-Equivalent Dependent Variable*, 4 Butir):** TP 2.4–2.5 (Instalasi dan Perbaikan Jaringan Fiber Optik; belum diajarkan hingga *post-test* selesai)  
+**Status Desain:** Final Siap Validasi & Gladi · **Prinsip Utama:** *Training-free* (tidak ada pelatihan jaringan saraf dari nol). Pipeline RAG dijalankan **di muka** berbasis basis pengetahuan kurikulum (96 potongan + BM25 + DeepSeek `deepseek-chat`) lalu ditelaah guru; saat kelas berlangsung, mesin penguasaan deterministik (< 10 ms) dan penyajian petunjuk `pregenerated` (< 50 ms) beroperasi **luring tanpa internet** pada SQLite lokal.
 
 ---
 
@@ -17,457 +17,222 @@
 
 | Pertanyaan Kunci | Keputusan Desain Terpilih |
 |:---|:---|
-| **Apa yang diprediksi?** | Estimasi peluang keberhasilan menjawab benar pada butir berikutnya ($\hat{p}$), status penguasaan kontinu per KC ($m$), dan rekomendasi bimbingan diagnostik guru. |
-| **Dari mana "kecerdasan"-nya?** | Bukan dari pelatihan jaringan saraf berulang (DKT), melainkan dari: (a) basis pengetahuan kurikulum resmi buatan guru/peneliti (L1), (b) representasi semantik LLM lokal membaca teks soal (L2), dan (c) aturan pembaruan penguasaan berbasis bukti yang deterministik (L3). |
-| **Bagaimana mengatasi *cold-start*?** | 6 butir soal kalibrasi awal terstandar + struktur graf prasyarat (DAG). Sistem tidak membutuhkan korpus riwayat perilaku siswa sebelumnya. |
-| **Berapa kebutuhan data minimum?** | 180 butir soal adaptif (dibangkitkan via AIG berbantuan LLM lalu dikurasi intensif secara *human-in-the-loop*) + 12 dokumen KC untuk membangun sistem; ±300–500 respons siswa untuk pengujian akurasi prediksi pasca-kalibrasi (E3). |
-| **Apakah memerlukan perangkat GPU khusus?** | Tidak. LogiTrace mengimplementasikan arsitektur hybrid (`SecureLLMClient`): Cloud API berlatensi ultra-rendah (< 0,8 s via Groq/DeepSeek) dengan proteksi Pre-Flight Zero-PII Sanitizer, didukung opsi model lokal CPU (3B Q4_K_M via Ollama) dan bank petunjuk statis offline (< 50 ms). |
-| **Bagaimana sistem diuji secara empiris?** | Enam jalur evaluasi terstruktur (E1–E6): validitas isi & akurasi pemetaan, mutu petunjuk Sokratik, akurasi prediksi pasca-kalibrasi terhadap 3 baseline tanpa-latih, reliabilitas sistem multi-provider, kelayakan teknis/SUS, dan dampak belajar (N-Gain, $d_z$, Repeated Measures ANOVA profil TOLT, analisis dosis-respons, serta uji kontrol NEDV). |
-| **Status Klaim Ilmiah & Bias Perancu (C2)** | Perlakuan intervensi diposisikan sebagai **Satu Kesatuan Ekosistem Pembelajaran Sosio-Teknis (*Integrated Socio-Technical Instructional Ecosystem*)** yang memadukan model *Single-Room Station Rotation*, strategi *Device-Purpose Split*, peran guru bergerak (*roving teacher*), dan aplikasi web adaptif LogiTrace. Perbaikan rasio 1:1 di lab PC diakui sebagai rekayasa desain instruksional terencana (*deliberate instructional design*), dan kontribusi spesifik software adaptif diuji melalui **Analisis Korelasi Dosis-Respons (*Dosage-Response*)**. |
+| **Apa yang diprediksi?** | Estimasi peluang keberhasilan menjawab benar pada butir berikutnya ($\hat{p}$), status penguasaan kontinu per KC ($m$), dan rekomendasi bimbingan diagnostik guru (*Top-3 Stuck Students* + *peer-tutoring*). |
+| **Dari mana "kecerdasan"-nya?** | Bukan dari pelatihan jaringan saraf (DKT), melainkan dari: (a) basis pengetahuan kurikulum VoIP buatan peneliti bersama rujukan guru (L1: 9 KC, 27 indikator, 96 potongan), (b) pipeline RAG di muka BM25 + DeepSeek dengan *leakage guard* & telaah guru (L2), dan (c) aturan pembaruan penguasaan deterministik + penanda kualitas data RTE/`focus_events` (L3). |
+| **Bagaimana mengatasi *cold-start*?** | 6 butir soal kalibrasi awal terstandar (`is_calibration = true`, 2 mudah, 2 sedang, 2 sulit dari 4 KC pertemuan pertama termasuk akar DAG) + struktur graf prasyarat (DAG 13 sisi). |
+| **Berapa kebutuhan data & bank soal?** | Bank formatif **108 butir kontekstual** (9 KC × 3 indikator × 4 butir) + **24 butir per bentuk tes** (20 target 5 fase Jonassen + 4 kontrol NEDV fiber optik); maksimal **546 prediksi** (39 × 14 butir pasca-kalibrasi, mengecualikan tebakan cepat) untuk Jalur E3. |
+| **Bagaimana hosting & infrastrukturnya?** | **Lokal luring di laptop peneliti** (FastAPI + SQLite WAL + `busy_timeout=30000`) via **AP/router Wi-Fi khusus tanpa internet** (port WAN kosong, subnet `192.168.50.0/24`, kapasitas ≥ 45 klien), terpisah dari switch praktik lab VoIP (KM-05). |
+| **Bagaimana sistem diuji secara empiris?** | Enam jalur (E1–E6): E1 Aiken's V (≥ 0,70) & κ label RAG (≥ 0,60); E2 telaah guru 324 petunjuk + subsampel ICC (≥ 0,70); E3 akurasi prediksi vs 3 baseline tanpa-latih; E4 reproduktifitas pipeline RAG DeepSeek (`temperature = 0`) & efektivitas guard; E5 teknis luring + SUS (≥ 68) + wawancara guru + observasi; E6 dampak belajar ($N\text{-Gain}$, $d_z$, RM-ANOVA/Friedman 5 fase Jonassen, dosis-respons, kontrol NEDV $p > 0{,}05$). |
+| **Status Klaim Ilmiah & Pengendalian Bias** | Intervensi diposisikan sebagai **Ekosistem Pembelajaran Sosio-Teknis Terpadu** (*Station Rotation* 2 zona + *Device-Purpose Split* + *roving teacher* + LogiTrace). Kontribusi spesifik perangkat lunak diuji via **Analisis Dosis-Respons** dan validitas internal dikendalikan oleh **4 butir NEDV**, bentuk paralel A/B, serta penanda RTE/keluar aplikasi. |
 
 ---
 
-## 1. Posisi Desain: Pergeseran Paradigma Data (Content vs Behavioral Corpus)
+## 1. Posisi Desain: Pergeseran Paradigma Data (*Content vs Behavioral Corpus*)
 
 | Dimensi Komparasi | Model Jaringan Saraf Konvensional (DKT / RNN) | **Sistem LogiTrace (RAG-KT)** |
 |:---|:---|:---|
-| **Hakikat Pemodelan Kognitif** | Estimasi probabilitas variabel laten (*latent state*) via *backpropagation* | Pembaruan status penguasaan berbasis aturan heuristik deterministik dipadukan dengan indeks semantik kurikulum |
-| **Kebutuhan Model Prediksi** | Jaringan saraf tiruan dilatih pada 100.000+ data interaksi | Tidak ada pelatihan model (*training-free*); aturan penguasaan deterministik eksplisit (< 1 ms) |
-| **Representasi Pengetahuan Domain** | Tersirat (*implicit*) di dalam matriks bobot jaringan saraf numerik | Tertulis eksplisit dalam dokumen basis pengetahuan kurikulum yang dapat dibaca manusia |
-| **Adaptasi ke Silabus/Materi Baru** | Wajib mengumpulkan dataset baru dan melatih ulang model (*retraining*) | Cukup menyunting dan memperbarui berkas dokumen basis pengetahuan kurikulum |
-| **Pemahaman Butir Soal** | Ko-okurensi statistik biner jawaban benar/salah | Representasi semantik: LLM membaca teks soal dan mencocokkan kemiripan vektor (*embedding*) |
-| **Kebutuhan Data Minimum** | Korpus perilaku siswa berskala masif (*behavioral corpus*) | Korpus konten kurikulum yang terstruktur rapi (*content corpus*) |
-| **Metrik Evaluasi Utama** | Nilai global AUC (*Area Under ROC Curve*) | Akurasi pemetaan pakar (Cohen's $\kappa$), akurasi prediksi pasca-kalibrasi, reliabilitas sistem |
-| **Transparansi / Jejak Audit** | Kotak hitam (*black box*); logika internal sulit dijelaskan | Deterministik transparan; setiap perubahan nilai penguasaan memiliki arti pedagogis dan dapat diaudit |
+| **Hakikat Pemodelan Kognitif** | Estimasi variabel laten via *backpropagation* | Pembaruan status penguasaan berbasis aturan heuristik deterministik dipadukan dengan basis pengetahuan kurikulum |
+| **Kebutuhan Pelatihan** | Membutuhkan 100.000+ interaksi siswa untuk melatih bobot | **Tanpa pelatihan perilaku (*training-free*)**; aturan penguasaan deterministik (< 10 ms) |
+| **Representasi Pengetahuan** | Tersirat (*implicit*) di matriks bobot jaringan saraf | Tertulis eksplisit dalam 9 dokumen KC, 27 indikator, dan 96 potongan basis pengetahuan |
+| **Adaptasi ke Materi Baru** | Mengumpulkan ulang korpus perilaku dan melatih ulang | Menyunting berkas KC/indikator/KB dan menjalankan ulang pipeline RAG di muka |
+| **Pengambilan Konteks RAG** | Tidak ada / berbasis embedding berat | Retrieval leksikal **BM25** (*deterministik, luring, tanpa pgvector*) |
+| **Kebutuhan Data Minimum** | Korpus perilaku siswa masif | Korpus konten kurikulum terstruktur + telaah pakar |
+| **Transparansi / Jejak Audit** | Kotak hitam (*black box*) | 100% dapat direkonstruksi dari log SQLite *append-only* |
 
-**Kalimat Kunci untuk Naskah Skripsi:**  
-> *"Kebutuhan data bergeser dari korpus perilaku siswa (yang tidak tersedia pada domain kejuruan lokal) menuju korpus konten kurikulum (yang dapat ditulis secara terstruktur oleh pendidik)."*
+**Kalimat Kunci:** *"Kebutuhan data bergeser dari korpus perilaku siswa (yang tidak tersedia pada domain kejuruan lokal) menuju korpus konten kurikulum (yang dapat ditulis secara terstruktur oleh pendidik)."*
 
-> **Batas Kejujuran Akademis:** Model bahasa besar (LLM) bukan kontribusi orisinal peneliti. Kontribusi orisinal penelitian skripsi ini terletak pada:
-> 1. Perumusan taksonomi atomik 12 KC kejuruan $\times$ 5 dimensi penalaran formal TOLT yang divalidasi pakar;
-> 2. Perancangan aturan penguasaan kognitif deterministik yang dapat diaudit secara transparan;
-> 3. Integrasi inovatif ke dalam ekosistem pembelajaran *Station Rotation* satu ruangan lab berbasis *Device-Purpose Split*; serta
-> 4. Pengujian empiris enam jalur (E1–E6) untuk mengukur batas keandalan pendekatan *training-free* pada kelas nyata.
-
-### 1.1 Penegasan Judul Skripsi
-Berdasarkan telaah metodologis, judul resmi skripsi yang disahkan adalah:
-
-> **"Pengembangan Web Evaluasi Formatif Adaptif Berbasis Knowledge Tracing dan Retrieval-Augmented Generation (LogiTrace) dalam Pembelajaran Station Rotation untuk Meningkatkan Logical Thinking Siswa SMK"**
-
-Di dalam naskah, gunakan istilah payung **"Pelacakan Pengetahuan (*Knowledge Tracing*, KT)"** dan tegaskan bahwa Lapisan 3 LogiTrace menggunakan mekanisme inferensi berbasis aturan heuristik deterministik (*deterministic heuristic rule-based engine*) yang dipadukan dengan indeks semantik kurikulum, bukan estimasi probabilitas variabel laten seperti BKT/DKT konvensional.
+**Kontribusi Orisinal Penelitian:**
+1. Operasionalisasi penalaran *troubleshooting* VoIP lima fase **Jonassen & Hung (2006)** ke dalam 9 KC, 27 indikator (Bloom C1–C5), bank 108 butir, dan tes dua tingkat paralel A/B;
+2. Perancangan mesin penguasaan deterministik yang dapat diaudit penuh, dilengkapi penjagaan kualitas respons (**RTE** & **pencatatan keluar aplikasi**);
+3. Pipeline RAG di muka berbasis BM25 + DeepSeek (`pregenerated`) yang memungkinkan kelas berjalan luring tanpa kebocoran jawaban maupun data siswa; serta
+4. Evaluasi enam jalur (E1–E6) untuk mengukur batas keandalan pendekatan *training-free* pada kelas nyata.
 
 ---
 
-## 2. Arsitektur Tiga Lapis (Three-Tier Architecture)
+## 2. Arsitektur Tiga Lapis (*Three-Tier Architecture*)
 
 ```mermaid
 flowchart TB
-    subgraph L1["L1 — Basis Pengetahuan Kurikulum (Offline, Sekali di Awal)"]
-        KB1["12 Dokumen KC Jaringan Nirkabel<br/>(Definisi, Prasyarat, Miskonsepsi)"]
-        KB2["Graf Dependensi Prasyarat (DAG)<br/>Standar ─► Kanal ─► Sinyal ─► Roaming"]
-        KB3["5 Dokumen Dimensi TOLT<br/>(Controlling, Prop, Comb, Prob, Corr)"]
-        KB4["24 Dokumen Contoh Pengerjaan<br/>(Scaffolding Konseptual)"]
+    subgraph L1["L1 — Basis Pengetahuan Kurikulum VoIP (Statis Terkurasi)"]
+        KB1["9 KC Layanan VoIP (V01–V09) & 27 Indikator (C1–C5, 5 Fase Jonassen)"]
+        KB2["Graf Dependensi Prasyarat (DAG, 13 Sisi, Akar V01)"]
+        KB3["96 Potongan Basis Pengetahuan (KB BM25) & Petunjuk Terkurasi"]
     end
 
-    subgraph L2["L2 — Indeks Butir Semantik (Offline, Sekali per Butir)"]
-        P0["180 Butir Draf AIG (LLM)<br/>+ Kurasi Human-in-the-Loop"]
-        P1["LLM Lokal Frozen Membaca Teks Butir"]
-        P2["Pelabelan Semantik Otomatis:<br/>KC Utama, KC Sekunder, TOLT, Kesulitan 1-3"]
-        P3["Vektorisasi Semantik (Embedding Teks)"]
+    subgraph L2["L2 — Bank Butir & Pipeline RAG di Muka (Sebelum Kelas, Daring)"]
+        P0["108 Butir Kontekstual (4/Indikator) + Tes Pre/Post A/B (20 Target + 4 NEDV)"]
+        P1["Retrieval BM25 + Pembangkitan DeepSeek (deepseek-chat, T=0, Tanpa Opsi/Kunci/PII)"]
+        P2["AnswerLeakageGuard + Telaah Pakar (Aiken's V >= 0,70) & Telaah Guru (324 Petunjuk)"]
     end
 
-    subgraph L3["L3 — Mesin Runtime Deterministik (Real-Time di Tiap Respons)"]
-        R1["Aturan Pembaruan Penguasaan (m)<br/>Deterministik Transparan, < 1 ms"]
-        R2["Pemilih Butir Adaptif (ZPD)<br/>Pita Peluang Sasaran p_hat 0,60 - 0,85"]
-        R3["Agen RAG 3 Pemicu Tetap:<br/>T1: Label | T2: Sokratik | T3: Dasbor Guru"]
-        FB["Graceful Fallback:<br/>Bank Petunjuk Statis (< 50 ms) jika LLM > 3s"]
+    subgraph L3["L3 — Mesin Runtime Deterministik (Saat Kelas: Luring di Laptop + AP Khusus)"]
+        R1["Aturan Penguasaan m in [0,02; 0,98] (< 10 ms) + Penanda RTE & Focus Events"]
+        R2["Pemilih Butir Adaptif ZPD (p_hat in [0,60; 0,85], Prasyarat DAG m >= 0,60)"]
+        R3["Penyajian Petunjuk Pregenerated (< 50 ms) & Layanan Guru T1/T3"]
     end
 
     L1 --> L2
     L2 --> L3
-    R3 -.-> FB
-    L3 --> UI1["Web Siswa (Mobile-First via Smartphone)"]
-    L3 --> UI2["Dasbor Guru Real-Time (Ambient Awareness)"]
-    R1 --> LOG["Basis Data Append-Only: Log Interaksi & Audit Agen"]
-    R3 --> LOG
+    L3 --> UI1["Web Siswa Mobile-First (Zona B: Kuis, Tes A/B, Persetujuan, SUS, Angket)"]
+    L3 --> UI2["Dasbor Guru Real-Time (Top-3 Stuck, Heatmap, Kontrol Tes, Ringkasan)"]
+    R1 --> LOG["SQLite WAL Append-Only (Lokal Laptop Peneliti)"]
 ```
-
-**Pembagian Kerja yang Tidak Boleh Dilanggar:**
 
 | Tugas Sistem | Komponen Penanggung Jawab | Alasan Desain |
 |:---|:---|:---|
-| Membaca teks butir soal, mengekstrak makna semantik, menyusun petunjuk Sokratik, dan meringkas narasi kelas | **Model Bahasa Besar (LLM Lokal Frozen)** | Keunggulan utama LLM terletak pada pemahaman bahasa alami dan kontekstualisasi teks. |
-| Menghitung nilai status penguasaan ($m$), menyeleksi butir adaptif berikutnya, dan memicu panggilan agen | **Aturan Heuristik Deterministik (L3 Engine)** | Wajib dieksekusi instan (< 1 ms), stabil, deterministik, bebas halusinasi, dan dapat diaudit penuh. |
+| Membaca stem soal + konteks KB untuk menyusun draf label dan 324 petunjuk Sokratik | **Pipeline RAG di muka (BM25 + DeepSeek `deepseek-chat`)** | Dilakukan sebelum kelas sehingga aman dari gangguan internet, rendah biaya, dan semua petunjuk sempat ditelaah guru. |
+| Menghitung status penguasaan ($m$), seleksi ZPD + DAG, deteksi RTE, penskoran tes, dan ringkasan fallback | **Mesin Deterministik L3 (FastAPI + Python)** | Instan (< 10 ms), bebas halusinasi, berjalan luring penuh, dan dapat diaudit 100%. |
 
 ---
 
-## 3. L1 — Basis Pengetahuan Kurikulum (Knowledge Base)
+## 3. L1 — Basis Pengetahuan Kurikulum VoIP (`apps/logitrace/data/voip/`)
 
-Disusun satu kali di awal oleh peneliti bersama guru kejuruan senior, berakar langsung pada Kurikulum Merdeka Fase F TKJ elemen *Teknologi Jaringan Kabel dan Nirkabel* (TP 2.1 & TP 2.2).
+Disusun berdasarkan Capaian Pembelajaran Kurikulum Merdeka Fase F TKJ elemen *Teknologi Jaringan Kabel dan Nirkabel*, **TP 2.3 (Layanan VoIP)** (`kcs_voip.json`, `dag_voip.json`, `indikator_voip.json`, `tools/build_kb_voip.py`):
 
-### 3.1 Dokumen Knowledge Components (12 Berkas JSON)
-Format baku dokumen spesifikasi per KC:
+### 3.1 Daftar 9 Knowledge Components (`V01`–`V09`) & Prasyarat DAG (13 Sisi)
 
-```json
-{
-  "kc_id": "WLAN_ROAMING_PROB",
-  "nama": "Analisis Keputusan Roaming Jalur Pemancar Nirkabel",
-  "definisi": "Menganalisis probabilitas perangkat klien nirkabel berpindah asosiasi sinyal dari Root Access Point ke WLAN Extender berdasarkan ambang batas kuat sinyal (roaming threshold) dan redaman udara.",
-  "prasyarat": ["WLAN_FREQ_CHANNEL", "WLAN_SIGNAL_PROP", "WLAN_TOPOLOGY_BSS"],
-  "indikator_menguasai": [
-    "Menentukan titik perpindahan sinyal berdasarkan selisih threshold RSSI (misal -75 dBm)",
-    "Memprediksi stabilitas koneksi saat berada di area overlap antar dua pemancar"
-  ],
-  "miskonsepsi_umum": [
-    "Mengasumsikan perangkat selalu otomatis terhubung ke pemancar dengan jarak fisik terdekat tanpa memperhitungkan hysteresis threshold",
-    "Mengira bahwa sinyal kuat selalu menjamin throughput data tinggi tanpa melihat interferensi kanal"
-  ],
-  "contoh_pengerjaan": "Skenario laptop bergerak menjauhi AP 1 (RSSI turun dari -60 ke -78 dBm) mendekati AP 2 (RSSI -68 dBm)...",
-  "tingkat_tolt_dominan": ["probabilistic", "proportional"]
-}
-```
+| Kode | ID KC | Nama & Cakupan Inti | TP | Prasyarat Langsung |
+|:-:|:---|:---|:-:|:---|
+| **V01** | `VOIP_CONCEPT` | Konsep & komponen VoIP (IP-PBX/softswitch, IP phone, softphone, ATA, telepon analog) | 2.3.1 | *(Akar DAG)* |
+| **V02** | `VOIP_SIGNALING` | Protokol pensinyalan SIP (`:5060`, `REGISTER`/`INVITE`/`BYE`, kode respons) & SCCP (`:2000`) | 2.3.1 | `V01` |
+| **V03** | `VOIP_NETWORK` | IP statis server, DHCP & gateway klien, mode adapter VM *Bridged* vs *NAT*, uji `ping` | 2.3.3 | `V01` |
+| **V04** | `VOIP_SIM_CISCO` | Simulasi Packet Tracer: DHCP pool + `option 150`, `telephony-service`, `ephone-dn`, *voice VLAN* | 2.3.2 | `V02`, `V03` |
+| **V05** | `VOIP_SERVER_SETUP` | Debian 9: `/etc/network/interfaces`, `apt-cdrom`, `isc-dhcp-server`, `INTERFACESv4`, *backup* | 2.3.3 | `V03` |
+| **V06** | `VOIP_DIALPLAN` | Asterisk: `sip.conf` (`username`, `secret`, `host`, `context`), `extensions.conf`, `restart`/`reload` | 2.3.4 | `V02`, `V05` |
+| **V07** | `VOIP_CLIENT_REG` | Registrasi klien Yealink, Zoiper5, ATA + telepon analog; status *Registered* & `sip show peers` | 2.3.5 | `V03`, `V06` |
+| **V08** | `VOIP_QOS` | Kualitas suara: *latency* (≤ 150 ms ITU-T G.114), *jitter*, *packet loss*, codec (G.711/G.729), WinMTR | 2.3.6 | `V07` |
+| **V09** | `VOIP_TROUBLESHOOT` | Diagnosis berlapis jaringan → registrasi → panggilan, uji pembeda, & verifikasi pemulihan | 2.3.6 | `V04`, `V07`, `V08` |
 
-### 3.2 Graf Dependensi Prasyarat (Prerequisite DAG)
-Struktur dependensi logis antar-12 KC atomik:
+*Aturan Eksekusi Graf:* Butir dari suatu KC hanya disajikan pada tahap adaptif ZPD apabila **seluruh KC prasyarat langsungnya telah mencapai $m \ge 0{,}60$**.
 
-```
-WLAN_STANDARDS ──► WLAN_FREQ_CHANNEL ──► WLAN_CHANNEL_COLLISION
-        │                    │
-        ▼                    ▼
-WLAN_TOPOLOGY_BSS ──► WLAN_SIGNAL_PROP ──► WLAN_ROAMING_PROB
-        │                    │
-        ▼                    ▼
-IP_PEER_CONFIG ─────► ICMP_CONNECTIVITY ─┬─► ICMP_TROUBLE_DHU
-        │                                └─► ICMP_TROUBLE_RTO
-        ▼                                         ▲
-WLAN_SECURITY_AUTH ──► WLAN_HOST_HARDENING ───────┘
-```
+### 3.2 Operasionalisasi 5 Fase Troubleshooting Jonassen & Hung (2006) & Korpus KB (96 Potongan)
+Menggantikan TOLT (Tobin & Capie, 1981) yang tidak sesuai dengan konteks konfigurasi jaringan SMK, seluruh 27 indikator (`IND-V01.1`–`IND-V09.3`) dan tes A/B dipetakan ke level kognitif Bloom revisi (**C1–C5**) dan **5 fase Jonassen & Hung (2006)**:
+1. *Symptom Recognition* (membedakan tanpa IP, gagal registrasi `401/403/timeout`, terdaftar tetapi gagal panggil `404/486`);
+2. *Problem Space Construction* (mengisolasi lapisan jaringan, registrasi, dan panggilan secara berurutan);
+3. *Fault Hypothesis Generation* (menghubungkan gejala ke akar penyebab pada `INTERFACESv4`, adapter VM, `secret`, `context`, belum `reload`);
+4. *Hypothesis Testing & Evaluation* (memilih uji pembeda: `sip show peers`, `dialplan show`, `syslog`, `asterisk -rvvv`, WinMTR);
+5. *Corrective Action & Verification* (memperbaiki konfigurasi, memuat ulang layanan, memverifikasi panggilan dua arah).
 
-**Daftar 12 Knowledge Components (TP 2.1 & TP 2.2):**
-1. `WLAN_STANDARDS`: Standar IEEE 802.11 b/g/n/ac/ax dan spesifikasi pita frekuensi (2,4 GHz vs 5 GHz).
-2. `WLAN_TOPOLOGY_BSS`: Perbedaan arsitektur mode *Ad-Hoc* (IBSS) vs mode *Infrastructure* (BSS/ESS).
-3. `IP_PEER_CONFIG`: Pengalamatan IPv4 statis, subnetting lokal, dan konfigurasi klien nirkabel.
-4. `WLAN_FREQ_CHANNEL`: Alokasi kanal *non-overlapping* (1, 6, 11 pada 2,4 GHz) dan mitigasi interferensi.
-5. `WLAN_SECURITY_AUTH`: Autentikasi identitas SSID dan enkripsi WPA2-PSK / WPA3-SAE.
-6. `WLAN_HOST_HARDENING`: Pengamanan klien melalui filtrasi alamat fisik (*MAC Filtering*) dan dinding api (*firewall*).
-7. `WLAN_SIGNAL_PROP`: Propagasi gelombang radio, nilai redaman material (*path loss*), dan RSSI (-dBm).
-8. `WLAN_ROAMING_PROB`: Ambang batas perpindahan sinyal klien (*roaming threshold*) dan *hysteresis extender*.
-9. `WLAN_CHANNEL_COLLISION`: Perhitungan peluang tabrakan paket (*collision*) dan beban kepadatan kanal.
-10. `ICMP_CONNECTIVITY`: Pengujian ketercapaian host melalui protokol ICMP (`ping`) dan evaluasi *Round-Trip Time* (RTT).
-11. `ICMP_TROUBLE_DHU`: Pelacakan akar masalah pesan galat *Destination Host Unreachable* (DHU) akibat salah subnet/ARP.
-12. `ICMP_TROUBLE_RTO`: Pelacakan akar masalah pesan galat *Request Timed Out* (RTO) akibat blokade firewall atau redaman ekstrem.
-
-*Aturan Eksekusi Graf:* Suatu butir soal hanya dapat disajikan kepada siswa apabila **seluruh KC prasyarat langsungnya telah mencapai estimasi status penguasaan $m \ge 0{,}60$**.
-
-### 3.3 Dokumen Dimensi TOLT dan Contoh Pengerjaan
-* **5 Dokumen Dimensi TOLT:** Menguraikan definisi operasional, indikator penguasaan penalaran formal, dan rubrik dua tingkat untuk: *Controlling Variables, Proportional, Combinatorial, Probabilistic,* dan *Correlational Reasoning*.
-* **24 Dokumen Contoh Pengerjaan:** 2 berkas per KC (1 kasus benar + 1 analisis kasus salah/miskonsepsi) sebagai bank rujukan kontekstual bagi agen RAG.
-* **Total Korpus L1:** $12 + 1 + 5 + 24 = \mathbf{42\text{ dokumen}}$ teks terstruktur.
+Korpus basis pengetahuan (`kb/kb_voip.json`) berjumlah **96 potongan** (definisi 9 KC, 27 indikator, 27 miskonsepsi, kartu gejala → cek, 8 skenario gangguan, dan 15 langkah jobsheet) yang diindeks dengan **BM25** (`kb_retriever.py`).
 
 ---
 
-## 4. L2 — Indeks Butir Semantik dan Pelabelan Otomatis
+## 4. L2 — Bank Butir & Pipeline RAG di Muka (KM-03 & KM-04)
 
-### 4.1 Konstruksi Bank Butir Soal (AIG + Human-in-the-Loop Curation)
-Guna menyusun target 180 butir soal adaptif berkualitas tinggi (minimal 5 butir per KC per tingkat kesulitan) dalam linimasa penelitian yang realistis:
-1. **Automated Item Generation (AIG):** Draf awal butir soal, kunci jawaban, dan opsi distraktor dibangkitkan berbantuan LLM lokal menggunakan *prompt* berbasis dokumen spesifikasi KC L1.
-2. **Kurasi Human-in-the-Loop (Mandatori):** Seluruh 180 draf butir diperiksa, dimurnikan, dan disunting secara mandiri oleh peneliti untuk memastikan akurasi teknis, kejelasan bahasa, dan ketiadaan distorsi sebelum diajukan ke panel ahli (*expert judgment*).
-3. **Validasi Panel Ahli:** Divalidasi oleh dosen ahli materi pendidikan ilmu komputer/jaringan dan guru kejuruan senior.
-
-### 4.2 Pelabelan Semantik Otomatis oleh LLM Lokal
-Setiap butir soal diproses satu kali (*offline indexation*):
-
-```
-SISTEM: Anda asisten kurikulum SMK TKJ. Tugas Anda memberi label butir soal.
-KONTEKS: <12 dokumen KC> <5 dokumen dimensi TOLT>
-
-PENGGUNA: Teks butir: "<teks soal>"
-Kunci Jawaban: "<kunci>"
-
-Keluarkan JSON terstruktur:
-{
-  "kc_utama": "<salah satu dari 12 KC>",
-  "kc_sekunder": ["..."],
-  "dimensi_tolt": "<salah satu dari 5 dimensi TOLT>",
-  "kesulitan": 1|2|3,
-  "alasan": "<maksimal 25 kata>",
-  "keyakinan": 0.0-1.0
-}
-Aturan Ketat: Satu KC utama. Kesulitan 1 = inferensi satu langkah; Kesulitan 2 = dua langkah terarah; Kesulitan 3 = ≥3 langkah analitis atau kombinasi konsep. Jika ambigu, turunkan nilai keyakinan di bawah 0,60.
-```
-
-### 4.3 Penyimpanan, Kendali Mutu, dan Validasi (Jalur E1)
-* **Penyimpanan:** Label disimpan pada tabel PostgreSQL `item_labels`, sedangkan representasi vektor teks disimpan pada ekstensi `pgvector` untuk pencarian butir serupa.
-* **Ambang Kendali Mutu:** Butir dengan nilai `keyakinan < 0,60` atau yang label modelnya berbeda dari label konsensus pakar secara otomatis masuk ke **Antrean Tinjauan Guru (*Teacher Review Queue*)**.
-* **Validasi Jalur E1:** Menghitung kesepakatan antar-penilai antara label LLM vs konsensus 2 pakar independen (dosen & guru) pada seluruh 180 butir soal menggunakan koefisien **Cohen's Kappa ($\kappa \ge 0{,}60$)** dan koefisien validitas isi **Aiken's V ($V \ge 0{,}70$)**. Jalur ini tidak memerlukan data respon siswa sama sekali.
+1. **Bank Soal Formatif (`items_voip.json`):** **108 butir kontekstual** (4 per indikator, 12 per KC: 4 mudah, 4 sedang, 4 sulit), memuat 6 butir kalibrasi awal (`is_calibration = true`, 2 mudah / 2 sedang / 2 sulit dari 4 KC materi P1 termasuk akar `V01`).
+2. **Pipeline RAG di Muka (`tools/rag_pregenerate.py`):** Retrieval BM25 mengambil potongan KB paling relevan untuk tiap stem butir (tanpa mengirim opsi jawaban, kunci jawaban, maupun data siswa; disaring `PIIScrubber`), lalu DeepSeek (`deepseek-chat`, `temperature = 0`) membangkitkan **108 label** (`labels_rag_voip.json`) dan **324 petunjuk Sokratik** (`hints_rag_voip.json`, 108 × 3 tingkat), mencatat daftar sumber, model, waktu, dan hash prompt.
+3. **Pengawasan & Validasi (E1 & E2):**
+   - `AnswerLeakageGuard` memeriksa seluruh petunjuk terhadap kunci dan opsi jawaban (uji 24 Nov 2026: 3 dari 324 petunjuk ditolak guard).
+   - Seluruh 108 butir bank + 48 butir tes dinilai **2–3 penelaah pakar** memakai **Aiken's V ≥ 0,70** (`tools/aiken_v.py`, KM-03) + lembar **Kesetaraan A–B**; label konsensus pakar dibandingkan terhadap label RAG (target $\kappa \ge 0{,}60$; uji awal terhadap label draf: KC $\kappa = 0{,}95$, indikator $0{,}92$).
+   - Seluruh 324 petunjuk ditelaah guru mitra (`tools/rag_review.py`, skor 1–4 + keputusan Setuju/Revisi/Tolak) sebelum berstatus `ditinjau_guru`, ditambah penilaian subsampel oleh 2–3 penilai untuk ICC (target $\ge 0{,}70$).
 
 ---
 
-## 5. L3 — Mesin Runtime Deterministik dan Agen RAG Tiga Pemicu
+## 5. L3 — Mesin Runtime Deterministik, Kualitas Respons, & Layanan Guru
 
-### 5.1 Model Peluang Keberhasilan Benar
-Untuk setiap siswa $s$ dan komponen pengetahuan $k$, sistem menyimpan satu nilai status penguasaan kontinu $m_{s,k} \in [0{,}02;\ 0{,}98]$. Peluang keberhasilan menjawab benar butir $q$ dengan tingkat kesulitan $d_q \in \{1, 2, 3\}$ dihitung via fungsi sigmoid:
-
-$$\hat{p}(q) = \sigma\big(\mathrm{logit}(m_{s,k_q}) + \theta_{d_q}\big)$$
-
-Di mana $\mathrm{logit}(m) = \ln\left(\frac{m}{1-m}\right)$, $\sigma(z) = \frac{1}{1 + e^{-z}}$, serta bobot tingkat kesulitan apriori ditetapkan:
-$$\theta_1 = +0{,}9\text{ (mudah)}, \quad \theta_2 = 0{,}0\text{ (sedang)}, \quad \theta_3 = -0{,}9\text{ (sulit)}$$
-
-### 5.2 Aturan Pembaruan Penguasaan Deterministik
-Setelah siswa merespons butir soal, status penguasaan diperbarui secara instan (< 1 ms):
-
+### 5.1 Model Peluang & Aturan Pembaruan Penguasaan (`backend/app/engine/cognitive.py`)
+Untuk setiap siswa $s$ dan komponen pengetahuan $k$, sistem menyimpan satu nilai penguasaan kontinu $m_{s,k} \in [0{,}02;\ 0{,}98]$ (nilai awal $0{,}25$):
+$$\hat{p}(q) = \sigma\big(\mathrm{logit}(m_{s,k_q}) + \theta_{d_q}\big), \qquad \theta_1 = +0{,}9,\ \theta_2 = 0{,}0,\ \theta_3 = -0{,}9$$
 $$m \leftarrow \begin{cases} m + \alpha_d (1 - m) h, & \text{jika respons benar } (r = 1) \\ m - \gamma_d m, & \text{jika respons salah } (r = 0) \end{cases}$$
-
-Parameter laju penyesuaian:
 $$\alpha_d = \alpha_0 \big(1 + \beta(d - 1)\big), \qquad \gamma_d = \gamma_0 \big(1 + \beta(3 - d)\big)$$
+Dengan nilai dasar heuristik apriori $\alpha_0 = 0{,}30$, $\gamma_0 = 0{,}25$, $\beta = 0{,}40$, $h = 1{,}0$ (mandiri) atau $h = 0{,}5$ (membuka petunjuk), serta peluruhan temporal Ebbinghaus on-read $\tau_k = 60$ hari. Karena tidak dilakukan uji coba terpisah (KM-02), ketahanan terhadap variasi parameter diuji melalui **analisis sensitivitas pasca-intervensi**.
 
-Nilai dasar heuristik apriori (*apriori baseline*):
-$$\alpha_0 = 0{,}30, \quad \gamma_0 = 0{,}25, \quad \beta = 0{,}40$$
-$$h = \begin{cases} 1{,}0, & \text{jika dijawab benar mandiri tanpa petunjuk} \\ 0{,}5, & \text{jika dijawab benar setelah memanfaatkan petunjuk Sokratik} \end{cases}$$
+### 5.2 Seleksi Adaptif ZPD & Kalibrasi Cold-Start
+- **Kalibrasi (butir 1–6):** 6 butir terstandar berurutan kesulitan 1, 1, 2, 2, 3, 3 (`is_calibration = true`), dieksklusi dari Jalur E3. KC yang belum terukur diberi estimasi dari klaster prasyarat (`confidence: low`).
+- **Adaptif ZPD (butir 7–20):** Memilih butir belum dijawab dengan seluruh prasyarat DAG $m \ge 0{,}60$ dan $\hat{p}(q) \in [0{,}60;\ 0{,}85]$ yang meminimalkan penalti $|\hat{p}(q) - 0{,}72| - 0{,}05 \cdot \mathbb{I}(\text{KC baru}) + 0{,}10 \cdot \mathbb{I}(\text{KC sama})$.
+- **Evaluasi E3:** Dihitung pada butir ke-7 hingga ke-20 (maksimal $14 \times 39 = \mathbf{546\text{ prediksi}}$), mengecualikan respons tebakan cepat.
 
-| Tingkat Kesulitan ($d$) | Laju Kenaikan $\alpha_d$ (Benar) | Laju Penurunan $\gamma_d$ (Salah) | Rasional Pedagogis |
-|:---:|:---:|:---:|:---|
-| **1 (Mudah)** | 0,30 | 0,45 | Salah pada butir mudah menurunkan estimasi penguasaan lebih tajam |
-| **2 (Sedang)** | 0,42 | 0,35 | Keseimbangan standar bobot kenaikan dan penurunan |
-| **3 (Sulit)** | 0,54 | 0,25 | Menjawab benar butir sulit memberikan bukti penguasaan kognitif yang kuat |
+### 5.3 Penjaga Kualitas Data Respons (RTE & Focus Events)
+- **Tebakan Cepat (`engine/rte.py`):** Ambang per butir = 30% perkiraan waktu baca stem + opsi (200 kata/menit), dibatasi 3–10 detik, diukur server sejak butir disajikan. Respons di bawah ambang (`is_rapid_guess = true`) dicatat di `interactions`, tampil di dasbor guru, dan **tidak mengubah $m$**.
+- **Keluar Aplikasi (`focus_events`):** Perpindahan tab/aplikasi $\ge 3$ detik saat soal tampil dicatat jumlah dan durasinya secara deskriptif (tanpa merekam isi aktivitas di luar LogiTrace dan tanpa mengubah $m$).
 
-> **Kalibrasi Empiris Parameter (S2):** Nilai parameter di atas merupakan nilai dasar apriori. Parameter ini akan **dikalibrasi secara empiris (*empirically fine-tuned*)** pada tahap Uji Coba Kelompok Kecil (Minggu ke-7, 9–12 siswa) berdasarkan laju respons nyata dan kurva karakteristik butir.
-
-**Peluruhan Memori Temporal Ebbinghaus (saat pembacaan profil):**
-$$m_k(t) = m_k(t_{\text{akhir}}) \cdot \exp\left(-\frac{t - t_{\text{akhir}}}{\tau_k}\right), \qquad \tau_k = 60\text{ hari}$$
-
-Setelah pembaruan, nilai penguasaan di-*clip* ke rentang tertutup $[0{,}02;\ 0{,}98]$.
-
-### 5.3 Algoritma Pemilihan Butir Adaptif (ZPD)
-Sistem menyeleksi butir soal berikutnya dari himpunan kandidat yang memenuhi:
-1. Belum dijawab oleh siswa pada sesi bersangkutan;
-2. Seluruh konsep prasyarat langsung pada DAG telah mencapai $m \ge 0{,}60$; serta
-3. Estimasi peluang benar $\hat{p}$ berada pada **pita peluang sasaran optimal $0{,}60 \le \hat{p} \le 0{,}85$**.
-
-Sistem memilih butir $q$ yang meminimalkan fungsi penalti:
-$$\text{Skor}(q) = |\hat{p}(q) - 0{,}72| - 0{,}05 \cdot \mathbb{I}(\text{KC belum disentuh sesi ini}) + 0{,}10 \cdot \mathbb{I}(\text{KC sama dengan butir sebelumnya})$$
-
-### 5.4 Protokol Kalibrasi Cold-Start (Sesi 1 Siswa Baru)
-1. Seluruh 12 KC diinisialisasi pada prioritas rendah $m_k = 0{,}25$.
-2. Siswa secara terstandar mengerjakan **6 butir kalibrasi** (2 mudah, 2 sedang, 2 sulit) yang mengukur konsep akar DAG.
-3. Nilai diperbarui dengan aturan yang sama. KC yang belum terukur langsung diestimasi dari nilai rata-rata klaster prasyarat dan ditandai `keyakinan: rendah` (arsir pada dasbor guru).
-4. Mulai butir ke-7 dan seterusnya: adaptif penuh.
-5. **Evaluasi Akurasi Prediksi (Jalur E3):** Dihitung murni pada **butir ke-7 hingga ke-20 saja** ($14 \times 34 = \mathbf{476\text{ prediksi}}$). Butir 1–6 wajib dikeluarkan dari evaluasi.
-
-### 5.5 Spesifikasi Tiga Pemicu Agen RAG dan Pengamanan (Guardrails)
-
-| Pemicu | Kondisi Pemicu | Konteks Retrieval L1/L2 | Aksi & Format Keluaran |
-|:---|:---|:---|:---|
-| **T1 — Pelabelan Butir** | Guru menambah butir baru; label kosong atau keyakinan $< 0{,}60$. | Dokumen 12 KC, 5 TOLT, dan 5 butir termirip (*embedding*). | Usulan JSON label KC, TOLT, dan kesulitan ke antrean tinjauan guru. |
-| **T2 — Bantuan Sokratik** | Siswa menekan tombol "Petunjuk" ATAU salah 2 kali berturut-turut pada KC yang sama. | Dokumen KC bersangkutan, daftar miskonsepsi umum, contoh pengerjaan, dan riwayat respons salah siswa. | Petunjuk bertingkat Level 1–3, maksimal 60 kata, **tanpa memuat kunci jawaban akhir (*leakage guard*)**. Mengadopsi prinsip *Guiding, Not Solving* (Wang et al., 2026). |
-| **T3 — Dasbor Orkestrasi Guru** | Akhir sesi pembelajaran ATAU saat guru membuka dasbor kelas. | Matriks agregat penguasaan 12 KC dan log waktu respons seluruh siswa di kelas. | Mengadopsi prinsip *Ambient Awareness*: menyajikan kartu prioritas **3 Siswa Teratas yang Paling Mendesak Membutuhkan Bimbingan (*Top-3 Stuck Students*)** beserta konsep titik kebuntuan, ditambah ringkasan naratif agregat kelas. |
-
-**Arsitektur Keamanan Bertingkat (*Defense-in-Depth* 5 Lapisan):**
-1. **Lapisan 1 (Pre-Flight Zero-PII Sanitizer):** Modul `PIIScrubber` memindai dan menyensor otomatis seluruh data pribadi (NISN, NIK, nomor telepon, email, ID siswa, dan nama sekolah) sebelum payload dikirim, menjamin 100% data pribadi siswa terisolasi di laptop lokal.
-2. **Lapisan 2 (Credential & Transport Hardening):** Kunci API dienkapsulasi eksklusif pada `.env` backend dengan koneksi HTTPS (TLS 1.2+).
-3. **Lapisan 3 (Strict SLA Timeout):** Batas waktu tunggu inferensi dipatok maksimal 3,0 detik.
-4. **Lapisan 4 (Post-Flight Leakage Guard & Anti-XSS):** Memverifikasi panjang $\le 60$ kata, memindai string kunci jawaban dan kata terlarang via regex, serta melakukan sanitasi `html.escape()`.
-5. **Lapisan 5 (Graceful Fallback Instan < 50 ms):** Mengalihkan respon seketika ke **Bank Petunjuk Statis Terkurasi** di memori jika terjadi timeout, kuota limit, atau kegagalan jaringan. Pembangkitan dipatok pada `temperature = 0`.
+### 5.4 Penyajian Petunjuk Luring & Layanan Guru
+- **Petunjuk (`hint_service.py`):** Dalam mode kelas `pregenerated` (< 50 ms), mengambil petunjuk RAG berstatus `ditinjau_guru`/`divalidasi_pakar`; jika belum tersedia, beralih ke petunjuk terkurasi (per indikator L1/L3, per butir L2, per KC).
+- **Dasbor Guru & Ringkasan (`teacher_ambient.py`, `summary_service.py`):** Memantau *Top-3 Stuck Students*, peta panas $39 \times 9$, daftar tebakan cepat & keluar aplikasi, pengelola sesi/kartu login/tes pre-post, dan ringkasan sesi + *peer-tutoring* (memakai *deterministic fallback* lokal saat kelas tanpa internet).
 
 ---
 
-## 6. Skema Basis Data dan Log Transaksi (Append-Only)
+## 6. Skema Basis Data SQLite WAL & Integritas Audit (`backend/app/db/models.py`)
 
-Sistem menggunakan basis data PostgreSQL dengan aturan integritas *append-only* (tabel interaksi dilarang di-*update* atau di-*delete*; koreksi dilakukan dengan baris pembalik bertanda).
+Sistem memakai **SQLite lokal** dengan mode **WAL + `busy_timeout=30000`** pada laptop peneliti (uji beban 39 siswa serentak: 0 galat, p95 kirim tes 0,07 detik). Pencadangan dilakukan via online backup API (`tools/cadangkan_db.py`).
 
-| Nama Tabel | Atribut Kunci | Fungsi & Peran Audit |
+| Kelompok Tabel | Nama Tabel | Fungsi & Aturan Audit |
 |:---|:---|:---|
-| `students` | `id`, `kelas`, `kode_anonim` | Menyimpan kode acak siswa untuk analisis bebas bias etika. |
-| `kc` | `id`, `nama`, `prasyarat[]`, `tolt_dominan` | Cermin taksonomi 12 KC dari L1 basis pengetahuan. |
-| `items` | `id`, `teks`, `kunci`, `opsi_json`, `kesulitan_asal`, `aktif` | Bank 180 butir soal adaptif LogiTrace. |
-| `item_labels` | `item_id`, `kc_utama`, `kc_sekunder[]`, `dimensi_tolt`, `kesulitan`, `sumber`, `keyakinan`, `versi` | Jejak audit pelabelan semantik (LLM vs Pakar). |
-| `interactions` | `id`, `siswa_id`, `item_id`, `sesi`, `urutan_sesi`, `r`, `p_hat`, `m_sebelum`, `m_sesudah`, `rt_ms`, `hint_level`, `ts` | **Tabel inti append-only** sumber seluruh evaluasi empiris. |
-| `mastery_snapshot` | `siswa_id`, `kc_id`, `m`, `sesi`, `recorded_at` | Merekam kurva pertumbuhan penguasaan longitudinal. |
-| `agent_logs` | `id`, `pemicu`, `prompt_hash`, `model_id`, `keluaran_json`, `is_accepted`, `latensi_ms`, `ts` | Transparansi audit kinerja LLM lokal dan fallback. |
-| `calibration` | `siswa_id`, `item_id`, `urutan` | Menandai 6 butir kalibrasi agar dikecualikan dari evaluasi E3. |
+| **Identitas & Persetujuan** | `classrooms`, `students` | Kode anonim `std_01`–`std_39`, `pin_hash`, `device_token_hash`, serta `consent_at` & `consent_version` (KM-06). |
+| **Kurikulum & Bank** | `kc`, `items` | 9 KC VoIP aktif + 108 butir (metadata `indikator_id`, `bloom_level`, `jonassen_phase`, `label_status`, `hint_item`, `is_calibration`). |
+| **Sesi Latihan & Penguasaan** | `quiz_sessions`, `student_attempts`, `mastery_snapshot` | Sesi aktif (`join_code`), status pengerjaan per siswa, dan snapshot penguasaan per KC. |
+| **Log Audit (Append-Only)** | `interactions`, `hint_events`, `focus_events`, `auth_events`, `agent_logs` | Log respons (beserta `is_rapid_guess`, `server_elapsed_ms`, `left_app_count`, `away_ms_total`), pemakaian petunjuk, keluar aplikasi, autentikasi, dan log agen. |
+| **Tes & Angket (Append-Only)** | `test_sessions`, `test_attempts`, `test_responses`, `sus_responses`, `angket_responses` | Sesi pre/post A/B (kode 6 karakter, hitung mundur server, skor 0/1/2), kuesioner SUS 10 butir, dan angket singkat 3 butir. |
 
 ---
 
-## 7. Desain Pembelajaran: Model Station Rotation Satu Ruangan Terpadu
+## 7. Desain Pembelajaran: Station Rotation & Infrastruktur AP Terisolasi
 
-Pembelajaran dilaksanakan secara terpadu di dalam **satu laboratorium komputer fisik yang sama** guna mengeliminasi waktu perpindahan ruangan (*zero transit loss*). Laboratorium diorganisasikan ke dalam **dua zona aktivitas simultan**:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│               LABORATORIUM KOMPUTER TKJ (SMKN 4 BANDUNG)                    │
-│                                                                             │
-│  ┌─────────────────────────────────┐   ┌─────────────────────────────────┐  │
-│  │   ZONA A: PRAKTIK LAB MANDIRI   │   │   ZONA B: EVALUASI ADAPTIF      │  │
-│  │     (Hands-on Lab Station)      │   │  & BIMBINGAN TERARAH BERGERAK   │  │
-│  │                                 │   │                                 │  │
-│  │  • 17 Unit PC Laboratorium      │   │  • Meja Diskusi / Smartphone    │  │
-│  │  • Rasio Ideal: 1 PC : 1 Siswa  │   │  • Web LogiTrace Individual     │  │
-│  │  • Praktik Kabel & Nirkabel     │   │  • Guru Bergerak (Roving)       │  │
-│  │  • Verifikasi Konfigurasi Fisik │   │  • Dasbor Top-3 Stuck Students  │  │
-│  │  • Cisco Packet Tracer / AP     │   │  • Wi-Fi Intranet Khusus        │  │
-│  └─────────────────────────────────┘   └─────────────────────────────────┘  │
-│                                  ▲       │                                  │
-│                                  │       ▼                                  │
-│         TRANSISI CEPAT ANTAR-ZONA SETELAH 35 MENIT (ZERO TRANSIT LOSS)      │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### 7.1 Strategi Device-Purpose Split
-* **Smartphone Pribadi Siswa $\rightarrow$ Dialokasikan Khusus di Zona B (Evaluasi Adaptif):**  
-  Menjamin kemurnian data rekaman kognitif individual (*pure individual cognitive trace*), bebas dari bias kerja kelompok atau dominasi rekan sebangku.
-* **PC Laboratorium Komputer $\rightarrow$ Dialokasikan Khusus di Zona A (Praktikum Mandiri):**  
-  Dengan rotasi 50% siswa di Zona A dan 50% di Zona B, kapasitas lab yang semula 1 PC : 2 Siswa secara matematis tereduksi menjadi **rasio ideal 1 PC : 1 Siswa**. Setiap siswa memperoleh hak mandiri penuh mengoperasikan unit komputer lab.
-
-### 7.2 Peran Guru Bergerak (Roving Teacher) Berbasis Dasbor Real-Time
-Guru tidak duduk di meja instruktur, melainkan bergerak aktif (*roving teacher*) di Zona B:
-1. Memantau sinyal anomali pada dasbor seketika (*ambient dashboard*) yang menampilkan kartu prioritas **Top-3 Stuck Students**;
-2. Mendatangi langsung meja siswa yang mengalami kebuntuan untuk memberikan bimbingan diagnostik terarah (*stealth scaffolding*);
-3. Menghilangkan stigma psikososial pemanggilan siswa ke "meja bimbingan khusus" serta meniadakan friksi logistik perpindahan meja.
-
-### 7.3 Alokasi Waktu Satu Sesi (90 Menit)
-* **10 Menit Awal:** Pembuka & kuis diagnostik mandiri di ponsel cerdas (Sesi 1: 6 butir kalibrasi; Sesi 2–4: adaptif lanjutan).
-* **35 Menit Rotasi 1:** Kelompok A di Zona A (Lab PC 1:1); Kelompok B di Zona B (Evaluasi Adaptif LogiTrace & Guru Bergerak).
-* **1–2 Menit Transisi:** Bel berbunyi, siswa bertukar zona di ruangan yang sama secara tertib.
-* **35 Menit Rotasi 2:** Kelompok B di Zona A (Lab PC 1:1); Kelompok A di Zona B (Evaluasi Adaptif LogiTrace & Guru Bergerak).
-* **8–10 Menit Penutup:** Refleksi umum dipandu guru berdasarkan ringkasan naratif otomatis agen T3.
+1. **Device-Purpose Split (2 Zona di 1 Ruangan Lab):**
+   - **Zona A (20 PC lab, rasio 1 PC : 1 VM pribadi):** Kelompok A (20 siswa) / Kelompok B (19 siswa) mengerjakan praktik Packet Tracer, Debian 9 (`isc-dhcp-server`, Asterisk `sip.conf` & `extensions.conf`), IP phone Yealink, ATA + telepon analog, dan WinMTR sesuai LKPD 1–4.
+   - **Zona B (39 ponsel siswa + *roving teacher*):** Mengerjakan kuis adaptif LogiTrace, anotasi konfigurasi, serta membaca Kartu Gejala → Cek & Slip Bantuan (*Tangga Bantuan*).
+2. **Alokasi Pertemuan (Modul Ajar v2):** 4–5 pertemuan (@ 3 JP / ±135 menit) mulai ±12 Januari 2027. P1 memuat *pre-test* Bentuk A (40') + angket 3 butir; pertemuan terakhir memuat *post-test* Bentuk B (40') + angket + kuesioner SUS (±5').
+3. **Jaringan AP Khusus Tanpa Internet (`panduan_ap_lab.md`, KM-05):**
+   - AP khusus (sanggup ≥ 45 klien, port WAN kosong, subnet `192.168.50.0/24`) hanya untuk ponsel siswa; laptop server tersambung **kabel LAN** ke AP dengan IP tetap `192.168.50.10` (Windows *Private* + Firewall port `8000`) dan **tidak** terhubung ke switch praktik lab VoIP.
+   - Server dijalankan sebagai **satu proses tanpa `--reload`** (`jalankan_kelas.bat`: `uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 1`).
+   - Siswa mematikan data seluler agar tetap pada intranet AP khusus dan terhindar dari distraksi/akses luar selama tes.
 
 ---
 
-## 8. Instrumen Penelitian dan Sistem Penskoran Polikotomis
+## 8. Instrumen Tes & Analisis Butir Tanpa Uji Coba (KM-01, KM-02, KM-07)
 
-### 8.1 Instrumen Tes Logical Thinking (TOLT-Jaringan)
-Terdiri atas **10 butir soal pilihan ganda beralasan dua tingkat (*two-tier multiple choice*)**, mencakup 5 dimensi penalaran TOLT (2 butir per dimensi) yang direkontekstualisasikan ke materi target (TP 2.1 & TP 2.2). Disediakan dalam **Bentuk A dan Bentuk B paralel** (*counterbalanced*) untuk mengeliminasi efek ingatan tes.
-
-**Pedoman Penskoran Bergradasi Tiga Tingkat (*Polytomous Graded Scoring*):**
-* **Skor 2:** Opsi jawaban benar pada *tier* 1 DAN opsi alasan logis benar pada *tier* 2 (Penalaran Ilmiah Matang).
-* **Skor 1:** Opsi jawaban benar pada *tier* 1 namun alasan keliru pada *tier* 2 (Hafalan Prosedural Semu), ATAU jawaban salah perhitungan teknis minor namun alasan penalarannya sahih (Penguasaan Parsial / Miskonsepsi).
-* **Skor 0:** Jawaban dan alasan keliru keduanya, atau tidak menjawab (Tidak Menguasai Konsep).
-* **Rentang Skor Total:** **0 hingga 20 poin** (skor per dimensi: **0 hingga 4 poin** dengan 5 tingkatan mutu kognitif).
-* **Estimasi Reliabilitas:** Menggunakan **Cronbach's Alpha ($\alpha$)** dengan target $\alpha \ge 0{,}70$.
-
-### 8.2 Instrumen Kontrol Non-Equivalent Dependent Variable (NEDV)
-Menyisipkan **6 butir soal kontrol NEDV** berformat dua tingkat dengan penskoran polikotomis setara (skor 0–2 per butir) yang diambil secara sah dari silabus kurikulum resmi yang sama namun **sengaja tidak diajarkan** selama 4 sesi intervensi nirkabel:
-* **TP 2.3 (Layanan Voice over IP / VoIP):** 2 butir kontrol.
-* **TP 2.4 & TP 2.5 (Jaringan dan Perbaikan Fiber Optik):** 4 butir kontrol.
-* **Analisis Data:** Skor NEDV dianalisis secara terpisah murni sebagai variabel kontrol validitas internal dan tidak diakumulasikan ke dalam skor capaian target TOLT-Jaringan.
+1. **Struktur Tes Paralel A/B (Tidak Bersilang, KM-01):**
+   - **Bentuk A** dikerjakan seluruh **39 siswa** pada *pre-test*; **Bentuk B** dikerjakan seluruh **39 siswa** pada *post-test*.
+   - Masing-masing berisi **20 butir target two-tier** (5 fase Jonassen × 4 butir, skor 0/1/2, maks 40) + **4 butir kontrol NEDV** fiber optik TP 2.4–2.5 (skor 0/1/2, maks 8, dianalisis terpisah).
+   - Kesetaraan tiap pasangan butir A–B ditelaah penelaah pada lembar **Kesetaraan** (`tes_pre_post_voip_telaah.xlsx` / `lembar_validasi_pakar_voip.xlsx`).
+2. **Aturan Analisis Butir Beku Sebelum Post-Test (KM-02 & KM-07):**
+   - Karena waktu sebelum 12 Januari 2027 tidak memungkinkan uji coba butir di kelas lain, analisis butir empiris dijalankan **hanya pada data pre-test Bentuk A ($n = 39$)** dengan skrip **`tools/analisis_butir_prepost.py`** yang dibekukan (di-commit sebelum pre-test dengan hash SHA-256 tercatat).
+   - Butir target digugurkan satu putaran bila korelasi butir-total terkoreksi negatif, atau $< 0{,}10$ dan penghapusannya menaikkan Cronbach's $\alpha$; jawaban kosong diberi skor 0; butir tanpa variasi tidak digugurkan; pasangan Bentuk B ikut gugur; batas maksimal 4 butir gugur (minimal 3 butir per fase tersisa). Statistik post-test hanya dilaporkan dan tidak dipakai menggugurkan butir.
 
 ---
 
-## 9. Rencana Evaluasi Komprehensif Enam Jalur (E1 hingga E6)
+## 9. Rencana Evaluasi Enam Jalur (E1–E6)
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    PROTOKOL EVALUASI EMPIRIS (E1 HINGGA E6)                 │
-├─────────────────────────────────────────────────────────────────────────────┤
-│ E1: Validitas Isi & Akurasi Pemetaan (180 butir, Cohen's κ ≥ 0,60, Aiken's V)│
-│ E2: Mutu Petunjuk Sokratik RAG (30 sampel, 3 pakar, ICC(2,1) ≥ 0,70)         │
-│ E3: Akurasi Prediksi Pasca-Kalibrasi (476 prediksi vs 3 baseline tanpa-latih)│
-│ E4: Reliabilitas Sistem LLM Lokal (Run consistency ≥ 95% pada T=0, 3B vs 7B) │
-│ E5: Kelayakan Teknis & Usability Pengguna (Latensi < 3s, Biaya 0, SUS ≥ 68) │
-│ E6: Indikasi Dampak Belajar (N-Gain, Cohen's d_z, Profil TOLT, Dosis-Respons)│
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Jalur E1 — Validitas Isi dan Akurasi Pemetaan Semantik (Tanpa Data Siswa)
-* **Subjek:** Seluruh 180 butir soal dinilai oleh dosen ahli pendidikan ilmu komputer dan guru TKJ senior.
-* **Metrik:** Koefisien kesepakatan **Cohen's Kappa ($\kappa \ge 0{,}60$)** antara label LLM vs konsensus pakar; koefisien validitas isi **Aiken's V ($V \ge 0{,}70$)**; penyajian matriks konfusi klasifikasi KC.
-
-### Jalur E2 — Mutu Pedagogis Petunjuk Sokratik RAG
-* **Subjek:** 30 sampel petunjuk bertingkat (stratifikasi per KC dan level 1–3).
-* **Metrik:** Dinilai oleh 3 pakar pada 4 dimensi (relevansi, kesesuaian level, ketiadaan kebocoran jawaban, dan kejelasan instruksi) menggunakan *Intraclass Correlation Coefficient* **ICC(2,1) $\ge 0{,}70$**.
-
-### Jalur E3 — Akurasi Prediksi Pasca-Kalibrasi (Inti Klaim Prediktif Sistem)
-* **Prosedur:** Butir 1–6 dialokasikan khusus untuk kalibrasi *cold-start*. Evaluasi prediksi dilakukan murni pada **butir ke-7 hingga ke-20 saja** ($14 \times 34 = \mathbf{476\text{ prediksi}}$).
-* **Tiga Model Pembanding Tanpa-Latih (*Non-Training Baselines*):**
-  1. *Base Rate Kelas:* Selalu memprediksi probabilitas benar berdasarkan proporsi rata-rata kelas;
-  2. *Running Accuracy Siswa:* Memprediksi berdasarkan rata-rata akumulasi jawaban benar siswa bersangkutan sejauh ini;
-  3. *Difficulty-Only Model:* Memprediksi murni dari parameter kesulitan butir tanpa memperhitungkan status penguasaan kognitif siswa.
-* **Metrik & Uji Statistik:** Akurasi klasifikasi biner, *Brier Score*, dan AUC dengan 95% CI bootstrap (1.000 iterasi). Signifikansi keunggulan diuji via **Uji McNemar** ($p < 0{,}05$, target minimal 5 poin persentase di atas *baseline* terbaik).
-
-### Jalur E4 — Pengujian Reliabilitas dan Stabilitas Model Bahasa (Multi-Provider)
-* **Metrik:** Konsistensi 3 kali pengulangan pada `temperature = 0` (target $\ge 95\%$ identik), ketahanan terhadap 2 variasi redaksi *prompt*, evaluasi sensor data pribadi `PIIScrubber`, dan komparasi stabilitas pelabelan antar-provider (Cloud Groq/DeepSeek vs model lokal 3B/7B).
-
-### Jalur E5 — Kelayakan Teknis, Latensi, dan Usability Pengguna (SUS)
-* **Teknis:** Latensi waktu pemrosesan p50 dan p95 (< 10 ms untuk aturan L3; < 0,8 detik untuk Cloud API Groq/DeepSeek / < 3 detik untuk model lokal); verifikasi *graceful fallback* (< 50 ms); pencatatan biaya operasional komputasi (Rp 0 via Groq/Ollama atau < Rp 5.000 via DeepSeek-V3).
-* **Usability:** Rata-rata skor kuesioner baku *System Usability Scale* (SUS) dari 34 siswa dengan kriteria Bangor et al. (target $\overline{\text{SUS}} \ge 68{,}0$, predikat minimal *Good*); didukung wawancara semi-terstruktur dengan 3 orang guru kejuruan.
-
-### Jalur E6 — Dampak Belajar, Keseimbangan Profil TOLT, dan Hubungan Dosis-Respons
-1. **Peningkatan Kognitif:** Dihitung gain skor mentah, *Normalized Gain* ($N\text{-Gain}$ Hake), dan ukuran efek berpasangan *Cohen's* $d_z = \frac{\bar{D}}{s_D}$ melalui uji *Paired Sample t-Test* / *Wilcoxon Signed-Rank Test* ($\alpha = 0{,}05$).
-2. **Keseimbangan Profil 5 Dimensi TOLT (Ukuran Efek $d_z$ dan Repeated Measures ANOVA):**  
-   Mengingat kelima dimensi penalaran diukur pada 34 siswa yang sama (*within-subjects*), digunakan uji **One-Way Repeated Measures ANOVA (RM-ANOVA)** dengan uji sferisitas Mauchly dan koreksi Greenhouse-Geisser/Huynh-Feldt (atau **Uji Friedman** jika non-parametrik). Guna menghindari kekeliruan penarikan kesimpulan (*Accepting the Null Fallacy*—di mana $p > 0{,}05$ keliru diklaim sebagai bukti mutlak bahwa peningkatan merata), analisis keseimbangan diverifikasi secara komprehensif melalui **diagram radar ukuran efek ($d_z$) per dimensi** dan interval kepercayaan 95%.
-3. **Analisis Hubungan Dosis-Respons (*Dosage-Response Analysis*):**  
-   Menguji kontribusi spesifik komponen digital Web LogiTrace di dalam ekosistem intervensi majemuk (di mana seluruh 34 siswa sama-sama berada di lab 1:1 dan didampingi guru). Melalui data log transaksi *append-only*, dilakukan analisis korelasi (Pearson/Spearman) antara variabel intensitas digital individual (frekuensi petunjuk Sokratik $h$, estimasi penguasaan akhir $m$, dan volume latihan butir adaptif) dengan perolehan $N\text{-Gain}$. Korelasi positif signifikan ($r \ge 0{,}35, p < 0{,}05$) membuktikan bahwa interaksi perangkat lunak memberikan nilai tambah nyata.
-4. **Verifikasi Kontrol NEDV:** Uji beda berpasangan pada 6 butir kontrol (TP 2.3 & TP 2.4/2.5). Nilai $p > 0{,}05$ (skor NEDV terbukti tidak meningkat signifikan) memastikan bahwa lonjakan skor target murni dipicu oleh ekosistem intervensi pembelajaran, bukan oleh efek latihan tes atau kematangan alami.
-
-### Kesetiaan Perlakuan (Treatment Fidelity)
-Wajib dilaporkan untuk membuktikan bahwa sistem benar-benar beroperasi adaptif:
-* Distribusi tingkat kesulitan butir per sesi;
-* Frekuensi perpindahan pita peluang $\hat{p}$ per siswa;
-* Frekuensi pemicuan agen T1, T2, dan T3;
-* **Korelasi positif signifikan antara $m$ dan tingkat kesulitan butir yang dipilih sistem** (semakin tinggi $m$, sistem terbukti secara otomatis memilih butir yang lebih sukar); serta
-* Verifikasi tepat 6 butir kalibrasi disajikan pada fase awal tiap siswa.
+| Jalur | Fokus | Metrik, Sampel, & Target |
+|:---|:---|:---|
+| **E1** | Validitas isi & pemetaan label | Aiken's $V \ge 0{,}70$ (2–3 penelaah pada 108 bank + 48 tes); Cohen's $\kappa \ge 0{,}60$ antara label RAG di muka vs konsensus pakar. |
+| **E2** | Mutu petunjuk Sokratik RAG | Telaah guru atas seluruh 324 petunjuk (skor 1–4, 4 dimensi, bebas bocor kunci/makna) + subsampel oleh 2–3 penilai dengan target $\text{ICC}(2,1) \ge 0{,}70$. |
+| **E3** | Akurasi prediksi pasca-kalibrasi | Butir 7–20 (maks. $14 \times 39 = 546$ prediksi; tebakan cepat dieksklusi) vs 3 baseline tanpa-latih (*base rate*, *running accuracy*, *difficulty-only*); target $\ge +5$ poin persentase (McNemar $p < 0{,}05$, Brier Score, AUC sekunder, 95% CI bootstrap 1.000 iterasi). |
+| **E4** | Reproduktifitas pipeline RAG & guard | 3 kali ulang pipeline RAG DeepSeek pada subsampel dengan `temperature = 0` (target $\ge 95\%$ identik), variasi 2 redaksi *prompt*, serta efektivitas `AnswerLeakageGuard` & `PIIScrubber`. |
+| **E5** | Kelayakan teknis & kepraktisan | Latensi L3 $< 10$ ms, `pregenerated` $< 50$ ms, uji beban 39 siswa serentak (0 galat, p95 0,07 dtk), biaya API DeepSeek dicatat, **SUS $\ge 68{,}0$** ($n = 39$), **wawancara 1 guru mitra**, & **lembar observasi keterlaksanaan + tally** per pertemuan. |
+| **E6** | Dampak belajar & keseimbangan fase | Gain mentah, $N\text{-Gain}$, Cohen's $d_z$ (daya 80% pada $n=39$ mendeteksi $d_z \approx 0{,}46$), **One-Way RM-ANOVA / Friedman** + diagram radar $d_z$ per fase Jonassen, **analisis dosis-respons** (memperhitungkan proporsi respons sah RTE), serta **4 butir kontrol NEDV** ($p > 0{,}05$). |
 
 ---
 
-## 10. Etika Penelitian, Kedaulatan Data, dan Keamanan Infrastruktur
+## 10. Etika Penelitian, Persetujuan Elektronik, & Privasi Data (KM-06 & Proposal §3.6)
 
-| Isu Etika / Teknis | Keputusan Desain dan Protokol Operasional |
-|:---|:---|
-| **Subjek di Bawah Umur** | Persetujuan resmi sekolah mitra, *informed consent* tertulis orang tua/wali (34/34), serta *assent* sukarela siswa. |
-| **Kedaulatan & Privasi Data** | Menerapkan protokol **Pre-Flight Zero-PII Sanitization**: seluruh data pribadi (NISN, NIK, nama, kontak, ID) disensor 100% oleh modul `PIIScrubber` di laptop lokal sebelum kueri konsep dikirim ke cloud AI (DeepSeek / Groq). Basis data analitik dan identitas siswa tersimpan lokal secara eksklusif. Tersedia opsi model lokal (Ollama) dan fallback offline statis (< 50 ms). |
-| **Infrastruktur Jaringan Lab (S6)** | Penyediaan **Access Point (AP) Wi-Fi khusus yang terisolasi dari internet luar (intranet lab tertutup)** di Zona B untuk menjamin stabilitas koneksi tanpa interferensi trafik sekolah. |
-| **Keandalan Daya Listrik (S6)** | Unit catu daya cadangan (*Uninterruptible Power Supply* / UPS) disiapkan di Zona B untuk mengantisipasi lonjakan/gangguan listrik sekolah. |
-| **Anonimisasi Data** | Seluruh tabel analisis menggunakan kode acak anonim unik (`std_01` s.d. `std_34`). Nama asli hanya tersimpan di tabel otentikasi terpisah yang dienkripsi. |
-| **Etika Dasbor Guru** | Dasbor hanya menyajikan status penguasaan konsep teknis dan bukti log waktu; **dilarang menampilkan pelabelan psikologis atau vonis kecerdasan siswa** (misalnya tidak boleh ada label "siswa bodoh"). |
-| **Hak Penarikan Diri** | Siswa berhak mengundurkan diri kapan saja tanpa sanksi akademik atau pengurangan nilai mata pelajaran. |
-| **Retensi Data** | Data mentah disimpan terenkripsi dan dimusnahkan maksimal 1 tahun setelah sidang skripsi diselenggarakan. |
+- **Persetujuan Partisipasi Elektronik (`consent.py`):** Sebelum mengerjakan kuis atau tes apa pun, siswa membaca dan mencentang halaman syarat & ketentuan (tujuan, data anonim yang dicatat, pemrosesan stem soal oleh DeepSeek tanpa data siswa, hak menolak/mundur tanpa konsekuensi nilai dengan tetap belajar memakai LKPD, serta kontak peneliti dari `.env`). Waktu & versi persetujuan disimpan di `students.consent_at` dan `consent_version`.
+- **Risiko UU PDP yang Dicatat Terbuka:** UU No. 27 Tahun 2022 memperlakukan usia $< 18$ tahun (siswa kelas XI ±17 tahun) sebagai anak; risiko ketiadaan tanda tangan tertulis orang tua/wali dicatat transparan di Bab 3 (§3.6 & §3.7 no. 12) dan opsi surat pemberitahuan (*opt-out*) dapat ditambahkan melalui sekolah jika dipersyaratkan pembimbing/sekolah.
+- **Keamanan Repo Publik:** `fajar-i/skripsi` bersifat publik — `.env`, `backups/`, `gladi/`, `docs/validasi_terisi/`, dan berkas administrasi berdata pribadi (`Paket_Siap_Sekolah_SMKN4/`) dikecualikan dari Git.
 
 ---
 
-## 11. Keterbatasan Penelitian yang Dinyatakan Transparan di Bab 3
+## 11. Dua Belas Keterbatasan Penelitian (Selaras Bab 3 §3.7)
 
-1. **Konteks Lokasi Tunggal:** Penelitian dilaksanakan pada 1 sekolah kejuruan, 1 rombel (34 siswa), dan 1 guru pengampu. Efek intervensi tidak terpisah sepenuhnya dari karakteristik personal pendidik bersangkutan.
-2. **Ketiadaan Kelompok Kontrol Luar & Sifat Intervensi Majemuk (*Compound Treatment*):** Desain pra-eksperimen satu kelompok menguji efektivitas terpadu paket ekosistem pembelajaran (*Station Rotation* + lab 1:1 + guru bergerak + LogiTrace). Kontribusi spesifik komponen digital diuji secara internal melalui analisis korelasi dosis-respons.
-3. **Penyusunan Basis Pengetahuan oleh Peneliti:** Potensi bias subjektivitas dalam merumuskan 12 KC dimitigasi melalui pengujian validitas isi dan konsistensi pakar independen (E1 & E2).
-4. **Pembekuan Versi Model:** Model LLM dipatok pada satu versi rilis terkuantisasi spesifik guna menjamin reproduktifitas eksperimen.
-5. **Kapasitas Bank Soal (180 Butir):** Terbatas pada cakupan materi TP 2.1 & TP 2.2, memitigasi kelelahan kognitif namun membatasi variasi jangka panjang.
-6. **Transferabilitas Bersyarat:** Generalisasi hasil diarahkan pada sekolah kejuruan dengan karakteristik infrastruktur serupa (rasio lab 1:2), bukan generalisasi populasi tanpa batas.
-7. **Jangka Waktu Pengukuran Retensi:** Pengukuran *post-test* dilakukan 1–2 minggu setelah intervensi berakhir, sehingga belum mengukur retensi memori jangka panjang tahunan.
-
----
-
-## 12. Peta Jalan Pelaksanaan 14 Minggu (R&D ADDIE)
-
-| Minggu ke- | Tahap Utama | Rincian Aktivitas dan Target Luaran |
-|:---:|:---|:---|
-| **1–2** | **Analisis & Basis Pengetahuan** | Penyusunan dokumen L1: dekomposisi kurikulum ke 12 KC, perancangan graf dependensi prasyarat (DAG), 5 dokumen dimensi TOLT, dan 24 contoh pengerjaan konteks kejuruan. |
-| **2–3** | **Penyusunan Bank Butir Soal** | Pembangkitan draf 180 butir kuis adaptif berbantuan AI (*AI-assisted item generation*) berbasis dokumen L1, kurasi mandiri intensif oleh peneliti (*human-in-the-loop*), serta penulisan 10 butir tes TOLT-Jaringan (Bentuk A dan B paralel) dan 6 butir kontrol NEDV. |
-| **3** | **Indeksasi L2 & Pelabelan LLM** | Pengecekan inferensi pelabelan otomatis LLM lokal; penyusunan tabel `item_labels` dan vektor embedding teks; telaah awal kesepakatan label dengan guru (*baseline* $\kappa$). |
-| **4** | **Pengembangan Runtime L3** | Pengkodean mesin inferensi deterministik: model peluang logistik, aturan penguasaan berbobot, peluruhan memori, pemilih butir adaptif ZPD, skema basis data *append-only*, serta pengamanan agen RAG (T1, T2, T3) dan mekanisme *graceful fallback*. |
-| **5** | **Pengembangan Front-End & Dasbor** | Integrasi antarmuka web siswa (*mobile-first*) dan dasbor analitik pemantauan guru *real-time* berbasis WebSocket yang menampilkan kartu prioritas *Top-3 Stuck Students*. |
-| **6** | **Validasi Pakar (Expert Judgment)** | Penilaian kelayakan sistem oleh dosen ahli media (LORI 2.0), dosen ahli materi kurikulum/jaringan, serta guru kejuruan senior (E1 & E2); revisi instrumen dan sistem hingga berpredikat "Sangat Layak". |
-| **7** | **Uji Coba Kelompok Kecil & Kalibrasi** | Uji coba terbatas pada 9–12 siswa non-sampel selama 2 sesi untuk menguji kelancaran teknis, mengumpulkan 400–600 data interaksi awal, serta **mengkalibrasi nilai parameter dasar heuristik ($\alpha_0, \gamma_0, \beta, \theta_d$) secara empiris**. |
-| **8** | **Penyempurnaan Akhir Sistem** | Pembekuan versi kode sistem, basis pengetahuan L1, bank butir soal, *prompt*, dan bobot model LLM lokal (Rilis LogiTrace v1.0 Final). |
-| **9** | **Uji Lapangan: Pre-Test & Sesi 1** | Pelaksanaan *pre-test* paralel (Bentuk A/B tersilang + 6 butir NEDV); pelaksanaan intervensi Sesi 1 dengan sintaks *Station Rotation* satu ruangan (6 butir kalibrasi awal siswa). |
-| **10** | **Uji Lapangan: Sesi 2** | Pelaksanaan intervensi pembelajaran Sesi 2: adaptif penuh pada materi konfigurasi SSID, enkripsi WPA2/WPA3, dan isolasi variabel klien (*Controlling Variables*). |
-| **11** | **Uji Lapangan: Sesi 3** | Pelaksanaan intervensi pembelajaran Sesi 3: adaptif penuh pada materi propagasi sinyal, redaman RSSI, tabrakan kanal, dan *roaming threshold* (*Proportional & Probabilistic*). |
-| **12** | **Uji Lapangan: Sesi 4 & Post-Test** | Pelaksanaan intervensi pembelajaran Sesi 4: adaptif materi pemecahan galat ICMP DHU vs RTO (*Correlational Reasoning*); pelaksanaan *post-test* paralel tersilang, pengisian angket SUS (34 siswa), dan wawancara 3 guru. |
-| **13** | **Analisis Data Komprehensif** | Pengolahan data empiris jalur E1 hingga E6: perhitungan Cohen's $\kappa$, Aiken's V, ICC(2,1), akurasi prediksi E3 vs 3 baseline, reliabilitas E4, skor SUS E5, gain $d_z$, Repeated Measures ANOVA profil TOLT, korelasi dosis-respons, serta uji komparatif butir kontrol NEDV. |
-| **14** | **Penyusunan Laporan Skripsi** | Penulisan Bab IV (Hasil dan Pembahasan) dan Bab V (Kesimpulan, Implikasi, dan Rekomendasi) secara komprehensif untuk persiapan pendaftaran sidang skripsi. |
+1. Konteks lokasi tunggal (1 sekolah, 1 rombel 39 siswa, 1 guru mitra).
+2. Ketiadaan kelompok kontrol luar & sifat intervensi majemuk (*compound treatment* — dimitigasi analisis dosis-respons & kontrol NEDV).
+3. Penyusunan basis pengetahuan oleh peneliti (dimitigasi Aiken's V & penelaah).
+4. Pembekuan konfigurasi model & prompt saat pembangkitan di muka.
+5. Kapasitas bank soal (108 butir TP 2.3 VoIP; 4 butir per indikator).
+6. Transferabilitas bersyarat ke SMK dengan karakteristik lab serupa.
+7. Jangka waktu pengukuran retensi (hanya hingga akhir intervensi / *post-test*).
+8. Keterbatasan penanda kualitas data (ambang RTE berbasis perkiraan kecepatan baca; `focus_events` tidak membedakan kunci layar dari pindah aplikasi maupun mendeteksi perangkat kedua/layar terbagi).
+9. Efek kebaruan (*novelty effect*) yang dapat berubah antarpertemuan.
+10. Perbedaan kesukaran antarbentuk tes A/B (tidak bersilang, KM-01; dimitigasi pasangan paralel & telaah kesetaraan).
+11. Analisis butir tanpa uji coba terpisah di kelas non-sampel (KM-02; dimitigasi Aiken's V + pembekuan skrip analisis pre-test KM-07).
+12. Persetujuan partisipasi elektronik pada siswa usia ±17 tahun tanpa formulir tertulis orang tua/wali (KM-06 / UU PDP).
 
 ---
 
-## 13. Daftar Periksa Kesiapan Sebelum Turun ke Lapangan (Pre-Flight Checklist)
+## 12. Status Progres & Ceklis Kesiapan Lapangan (per 9 Des 2026)
 
-- [ ] **Basis Pengetahuan L1:** 12 dokumen KC, 1 dokumen DAG dependensi prasyarat, 5 dokumen TOLT, dan 24 dokumen contoh pengerjaan telah divalidasi dan ditandatangani oleh dosen ahli materi dan guru kejuruan senior.
-- [ ] **Bank Butir Soal Adaptif:** 180 butir soal adaptif (≥ 5 butir per KC per tingkat kesulitan) telah selesai dikurasi secara *human-in-the-loop* dan disetujui panel ahli.
-- [ ] **Instrumen Tes TOLT & NEDV:** 10 butir tes TOLT (Bentuk A dan B paralel) dengan rubrik penskoran polikotomis 3 tingkat (skor 0, 1, 2) serta 6 butir kontrol NEDV (2 VoIP, 4 Fiber Optik) telah siap cetak/digital.
-- [ ] **Audit Pelabelan L2:** Seluruh butir berstatus `keyakinan < 0,60` pada antrean tinjauan guru telah diputuskan status label resminya.
-- [ ] **Pembekuan Versi Model:** Model LLM lokal terkuantisasi dipatok versinya, parameter dipatok pada `temperature = 0`, dan nilai *seed* dicatat permanen dalam berkas konfigurasi.
-- [ ] **Pemeriksa Kebocoran Jawaban:** Fitur *leakage guard* pada agen T2 telah diuji coba dengan 5 kasus ekstrem dan terbukti menolak menyajikan kunci jawaban akhir.
-- [ ] **Mekanisme Graceful Fallback:** Bank petunjuk statis terkurasi di Redis/PostgreSQL terverifikasi aktif merespons instan (< 50 ms) ketika latensi simulasi LLM melebihi 3 detik.
-- [ ] **Dasbor Ambient Guru:** Fitur pemantauan kartu prioritas *Top-3 Stuck Students* teruji berfungsi secara *real-time* via WebSocket tanpa membebani konsentrasi pendidik.
-- [ ] **Pengecualian Butir Kalibrasi:** Kolom `is_calibration = true` terverifikasi aktif pada 6 butir awal tiap siswa dan otomatis dikecualikan dari perhitungan metrik akurasi prediksi E3.
-- [ ] **Integritas Basis Data:** Tabel `interactions` beroperasi dengan aturan *append-only* (hak akses `UPDATE` dan `DELETE` dinonaktifkan di tingkat basis data).
-- [ ] **Infrastruktur Jaringan & Daya:** Router Access Point lokal khusus intranet (tanpa akses internet luar) dan unit UPS cadangan telah teruji stabil di laboratorium komputer.
-- [ ] **Legalitas Etika Penelitian:** Surat persetujuan orang tua/wali siswa terkumpul lengkap (34/34 berkas), izin sekolah telah terbit, dan lembar persetujuan sukarela (*assent*) siswa telah ditandatangani.
+Status rinci ada di [todo_logitrace_lanjutan.md](file:///c:/kuliah/semester_7/skripsi/master/todo_logitrace_lanjutan.md):
+- [x] L1 & L2 VoIP (9 KC, 27 indikator, 108 butir, 96 potongan KB BM25, 324 petunjuk + 108 label DeepSeek).
+- [x] Aplikasi FastAPI + SQLite WAL (`pregenerated` luring, mode tes A/B tidak bersilang, persetujuan elektronik, SUS, angket 3 butir, 39 akun, kartu login, RTE, keluar aplikasi, uji beban 0 galat, aset CSS/QR lokal tanpa CDN).
+- [x] Skrip beku analisis butir pre-test (`analisis_butir_prepost.py`), lembar validasi pakar + `aiken_v.py`, instrumen non-tes (`build_instrumen_nontes.py` & `rekap_validasi_ahli.py`), Modul Ajar v2 + perangkat cetak + media ajar, serta Bab 1–3 proposal (*tracked changes*).
+- [ ] **Menunggu pihak lain / peneliti sebelum ±12 Jan 2027:** pengisian penelaah Aiken's V (WP3) & validator ahli media/materi, telaah guru 324 petunjuk RAG (WP9), konfirmasi isian `⟦…⟧` Modul Ajar v2 bersama guru (WP11), pengisian `.env` lokal (`LOGITRACE_RESEARCHER_CONTACT`, `LOGITRACE_STUDENT_URL`), penyiapan AP ≥ 45 klien + DB penelitian bersih + cetak kartu + **gladi 11 langkah** (WP8), serta commit/tag `aturan-analisis-butir-beku` (WP4/WP13).

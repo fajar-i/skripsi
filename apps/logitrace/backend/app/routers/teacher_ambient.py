@@ -64,7 +64,7 @@ STALE_AWAY_S = 15 * 60
 
 
 async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = None) -> TeacherAmbientState:
-    """Computes Top-3 Stuck Students and 34x12 class heatmap, optionally filtered by session."""
+    """Computes Top-3 Stuck Students and the class x KC mastery heatmap, optionally filtered by session."""
     # 0. Resolve target session & LMS student attempt metrics
     target_session = None
     if session_id:

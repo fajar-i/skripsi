@@ -5,7 +5,7 @@ Proyek skripsi S1 Pendidikan Ilmu Komputer UPI: LogiTrace, evaluasi formatif ada
 **Sebelum bekerja, baca berurutan:**
 1. `master/panduan_pengerjaan_instrumen.md` — target, definisi "instrumen selesai", aturan kerja wajib, paket kerja WP1–WP13, perintah.
 2. `master/catatan_keputusan_metodologis.md` — keputusan KM-01–KM-07 beserta alasannya. Jangan memutuskan ulang; keputusan baru = entri KM baru.
-3. `paper SLR/todo_logitrace_lanjutan.md` — status terkini (salinan di `master/`).
+3. `master/todo_logitrace_lanjutan.md` — status terkini (rujukan utama; arsip `paper SLR/` dipindah ke `master/old/slr/`).
 
 **Aturan paling penting (detail di panduan §4):**
 - Repo `fajar-i/skripsi` publik: jangan commit data pribadi, jobsheet pihak ketiga, atau `.env`; jangan pernah menampilkan isi `.env`.
@@ -15,6 +15,6 @@ Proyek skripsi S1 Pendidikan Ilmu Komputer UPI: LogiTrace, evaluasi formatif ada
 - Test aplikasi harus lulus: `cd apps/logitrace && python -m pytest -q`.
 - Tidak ada uji coba butir (KM-02); validitas isi lewat Aiken's V.
 - Dokumen dan instrumen ditulis dalam Bahasa Indonesia formal.
-- Setelah selesai: perbarui to-do, salin berkas yang berubah ke `master/`, laporkan yang belum diverifikasi.
+- Setelah selesai: perbarui `master/todo_logitrace_lanjutan.md`, salin berkas yang berubah ke `master/`, laporkan yang belum diverifikasi.
 
 `apps/AGENTS.md` dan `master/tanya-jawab-penguji-rag-kt.md` telah diselaraskan dengan rancangan VoIP dan KM-01–KM-07 (8 Des 2026).

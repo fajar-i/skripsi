@@ -1,0 +1,17 @@
+.env
+.env.*
+.secret_key
+teacher_password.txt
+*.db
+*.db-*
+backups/
+gladi/
+evals/
+tests/
+docs/validasi_terisi/
+docs/instrumen_nontes/validasi_terisi/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+old/

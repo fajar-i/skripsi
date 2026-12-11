@@ -4,11 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cetak Kartu Siswa — LogiTrace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- QR is optional: cards still print if this script cannot load (offline lab) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="/assets/fonts.css?v=1">
+  <!-- QR local bundle: works offline in the isolated lab -->
+  <script src="/assets/qrcode.js?v=1"></script>
   <style>
     :root {
       --eel: #4B4B4B; --wolf: #737373; --swan: #E5E5E5; --snow: #F7F7F7;
@@ -79,7 +77,7 @@
       <div class="controls">
         <label>Alamat untuk siswa
           <select id="url-select"></select>
-          <input id="url-custom" class="hidden" placeholder="http://192.168.1.10:8000/student/">
+          <input id="url-custom" class="hidden" placeholder="http://192.168.50.10:8000/student/">
         </label>
         <button class="btn" type="button" onclick="if (payload) window.print()">Cetak</button>
       </div>
@@ -162,7 +160,7 @@
         `<option value="__custom">Ketik alamat lain...</option>`;
       const warn = document.getElementById("url-warning");
       if (info.opened_via_localhost && !info.student_urls.length) {
-        warn.textContent = "Dasbor dibuka lewat localhost dan alamat jaringan tidak terdeteksi. Pilih \"Ketik alamat lain\" dan isi alamat IP komputer guru, misalnya http://192.168.1.10:8000/student/.";
+        warn.textContent = "Dasbor dibuka lewat localhost dan alamat jaringan tidak terdeteksi. Pilih \"Ketik alamat lain\" dan isi alamat IP komputer guru, misalnya http://192.168.50.10:8000/student/.";
         warn.classList.remove("hidden");
       }
     }

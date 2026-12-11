@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/sessions", tags=["LMS Session Management"])
 
 
 class CreateSessionRequest(BaseModel):
-    title: str = Field(..., examples=["Sesi 2: Perawatan & Perbaikan Jaringan Nirkabel"])
+    title: str = Field(..., examples=["Sesi 2: Server Softswitch & DHCP VoIP"])
     class_rombel: str = Field(default="XI TKJ 1", examples=["XI TKJ 1"])
     session_number: int = Field(default=2, ge=1)
     max_items: int = Field(default=20, ge=6, le=50)

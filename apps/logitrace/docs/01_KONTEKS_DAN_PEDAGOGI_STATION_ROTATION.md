@@ -1,6 +1,6 @@
 # MODUL 01: KONTEKS RISET & PEDAGOGI MODEL STATION ROTATION
 
-> **Pembaruan 19 November 2026.** Bank aktif runtime kini **VoIP (TP 2.3): 9 KC, 27 indikator, 108 butir** (`LOGITRACE_BANK=voip`, lihat `backend/app/content_bank.py`); bank nirkabel (12 KC, 180 butir) tetap tersedia dengan `LOGITRACE_BANK=nirkabel`. Subjek 39 siswa. LLM hanya melalui 9router. Petunjuk statis: L1/L3 per indikator, L2 per butir, lalu per KC. Fitur baru: penanda tebakan cepat (`engine/rte.py`, `LOGITRACE_RTE`) dan pencatatan keluar aplikasi (`POST /api/quiz/focus`, tabel `focus_events`). Angka 12 KC/180 butir/34 siswa/TOLT di bawah ini merujuk rancangan nirkabel.
+> **Baseline Terkini (Desember 2026):** Selaras dengan `master/catatan_keputusan_metodologis.md` (KM-01–KM-07) dan `master/draf_modul_ajar_voip_v2.md`. Bank aktif runtime adalah **Layanan VoIP (TP 2.3): 9 KC (`V01`–`V09`), 27 indikator, 108 butir** (`LOGITRACE_BANK=voip`); subjek sensus **39 siswa** XI TKJ 1 SMKN 4 Bandung; lab **20 PC**; mode petunjuk kelas **`pregenerated`** luring melalui AP khusus tanpa internet.
 
 ## Evaluasi Formatif Adaptif Berbasis Knowledge Tracing & RAG (LogiTrace)
 
@@ -8,68 +8,68 @@
 
 ### 1. Profil Sasaran & Masalah Pendidikan
 - **Satuan Pendidikan:** Sekolah Menengah Kejuruan (SMK) Negeri 4 Bandung
-- **Program Keahlian:** Teknik Komputer dan Informatika
+- **Program Keahlian:** Teknik Jaringan Komputer dan Telekomunikasi
 - **Konsentrasi Keahlian:** Teknik Komputer dan Jaringan (TKJ) — Fase F (Kelas XI)
-- **Rombongan Belajar:** Kelas XI TKJ 1 (Jumlah: 34 Peserta Didik)
-- **Mata Pelajaran:** Teknologi Jaringan Kabel dan Nirkabel
-- **Elemen Pembelajaran (Kepmenristekdikti / BSKAP No. 033/H/KR/2022):**
-  - **TP 2.1:** Menerapkan instalasi jaringan kabel dan nirkabel (perencanaan pengkabelan, crimping, splicing FO, konfigurasi Access Point, SSID, kanal non-overlapping, standar IEEE 802.11a/b/g/n/ac/ax).
-  - **TP 2.2:** Menerapkan perawatan dan perbaikan jaringan kabel dan nirkabel (pengukuran Optical Power Meter, Optical Time-Domain Reflectometer, analisis tabrakan kanal, troubleshooting konektivitas IP/ICMP, subnetting VLSM).
+- **Rombongan Belajar:** Kelas XI TKJ 1 (Jumlah: **39 Peserta Didik**, sensus kelas; L 35 / P 4)
+- **Mata Pelajaran / Elemen:** Teknologi Jaringan Kabel dan Nirkabel (Kepmendikbudristek / BSKAP No. 033/H/KR/2022)
+  - **Kompetensi Prasyarat (sudah diajarkan):** **TP 2.1 & TP 2.2** (instalasi & perawatan jaringan kabel dan nirkabel: IPv4, DHCP, `ping`).
+  - **Materi Target Intervensi (4–5 pertemuan mulai ±12 Januari 2027):** **TP 2.3 — Menerapkan instalasi dan konfigurasi layanan Voice over IP (VoIP)** (`2.3.1`–`2.3.6`).
+  - **Materi Kontrol NEDV:** **TP 2.4–2.5** (jaringan fiber optik, belum diajarkan hingga *post-test* selesai).
 
-#### Permasalahan Pembelajaran Riil di SMK:
-1. **Kesenjangan Kemampuan Penalaran Abstraksi (Abstract Reasoning Gap):** Siswa SMK sering kali terampil secara motorik saat mencolok kabel atau memasang perangkat, namun lemah ketika dihadapkan pada penalaran konseptual (misal: menghitung subnetting VLSM, menganalisis interferensi ko-kanal frekuensi 2.4 GHz, atau menafsirkan kode galat ICMP *Destination Host Unreachable* vs *Request Timed Out*).
-2. **Keterbatasan Ruang dan Rasio PC Laboratorium:** Ruang laboratorium jaringan memiliki keterbatasan unit PC berkemampuan tinggi (17 unit PC mumpuni untuk 34 siswa), sehingga pembelajaran harus dibagi menjadi dua shift atau kelompok.
-3. **Beban Kognitif Guru dalam Memantau Siswa:** Guru pengampu kesulitan mendeteksi secara dini siswa mana yang mengalami miskonsepsi saat praktikum berlangsung secara individual.
+#### Permasalahan Pembelajaran Riil di Lab (Observasi 18 November 2026):
+1. **Rasio PC 1:2 dan *Dominant-Passive Pair*:** Laboratorium memiliki **20 PC praktik** untuk **39 siswa** (rasio ~1:2); saat seluruh kelas praktik serentak, satu siswa mengoperasikan keyboard/mouse sementara pasangannya pasif.
+2. **Pencarian Bantuan Eksekutif & Kebutuhan Penalaran Berlapis:** Saat praktik atau konfigurasi berhenti (mis. IP phone tanpa IP, gagal registrasi Asterisk, atau panggilan `404`), sebagian besar siswa cenderung langsung memanggil guru sebelum menelusuri gejala pada lapisan jaringan, registrasi, dan dial plan secara runtut.
+3. **Keterbatasan Asesmen Formatif Seragam:** Asesmen formatif konvensional memberi soal yang sama kepada seluruh siswa sehingga lambat memetakan miskonsepsi per konsep secara individual.
 
 ---
 
 ### 2. Desain Model Pembelajaran Station Rotation (1 Ruang Lab)
 
-Model *Station Rotation* diterapkan secara terintegrasi dalam **satu ruang laboratorium komputer berukuran 12 m × 8 m** dengan membagi ruangan menjadi dua stasiun fisik berdampingan:
+Model *Station Rotation* diterapkan dalam **satu ruang laboratorium komputer** dengan membagi kelas menjadi dua kelompok tetap (**Kelompok A:** 20 siswa; **Kelompok B:** 19 siswa) di dua zona aktivitas simultan (*Device-Purpose Split*):
 
 ```text
 +-----------------------------------------------------------------------------------+
-|               LABORATORIUM JARINGAN KOMPUTER (SMK NEGERI 4 BANDUNG)               |
+|               LABORATORIUM KOMPUTER TKJ (SMK NEGERI 4 BANDUNG)                    |
 +-----------------------------------------+-----------------------------------------+
 |                ZONA A                   |                 ZONA B                  |
-|    (Stasiun Praktik Komputer / 1:1)     |   (Stasiun Evaluasi Adaptif Smartphone) |
+|    (Stasiun Praktik VoIP / Rasio 1:1)   |   (Stasiun Evaluasi Adaptif Ponsel)     |
 |                                         |                                         |
-|  - 17 Unit PC Desktop Workstation       |  - Meja Kolaboratif Siswa (Bentuk U/O)  |
-|  - Switch Manageable, Routerboard       |  - Siswa Mengakses Web LogiTrace via HP |
-|  - Patch Panel, Crimping Tool, Tester   |  - Guru Pengampu Berkeliling (Roving)   |
-|  - Fusion Splicer & OPM Fiber Optic     |  - Tablet Konsol Dasbor Ambient Guru    |
+|  - 20 Unit PC Lab (1 PC : 1 VM pribadi) |  - 39 Ponsel Siswa (bergiliran K1/K2)   |
+|  - VMware + 2 VM Debian 9 per PC        |  - Akses LogiTrace via AP Khusus Luring |
+|  - Cisco Packet Tracer 8.x, Asterisk,   |    (192.168.50.10:8000, tanpa WAN)      |
+|    Zoiper5, WinMTR, 14 IP Phone Yealink |  - Anotasi Konfigurasi & Kartu Gejala   |
+|  - 1 ATA Grandstream + Telepon Analog   |  - Peneliti sebagai Roving Teacher      |
+|  - Switch Praktik VoIP (terpisah)       |  - Dasbor Ambient Guru (Laptop Server)  |
 |                                         |                                         |
 | [Kelompok A: Rotasi 1 | Kel. B: Rotasi 2]| [Kelompok B: Rotasi 1 | Kel. A: Rotasi 2]|
 +-----------------------------------------+-----------------------------------------+
-|          Papan Tulis, Smart TV Layar Refleksi Bersama, & Akses Pintu Keluar       |
+|                   Papan Tulis, Proyektor Kode Kelas, & Meja Guru                  |
 +-----------------------------------------------------------------------------------+
 ```
 
 #### Karakteristik Kedua Zona:
-1. **Zona A (Hands-on Lab Practice):**
-   - Berisi 17 unit PC desktop terhubung ke switch manageable dan routerboard.
-   - Siswa mengerjakan lembar kerja praktikum (*jobsheet*) konfigurasi perangkat, penarikan kabel, dan simulasi topologi jaringan pada Cisco Packet Tracer / MikroTik RouterOS.
-2. **Zona B (Adaptive Formative Evaluation & Clinical Roving):**
-   - Siswa duduk di meja kolaboratif membawa smartphone masing-masing yang terhubung ke jaringan Wi-Fi lokal Lab TKJ.
-   - Siswa mengakses antarmuka kuis adaptif **LogiTrace** yang menyajikan butir soal pilihan ganda dua tingkat (*two-tier*) pada Zone of Proximal Development (ZPD) masing-masing.
-   - Guru pengampu bertindak sebagai **Roving Teacher** yang memantau konsol ambient di tablet untuk mendeteksi siswa yang *stuck* dan memberikan bimbingan klinis tatap muka (*clinical scaffolding*).
+1. **Zona A (*Hands-on Lab Practice* — 1 PC : 1 VM):**
+   - Setiap siswa memegang 1 PC dan 1 VM Debian 9 pribadi (20 unit PC untuk 20/19 siswa per rotasi).
+   - Siswa mengerjakan LKPD 1–4 (simulasi Packet Tracer IP phone, `isc-dhcp-server`, Asterisk `sip.conf` & `extensions.conf`, registrasi Yealink/Zoiper5/ATA, serta *troubleshooting* berlapis & pengukuran WinMTR).
+2. **Zona B (*Adaptive Formative Evaluation & Clinical Roving*):**
+   - Siswa mengakses web **LogiTrace** dari ponsel pribadi lewat jaringan Wi-Fi **AP khusus tanpa internet** (data seluler dimatikan; terpisah total dari switch lab VoIP).
+   - Siswa mengerjakan kuis adaptif ZPD (pilihan ganda kontekstual + 3 tingkat petunjuk Sokratik terkurasi), diikuti anotasi potongan konfigurasi salah dan penyusunan rencana titik cek untuk Zona A.
+   - Peneliti bertindak sebagai *roving teacher* menggunakan dasbor ambient guru untuk mendeteksi siswa yang mengalami kebuntuan (*Top-3 Stuck Students*), tebakan cepat (RTE), dan keluar aplikasi.
 
 ---
 
-### 3. Sintaks Alur Pembelajaran 80 Menit (2 Jam Pelajaran)
+### 3. Sintaks Alur Pembelajaran (±135 Menit / 3 JP, Modul Ajar v2)
 
-| Fase | Alokasi Waktu | Durasi | Aktivitas Kelompok A | Aktivitas Kelompok B | Peran Guru Pengampu |
-|:---:|:---:|:---:|:---|:---|:---|
-| **Fase 1** | 00:00 – 05:00 | 5 Mnt | Mengikuti apersepsi kelas dan pembagian zona | Mengikuti apersepsi kelas dan pembagian zona | Membuka kelas, menjelaskan tujuan TP 2.1 & 2.2, membagi rombel 34 siswa menjadi Kelompok A (17 siswa) dan Kelompok B (17 siswa). |
-| **Fase 2 (Rotasi 1)** | 05:00 – 40:00 | 35 Mnt | **Di Zona A (Lab PC):**<br>Praktik konfigurasi jaringan kabel & nirkabel sesuai jobsheet. | **Di Zona B (Meja Kuis):**<br>Mengerjakan evaluasi formatif adaptif di smartphone (6 butir kalibrasi + 14 butir ZPD). | Melakukan *roving* aktif di Zona B membawa tablet, memantau *Top-3 Stuck Students*, dan memberikan scaffolding tatap muka. |
-| **Fase 3 (Transisi)** | 40:00 – 42:00 | 2 Mnt | Merapikan PC Lab, bergerak tertib menuju Zona B. | Merapikan meja kuis, bergerak tertib menuju PC Lab Zona A. | Membunyikan sinyal bel rotasi, memandu alur pergerakan siswa di lorong tengah agar tidak bertabrakan. |
-| **Fase 4 (Rotasi 2)** | 42:00 – 77:00 | 35 Mnt | **Di Zona B (Meja Kuis):**<br>Mengerjakan evaluasi formatif adaptif di smartphone. | **Di Zona A (Lab PC):**<br>Praktik konfigurasi jaringan sesuai jobsheet. | Melanjutkan pemantauan ambient console di Zona B dan supervisi keselamatan lab di Zona A. |
-| **Fase 5 (Refleksi)** | 77:00 – 85:00 | 8 Mnt | Berkumpul kembali di area tengah untuk pleno refleksi bersama seluruh 34 siswa. | Berkumpul kembali di area tengah untuk pleno refleksi bersama seluruh 34 siswa. | Menekan tombol Agen T3 untuk memicu *Session Summary*, memaparkan miskonsepsi umum kelas, mengumumkan pasangan *Peer-Tutoring*, dan menutup kelas. |
+| Tahap | Durasi Umum | Aktivitas Inti | Catatan Khusus P1 & Pertemuan Akhir |
+|:---|:-:|:---|:---|
+| **Pendahuluan** | 10' | Salam, doa, presensi, cek K3 lab, apersepsi & pemantik (`Media_Ajar_P*.pptx`). | Pada P1: demonstrasi *Tangga Bantuan*, persetujuan elektronik (KM-06), dan **Pre-test Bentuk A** (30–40'). |
+| **Rotasi 1** | 50' *(35' di P1/P4)* | Kelompok 1 di Zona A (praktikum LKPD), Kelompok 2 di Zona B (LogiTrace + anotasi + rencana cek). | Urutan kelompok bertukar antarpertemuan. |
+| **Transisi** | 5' | Perpindahan tertib antar-zona di ruangan yang sama dan pengecekan kesiapan VM/ponsel. | Merapikan perangkat dan mematikan data seluler di Zona B. |
+| **Rotasi 2** | 50' *(35' di P1/P4)* | Pertukaran zona: Kelompok 2 di Zona A, Kelompok 1 di Zona B. | Peneliti memantau dasbor *Top-3 Stuck*, RTE, dan memberi *scaffolding* lisan. |
+| **Penutup & Refleksi** | 20' *(10' di P1/P4)* | Pleno ringkasan miskonsepsi dari dasbor guru + rekomendasi belajar sebaya (*peer-tutoring*). | Pertemuan akhir (P4/P5): **Post-test Bentuk B**, angket singkat, & kuesioner **SUS** di aplikasi. |
 
 ---
 
-### 4. Peran Pedagogis Roving Teacher (Clinical Scaffolding)
-Guru pengampu tidak lagi mengajar secara ceramah satu arah (*teacher-centered*), melainkan bertransformasi menjadi **fasilitator klinis presisi**:
-- **Bukan Membocorkan Jawaban (*Guiding, Not Solving*):** Guru mendekati siswa yang teridentifikasi mengalami kebuntuan (*stuck*) dan mengajukan pertanyaan pemicu sokratik lisan.
-- **Menghubungkan Teori dan Praktik:** Guru mengaitkan kesulitan konseptual siswa di Zona B dengan fenomena fisik yang dialami di Zona A (misal: *"Mengapa tadi saat crimping kabel straight urutan pin 1, 2, 3, dan 6 sangat krusial untuk sinyal data Ethernet?"*).
-- **Efisiensi Intervensi Berbasis Data:** Guru tidak perlu mendatangi seluruh 17 siswa secara acak, melainkan langsung menuju 3 siswa prioritas tertinggi yang disorot oleh Dasbor Ambient LogiTrace.
+### 4. Peran Pedagogis *Roving Teacher* (*Clinical Scaffolding*)
+- **Prinsip *Guiding, Not Solving*:** Guru/peneliti mendatangi siswa pada kartu **Top-3 Stuck Students** secara privat dan memberi pertanyaan pemantik lisan sesuai 5 fase penalaran Jonassen & Hung (2006) (*Symptom Recognition* → *Problem Space Construction* → *Fault Hypothesis Generation* → *Hypothesis Testing* → *Corrective Action & Verification*).
+- **Tangga Bantuan:** Siswa dibiasakan mengikuti urutan: periksa Kartu Gejala → Cek, buka petunjuk LogiTrace Lv 1–3, diskusikan dengan teman sebaya, baru memanggil guru menggunakan Slip Bantuan.

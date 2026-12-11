@@ -200,13 +200,26 @@ def client_ip(conn: HTTPConnection) -> str:
 
 # ---------------------------------------------------------------- cookies ----
 
+def _cookie_policy() -> tuple[str, bool]:
+    samesite = os.getenv("LOGITRACE_COOKIE_SAMESITE", "strict").strip().lower() or "strict"
+    if samesite not in ("strict", "lax", "none"):
+        samesite = "strict"
+    secure = os.getenv("LOGITRACE_COOKIE_SECURE", "").strip().lower() in ("1", "true", "yes", "on")
+    if samesite == "none":
+        secure = True
+    return samesite, secure
+
+
 def set_cookie(response: Response, name: str, value: str, max_age: int) -> None:
-    # HttpOnly: page scripts cannot read it. Secure is off because the classroom LAN is plain HTTP.
-    response.set_cookie(name, value, max_age=max_age, httponly=True, samesite="strict", path="/")
+    # HttpOnly: page scripts cannot read it. Defaults to LAN HTTP settings; HTTPS iframe embeds
+    # (e.g. Hugging Face Spaces) can set LOGITRACE_COOKIE_SAMESITE=none & LOGITRACE_COOKIE_SECURE=1.
+    samesite, secure = _cookie_policy()
+    response.set_cookie(name, value, max_age=max_age, httponly=True, samesite=samesite, secure=secure, path="/")
 
 
 def clear_cookie(response: Response, name: str) -> None:
-    response.delete_cookie(name, path="/", samesite="strict")
+    samesite, secure = _cookie_policy()
+    response.delete_cookie(name, path="/", samesite=samesite, secure=secure)
 
 
 def teacher_cookie_value() -> str:

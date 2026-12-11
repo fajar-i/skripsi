@@ -1,0 +1,79 @@
+/* Self-hosted offline fonts for LogiTrace (Latin subset, WOFF2) */
+/* nunito-latin-400-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./fonts/nunito-latin-400-normal.woff2') format('woff2');
+}/* nunito-latin-500-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('./fonts/nunito-latin-500-normal.woff2') format('woff2');
+}/* nunito-latin-600-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('./fonts/nunito-latin-600-normal.woff2') format('woff2');
+}/* nunito-latin-700-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('./fonts/nunito-latin-700-normal.woff2') format('woff2');
+}/* nunito-latin-800-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url('./fonts/nunito-latin-800-normal.woff2') format('woff2');
+}/* baloo-2-latin-600-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('./fonts/baloo-2-latin-600-normal.woff2') format('woff2');
+}/* baloo-2-latin-700-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('./fonts/baloo-2-latin-700-normal.woff2') format('woff2');
+}/* baloo-2-latin-800-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url('./fonts/baloo-2-latin-800-normal.woff2') format('woff2');
+}/* fredoka-latin-500-normal */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('./fonts/fredoka-latin-500-normal.woff2') format('woff2');
+}/* fredoka-latin-600-normal */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('./fonts/fredoka-latin-600-normal.woff2') format('woff2');
+}/* fredoka-latin-700-normal */
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('./fonts/fredoka-latin-700-normal.woff2') format('woff2');
+}

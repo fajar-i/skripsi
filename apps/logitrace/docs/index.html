@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dokumentasi Resmi Sistem LogiTrace (RAG-KT) — Evaluasi Formatif Adaptif Station Rotation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Dokumentasi Resmi Sistem LogiTrace (RAG-KT) — Versi VoIP TP 2.3</title>
+  <link rel="stylesheet" href="/assets/docs-fonts.css?v=1">
   <style>
     :root {
       --primary: #4338ca;
@@ -653,22 +651,21 @@
       <li><a href="#sec-pedagogy" class="nav-link"><span class="nav-num">01</span> Station Rotation & Lab</a></li>
 
       <li class="nav-section-title">Arsitektur Tiga Lapis</li>
-      <li><a href="#sec-l1" class="nav-link"><span class="nav-num">02</span> L1: 12 KCs & TOLT</a></li>
-      <li><a href="#sec-l2" class="nav-link"><span class="nav-num">03</span> L2: 180 Butir & Semantik</a></li>
+      <li><a href="#sec-l1" class="nav-link"><span class="nav-num">02</span> L1: 9 KC VoIP &amp; Jonassen</a></li>
+      <li><a href="#sec-l2" class="nav-link"><span class="nav-num">03</span> L2: 108 Butir &amp; Tes A/B</a></li>
       <li><a href="#sec-l3" class="nav-link"><span class="nav-num">04</span> L3: Mesin Deterministik</a></li>
 
-      <li class="nav-section-title">Kecerdasan Buatan & RAG</li>
-      <li><a href="#sec-agents" class="nav-link"><span class="nav-num">05</span> Tri-Agent (T1, T2, T3)</a></li>
-      <li><a href="#sec-security" class="nav-link"><span class="nav-num">06</span> Zero-PII Cloud Security</a></li>
+      <li class="nav-section-title">RAG di Muka &amp; Keamanan</li>
+      <li><a href="#sec-agents" class="nav-link"><span class="nav-num">05</span> Pipeline RAG &amp; T1–T3</a></li>
+      <li><a href="#sec-security" class="nav-link"><span class="nav-num">06</span> Privasi &amp; Zero-Answer</a></li>
 
       <li class="nav-section-title">Rekayasa Perangkat Lunak</li>
       <li><a href="#sec-activity" class="nav-link"><span class="nav-num">07</span> Activity Diagram Swimlane</a></li>
-      <li><a href="#sec-usecase" class="nav-link"><span class="nav-num">08</span> Use Case & 11 Skenario</a></li>
+      <li><a href="#sec-usecase" class="nav-link"><span class="nav-num">08</span> Use Case &amp; 11 Skenario</a></li>
 
-      <li class="nav-section-title">Validasi & Penerapan</li>
+      <li class="nav-section-title">Validasi &amp; Penerapan</li>
       <li><a href="#sec-evals" class="nav-link"><span class="nav-num">09</span> Status Evaluasi</a></li>
-      <li><a href="#sec-benchmark" class="nav-link"><span class="nav-num">10</span> Benchmark Konkurensi</a></li>
-      <li><a href="#sec-deploy" class="nav-link"><span class="nav-num">11</span> Panduan Deployment</a></li>
+      <li><a href="#sec-deploy" class="nav-link"><span class="nav-num">10</span> Panduan AP &amp; Deployment</a></li>
     </ul>
   </aside>
 
@@ -682,17 +679,17 @@
         <span>/</span>
         <span>Spesifikasi Teknis & Hasil Pengujian</span>
         <span>/</span>
-        <strong style="color: var(--text);">Versi 1.0.0</strong>
+        <strong style="color: var(--text);">Versi 2.0.0 (VoIP, Des 2026)</strong>
       </div>
       <div class="quick-actions">
         <button class="btn" onclick="window.print()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
           Cetak / PDF
         </button>
-        <a href="../frontend/student/index.html" target="_blank" class="btn">
+        <a href="/student/" target="_blank" class="btn">
           Portal Siswa
         </a>
-        <a href="../frontend/teacher/index.html" target="_blank" class="btn btn-primary">
+        <a href="/teacher/" target="_blank" class="btn btn-primary">
           Dasbor Guru
         </a>
       </div>
@@ -700,16 +697,16 @@
 
     <!-- HERO SECTION -->
     <section class="hero" id="sec-overview">
-      <div class="hero-badge">DOKUMENTASI RESMI SKRIPSI & PUBLIKASI JURNAL</div>
-      <h1 class="hero-title">Sistem Evaluasi Formatif Adaptif Berbasis Knowledge Tracing & RAG (LogiTrace)</h1>
+      <div class="hero-badge">DOKUMENTASI RESMI SISTEM LOGITRACE &bull; BASELINE DESEMBER 2026</div>
+      <h1 class="hero-title">Sistem Evaluasi Formatif Adaptif Berbasis Knowledge Tracing &amp; RAG (LogiTrace)</h1>
       <p class="hero-desc">
-        Platform web evaluasi formatif adaptif pertama yang memadukan mesin pelacakan kognitif deterministik berlatensi ultra-rendah (&lt; 1 ms) dengan perancah Sokratik Retrieval-Augmented Generation (RAG) dalam model pembelajaran <em>Station Rotation</em> untuk Konsentrasi Keahlian Teknik Komputer dan Jaringan (SMK TKJ).
+        Platform web evaluasi formatif adaptif yang memadukan mesin pelacakan penguasaan deterministik (&lt; 10 ms) dengan pipeline RAG di muka (BM25 + DeepSeek, disajikan luring pada mode <code>pregenerated</code> &lt; 50 ms) dalam pembelajaran <em>Station Rotation</em> untuk Konsentrasi Keahlian TKJ.
       </p>
       <div class="hero-meta">
-        <div class="hero-meta-item">Sasaran: <strong>Fase F (XI TKJ 1 / 34 Siswa)</strong></div>
+        <div class="hero-meta-item">Sasaran: <strong>Fase F (XI TKJ 1 / 39 Siswa)</strong></div>
         <div class="hero-meta-item">Sekolah: <strong>SMK Negeri 4 Bandung</strong></div>
-        <div class="hero-meta-item">Elemen: <strong>TP 2.1 & TP 2.2 (Kabel & Nirkabel)</strong></div>
-        <div class="hero-meta-item">Arsitektur: <strong>L1-L2-L3 Hybrid Zero-PII</strong></div>
+        <div class="hero-meta-item">Materi: <strong>TP 2.3 (Layanan VoIP, Jan 2027)</strong></div>
+        <div class="hero-meta-item">Hosting: <strong>Laptop Lokal + SQLite WAL + AP Khusus Luring</strong></div>
       </div>
     </section>
 
@@ -717,78 +714,77 @@
     <section class="doc-section" id="sec-pedagogy">
       <div class="section-header">
         <span class="section-tag">MODUL 01</span>
-        <h2 class="section-title">Konteks Riset & Pedagogi Model Station Rotation</h2>
+        <h2 class="section-title">Konteks Riset &amp; Pedagogi Model Station Rotation</h2>
       </div>
 
       <p style="margin-bottom: 20px; color: var(--text-muted);">
-        Model pembelajaran <strong>Station Rotation</strong> diimplementasikan dalam 1 ruang laboratorium jaringan komputer selama <strong>80 menit (2 Jam Pelajaran)</strong> untuk mengatasi kesenjangan penalaran abstrak siswa dan keterbatasan rasio komputer lab (17 unit PC untuk 34 siswa).
+        Model pembelajaran <strong>Station Rotation</strong> dilaksanakan dalam 1 ruang laboratorium komputer selama <strong>±135 menit (3 JP)</strong> per pertemuan (4–5 pertemuan mulai ±12 Januari 2027) untuk mengatasi rasio fisik 20 unit PC bagi <strong>39 siswa</strong> (1:2) serta kecenderungan siswa langsung memanggil guru saat mengalami kebuntuan praktik VoIP.
       </p>
 
       <div class="grid-2">
         <div class="card" style="border-top: 4px solid var(--primary);">
           <div class="card-icon" style="background: var(--primary-light); color: var(--primary);">💻</div>
-          <h3 class="card-title">Zona A: Stasiun Praktik Hands-On (PC Lab 1:1)</h3>
+          <h3 class="card-title">Zona A: Stasiun Praktik VoIP (1 PC : 1 VM)</h3>
           <p class="card-body">
-            17 PC desktop workstation terhubung ke switch manageable, routerboard MikroTik, crimping station, dan fusion splicer fiber optic. Siswa menjalankan jobsheet konfigurasi perangkat keras dan simulasi topologi jaringan secara mandiri.
+            20 PC lab (Kelompok A 20 siswa / Kelompok B 19 siswa) dengan Packet Tracer 8.x, VMware (2 VM Debian 9 per PC), <code>isc-dhcp-server</code>, Asterisk, Zoiper5, WinMTR, 14 IP phone Yealink, dan 1 ATA Grandstream + telepon analog. Terhubung ke switch praktik VoIP terpisah.
           </p>
         </div>
 
         <div class="card" style="border-top: 4px solid var(--secondary);">
           <div class="card-icon" style="background: var(--secondary-light); color: var(--secondary);">📱</div>
-          <h3 class="card-title">Zona B: Stasiun Evaluasi Adaptif & Roving Guru</h3>
+          <h3 class="card-title">Zona B: Evaluasi Adaptif Ponsel &amp; Roving</h3>
           <p class="card-body">
-            17 siswa duduk di meja kolaboratif membawa smartphone mengakses LogiTrace Web (Wi-Fi lokal). Guru berperan sebagai <em>Roving Teacher</em> membawa tablet untuk memantau dasbor real-time dan memberikan bimbingan klinis tatap muka bagi siswa yang <em>stuck</em>.
+            Siswa mengakses web LogiTrace lewat ponsel pribadi melalui <strong>AP/router khusus tanpa internet</strong> (<code>192.168.50.10:8000</code>), dilanjutkan anotasi konfigurasi dan rencana titik cek. Peneliti bertindak sebagai <em>Roving Teacher</em> memantau dasbor guru real-time.
           </p>
         </div>
       </div>
 
       <!-- SINTAKS ROTASI TABLE -->
-      <h3 style="font-size: 1.1rem; margin: 24px 0 12px; font-weight: 700;">Sintaks Pembelajaran 80 Menit (Station Rotation)</h3>
+      <h3 style="font-size: 1.1rem; margin: 24px 0 12px; font-weight: 700;">Sintaks Pembelajaran ±135 Menit / 3 JP (Modul Ajar v2)</h3>
       <div class="table-responsive">
         <table>
           <thead>
             <tr>
-              <th>Fase Pembelajaran</th>
-              <th>Alokasi Waktu</th>
-              <th>Aktivitas Kelompok A</th>
-              <th>Aktivitas Kelompok B</th>
-              <th>Peran Pendidik (Roving Teacher)</th>
+              <th>Tahap Pembelajaran</th>
+              <th>Durasi Umum</th>
+              <th>Aktivitas Kelompok A (20 Siswa)</th>
+              <th>Aktivitas Kelompok B (19 Siswa)</th>
+              <th>Peran Peneliti / Guru</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Fase 1: Pembukaan & Pembagian</strong></td>
-              <td>00:00 – 05:00 (5 mnt)</td>
-              <td>Menyimak pengarahan & menuju Zona A</td>
-              <td>Menyimak pengarahan & menuju Zona B</td>
-              <td>Membuka kelas, apersepsi TP 2.1 & 2.2, membagi rombel 34 siswa menjadi Kelompok A (17 siswa) dan Kelompok B (17 siswa).</td>
+              <td><strong>1. Pendahuluan</strong></td>
+              <td>10 mnt</td>
+              <td colspan="2">Apersepsi, tujuan, pemantik (<code>Media_Ajar_P*.pptx</code>); P1: <em>Tangga Bantuan</em>, persetujuan KM-06, &amp; Pre-test Bentuk A (40 mnt).</td>
+              <td>Membuka kelas, menampilkan kode kelas, &amp; memandu orientasi tes.</td>
             </tr>
             <tr>
-              <td><strong>Fase 2: Siklus Rotasi 1</strong></td>
-              <td>05:00 – 40:00 (35 mnt)</td>
-              <td><span class="badge badge-primary">Zona A</span> Praktik konfigurasi PC lab</td>
-              <td><span class="badge badge-success">Zona B</span> Kuis adaptif di smartphone</td>
-              <td>Berkeliling aktif di Zona B membawa tablet, mendeteksi <em>Top-3 Stuck Students</em>, dan memberi bimbingan lisan.</td>
+              <td><strong>2. Rotasi 1</strong></td>
+              <td>50 mnt (35' di P1/P4)</td>
+              <td><span class="badge badge-primary">Zona A</span> Praktik LKPD 1–4 VoIP (1 PC : 1 VM)</td>
+              <td><span class="badge badge-success">Zona B</span> Kuis adaptif LogiTrace + anotasi</td>
+              <td>Memantau <em>Top-3 Stuck</em>, RTE, &amp; membimbing lisan (<em>guiding, not solving</em>).</td>
             </tr>
             <tr>
-              <td><strong>Fase 3: Transisi Stasiun</strong></td>
-              <td>40:00 – 42:00 (2 mnt)</td>
-              <td>Merapikan PC, bertukar ke Zona B</td>
-              <td>Merapikan meja, bertukar ke Zona A</td>
-              <td>Membunyikan sinyal bel rotasi, mengatur alur lalu-lintas perpindahan siswa di lorong tengah.</td>
+              <td><strong>3. Transisi Zona</strong></td>
+              <td>5 mnt</td>
+              <td>Simpan pekerjaan VM, pindah ke Zona B</td>
+              <td>Simpan sesi ponsel, pindah ke Zona A</td>
+              <td>Mengatur perpindahan tertib &amp; memastikan data seluler Zona B tetap mati.</td>
             </tr>
             <tr>
-              <td><strong>Fase 4: Siklus Rotasi 2</strong></td>
-              <td>42:00 – 77:00 (35 mnt)</td>
-              <td><span class="badge badge-success">Zona B</span> Kuis adaptif di smartphone</td>
-              <td><span class="badge badge-primary">Zona A</span> Praktik konfigurasi PC lab</td>
-              <td>Melanjutkan pemantauan konsol ambient di Zona B dan supervisi keselamatan kerja di Zona A.</td>
+              <td><strong>4. Rotasi 2</strong></td>
+              <td>50 mnt (35' di P1/P4)</td>
+              <td><span class="badge badge-success">Zona B</span> Kuis adaptif LogiTrace + anotasi</td>
+              <td><span class="badge badge-primary">Zona A</span> Praktik LKPD 1–4 VoIP (1 PC : 1 VM)</td>
+              <td>Melanjutkan pemantauan dasbor ambient dan pengawasan lab.</td>
             </tr>
             <tr>
-              <td><strong>Fase 5: Pleno Refleksi Akhir</strong></td>
-              <td>77:00 – 85:00 (8 mnt)</td>
-              <td colspan="2" style="text-align: center; background: #fafafa;"><strong>Seluruh 34 siswa berkumpul bersama di ruang tengah lab</strong></td>
-              <td>Menekan tombol Agen T3 untuk menghasilkan ringkasan naratif, mengumumkan pasangan <em>Peer-Tutoring</em>, dan menutup kelas.</td>
+              <td><strong>5. Penutup &amp; Refleksi</strong></td>
+              <td>20 mnt (10' di P1/P4)</td>
+              <td colspan="2">Pleno refleksi miskonsepsi kelas (pertemuan akhir: Post-test Bentuk B 40' + angket + SUS).</td>
+              <td>Membuka Ringkasan T3, mengumumkan <em>peer-tutoring</em>, &amp; menutup sesi.</td>
             </tr>
           </tbody>
         </table>
@@ -804,42 +800,39 @@
 
       <div class="tab-container">
         <nav class="tab-nav">
-          <button class="tab-btn active" onclick="switchTab(event, 'tab-l1')">L1: Basis Pengetahuan (12 KCs & TOLT)</button>
-          <button class="tab-btn" onclick="switchTab(event, 'tab-l2')">L2: Bank 180 Butir & Indeks Semantik</button>
+          <button class="tab-btn active" onclick="switchTab(event, 'tab-l1')">L1: 9 KC VoIP &amp; Fase Jonassen</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-l2')">L2: Bank 108 Butir &amp; Tes A/B</button>
           <button class="tab-btn" onclick="switchTab(event, 'tab-l3')">L3: Mesin Kognitif Deterministik</button>
         </nav>
 
         <!-- TAB L1 -->
         <div id="tab-l1" class="tab-content active">
-          <h3 style="font-weight: 700; margin-bottom: 12px;">12 Knowledge Components (KCs) & 5 Dimensi TOLT</h3>
+          <h3 style="font-weight: 700; margin-bottom: 12px;">9 Knowledge Components (V01–V09), 27 Indikator, &amp; 5 Fase Jonassen</h3>
           <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
-            L1 mendefinisikan ontologi materi kejuruan Teknik Komputer dan Jaringan yang ditautkan ke Taksonomi Penalaran Logis (Test of Logical Thinking): Controlling Variables (CV), Proportional Reasoning (PR), Combinatorial Logic (CL), Probabilistic Logic (PL), dan Correlational Reasoning (CR).
+            L1 memetakan TP 2.3 Layanan VoIP ke dalam 9 KC (13 sisi DAG), 27 indikator (Bloom C1–C5 + 5 fase penalaran <em>troubleshooting</em> Jonassen &amp; Hung, 2006), serta 96 potongan basis pengetahuan berindeks BM25.
           </p>
 
           <div class="table-responsive">
             <table>
               <thead>
                 <tr>
-                  <th>Kode KC</th>
-                  <th>Nama Knowledge Component</th>
-                  <th>Dimensi TOLT</th>
-                  <th>Prasyarat (DAG Link)</th>
-                  <th>Materi Terkait</th>
+                  <th>Kode</th>
+                  <th>ID &amp; Nama KC</th>
+                  <th>TP</th>
+                  <th>Prasyarat DAG</th>
+                  <th>Cakupan Materi Utama</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td><code>KC01</code></td><td>Prinsip Transmisi & Redaman Kabel</td><td><span class="badge badge-primary">CV</span></td><td>-</td><td>Karakteristik kabel tembaga Cat5e/6, attenuation dB</td></tr>
-                <tr><td><code>KC02</code></td><td>Pengkabelan T568A/B & Crimping</td><td><span class="badge badge-primary">CV</span></td><td><code>KC01</code></td><td>Pinout straight-through, crossover, LAN tester</td></tr>
-                <tr><td><code>KC03</code></td><td>Arsitektur Fiber Optik (Core/Clad)</td><td><span class="badge badge-primary">PR</span></td><td><code>KC01</code></td><td>Single-Mode vs Multi-Mode, redaman dispersi</td></tr>
-                <tr><td><code>KC04</code></td><td>Penyambungan Splicer & Cleaver</td><td><span class="badge badge-accent">CL</span></td><td><code>KC03</code></td><td>Stripping, cleaving 90 derajat, fusion arc splicing</td></tr>
-                <tr><td><code>KC05</code></td><td>Pengukuran OPM & Fault Locator</td><td><span class="badge badge-primary">PR</span></td><td><code>KC04</code></td><td>dBm loss threshold, Visual Fault Locator (VFL)</td></tr>
-                <tr><td><code>KC06</code></td><td>Standar Nirkabel IEEE 802.11a/b/g/n/ac/ax</td><td><span class="badge badge-primary">PR</span></td><td>-</td><td>Throughput, pita 2.4/5/6 GHz, modulasi OFDMA</td></tr>
-                <tr><td><code>KC07</code></td><td>Alokasi Frekuensi & Kanal WiFi</td><td><span class="badge badge-accent">CL</span></td><td><code>KC06</code></td><td>Kanal non-overlapping 1, 6, 11 mitigasi interferensi</td></tr>
-                <tr><td><code>KC08</code></td><td>Mode Operasi AP, Client, WDS</td><td><span class="badge badge-accent">CL</span></td><td><code>KC06</code></td><td>Infrastructure BSS, Ad-Hoc IBSS, bridge repeater</td></tr>
-                <tr><td><code>KC09</code></td><td>Parameter Sinyal RSSI, SNR, Noise</td><td><span class="badge badge-success">CR</span></td><td><code>KC07</code></td><td>Korelasi RSSI dBm dan SNR terhadap packet loss</td></tr>
-                <tr><td><code>KC10</code></td><td>Keamanan Nirkabel WPA2/WPA3 & EAP</td><td><span class="badge badge-accent">CL</span></td><td><code>KC08</code></td><td>Preshared Key, 802.1X RADIUS, PMF frames</td></tr>
-                <tr><td><code>KC11</code></td><td>Pengalamatan IPv4 & Subnetting VLSM</td><td><span class="badge badge-primary">PR</span></td><td>-</td><td>Perhitungan CIDR prefix, alokasi blok host efisien</td></tr>
-                <tr><td><code>KC12</code></td><td>Troubleshooting ICMP, ARP, Gateway</td><td><span class="badge badge-success">CR</span></td><td><code>KC11</code></td><td>Analisis Host Unreachable vs Request Timed Out</td></tr>
+                <tr><td><code>V01</code></td><td><code>VOIP_CONCEPT</code> · Konsep &amp; Komponen VoIP</td><td>2.3.1</td><td><em>Akar DAG</em></td><td>IP-PBX/softswitch, IP phone, softphone, ATA, analog</td></tr>
+                <tr><td><code>V02</code></td><td><code>VOIP_SIGNALING</code> · Protokol SIP &amp; SCCP</td><td>2.3.1</td><td><code>V01</code></td><td>SIP :5060 (REGISTER/INVITE/BYE, kode 1xx–6xx) &amp; SCCP :2000</td></tr>
+                <tr><td><code>V03</code></td><td><code>VOIP_NETWORK</code> · Jaringan untuk VoIP</td><td>2.3.3</td><td><code>V01</code></td><td>IP statis server, DHCP, gateway, adapter VM Bridge vs NAT, ping</td></tr>
+                <tr><td><code>V04</code></td><td><code>VOIP_SIM_CISCO</code> · Simulasi Telepon IP Cisco</td><td>2.3.2</td><td><code>V02, V03</code></td><td>Packet Tracer: DHCP pool + option 150, telephony-service, voice VLAN</td></tr>
+                <tr><td><code>V05</code></td><td><code>VOIP_SERVER_SETUP</code> · Penyiapan Server Softswitch</td><td>2.3.3</td><td><code>V03</code></td><td>Debian 9: interfaces, apt-cdrom, isc-dhcp-server, INTERFACESv4</td></tr>
+                <tr><td><code>V06</code></td><td><code>VOIP_DIALPLAN</code> · Extension &amp; Dial Plan Asterisk</td><td>2.3.4</td><td><code>V02, V05</code></td><td>sip.conf (username, secret, host, context), extensions.conf, reload</td></tr>
+                <tr><td><code>V07</code></td><td><code>VOIP_CLIENT_REG</code> · Registrasi Klien VoIP</td><td>2.3.5</td><td><code>V03, V06</code></td><td>Zoiper5, Yealink, ATA + analog; status Registered &amp; sip show peers</td></tr>
+                <tr><td><code>V08</code></td><td><code>VOIP_QOS</code> · Kualitas Layanan Suara</td><td>2.3.6</td><td><code>V07</code></td><td>Latency &le; 150 ms (ITU-T G.114), jitter, packet loss, codec, WinMTR</td></tr>
+                <tr><td><code>V09</code></td><td><code>VOIP_TROUBLESHOOT</code> · Troubleshooting Berlapis</td><td>2.3.6</td><td><code>V04, V07, V08</code></td><td>Diagnosis jaringan &rarr; registrasi &rarr; panggilan, uji pembeda, verifikasi</td></tr>
               </tbody>
             </table>
           </div>
@@ -847,107 +840,97 @@
 
         <!-- TAB L2 -->
         <div id="tab-l2" class="tab-content">
-          <h3 style="font-weight: 700; margin-bottom: 12px;">Bank 180 Butir Dua Tingkat (Two-Tier Items)</h3>
+          <h3 style="font-weight: 700; margin-bottom: 12px;">Bank 108 Butir Kontekstual &amp; Tes Pre/Post Parallel (Bentuk A/B)</h3>
           <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
-            Setiap butir soal terdiri dari <strong>Tier 1 (Pilihan Jawaban Faktual/Teknis)</strong> dan <strong>Tier 2 (Pilihan Alasan Penalaran Ilmiah)</strong> untuk mengeliminasi faktor tebakan acak.
+            Bank formatif memuat <strong>108 butir</strong> (9 KC &times; 3 indikator &times; 4 butir, kunci seimbang A/B/C/D = 27/27/27/27), dilengkapi tes pre/post <strong>two-tier</strong> Bentuk A (pre) &amp; Bentuk B (post) tidak bersilang (KM-01): 20 butir target 5 fase Jonassen + 4 butir kontrol NEDV fiber optik per bentuk.
           </p>
 
           <div class="grid-3">
             <div class="card">
               <div class="badge badge-success" style="margin-bottom: 8px;">KESULITAN d1 (MUDAH)</div>
-              <h4 style="font-size: 1.3rem; font-weight: 800;">60 Butir Soal</h4>
-              <p style="color: var(--text-muted); font-size: 0.85rem;">Bobot IRT: &theta; = +0.90. Menguji pemahaman konsep dasar dan identifikasi fakta kejuruan.</p>
+              <h4 style="font-size: 1.3rem; font-weight: 800;">36 Butir Soal</h4>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">&theta; = +0,90. Pengenalan komponen, port dasar, dan gejala awal VoIP.</p>
             </div>
             <div class="card">
               <div class="badge badge-accent" style="margin-bottom: 8px;">KESULITAN d2 (SEDANG)</div>
-              <h4 style="font-size: 1.3rem; font-weight: 800;">60 Butir Soal</h4>
-              <p style="color: var(--text-muted); font-size: 0.85rem;">Bobot IRT: &theta; = 0.00. Menguji analisis konfigurasi dan prosedur troubleshooting standar.</p>
+              <h4 style="font-size: 1.3rem; font-weight: 800;">36 Butir Soal</h4>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">&theta; = 0,00. Analisis cuplikan konfigurasi <code>dhcpd.conf</code>, <code>sip.conf</code>, dan <code>extensions.conf</code>.</p>
             </div>
             <div class="card">
               <div class="badge badge-danger" style="margin-bottom: 8px;">KESULITAN d3 (SULIT)</div>
-              <h4 style="font-size: 1.3rem; font-weight: 800;">60 Butir Soal</h4>
-              <p style="color: var(--text-muted); font-size: 0.85rem;">Bobot IRT: &theta; = -0.90. Menguji evaluasi kasus kompleks, optimasi jaringan, dan perancangan VLSM.</p>
+              <h4 style="font-size: 1.3rem; font-weight: 800;">36 Butir Soal</h4>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">&theta; = -0,90. Diagnosis kasus berlapis, pemilihan uji pembeda, dan analisis WinMTR.</p>
             </div>
           </div>
 
           <div class="card" style="background: var(--surface-subtle); margin-top: 14px;">
-            <h4 style="font-weight: 700; margin-bottom: 6px;">Curated Static Hint Bank (Cadangan Statis Terkurasi)</h4>
+            <h4 style="font-weight: 700; margin-bottom: 6px;">Petunjuk RAG di Muka &amp; Cadangan Terkurasi (&lt; 50 ms)</h4>
             <p style="font-size: 0.86rem; color: var(--text-muted);">
-              Tersimpan dalam <code>logitrace/data/fallback_hints/static_hints.json</code>. Memuat 3 tingkat petunjuk pedagogis per KC yang telah diverifikasi 100% aman dari halusinasi dan kebocoran kunci, menjamin latensi alih (&lt; 50 ms).
+              324 petunjuk Sokratik (<code>data/voip/rag/hints_rag_voip.json</code>) dibangkitkan di muka oleh BM25 + DeepSeek lalu ditelaah guru; cadangan terkurasi tersedia per indikator (L1/L3), per butir (L2), dan per KC (<code>hints_indikator_voip.json</code>, <code>hints_voip.json</code>).
             </p>
           </div>
         </div>
 
         <!-- TAB L3 -->
         <div id="tab-l3" class="tab-content">
-          <h3 style="font-weight: 700; margin-bottom: 12px;">Mesin Kognitif Deterministik (Tanpa Ketergantungan LLM)</h3>
+          <h3 style="font-weight: 700; margin-bottom: 12px;">Mesin Kognitif Deterministik &amp; Penjaga Kualitas Data (&lt; 10 ms)</h3>
           <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
-            Sesuai direktif <code>AGENTS.md</code>, perhitungan mastery kognitif dan estimasi probabilitas siswa <strong>100% menggunakan formula matematika deterministik murni</strong> dengan runtime &lt; 1 milidetik.
+            Sesuai <code>apps/AGENTS.md</code>, pembaruan penguasaan dan seleksi butir bersifat deterministik murni, dilengkapi deteksi tebakan cepat (<code>engine/rte.py</code>) dan pencatatan keluar aplikasi (<code>focus_events</code>).
           </p>
 
           <div class="math-block">
-            <div class="math-title">1. ESTIMASI PROBABILITAS SUKSES SISWA (PROBABILITY ESTIMATION)</div>
-            &pcirc;(q) = &sigma;( logit(m<sub>s, k<sub>q</sub></sub>) + &theta;<sub>d<sub>q</sub></sub> )<br><br>
-            Di mana:<br>
-            • logit(m) = ln( m / (1 - m) )<br>
-            • &sigma;(z) = 1 / ( 1 + exp(-z) )<br>
-            • Bobot kesulitan: &theta;<sub>1</sub> = +0.90, &theta;<sub>2</sub> = 0.00, &theta;<sub>3</sub> = -0.90
+            <div class="math-title">1. ESTIMASI PROBABILITAS SUKSES SISWA</div>
+            &pcirc;(q) = &sigma;( logit(m<sub>s, k<sub>q</sub></sub>) + &theta;<sub>d<sub>q</sub></sub> ) &nbsp;|&nbsp; &theta;<sub>1</sub> = +0,90, &theta;<sub>2</sub> = 0,00, &theta;<sub>3</sub> = -0,90
           </div>
 
           <div class="math-block">
-            <div class="math-title">2. PEMBARUAN PENGUASAAN KOGNITIF (MASTERY UPDATE)</div>
-            m &larr; m + &alpha;<sub>d</sub> &times; (1 - m) &times; h &nbsp;&nbsp;[Jika respon r = 1 (Benar)]<br>
-            m &larr; m - &gamma;<sub>d</sub> &times; m &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Jika respon r = 0 (Salah)]<br><br>
-            Di mana:<br>
-            • Laju Belajar: &alpha;<sub>d</sub> = 0.30 &times; (1 + 0.40 &times; (d - 1))<br>
-            • Laju Lupa: &gamma;<sub>d</sub> = 0.25 &times; (1 + 0.40 &times; (3 - d))<br>
-            • Faktor Pengali Hint: h = 1.0 (Mandiri) atau h = 0.5 (Menggunakan Bantuan Sokratik)<br>
-            • Strict Boundary Clipping: m &isin; [0.02, 0.98] (Anti-Singularitas)
+            <div class="math-title">2. PEMBARUAN PENGUASAAN KOGNITIF (KECUALI TEBAKAN CEPAT RTE)</div>
+            m &larr; m + &alpha;<sub>d</sub> &times; (1 - m) &times; h &nbsp;[r = 1] &nbsp;&nbsp;|&nbsp;&nbsp; m &larr; m - &gamma;<sub>d</sub> &times; m &nbsp;[r = 0]<br>
+            &alpha;<sub>0</sub> = 0,30, &gamma;<sub>0</sub> = 0,25, &beta; = 0,40, h &isin; {1,0; 0,5}, m &isin; [0,02; 0,98], &tau; = 60 hari
           </div>
 
           <div class="math-block">
-            <div class="math-title">3. SELEKSI ADAPTIF ZONE OF PROXIMAL DEVELOPMENT (ZPD)</div>
-            Kandidat butir soal dipilih jika memenuhi kriteria probabilitas keberhasilan:<br>
-            <strong>&pcirc;(q) &isin; [0.60, 0.85]</strong><br>
-            Diprioritaskan pada Knowledge Component (KC) dengan nilai mastery terendah.
+            <div class="math-title">3. SELEKSI ZPD &amp; PENJAGA KUALITAS DATA</div>
+            &bull; ZPD: &pcirc;(q) &isin; [0,60; 0,85] dengan seluruh prasyarat DAG m &ge; 0,60 (6 butir kalibrasi awal)<br>
+            &bull; RTE: waktu jawab &lt; ambang baca server (3–10 dtk) &rarr; is_rapid_guess = TRUE (m tidak berubah)
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 03. ORKESTRASI AI & ZERO-PII SECURITY -->
+    <!-- 03. PIPELINE RAG DI MUKA & KEAMANAN -->
     <section class="doc-section" id="sec-agents">
       <div class="section-header">
         <span class="section-tag">MODUL 03</span>
-        <h2 class="section-title">Orkestrasi Agen AI & Keamanan Cloud Zero-PII</h2>
+        <h2 class="section-title">Pipeline RAG di Muka, Layanan Guru, &amp; Keamanan</h2>
       </div>
 
       <p style="margin-bottom: 20px; color: var(--text-muted);">
-        Mengatasi keterbatasan RAM 8 GB pada laptop penguji dan menghindari sewa VPS GPU yang mahal, LogiTrace mengimplementasikan <strong>Arsitektur Hibrida Terproteksi (Privacy-Preserving Zero-PII Cloud Call)</strong> yang memakai satu penyedia: <strong>9router Local Proxy</strong> (OpenAI-compatible). Mode Ollama CPU lokal, DeepSeek, dan Groq telah dihapus.
+        Mengacu pada <strong>KM-04</strong>, pipeline RAG dijalankan <strong>di muka sebelum kelas</strong> memakai retriever leksikal <strong>BM25</strong> (96 potongan) dan <strong>DeepSeek (<code>deepseek-chat</code>)</strong>. Saat kelas berlangsung, aplikasi beroperasi penuh secara <strong>luring tanpa internet</strong> pada mode <code>LOGITRACE_HINT_MODE=pregenerated</code> (&lt; 50 ms).
       </p>
 
       <div class="grid-3">
         <div class="card">
           <div class="card-icon" style="background: #fdf2f8; color: #db2777;">🏷️</div>
-          <h3 class="card-title">Agen T1: Semantic Labeler</h3>
+          <h3 class="card-title">Layanan T1: Pelabelan</h3>
           <p class="card-body">
-            Beroperasi di luar jam kelas untuk mengurasi bank soal. Menggunakan embeddings pgvector dan analisis taksonomi kognitif. Dilengkapi <em>Human-in-the-Loop review queue</em>.
+            Pipeline riset di muka memetakan 108 butir via BM25 + DeepSeek untuk diuji terhadap konsensus pakar (E1). Antarmuka dasbor guru memakai klasifikasi kata kunci deterministik (tanpa pgvector/LLM).
           </p>
         </div>
 
         <div class="card">
           <div class="card-icon" style="background: #eff6ff; color: #2563eb;">💡</div>
-          <h3 class="card-title">Agen T2: Socratic Scaffolding</h3>
+          <h3 class="card-title">Layanan T2: Petunjuk Sokratik</h3>
           <p class="card-body">
-            Membimbing penalaran siswa saat kuis adaptif di Zona B. Dibatasi ketat &le; 60 kata, <em>Guiding, Not Solving</em>, zero leakage, dan memotong pengali mastery menjadi h = 0.5.
+            324 petunjuk (Lv 1–3, &le; 60 kata) hasil DeepSeek di muka disaring <code>AnswerLeakageGuard</code> lalu ditelaah guru mitra. Disajikan luring (&lt; 50 ms) dengan faktor bantu h = 0,5.
           </p>
         </div>
 
         <div class="card">
           <div class="card-icon" style="background: #f0fdf4; color: #16a34a;">🤝</div>
-          <h3 class="card-title">Agen T3: Session Reflection</h3>
+          <h3 class="card-title">Layanan T3: Dasbor &amp; Ringkasan</h3>
           <p class="card-body">
-            Mengagregasi capaian 34 siswa di akhir sesi. Menjalankan algoritma <em>Bipartite Matching</em> memasangkan Tutor (m &ge; 0.70) dengan Mentee (m &lt; 0.40) bebas self-pairing.
+            WebSocket menampilkan <em>Top-3 Stuck</em>, RTE, keluar aplikasi, dan peta panas 39 &times; 9 KC. Ringkasan sesi &amp; pasangan belajar (Tutor &ge; 0,70, Mentee &le; 0,45) memakai <em>deterministic fallback</em> lokal saat luring.
           </p>
         </div>
       </div>
@@ -955,98 +938,40 @@
       <!-- ZERO-PII DEFENSE -->
       <div class="card" id="sec-security" style="border: 2px solid var(--primary-light); background: #fafbff;">
         <h3 style="font-weight: 700; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-          <span>🔒 5-Layer Defense-in-Depth (Kepatuhan UU PDP No. 27/2022)</span>
+          <span>🔒 Perlindungan Data &amp; Zero-Answer Leakage (KM-04 &amp; KM-06)</span>
         </h3>
         <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
-          Sistem menjamin data pribadi siswa (Nama Asli, NISN, Nilai) 100% tidak pernah keluar dari server laptop lokal:
+          Seluruh data siswa (<code>std_01</code>–<code>std_39</code>, jawaban, waktu respons, <code>consent_at</code>) tersimpan eksklusif di SQLite laptop peneliti dan tidak pernah dikirim ke LLM:
         </p>
         <div class="table-responsive" style="background: #fff;">
           <table>
             <thead>
               <tr>
-                <th>Lapisan Pertahanan</th>
+                <th>Lapisan Pengaman</th>
                 <th>Mekanisme Kerja</th>
-                <th>Hasil Pengamanan</th>
+                <th>Jaminan</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>1. Pre-Flight Zero-PII Sanitizer</strong></td>
-                <td>Regex memindai dan menyensor NISN, NIK, No HP, Email, dan ID Siswa (<code>S01-S34</code>).</td>
-                <td>Hanya teks butir soal teknis yang dikirim ke API Cloud. Identitas siswa terisolasi 100% di SQLite lokal.</td>
+                <td><strong>1. Zero-Answer &amp; Zero-PII</strong></td>
+                <td>Opsi jawaban, kunci, dan data siswa tidak pernah dikirim ke DeepSeek; <code>PIIScrubber</code> menyensor pola PII tambahan.</td>
+                <td>Data siswa terisolasi 100% di laptop peneliti; kunci tidak keluar ke API.</td>
               </tr>
               <tr>
-                <td><strong>2. Credential Masking & TLS</strong></td>
-                <td>API Key disimpan di <code>.env</code> backend, di-mask pada log (<code>sk-d****cdef</code>), wajib HTTPS TLS 1.2+.</td>
-                <td>Kredensial tidak pernah bocor ke browser siswa atau log konsol.</td>
+                <td><strong>2. Persetujuan Elektronik (KM-06)</strong></td>
+                <td>Halaman syarat &amp; ketentuan wajib dicentang siswa sebelum kuis/tes (<code>consent.py</code>), mencatat waktu &amp; versi.</td>
+                <td>Transparansi pemrosesan dan hak menolak/mundur tanpa akibat nilai.</td>
               </tr>
               <tr>
-                <td><strong>3. Strict 3.0s SLA Timeout</strong></td>
-                <td>Koneksi API diputus seketika jika latensi melebihi 3,0 detik.</td>
-                <td>Mencegah siswa menunggu terlalu lama saat jaringan internet lab fluktuatif.</td>
+                <td><strong>3. Leakage Guard &amp; Telaah Guru</strong></td>
+                <td><code>AnswerLeakageGuard</code> menyaring kebocoran harfiah; guru menelaah 324 petunjuk terutama kebocoran makna Lv 2.</td>
+                <td>Petunjuk <em>guiding, not solving</em> sebelum dipakai di kelas.</td>
               </tr>
               <tr>
-                <td><strong>4. Leakage Guard & Anti-XSS</strong></td>
-                <td>Regex memindai kunci jawaban dan frasa pembocor; menyaring tag HTML via <code>html.escape()</code>.</td>
-                <td>Zero Answer Leakage terjamin 100% dan bebas dari celah Cross-Site Scripting.</td>
-              </tr>
-              <tr>
-                <td><strong>5. Instant Fallback (&lt; 50 ms)</strong></td>
-                <td>Pengalihan otomatis ke <code>static_hints.json</code> saat offline, timeout, atau rate-limit (HTTP 429).</td>
-                <td>Tingkat kegagalan layanan (service outage) terbukti 0%. Siswa tidak pernah menemui error.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- MULTI-PROVIDER SUPPORT -->
-      <div class="card" style="margin-top: 24px;">
-        <h3 style="font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-          <span>🌐 Dukungan Multi-Provider LLM & Integrasi 9router</span>
-        </h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
-          Pengembang dan guru dapat memilih mesin inferensi secara modular melalui variabel lingkungan <code>.env</code>:
-        </p>
-        <div class="table-responsive" style="background: #fff;">
-          <table>
-            <thead>
-              <tr>
-                <th>Mode / Provider</th>
-                <th>Endpoint & Port</th>
-                <th>Model Default</th>
-                <th>Latensi</th>
-                <th>Kebutuhan Resource</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>9router (Local Proxy)</strong> <span class="badge" style="background: #dbeafe; color: #1e40af;">Default Uji</span></td>
-                <td><code>http://localhost:20128/v1</code></td>
-                <td><code>ag/gemini-3.8-flash</code></td>
-                <td>~3.0 &ndash; 6.0s</td>
-                <td>Ringan (&lt; 50 MB RAM, Bebas GPU Lokal)</td>
-              </tr>
-              <tr>
-                <td><strong>DeepSeek Cloud</strong></td>
-                <td><code>https://api.deepseek.com/v1</code></td>
-                <td><code>deepseek-chat</code></td>
-                <td>~0.6 &ndash; 0.9s</td>
-                <td>Nol (Cloud), Biaya Sangat Hemat (~$0.14/1M)</td>
-              </tr>
-              <tr>
-                <td><strong>Groq Cloud</strong></td>
-                <td><code>https://api.groq.com/openai/v1</code></td>
-                <td><code>llama-3.1-8b-instant</code></td>
-                <td>~0.3 &ndash; 0.5s</td>
-                <td>Nol (Cloud), Free Tier Kecepatan Tinggi</td>
-              </tr>
-              <tr>
-                <td><strong>Ollama CPU Lokal</strong></td>
-                <td><code>http://localhost:11434/api</code></td>
-                <td><code>qwen2.5:3b</code></td>
-                <td>~1.8 &ndash; 5.2s</td>
-                <td>Berat (~4.5 GB RAM CPU, 100% Offline)</td>
+                <td><strong>4. Operasi Kelas Luring</strong></td>
+                <td>Mode bawaan <code>pregenerated</code> dan jaringan AP khusus tanpa port WAN.</td>
+                <td>Saji petunjuk &lt; 50 ms tanpa ketergantungan internet lab.</td>
               </tr>
             </tbody>
           </table>
@@ -1058,7 +983,7 @@
     <section class="doc-section" id="sec-activity">
       <div class="section-header">
         <span class="section-tag">MODUL 04</span>
-        <h2 class="section-title">Rekayasa Perangkat Lunak: Activity & Use Case Diagram</h2>
+        <h2 class="section-title">Rekayasa Perangkat Lunak: Activity &amp; Use Case Diagram</h2>
       </div>
 
       <div class="tab-container">
@@ -1070,9 +995,9 @@
 
         <!-- ACTIVITY DIAGRAM TAB -->
         <div id="tab-act-diag" class="tab-content active">
-          <h3 style="font-weight: 700; margin-bottom: 8px;">Activity Diagram Station Rotation (3 Partisi Swimlane)</h3>
+          <h3 style="font-weight: 700; margin-bottom: 8px;">Activity Diagram Station Rotation</h3>
           <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
-            Memetakan interaksi sinkron antara Siswa (Zona A & B), Guru Roving (Konsol Dasbor), dan Sistem LogiTrace (Mesin L3 & RAG Orchestrator) melintasi 5 fase pembelajaran 80 menit.
+            Diagram konseptual 3 jalur antara Siswa (Zona A &amp; B), Guru/Peneliti (Dasbor Ambient), dan Sistem LogiTrace (Mesin L3 &amp; Layanan Pedagogis). Rincian operasional VoIP mengikuti Modul 01 &amp; <code>TABEL_USE_CASE_SCENARIO.md</code>.
           </p>
 
           <div class="diagram-card">
@@ -1089,7 +1014,7 @@
         <div id="tab-uc-diag" class="tab-content">
           <h3 style="font-weight: 700; margin-bottom: 8px;">Use Case Diagram (System Boundary)</h3>
           <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
-            Menampilkan hubungan antara Aktor Manusia (Siswa, Guru Roving) dengan Aktor Mesin/AI (Engine L3, LLM Qwen, Datastore) serta relasi <code>&lt;&lt;include&gt;&gt;</code> dan <code>&lt;&lt;extend&gt;&gt;</code>.
+            Menampilkan batasan sistem LogiTrace antara aktor manusia (39 Siswa &amp; Guru/Peneliti) dan komponen mesin deterministik, penyajian petunjuk luring, serta basis data SQLite WAL <em>append-only</em>.
           </p>
 
           <div class="diagram-card">
@@ -1104,172 +1029,158 @@
 
         <!-- USE CASE SCENARIOS TAB -->
         <div id="tab-uc-scenarios" class="tab-content" id="sec-usecase">
-          <h3 style="font-weight: 700; margin-bottom: 12px;">Daftar 11 Skenario Use Case Terinci (Cockburn Format)</h3>
+          <h3 style="font-weight: 700; margin-bottom: 12px;">Daftar 11 Skenario Use Case Terinci</h3>
           <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
-            Klik pada setiap kartu Use Case untuk melihat deskripsi pra-kondisi, alur normal, dan alur alternatif penanganannya:
+            Klik pada setiap kartu untuk melihat ringkasan alur sesuai rancangan VoIP (TP 2.3) dan KM-01–KM-07:
           </p>
 
           <div class="accordion-item active">
             <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-01: Autentikasi & Inisialisasi Sesi Siswa</span>
+              <span>UC-01: Autentikasi, Kartu PIN, &amp; Persetujuan Elektronik (KM-06)</span>
               <span class="badge badge-primary">Aktor: Siswa</span>
             </div>
             <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Siswa duduk di meja Zona B dan terhubung ke Wi-Fi Lab TKJ.<br>
-              <strong>Alur Utama:</strong> Siswa memasukkan kode identitas (S01-S34) &rarr; Sistem memvalidasi rombel XI TKJ 1 &rarr; Inisialisasi state kognitif baseline m = 0.25 untuk 12 KCs &rarr; Membuka halaman kuis formatif.<br>
-              <strong>Alur Alternatif:</strong> Jika kode salah, guru roving memeriksa daftar absen dan mengoreksi kode siswa.
+              <strong>Pra-kondisi:</strong> Ponsel terhubung ke AP khusus (<code>192.168.50.10:8000/student/</code>), data seluler mati.<br>
+              <strong>Alur Utama:</strong> Pilih kode <code>std_01</code>–<code>std_39</code>, isi PIN 4 angka &amp; kode kelas &rarr; centang halaman persetujuan KM-06 &rarr; inisialisasi 9 KC VoIP (m = 0,25) &rarr; masuk layar kelas.
             </div>
           </div>
 
           <div class="accordion-item">
             <div class="accordion-header" onclick="toggleAccordion(this)">
               <span>UC-02: Pengerjaan Butir Kalibrasi Cold-Start (1–6)</span>
-              <span class="badge badge-primary">Aktor: Siswa & Engine L3</span>
+              <span class="badge badge-primary">Aktor: Siswa &amp; Engine L3</span>
             </div>
             <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Siswa telah login dan belum mengerjakan butir 1–6.<br>
-              <strong>Alur Utama:</strong> Sistem menyajikan 6 butir acak seimbang (2 butir d1, 2 butir d2, 2 butir d3) &rarr; Tombol hint dinonaktifkan &rarr; Siswa submit jawaban &rarr; Engine L3 memperbarui m awal secara deterministik &rarr; Disimpan ke interactions dengan is_calibration = TRUE.<br>
-              <strong>Pengecualian:</strong> Butir kalibrasi dikecualikan dari metrik evaluasi akurasi E3.
+              <strong>Alur Utama:</strong> Sajikan 6 butir berurutan kesulitan 1, 1, 2, 2, 3, 3 pada 4 KC P1 (termasuk akar DAG <code>V01</code>) &rarr; cek RTE &rarr; perbarui m deterministik &rarr; simpan dengan <code>is_calibration = TRUE</code> (dikeluarkan dari E3).
             </div>
           </div>
 
           <div class="accordion-item">
             <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-03: Pengerjaan Butir Adaptif ZPD (7–20)</span>
-              <span class="badge badge-primary">Aktor: Siswa & Engine L3</span>
+              <span>UC-03: Pengerjaan Butir Adaptif ZPD (7–20) &amp; Penanda RTE / Focus</span>
+              <span class="badge badge-primary">Aktor: Siswa &amp; Engine L3</span>
             </div>
             <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Butir kalibrasi ke-6 selesai dikerjakan.<br>
-              <strong>Alur Utama:</strong> Mesin L3 memfilter butir dengan probabilitas keberhasilan p_hat in [0.60, 0.85] pada KC terendah &rarr; Siswa mengerjakan soal &rarr; Engine L3 mengupdate m dalam &lt; 1 ms &rarr; Append-only logging &rarr; Broadcast ke dasbor guru via WebSocket.<br>
-              <strong>Alur Alternatif:</strong> Siswa dapat memilih meminta petunjuk sokratik (UC-04) sebelum submit jawaban.
+              <strong>Alur Utama:</strong> Selector memilih butir pada p_hat &isin; [0,60; 0,85] dengan prasyarat DAG m &ge; 0,60 &rarr; server memantau perpindahan aplikasi (&ge; 3 dtk) dan ambang baca RTE (3–10 dtk) &rarr; perbarui m &lt; 10 ms &rarr; log append-only &amp; WebSocket.
             </div>
           </div>
 
           <div class="accordion-item">
             <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-04: Permintaan Bantuan Sokratik Bertingkat (Agen T2) & Fallback</span>
-              <span class="badge badge-accent">Aktor: Siswa & LLM</span>
+              <span>UC-04: Permintaan Bantuan Sokratik (`pregenerated`)</span>
+              <span class="badge badge-accent">Aktor: Siswa &amp; HintService</span>
             </div>
             <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Siswa sedang membuka butir adaptif (7–20) dan belum submit jawaban.<br>
-              <strong>Alur Utama:</strong> Siswa klik "Minta Petunjuk" &rarr; PIIScrubber menyensor identitas siswa &rarr; LLM via 9router menghasilkan petunjuk (&le; 60 kata) &rarr; Answer Leakage Guard memeriksa regex &rarr; Tampil di smartphone siswa &rarr; Pengali mastery ditetapkan h = 0.5.<br>
-              <strong>Alur Fallback:</strong> Jika waktu &gt; 3,0 detik, kuota habis, atau bocor kunci &rarr; Sistem seketika beralih ke Curated Static Bank (&lt; 50 ms).
+              <strong>Alur Utama:</strong> Klik "Minta Petunjuk" (atau otomatis setelah 2 salah beruntun) &rarr; sajikan petunjuk RAG hasil telaah guru (Lv 1–3, &le; 60 kata) langsung dari berkas lokal (&lt; 50 ms tanpa internet) dengan faktor bantu h = 0,5; fallback ke petunjuk terkurasi bila belum ditelaah.
             </div>
           </div>
 
           <div class="accordion-item">
             <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-05: Pemantauan Dasbor Ambient & Top-3 Stuck Students</span>
-              <span class="badge badge-success">Aktor: Guru Roving</span>
-            </div>
-            <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Guru membuka dasbor di tablet saat rotasi berlangsung di Zona B.<br>
-              <strong>Alur Utama:</strong> Dasbor menerima data via WebSocket &rarr; Radar 12 KCs kelas ter-update &rarr; Algoritma mengevaluasi kriteria stuck (hint &ge; 2, waktu &gt; 120s, atau delta m &lt; 0) &rarr; Panel Top-3 Stuck menampilkan kartu sorotan siswa yang butuh bantuan tatap muka.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-06: Pelaksanaan Intervensi Klinis Tatap Muka (Roving Scaffolding)</span>
-              <span class="badge badge-success">Aktor: Guru & Siswa</span>
-            </div>
-            <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Nama siswa muncul pada kartu Top-3 Stuck Students di dasbor guru.<br>
-              <strong>Alur Utama:</strong> Guru mendatangi meja siswa secara personal &rarr; Mengajukan pertanyaan pemicu lisan mengaitkan teori dengan praktik di Zona A &rarr; Siswa menemukan logika solusi &rarr; Siswa memilih jawaban di aplikasi LogiTrace &rarr; Nama siswa keluar dari daftar stuck.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-07: Rotasi Stasiun & Transisi Ruangan (Zona A &harr; Zona B)</span>
-              <span class="badge badge-primary">Aktor: Guru & Siswa</span>
-            </div>
-            <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Waktu 35 menit Rotasi 1 selesai.<br>
-              <strong>Alur Utama:</strong> Bel rotasi berbunyi &rarr; Kelompok A merapikan PC lab dan pindah ke Zona B &rarr; Kelompok B merapikan meja kuis dan pindah ke PC Lab Zona A &rarr; Guru memastikan transisi tertib dalam waktu &le; 2 menit &rarr; Rotasi 2 dimulai tepat waktu.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-08: Pembangkitan Refleksi Sesi & Peer-Tutoring (Agen T3)</span>
-              <span class="badge badge-accent">Aktor: Guru, LLM & Siswa</span>
-            </div>
-            <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Seluruh 34 siswa selesai menjalani kedua rotasi stasiun.<br>
-              <strong>Alur Utama:</strong> Guru klik "Generate Summary" &rarr; Sistem mengagregasi 12 KCs &rarr; Algoritma Bipartite Matching memasangkan Tutor (m &ge; 0.70) dan Mentee (m &lt; 0.40) &rarr; LLM menyintesis narasi refleksi &rarr; Ditampilkan di proyektor kelas &rarr; Siswa mencatat mitra belajar untuk pertemuan berikutnya.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-09: Pelabelan Semantik & Kurasi Bank Soal (Agen T1)</span>
-              <span class="badge badge-accent">Aktor: Guru / Kurikulum</span>
-            </div>
-            <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Guru memiliki draf butir soal baru.<br>
-              <strong>Alur Utama:</strong> Guru input soal &rarr; Agen T1 mencari similarity vektor di pgvector &rarr; LLM merekomendasikan KC, estimasi kesulitan d(1-3), dan alasan pedagogis &rarr; Guru menelaah pada review queue &rarr; Guru mengklik setujui untuk menerbitkan ke bank soal aktif.
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-10: Manajemen & Reset Sesi Kelas Formatif (Standar LMS)</span>
-              <span class="badge badge-success">Aktor: Guru Pengampu</span>
-            </div>
-            <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Guru ingin mengulang siklus evaluasi formatif untuk pertemuan baru.<br>
-              <strong>Alur Utama:</strong> Guru menekan tombol reset sesi &rarr; Sesi sebelumnya diarsipkan &rarr; Token sesi baru dibuat &rarr; Cache kognitif siswa kembali ke baseline m = 0.25 &rarr; Riwayat interaksi lama tetap tersimpan aman di tabel interactions (reusable LMS).
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <div class="accordion-header" onclick="toggleAccordion(this)">
-              <span>UC-11: Audit Trail Interaksi Append-Only & Ekspor Log</span>
+              <span>UC-05: Pemantauan Dasbor Ambient Real-Time</span>
               <span class="badge badge-success">Aktor: Guru / Peneliti</span>
             </div>
             <div class="accordion-content">
-              <strong>Pra-kondisi:</strong> Tersedia data pengerjaan siswa pada tabel interactions.<br>
-              <strong>Alur Utama:</strong> Peneliti memilih rentang tanggal &rarr; Mengklik ekspor CSV &rarr; Sistem memverifikasi integritas baris data &rarr; Mengunduh file CSV lengkap dengan kolom mastery_before, mastery_after, respon time, dan flag kalibrasi.
+              <strong>Alur Utama:</strong> Dasbor menerima pembaruan WebSocket &rarr; menampilkan kartu <em>Top-3 Stuck Students</em>, daftar tebakan cepat (RTE), daftar keluar aplikasi (<code>focus_events</code>), topik terlemah, dan peta panas 39 &times; 9 KC.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>UC-06: Pelaksanaan Intervensi Roving Tatap Muka</span>
+              <span class="badge badge-success">Aktor: Peneliti / Guru &amp; Siswa</span>
+            </div>
+            <div class="accordion-content">
+              <strong>Alur Utama:</strong> Mendatangi siswa pada kartu <em>Top-3 Stuck</em> secara privat &rarr; membimbing lisan sesuai 5 fase Jonassen (jaringan &rarr; registrasi &rarr; panggilan) dan <em>Tangga Bantuan</em>.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>UC-07: Rotasi Stasiun &amp; Transisi Ruangan (Zona A &harr; Zona B)</span>
+              <span class="badge badge-primary">Aktor: Guru &amp; Siswa</span>
+            </div>
+            <div class="accordion-content">
+              <strong>Alur Utama:</strong> Kelompok A (20 siswa) dan Kelompok B (19 siswa) bertukar antara Zona A (20 PC : 20 VM praktik VoIP) dan Zona B (ponsel LogiTrace + anotasi) dalam 1 ruang lab.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>UC-08: Ringkasan Sesi &amp; Rekomendasi Peer-Tutoring (T3)</span>
+              <span class="badge badge-accent">Aktor: Guru &amp; SummaryService</span>
+            </div>
+            <div class="accordion-content">
+              <strong>Alur Utama:</strong> Agregasi 9 KC kelas + matching Tutor (m &ge; 0,70) dan Mentee (m &le; 0,45, maks 2/tutor). Pada kelas luring tanpa internet, narasi otomatis memakai <em>deterministic fallback</em> lokal.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>UC-09: Pelabelan &amp; Kurasi Bank Soal</span>
+              <span class="badge badge-accent">Aktor: Guru / Peneliti</span>
+            </div>
+            <div class="accordion-content">
+              <strong>Alur Utama:</strong> Bank penelitian dilabeli di muka via BM25 + DeepSeek dan divalidasi 2–3 penelaah (Aiken's V &ge; 0,70). Tab "Cek soal" di dasbor memakai pengklasifikasi kata kunci deterministik (tanpa pgvector).
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>UC-10: Manajemen Sesi, Kartu Login, &amp; Tes Pre/Post A/B + SUS</span>
+              <span class="badge badge-success">Aktor: Guru &amp; Siswa</span>
+            </div>
+            <div class="accordion-content">
+              <strong>Alur Utama:</strong> Cetak 39 kartu PIN + QR lokal; buka Pre-test Bentuk A (P1) dan Post-test Bentuk B (pertemuan akhir) 24 butir two-tier (20 target + 4 NEDV); diikuti angket singkat 3 butir dan SUS 10 butir.
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <span>UC-11: Audit Trail Append-Only, Backup WAL, &amp; Ekspor Riset</span>
+              <span class="badge badge-success">Aktor: Peneliti / Guru</span>
+            </div>
+            <div class="accordion-content">
+              <strong>Alur Utama:</strong> Ekspor JSON audit interaksi, CSV tes pre/post untuk skrip beku <code>analisis_butir_prepost.py</code>, CSV SUS/angket, dan cadangan basis data WAL via <code>tools/cadangkan_db.py</code>.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 05. HASIL EVALUASI EMPIRIS (E1 - E6 & BENCHMARK) -->
+    <!-- 05. STATUS EVALUASI & PENGUJIAN TEKNIS -->
     <section class="doc-section" id="sec-evals">
       <div class="section-header">
         <span class="section-tag">MODUL 05</span>
-        <h2 class="section-title">Status Evaluasi</h2>
+        <h2 class="section-title">Status Evaluasi &amp; Pengujian Teknis</h2>
       </div>
-      <p>
-        <strong>Belum ada evaluasi dengan subjek manusia</strong> (validasi pakar, uji kebergunaan/SUS,
-        pre-test/post-test). Angka E1&ndash;E6 yang sebelumnya tercantum di halaman ini dihasilkan oleh
-        skrip simulasi (bilangan acak) dan telah dihapus. Skrip tersebut disimpan di
-        <code>old/evals_simulated/</code> hanya sebagai rancangan analisis, bukan hasil.
+      <p style="margin-bottom: 14px; color: var(--text-muted);">
+        <strong>Data subjek manusia belum dikumpulkan</strong> (intervensi dimulai ±12 Januari 2027). Skrip simulasi acak lama diarsipkan di <code>old/evals_simulated/</code> hanya sebagai kerangka uji kode dan tidak pernah dikutip sebagai hasil.
       </p>
-      <p>Evaluasi teknis yang dapat direproduksi:</p>
-      <ul>
-        <li><code>evals/benchmark_l3_engine.py</code> &mdash; latensi mesin L3 dan fallback statis.</li>
-        <li><code>evals/benchmark_concurrency_9router.py</code> &mdash; latensi dan tingkat fallback petunjuk T2 melalui 9router (memerlukan 9router aktif).</li>
-        <li><code>pytest</code> &mdash; uji unit dan integrasi.</li>
+      <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+        <li><code>pytest -q</code> &mdash; <strong>117 test lulus</strong> (regresi nirkabel, bank VoIP, pre/post A/B, consent KM-06, Aiken's V, analisis butir KM-07, SUS, angket, RTE, focus events).</li>
+        <li><code>python data/voip/validate_voip_bank.py</code> &amp; <code>validate_voip_prepost.py</code> &mdash; <strong>PASS (0 error)</strong>.</li>
+        <li><code>python tools/uji_beban.py</code> (6 Des 2026) &mdash; simulasi 39 siswa tes + 20 kuis serentak pada SQLite WAL: <strong>0 galat</strong>, p95 kirim jawaban tes <strong>0,07 detik</strong>.</li>
+        <li><code>evals/benchmark_l3_engine.py</code> &mdash; latensi mesin L3 &lt; 10 ms dan fallback luring &lt; 50 ms.</li>
       </ul>
-      <p>Hasil mentah tersimpan di <code>evals/results/</code>.</p>
     </section>
 
     <!-- 06. PANDUAN DEPLOYMENT & EKSEKUSI DI LAB -->
     <section class="doc-section" id="sec-deploy">
       <div class="section-header">
         <span class="section-tag">MODUL 06</span>
-        <h2 class="section-title">Panduan Deployment & Eksekusi di Laboratorium</h2>
+        <h2 class="section-title">Panduan Hosting Lokal &amp; AP Lab Tanpa Internet (KM-05)</h2>
       </div>
+
+      <p style="margin-bottom: 16px; color: var(--text-muted);">
+        Panduan lengkap (pengaturan IP AP <code>192.168.50.1</code>, firewall Windows, DB penelitian bersih, kartu login, gladi 11 langkah, dan backup WAL) ada pada <code>apps/logitrace/docs/panduan_ap_lab.md</code>.
+      </p>
 
       <div class="grid-2">
         <div>
-          <h3 style="font-weight: 700; margin-bottom: 10px; font-size: 1rem;">1. Menyiapkan Lingkungan Python & Dependensi</h3>
+          <h3 style="font-weight: 700; margin-bottom: 10px; font-size: 1rem;">1. Menyiapkan Lingkungan Python &amp; Dependensi</h3>
           <div class="code-box">
-            <div class="code-header"><span>Terminal / PowerShell</span><span>Bash</span></div>
+            <div class="code-header"><span>PowerShell</span><span>Setup</span></div>
             <div class="code-content">
 cd c:\kuliah\semester_7\skripsi\apps\logitrace
 python -m venv venv
@@ -1278,33 +1189,34 @@ pip install -r requirements.txt
             </div>
           </div>
 
-          <h3 style="font-weight: 700; margin: 20px 0 10px; font-size: 1rem;">2. Konfigurasi Kredensial (.env)</h3>
+          <h3 style="font-weight: 700; margin: 20px 0 10px; font-size: 1rem;">2. Konfigurasi Inti (.env Lokal, Jangan Di-Commit)</h3>
           <div class="code-box">
             <div class="code-header"><span>.env</span><span>Config</span></div>
             <div class="code-content">
-LOGITRACE_LLM_PROVIDER=9router
-NINEROUTER_API_URL=http://localhost:20128/v1/chat/completions
-NINEROUTER_API_KEY=sk-your_9router_api_key_here
-NINEROUTER_MODEL=ag/gemini-3.8-flash
-LOGITRACE_DB_URL=sqlite+aiosqlite:///./logitrace.db
+LOGITRACE_BANK=voip
+LOGITRACE_LLM_PROVIDER=deepseek
+LOGITRACE_HINT_MODE=pregenerated
+LOGITRACE_CLASS_SIZE=39
+LOGITRACE_STUDENT_URL=http://192.168.50.10:8000/student/
             </div>
           </div>
         </div>
 
         <div>
-          <h3 style="font-weight: 700; margin-bottom: 10px; font-size: 1rem;">3. Menjalankan Server Backend FastAPI</h3>
+          <h3 style="font-weight: 700; margin-bottom: 10px; font-size: 1rem;">3. Menjalankan Server Kelas (1 Worker, Tanpa --reload)</h3>
           <div class="code-box">
-            <div class="code-header"><span>PowerShell</span><span>Uvicorn</span></div>
+            <div class="code-header"><span>PowerShell / jalankan_kelas.bat</span><span>Uvicorn</span></div>
             <div class="code-content">
-uvicorn logitrace.backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+python tools\cek_kesiapan.py --tanpa-server
+python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 1
             </div>
           </div>
 
-          <h3 style="font-weight: 700; margin: 20px 0 10px; font-size: 1rem;">4. Tautan Akses di Jaringan Wi-Fi Lab</h3>
+          <h3 style="font-weight: 700; margin: 20px 0 10px; font-size: 1rem;">4. Tautan Akses di AP Khusus Tanpa Internet</h3>
           <ul style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.8; margin-left: 20px;">
-            <li><strong>Smartphone Siswa (Zona B):</strong><br><code>http://&lt;IP_LAPTOP_GURU&gt;:8000/student/</code></li>
-            <li><strong>Tablet Guru Roving (Zona B):</strong><br><code>http://&lt;IP_LAPTOP_GURU&gt;:8000/teacher/</code></li>
-            <li><strong>Dokumentasi Swagger API:</strong><br><code>http://localhost:8000/docs</code></li>
+            <li><strong>Ponsel Siswa (39 siswa, data seluler mati):</strong><br><code>http://192.168.50.10:8000/student/</code></li>
+            <li><strong>Dasbor Guru (laptop server):</strong><br><code>http://localhost:8000/teacher/</code></li>
+            <li><strong>Cadangan DB Harian (mode WAL):</strong><br><code>python tools\cadangkan_db.py</code></li>
           </ul>
         </div>
       </div>
@@ -1316,7 +1228,7 @@ uvicorn logitrace.backend.app.main:app --host 0.0.0.0 --port 8000 --reload
         &copy; 2026 LogiTrace Research Project &bull; SMK Negeri 4 Bandung &bull; Universitas Pendidikan Indonesia
       </div>
       <div>
-        Format: HTML5 &bull; Standar IEEE 830 & UML 2.5
+        Baseline VoIP (TP 2.3) &bull; KM-01–KM-07 &bull; Luring Offline
       </div>
     </footer>
 

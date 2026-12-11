@@ -7,47 +7,8 @@
   <meta name="site-kind" content="software">
   <title>LogiTrace — Dasbor Guru</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Baloo 2"', 'Fredoka', 'Nunito', 'system-ui', 'sans-serif'],
-            sans: ['Nunito', 'system-ui', '-apple-system', 'sans-serif'],
-            num: ['Fredoka', 'Nunito', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            feather: '#58CC02',
-            'feather-shade': '#46A302',
-            'feather-soft': '#EAFBD6',
-            mask: '#89E219',
-            macaw: '#1CB0F6',
-            'macaw-shade': '#1899D6',
-            'macaw-soft': '#DFF4FF',
-            cardinal: '#FF4B4B',
-            'cardinal-shade': '#D33131',
-            'cardinal-soft': '#FFDFDF',
-            fox: '#FF9600',
-            'fox-soft': '#FFF3E0',
-            bee: '#FFC800',
-            'bee-shade': '#D9A500',
-            'bee-soft': '#FFFBEA',
-            eel: '#4B4B4B',
-            wolf: '#737373',
-            hare: '#CFCFCF',
-            swan: '#E5E5E5',
-            snow: '#F7F7F7',
-            polar: '#FFFFFF',
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/assets/fonts.css?v=1">
+  <link rel="stylesheet" href="/assets/tailwind.css?v=1">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -452,7 +413,7 @@
               </div>
               <div>
                 <label for="create-title" class="block text-xs font-extrabold text-wolf mb-1">Judul sesi</label>
-                <input type="text" id="create-title" required placeholder="Contoh: Perawatan Jaringan Nirkabel" class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-bold text-eel focus:border-macaw focus:outline-none">
+                <input type="text" id="create-title" required placeholder="Contoh: Server Softswitch &amp; DHCP VoIP" class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-bold text-eel focus:border-macaw focus:outline-none">
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>

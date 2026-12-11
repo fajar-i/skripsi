@@ -17,7 +17,9 @@ __pycache__/
 
 # Auth secrets generated on first run
 .secret_key
+.demo_secret_key
 teacher_password.txt
+demo_teacher_password.txt
 
 # Filled expert-validation sheets hold reviewers' names (WP3): keep local, never commit
 docs/validasi_terisi/

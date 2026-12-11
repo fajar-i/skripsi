@@ -1,137 +1,83 @@
 # MODUL 02: ARSITEKTUR TIGA LAPIS SISTEM LOGITRACE (L1, L2, L3)
 
-> **Pembaruan 19 November 2026.** Bank aktif runtime kini **VoIP (TP 2.3): 9 KC, 27 indikator, 108 butir** (`LOGITRACE_BANK=voip`, lihat `backend/app/content_bank.py`); bank nirkabel (12 KC, 180 butir) tetap tersedia dengan `LOGITRACE_BANK=nirkabel`. Subjek 39 siswa. LLM hanya melalui 9router. Petunjuk statis: L1/L3 per indikator, L2 per butir, lalu per KC. Fitur baru: penanda tebakan cepat (`engine/rte.py`, `LOGITRACE_RTE`) dan pencatatan keluar aplikasi (`POST /api/quiz/focus`, tabel `focus_events`). Angka 12 KC/180 butir/34 siswa/TOLT di bawah ini merujuk rancangan nirkabel.
+> **Baseline Terkini (Desember 2026):** Selaras dengan `apps/AGENTS.md`, `master/catatan_keputusan_metodologis.md` (KM-01–KM-07), dan `data/voip/README.md`. Bank aktif runtime adalah **VoIP (TP 2.3): 9 KC, 27 indikator, 108 butir** (`LOGITRACE_BANK=voip`). Bank nirkabel (12 KC, 180 butir) dipertahankan sebagai set regresi di `tests/conftest.py`.
 
-## Fondasi Basis Pengetahuan, Indeks Semantik, dan Mesin Kognitif Deterministik
+## Fondasi Basis Pengetahuan, Pipeline RAG di Muka, dan Mesin Kognitif Deterministik
 
 ---
 
 ### 1. Ikhtisar Arsitektur Tiga Lapis
 
-Sistem LogiTrace dirancang menggunakan pemisahan tanggung jawab (*Separation of Concerns*) yang ketat ke dalam 3 lapisan arsitektural:
-
 ```text
 +-----------------------------------------------------------------------------------+
-|               ARSITEKTUR TIGA LAPIS LOGITRACE (RAG-KT ENGINE)                     |
+|               ARSITEKTUR TIGA LAPIS LOGITRACE (RAG-KT, VERSI VoIP)                |
 +-----------------------------------------------------------------------------------+
-|  L1: BASIS PENGETAHUAN (Knowledge Base & Prerequisite DAG)                       |
-|      - 12 Knowledge Components (KCs) materi TP 2.1 & TP 2.2 TKJ                  |
-|      - Taksonomi TOLT (Test of Logical Thinking) 5 Dimensi                       |
-|      - Graf Berarah Bebas Siklus (DAG) Keterkaitan Prasyarat Belajar             |
+|  L1: BASIS PENGETAHUAN KURIKULUM (Knowledge Base & Prerequisite DAG)                |
+|      - 9 Knowledge Components (V01–V09) materi Layanan VoIP (TP 2.3)              |
+|      - 27 Indikator Kompetensi (Bloom C1–C5 x 5 Fase Jonassen & Hung, 2006)       |
+|      - Graf Dependensi Prasyarat (DAG, 13 sisi, akar V01)                         |
+|      - 96 Potongan Basis Pengetahuan (KB) berindeks BM25 (tanpa pgvector)         |
 +-----------------------------------------------------------------------------------+
-|  L2: BANK BUTIR & INDEKS SEMANTIK (Semantic Index & Seed Bank)                   |
-|      - 180 Butir Pilihan Ganda Dua Tingkat (Two-Tier Items: Tier 1 & Tier 2)      |
-|      - Pemetaan Tingkat Kesulitan Objektif: d1 (Mudah), d2 (Sedang), d3 (Sulit)  |
-|      - Curated Static Hint Bank (Petunjuk Statis Cadangan Bebas Halusinasi)      |
-|      - Vektor Embeddings Semantik (pgvector) untuk Pengambilan Konteks           |
+|  L2: BANK BUTIR & PIPELINE RAG DI MUKA (Pre-Generated & Reviewed)                 |
+|      - 108 Butir Kontekstual Kuis Adaptif (4/indikator; 12/KC: d1/d2/d3 = 4/4/4)  |
+|      - Tes Pre/Post Paralel Two-Tier Bentuk A & B (20 Target + 4 NEDV Fiber Optik) |
+|      - Pipeline RAG di Muka (BM25 + DeepSeek deepseek-chat, T=0):                 |
+|        108 Label + 324 Petunjuk Sokratik -> Leakage Guard -> Telaah Guru/Pakar   |
 +-----------------------------------------------------------------------------------+
-|  L3: RUNTIME DETERMINISTIK (Deterministic Cognitive Math Engine)                 |
-|      - Algoritma Pelacakan Penguasaan: m <- m + alpha_d * (1 - m) * h (r=1)      |
-|      - Estimasi Keberhasilan: p_hat(q) = sigma(logit(m) + theta_d)               |
-|      - Strict Boundary Clipping: m in [0.02, 0.98]                               |
-|      - Zone of Proximal Development (ZPD) Selection: p_hat in [0.60, 0.85]       |
-|      - Transaksional Append-Only Logging pada Tabel `interactions` (Zero Update) |
+|  L3: RUNTIME DETERMINISTIK LURING (FastAPI + SQLite WAL, < 10 ms)                 |
+|      - Pembaruan Penguasaan: m <- m + alpha_d*(1-m)*h (r=1) | m - gamma_d*m (r=0) |
+|      - Estimasi Peluang: p_hat(q) = sigma(logit(m_{s,k_q}) + theta_{d_q})         |
+|      - Penjaga Kualitas: RTE (is_rapid_guess) & Focus Tracking (focus_events)     |
+|      - Seleksi ZPD: p_hat in [0.60, 0.85], prasyarat DAG m >= 0.60                |
+|      - Petunjuk Mode pregenerated (< 50 ms, tanpa internet) + Audit Append-Only   |
 +-----------------------------------------------------------------------------------+
 ```
 
 ---
 
-### 2. Lapisan L1: Basis Pengetahuan & Taksonomi TOLT
+### 2. Lapisan L1: Basis Pengetahuan VoIP & 5 Fase Jonassen (`data/voip/`)
 
-L1 merepresentasikan ontologi materi kejuruan Teknik Komputer dan Jaringan yang diturunkan dari Capaian Pembelajaran Fase F:
+#### A. Sembilan Knowledge Components (`kcs_voip.json` & `dag_voip.json`):
 
-#### A. Dua Belas Knowledge Components (12 KCs):
-| Kode KC | Nama Knowledge Component | Deskripsi Ringkas Kompetensi | Prasyarat (DAG) |
-|:---|:---|:---|:---|
-| `KC01` | Prinsip Dasar Transmisi & Redaman Kabel | Memahami karakteristik kabel UTP/STP, redaman dB, dan standar kategori kabel Cat5e/Cat6. | - |
-| `KC02` | Pengkabelan Twisted Pair (T568A/B & Crimping) | Menerapkan standar pinout T568A dan T568B, straight-through vs cross-over, serta uji kontinuitas LAN tester. | `KC01` |
-| `KC03` | Arsitektur Fiber Optik (Core, Cladding, Single/Multi) | Memahami struktur fisik serat optik, mode transmisi cahaya, perbedaan Single-Mode vs Multi-Mode. | `KC01` |
-| `KC04` | Alat Kerja & Penyambungan Fiber Optik (Splicer, Cleaver) | Menerapkan fungsi alat stripper, cleaver, fusion splicer, dan prosedur proteksi sambungan sleeve. | `KC03` |
-| `KC05` | Pengukuran & Troubleshooting Fiber Optik (OPM & VFL) | Melakukan uji redaman optik menggunakan OPM, deteksi kebocoran core menggunakan Visual Fault Locator (VFL). | `KC04` |
-| `KC06` | Standar Jaringan Nirkabel (IEEE 802.11a/b/g/n/ac/ax) | Menganalisis evolusi standar WiFi, pita frekuensi 2.4 GHz, 5 GHz, hingga 6 GHz, serta modulasi OFDMA. | - |
-| `KC07` | Alokasi Frekuensi & Mitigasi Tabrakan Kanal WiFi | Menganalisis kanal non-overlapping frekuensi 2.4 GHz (1, 6, 11) dan mekanisme mitigasi interferensi ko-kanal. | `KC06` |
-| `KC08` | Mode Operasi Jaringan Nirkabel (AP, Client, Bridge, WDS) | Mengkonfigurasi topologi nirkabel Infrastructure BSS, Ad-Hoc IBSS, Wireless Distribution System (WDS). | `KC06` |
-| `KC09` | Parameter Kualitas Sinyal Nirkabel (RSSI, SNR, Noise) | Mendiagnosis degradasi sinyal berdasarkan nilai RSSI (dBm), rasio sinyal terhadap derau (SNR), dan noise floor. | `KC07` |
-| `KC10` | Keamanan Jaringan Nirkabel (WPA2/WPA3, Enterprise) | Menerapkan enkripsi nirkabel PSK vs 802.1X EAP/RADIUS, proteksi PMF, dan pencegahan rogue AP. | `KC08` |
-| `KC11` | Pengalamatan Logis IPv4 & Subnetting VLSM | Menghitung CIDR prefix, netmask, network address, broadcast, dan alokasi host menggunakan teknik VLSM. | - |
-| `KC12` | Analisis Troubleshooting Jaringan (ICMP, ARP, Gateway) | Menganalisis galat Destination Host Unreachable, Request Timed Out, duplikasi IP, kegagalan default gateway. | `KC11` |
+| Kode | ID KC | Topik Layanan VoIP | Sub-TP | Prasyarat DAG |
+|:-:|:---|:---|:-:|:---|
+| `V01` | `VOIP_CONCEPT` | Konsep dan Komponen VoIP (IP-PBX, IP phone, softphone, ATA, analog) | 2.3.1 | *(Akar)* |
+| `V02` | `VOIP_SIGNALING` | Protokol Pensinyalan SIP (`:5060`) dan SCCP (`:2000`) | 2.3.1 | `V01` |
+| `V03` | `VOIP_NETWORK` | Jaringan untuk VoIP (IP statis, DHCP, *Bridged* vs *NAT*, `ping`) | 2.3.3 | `V01` |
+| `V04` | `VOIP_SIM_CISCO` | Simulasi Telepon IP Cisco Packet Tracer (`option 150`, `telephony-service`, voice VLAN) | 2.3.2 | `V02`, `V03` |
+| `V05` | `VOIP_SERVER_SETUP` | Penyiapan Server Softswitch Debian 9 (`interfaces`, `isc-dhcp-server`, `INTERFACESv4`) | 2.3.3 | `V03` |
+| `V06` | `VOIP_DIALPLAN` | Extension dan Dial Plan Asterisk (`sip.conf`, `extensions.conf`, `reload`) | 2.3.4 | `V02`, `V05` |
+| `V07` | `VOIP_CLIENT_REG` | Registrasi Klien VoIP (Yealink, Zoiper5, ATA, `sip show peers`) | 2.3.5 | `V03`, `V06` |
+| `V08` | `VOIP_QOS` | Kualitas Layanan Suara (*latency* ≤ 150 ms, *jitter*, *packet loss*, codec, WinMTR) | 2.3.6 | `V07` |
+| `V09` | `VOIP_TROUBLESHOOT` | *Troubleshooting* Registrasi dan Panggilan Berlapis | 2.3.6 | `V04`, `V07`, `V08` |
 
-#### B. Lima Dimensi Penalaran Logis (TOLT - Test of Logical Thinking):
-1. **CV (Controlling Variables):** Mengontrol variabel teknis (misal: menjaga panjang kabel tetap konstan saat menguji redaman jenis kabel berbeda).
-2. **PR (Proportional Reasoning):** Penalaran proporsional (misal: menghitung rasio redaman optik per kilometer terhadap total daya transmisi SFP).
-3. **CL (Combinatorial Logic):** Logika kombinatorial (misal: menentukan permutasi kanal nirkabel multi-AP tanpa saling bertabrakan).
-4. **PL (Probabilistic Logic):** Penalaran probabilitas (misal: memperhitungkan peluang frame collision pada protokol CSMA/CA saat kepadatan trafik tinggi).
-5. **CR (Correlational Reasoning):** Penalaran korelasional (misal: mengkorelasikan penurunan nilai SNR dengan lonjakan packet loss pada link nirkabel).
+#### B. Taksonomi Penalaran: 5 Fase *Troubleshooting* Jonassen & Hung (2006) + Bloom (C1–C5)
+1. **Symptom Recognition:** Membedakan gejala tanpa IP, gagal registrasi (`401/403/timeout`), dan terdaftar namun gagal memanggil (`404/486`).
+2. **Problem Space Construction:** Mengisolasi lapisan jaringan, registrasi, dan panggilan secara runtut.
+3. **Fault Hypothesis Generation:** Menghubungkan gejala dengan akar penyebab konfigurasi server/klien.
+4. **Hypothesis Testing & Evaluation:** Memilih pengamatan atau perintah pembeda (`sip show peers`, `dialplan show`, `syslog`, WinMTR).
+5. **Corrective Action & Verification:** Memperbaiki konfigurasi, memuat ulang layanan, dan memverifikasi panggilan dua arah.
 
----
-
-### 3. Lapisan L2: Bank Butir Soal & Indeks Semantik
-
-- **Total Butir:** 180 butir soal pilihan ganda dua tingkat (*Two-Tier Multiple Choice*):
-  - **Tier 1 (Factual / Procedural Choice):** Pilihan jawaban operasional (opsi A s.d. E).
-  - **Tier 2 (Reasoning / Justification Choice):** Pilihan justifikasi alasan teknis mendasari pilihan Tier 1. Menghilangkan faktor tebakan (*guessing factor*).
-- **Distribusi Kesulitan Butir ($d \in \{1, 2, 3\}$):**
-  - $d_1$ (Mudah / Tingkat Aplikasi Dasar): 60 butir ($\theta_{d_1} = +0.90$)
-  - $d_2$ (Sedang / Analisis Kasus Lab): 60 butir ($\theta_{d_2} = 0.00$)
-  - $d_3$ (Sulit / Evaluasi dan Desain Troubleshooting): 60 butir ($\theta_{d_3} = -0.90$)
-- **Penyimpanan:** Disimpan dalam [`logitrace/data/seed_items_180.json`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/data/seed_items_180.json).
-- **Bank Petunjuk Statis Terkurasi (Curated Static Hint Bank):**
-  - Disimpan dalam [`logitrace/data/fallback_hints/static_hints.json`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/data/fallback_hints/static_hints.json).
-  - Terdiri dari 3 tingkat petunjuk per KC (Level 1: Konsep Inti, Level 2: Langkah Antara, Level 3: Kerangka Berpikir).
-  - Menjadi fondasi *Graceful Fallback* instan (< 50 ms) yang dijamin $100\%$ bebas halusinasi dan kebocoran kunci.
+#### C. Korpus Basis Pengetahuan BM25 (`kb/kb_voip.json`)
+Terdiri atas **96 potongan** terstruktur (definisi 9 KC, 27 indikator, 27 miskonsepsi umum, kartu gejala → cek, 8 skenario gangguan, dan 15 langkah jobsheet) yang diindeks dengan **BM25** (`kb_retriever.py`) secara deterministik dan luring tanpa *vector database*.
 
 ---
 
-### 4. Lapisan L3: Deterministic Cognitive Math Engine
+### 3. Lapisan L2: Bank Butir, Tes A/B, dan Pipeline RAG di Muka
 
-Lapisan L3 adalah jantung komputasi sistem LogiTrace. Kode runtime L3 diimplementasikan murni menggunakan algoritma numerik matematis tanpa pemanggilan LLM pada berkas:
-- [`logitrace/backend/app/engine/cognitive.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/engine/cognitive.py)
-- [`logitrace/backend/app/engine/zpd_selector.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/engine/zpd_selector.py)
-- [`logitrace/backend/app/engine/calibration.py`](file:///c:/kuliah/semester_7/skripsi/apps/logitrace/backend/app/engine/calibration.py)
+- **Bank Formatif (`items_voip.json`):** **108 butir kontekstual** (9 KC × 3 indikator × 4 butir; per KC terdiri atas 4 mudah, 4 sedang, 4 sulit; sebaran kunci A/B/C/D merata 27/27/27/27). Termasuk **6 butir kalibrasi** (`is_calibration = true`, kesulitan 1, 1, 2, 2, 3, 3) pada 4 KC pertemuan pertama termasuk akar `V01`.
+- **Tes Pre/Post (`pre_post_test_voip.json`):** Bentuk A (*pre-test*) dan Bentuk B (*post-test*) tidak bersilang (KM-01); masing-masing **20 butir target two-tier** (5 fase Jonassen × 4 butir) + **4 butir kontrol NEDV** (fiber optik TP 2.4–2.5), penskoran polikotomis 0/1/2.
+- **Pipeline RAG di Muka (`tools/rag_pregenerate.py`):** Mengambil konteks BM25 + stem soal (tanpa opsi/kunci/data siswa) ke **DeepSeek (`deepseek-chat`, `temperature = 0`)** untuk membangkitkan `labels_rag_voip.json` (108 label) dan `hints_rag_voip.json` (324 petunjuk), lolos `AnswerLeakageGuard`, lalu ditelaah guru (`ditinjau_guru`) dan divalidasi pakar (`divalidasi_pakar`, Aiken's V ≥ 0,70).
 
-#### A. Formula Estimasi Probabilitas Sukses Siswa ($\hat{p}$):
-Untuk mengukur estimasi probabilitas siswa $s$ dapat menjawab butir soal $q$ dengan tingkat kesulitan $d_q$ pada KC $k_q$:
-$$\hat{p}(q) = \sigma\Big(\mathrm{logit}(m_{s, k_q}) + \theta_{d_q}\Big)$$
+---
 
-Di mana:
-- $\mathrm{logit}(m) = \ln\left(\frac{m}{1 - m}\right)$
-- $\sigma(z) = \frac{1}{1 + e^{-z}}$
-- Bobot kesulitan butir: $\theta_1 = +0.90$ (Mudah), $\theta_2 = 0.00$ (Sedang), $\theta_3 = -0.90$ (Sulit).
+### 4. Lapisan L3: Mesin Runtime Deterministik (`backend/app/engine/`)
 
-#### B. Formula Pembaruan Penguasaan Kognitif Siswa ($m$):
-Setelah siswa menjawab butir soal ($r = 1$ jika benar, $r = 0$ jika salah):
-$$m \leftarrow \begin{cases} 
-m + \alpha_d (1 - m) h, & \text{jika } r = 1 \\ 
-m - \gamma_d m, & \text{jika } r = 0 
-\end{cases}$$
-
-Di mana:
-- **Laju Belajar Adaptif:** $\alpha_d = \alpha_0 \cdot \big(1 + \beta (d - 1)\big)$, dengan $\alpha_0 = 0.30, \ \beta = 0.40$.
-- **Laju Lupa / Penalti Salah:** $\gamma_d = \gamma_0 \cdot \big(1 + \beta (3 - d)\big)$, dengan $\gamma_0 = 0.25$.
-- **Faktor Pengali Petunjuk ($h$):**
-  - $h = 1.0$ jika siswa menjawab mandiri tanpa bantuan petunjuk.
-  - $h = 0.5$ jika siswa menggunakan petunjuk sokratik (penalti $50\%$ pada perolehan penguasaan).
-- **Strict Boundary Clipping:** Nilai $m$ wajib dijepit (*strictly clamped*) pada interval matematis tertutup:
-  $$m \in [0.02, \ 0.98]$$
-  Mencegah singularitas $\pm \infty$ pada fungsi logit serta menghindari anggapan bahwa penguasaan siswa pernah mencapai mutlak $0\%$ atau mutlak $100\%$.
-
-#### C. Algoritma Pemilihan Butir Adaptif Zone of Proximal Development (ZPD):
-1. Sistem mengidentifikasi Knowledge Component (KC) siswa yang memiliki nilai $m$ terendah.
-2. Sistem menyaring seluruh butir soal yang belum pernah dikerjakan oleh siswa pada KC tersebut.
-3. Sistem menghitung $\hat{p}(q)$ untuk seluruh kandidat butir.
-4. Butir soal yang dipilih wajib memenuhi kriteria batas ZPD:
-   $$\hat{p}(q) \in [0.60, \ 0.85]$$
-   *(Butir tidak terlalu mudah sehingga tidak memicu kebosanan, dan tidak terlalu sulit sehingga tidak memicu frustrasi).*
-5. Jika tidak ada butir yang memenuhi interval ketat tersebut, toleransi diperlebar menjadi $[0.50, 0.90]$ dengan memilih butir terdekat ke titik ideal ZPD ($0.725$).
-
-#### D. Protokol Kalibrasi Awal Cold-Start (Butir 1–6):
-- Untuk butir 1 hingga 6, sistem menyajikan 6 butir acak seimbang: 2 butir $d_1$, 2 butir $d_2$, dan 2 butir $d_3$ yang mencakup spektrum 12 KCs.
-- Seluruh 6 butir kalibrasi ditandai dengan flag `is_calibration = TRUE` pada database.
-- Tombol petunjuk dinonaktifkan pada tahap kalibrasi untuk mengukur murni penguasaan awal (*prior knowledge*).
-- Data kalibrasi ini dikecualikan dari perhitungan metrik akurasi prediksi adaptif E3.
-
-#### E. Integritas Data Append-Only:
-Tabel `interactions` dirancang secara *append-only*:
-- Setiap jawaban siswa disisipkan sebagai baris baru (`INSERT`).
-- Operasi `UPDATE` dan `DELETE` dilarang keras di tingkat model dan query database.
-- Menjamin audit trail yang tak dapat dimanipulasi untuk sidang skripsi dan analisis penelitian ilmiah.
+1. **Estimasi Peluang Keberhasilan (`cognitive.py`):**
+   $$\hat{p}(q) = \sigma\big(\mathrm{logit}(m_{s,k_q}) + \theta_{d_q}\big), \qquad \theta_1 = +0{,}9,\ \theta_2 = 0{,}0,\ \theta_3 = -0{,}9$$
+2. **Pembaruan Status Penguasaan Deterministik ($m \in [0{,}02;\ 0{,}98]$):**
+   $$m \leftarrow \begin{cases} m + \alpha_d (1 - m) h, & r = 1 \\ m - \gamma_d m, & r = 0 \end{cases}, \qquad \alpha_d = 0{,}30(1 + 0{,}40(d - 1)), \quad \gamma_d = 0{,}25(1 + 0{,}40(3 - d))$$
+   Dengan $h = 1{,}0$ (tanpa petunjuk) atau $h = 0{,}5$ (membuka petunjuk), serta peluruhan on-read Ebbinghaus $\tau_k = 60$ hari.
+3. **Seleksi Adaptif ZPD (`zpd_selector.py`):** Memfilter butir belum dijawab dengan prasyarat DAG $m \ge 0{,}60$ pada pita $\hat{p}(q) \in [0{,}60;\ 0{,}85]$, meminimalkan jarak ke target tengah $0{,}72$ dengan bonus KC baru ($-0{,}05$) dan penalti pengulangan KC berurutan ($+0{,}10$).
+4. **Penjaga Kualitas Respons (`rte.py` & `focus_events`):** Jawaban yang lebih cepat dari ambang waktu baca server (30% waktu baca 200 kpm, dijepit 3–10 dtk) ditandai `is_rapid_guess = true` dan **tidak mengubah $m$**. Perpindahan aplikasi $\ge 3$ dtk tercatat deskriptif di `focus_events`.
+5. **Audit Trail Append-Only (`db/models.py`):** Tabel `interactions`, `test_responses`, `sus_responses`, dan `angket_responses` bersifat *append-only* di SQLite mode WAL (`busy_timeout=30000`).

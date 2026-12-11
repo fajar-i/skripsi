@@ -6,45 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LogiTrace</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap"
-    rel="stylesheet">
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['"Baloo 2"', 'Fredoka', 'Nunito', 'system-ui', 'sans-serif'],
-            sans: ['Nunito', 'system-ui', '-apple-system', 'sans-serif'],
-            num: ['Fredoka', 'Nunito', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            feather: '#58CC02',
-            'feather-shade': '#46A302',
-            'feather-soft': '#EAFBD6',
-            macaw: '#1CB0F6',
-            'macaw-shade': '#1899D6',
-            'macaw-soft': '#DFF4FF',
-            cardinal: '#FF4B4B',
-            'cardinal-shade': '#D33131',
-            'cardinal-soft': '#FFDFDF',
-            fox: '#FF9600',
-            bee: '#FFC800',
-            eel: '#4B4B4B',
-            wolf: '#777777',
-            hare: '#CFCFCF',
-            swan: '#E5E5E5',
-            snow: '#F7F7F7',
-            polar: '#FFFFFF',
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/assets/fonts.css?v=1">
+  <link rel="stylesheet" href="/assets/tailwind.css?v=1">
 
   <style>
     :root {
@@ -297,11 +260,11 @@
               <!-- Topic Pill & Question -->
               <div class="space-y-2">
                 <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-wolf">
-                  Materi Frekuensi Wi-Fi &bull; Coba klik jawaban di bawah!
+                  Materi Layanan VoIP (TP 2.3) &bull; Coba klik jawaban di bawah!
                 </span>
                 <h2 class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">
-                  Tiga Access Point dipasang berdekatan di pita 2.4 GHz. Kombinasi kanal mana yang bebas tabrakan
-                  sinyal?
+                  Klien VoIP sudah berstatus Registered di server Asterisk, namun panggilan ke nomor 102 dibalas 404 Not
+                  Found. Apa penyebab paling tepat?
                 </h2>
               </div>
 
@@ -311,14 +274,14 @@
                   class="preview-opt w-full p-2 flex items-center gap-3 text-left">
                   <span
                     class="w-8 h-8 rounded-xl border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf flex-shrink-0">A</span>
-                  <span class="text-sm font-bold text-eel">Kanal 1, 2, dan 3</span>
+                  <span class="text-sm font-bold text-eel">Port SIP 5060 belum dibuka di klien</span>
                 </button>
                 <button type="button" onclick="selectHeroDemo('B', this)"
                   class="preview-opt is-correct w-full p-2 flex items-center justify-between gap-3 text-left">
                   <div class="flex items-center gap-3">
                     <span
                       class="w-8 h-8 rounded-xl border-2 border-feather bg-feather text-white flex items-center justify-center font-num font-bold text-xs flex-shrink-0">B</span>
-                    <span class="text-sm font-extrabold text-eel">Kanal 1, 6, dan 11</span>
+                    <span class="text-sm font-extrabold text-eel">Aturan dial plan atau context di extensions.conf belum sesuai</span>
                   </div>
                   <span
                     class="demo-tick w-6 h-6 rounded-full bg-feather text-white flex items-center justify-center flex-shrink-0">
@@ -332,7 +295,7 @@
                   class="preview-opt w-full p-2 flex items-center gap-3 text-left">
                   <span
                     class="w-8 h-8 rounded-xl border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf flex-shrink-0">C</span>
-                  <span class="text-sm font-bold text-eel">Kanal 2, 4, dan 6</span>
+                  <span class="text-sm font-bold text-eel">Layanan DHCP server Debian belum aktif</span>
                 </button>
               </div>
 
@@ -348,8 +311,8 @@
                   </span>
                 </div>
                 <p id="demo-fb-body" class="text-xs sm:text-sm font-bold text-eel leading-relaxed">
-                  Kanal 1, 6, dan 11 berselisih minimal 5 kanal sehingga sinyalnya tidak saling tumpang-tindih di pita
-                  2.4 GHz.
+                  Status Registered menandakan akun sip.conf sudah cocok, sedangkan 404 Not Found berarti aturan
+                  pemanggilan (context/dial plan) di extensions.conf belum mengarah ke 102.
                 </p>
               </div>
 
@@ -369,8 +332,8 @@
                 class="hidden p-3.5 rounded-2xl bg-macaw-soft border-2 border-macaw/40 text-xs font-bold text-eel leading-relaxed">
                 <span class="text-macaw-shade font-extrabold uppercase tracking-wide block mb-0.5">Petunjuk Sokratik
                   Level 1:</span>
-                Ingat jarak antar kanal di 2.4 GHz — pilih nomor kanal yang berselisih minimal 5 angka agar frekuensinya
-                tetap bersih!
+                Bedakan lapisan registrasi dan lapisan panggilan: jika status sudah Registered, periksa berkas yang
+                mengatur pengalihan nomor tujuan (dial plan).
               </div>
 
             </div>
@@ -403,8 +366,9 @@
               Soal Mengikuti Levelmu (Knowledge Tracing)
             </h3>
             <p class="text-sm font-bold text-wolf leading-relaxed">
-              Setiap jawaban langsung memperbarui estimasi penguasaanmu pada 12 topik jaringan. Jika kamu sudah kuat di
-              dasar Wi-Fi, tantangan naik ke studi kasus. Jika masih ragu, kamu diberi latihan penguatan lebih dulu.
+              Setiap jawaban langsung memperbarui estimasi penguasaanmu pada 9 topik layanan VoIP. Jika kamu sudah kuat
+              di konsep dasar VoIP, tantangan naik ke studi kasus. Jika masih ragu, kamu diberi latihan penguatan lebih
+              dulu.
             </p>
           </div>
 
@@ -417,9 +381,10 @@
               Petunjuk Bertahap Saat Buntu (Bantuan RAG)
             </h3>
             <p class="text-sm font-bold text-wolf leading-relaxed">
-              Lupa aturan subnetting atau penyebab <span class="font-num font-semibold text-eel">Request Timed
-                Out</span>? Buka 3 tingkat petunjuk singkat dari materi TKJ kelasmu. Kamu dipandu menemukan jawabannya
-              sendiri tanpa langsung diberi kunci!
+              Lupa aturan <span class="font-num font-semibold text-eel">context</span> di <span
+                class="font-num font-semibold text-eel">sip.conf</span> atau penyebab <span
+                class="font-num font-semibold text-eel">404 Not Found</span>? Buka 3 tingkat petunjuk singkat dari
+              materi VoIP kelasmu. Kamu dipandu menemukan jawabannya sendiri tanpa langsung diberi kunci!
             </p>
           </div>
         </div>
@@ -569,7 +534,7 @@
         fbBox.className = 'p-4 rounded-2xl bg-feather-soft border-2 border-feather/40 space-y-2';
         fbTitle.className = 'font-display font-extrabold text-base text-feather-shade';
         fbTitle.textContent = 'Mantap! Tepat sekali';
-        fbBody.textContent = 'Kanal 1, 6, dan 11 berselisih minimal 5 kanal sehingga sinyalnya tidak saling tumpang-tindih di pita 2.4 GHz.';
+        fbBody.textContent = 'Status Registered menandakan akun sip.conf sudah cocok, sedangkan 404 Not Found berarti aturan pemanggilan (context/dial plan) di extensions.conf belum mengarah ke 102.';
         mastery.className = 'font-num text-xs font-bold px-2.5 py-0.5 rounded-full bg-polar text-feather-shade border border-feather/30';
         mastery.textContent = '48% → 63%';
         prog.style.width = '55%';
@@ -579,8 +544,8 @@
         keyBadge.className = 'w-8 h-8 rounded-xl border-2 border-cardinal bg-cardinal text-white flex items-center justify-center font-num font-bold text-xs flex-shrink-0';
         fbBox.className = 'p-4 rounded-2xl bg-cardinal-soft border-2 border-cardinal/40 space-y-2';
         fbTitle.className = 'font-display font-extrabold text-base text-cardinal-shade';
-        fbTitle.textContent = 'Hampir! Cek jarak kanalnya';
-        fbBody.textContent = 'Kanal yang berdekatan saling bertabrakan. Pilihan B (Kanal 1, 6, dan 11) punya jarak bersih antar frekuensi!';
+        fbTitle.textContent = 'Hampir! Cek lapisan VoIP-nya';
+        fbBody.textContent = 'Klien sudah berstatus Registered, artinya jaringan dan autentikasi akun sudah terhubung. Masalahnya ada di pengarah panggilan (dial plan) pada extensions.conf — coba B!';
         mastery.className = 'font-num text-xs font-bold px-2.5 py-0.5 rounded-full bg-polar text-cardinal-shade border border-cardinal/30';
         mastery.textContent = 'Coba B!';
         prog.style.width = '35%';
