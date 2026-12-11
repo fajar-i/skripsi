@@ -1,0 +1,26 @@
+# Python bytecode & test caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.stackdump
+
+# Local databases & secrets
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+# Personal / private administration documents (never commit to public repo)
+private/
+tesis/
+proposal/studi_pendahuluan_tkj/deskripsi_penelitian_logitrace.*
+
+# Third-party school jobsheets (keep only own command transcription)
+modul_ajar/rujukan/*.docx
+modul_ajar/rujukan/*.pdf
+modul_ajar/rujukan/*.md
+!modul_ajar/rujukan/transkripsi_perintah_jobsheet.md

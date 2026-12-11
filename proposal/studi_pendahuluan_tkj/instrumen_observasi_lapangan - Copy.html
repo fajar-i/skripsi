@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrumen Observasi Lapangan</title>
+<style>
+:root{
+  --bg:#f6f5f1;--card:#fff;--ink:#1d1f23;--muted:#5d636e;--line:#dcd9d0;--accent:#1f6f5c;--accent-soft:#e3f1ec;
+  --warn:#8a5a00;--warn-soft:#fff4dc;--field:#fbfaf7;--ok:#1f6f5c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#a3a8b0;--line:#363a40;--accent:#5cc0a2;--accent-soft:#1d3a32;
+    --warn:#f0c46c;--warn-soft:#3a2f17;--field:#191b1e;--ok:#5cc0a2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181b;--card:#1f2226;--ink:#e8e6e1;--muted:#a3a8b0;--line:#363a40;--accent:#5cc0a2;--accent-soft:#1d3a32;
+  --warn:#f0c46c;--warn-soft:#3a2f17;--field:#191b1e;--ok:#5cc0a2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar h1{font-size:16px;margin:0 auto 0 0}
+.status{font-size:12px;color:var(--muted)}
+.status.ok{color:var(--ok)}
+button,.btn{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.tabs{max-width:980px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 10px;white-space:nowrap}
+.tabs button.on{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:16px}
+section.tab{display:none}
+section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 8px}
+p,li{margin:4px 0}
+.muted{color:var(--muted);font-size:13px}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.warn{background:var(--warn-soft);border-left:3px solid var(--warn);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+input[type=text],input[type=number],input[type=time],textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%}
+input[type=number]{max-width:90px}
+input.s{max-width:110px;display:inline-block}
+input.m{max-width:220px;display:inline-block}
+textarea{min-height:60px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--accent);vertical-align:middle}
+label.ck{display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer}
+label.ck input{margin-top:2px;flex:none}
+.inline-ck{display:inline-flex;gap:6px;align-items:center;margin-right:14px;cursor:pointer}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{background:var(--field);font-weight:600}
+td.c,th.c{text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:6px 0}
+.row > span{white-space:nowrap}
+.kv{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--line);color:var(--muted);font-style:italic}
+output{font-weight:600;color:var(--accent)}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+.done{opacity:.55;text-decoration:line-through}
+@media (max-width:600px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+@media print{
+  header.top{position:static}.tabs,.bar button,.bar .btn{display:none}
+  section.tab{display:block!important;page-break-before:always}
+  body{background:#fff;color:#000}.card{border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <h1>Observasi SMKN 4 Bandung · XI TKJ 1</h1>
+    <span id="status" class="status">Belum ada perubahan</span>
+    <button id="btnExport" title="Unduh cadangan isian (.json)">Ekspor</button>
+    <label class="btn" title="Muat cadangan .json">Impor<input id="fileImport" type="file" accept=".json,application/json" hidden></label>
+    <button id="btnMd" title="Unduh seluruh isian sebagai Markdown (.md)">Ekspor .md</button>
+    <button id="btnReset" title="Hapus semua isian di browser ini">Reset</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="t1" class="on">Logbook</button>
+    <button data-tab="t2">Tambahan: Dokumen &amp; Materi</button>
+    <button data-tab="t3">Tambahan: Proses &amp; Lab</button>
+    <button data-tab="t4">Rekap Google Form</button>
+    <button data-tab="t5">Checklist Pulang</button>
+  </nav>
+</header>
+
+<main id="form">
+
+<!-- ================= TAB 1: LOGBOOK ================= -->
+<section class="tab on" id="t1">
+  <div class="card">
+    <h2>Logbook &amp; Panduan Observasi Mandiri Peneliti</h2>
+    <p class="muted">Pegangan pribadi peneliti, tidak dibagikan ke guru/siswa. Isian tersimpan otomatis di browser ini (localStorage). Klik <b>Ekspor</b> untuk cadangan.</p>
+    <h3>📌 Identitas Kunjungan</h3>
+    <dl class="kv">
+      <dt>Sekolah</dt><dd>SMKN 4 Bandung — Jl. Kliningan No. 6, Turangga, Lengkong, Kota Bandung 40264</dd>
+      <dt>Wawancara awal</dt><dd>Senin, 12 Oktober 2026, 14.00–15.00 WIB</dd>
+      <dt>Observasi &amp; data siswa</dt><dd>Pertengahan November 2026 (kunjungan 18 November 2026)</dd>
+      <dt>Guru kejuruan</dt><dd>Yofi Fikri Islami Anshary, S.Pd.</dd>
+      <dt>Kelas sasaran</dt><dd>XI TKJ 1 — proporsi remedial tertinggi pada tes formatif sementara</dd>
+      <dt>Siswa terdaftar</dt><dd>39 (L 35 / P 4) menurut logbook</dd>
+      <dt>Elemen</dt><dd>Teknologi Jaringan Kabel dan Nirkabel (TKJ Fase F)</dd>
+      <dt>Materi pokok</dt><dd>Jaringan Nirkabel (WLAN): teori dasar &amp; regulasi frekuensi; topologi Ad-Hoc vs Infrastruktur; SSID, WPA/WPA2, mode AP; WLAN Extender (Ubiquiti/TP-Link); uji konektivitas <code>ping</code> peer-to-peer.</dd>
+      <dt>Catatan tambahan kunjungan</dt><dd><textarea placeholder="Tanggal, jam datang–pulang, orang yang ditemui…"></textarea></dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Bagian 1 — Observasi Fisik Lab &amp; Interaksi Siswa</h2>
+    <h3>A. Inventaris Komputer &amp; Rasio</h3>
+    <div class="row"><span>Total PC di meja lab</span><input type="number" min="0" data-k="pc_total"> unit</div>
+    <div class="row"><span>PC berfungsi normal</span><input type="number" min="0" data-k="pc_ok" id="pcOk"> unit</div>
+    <div class="row"><span>PC rusak/mati</span><input type="number" min="0" data-k="pc_rusak"> unit</div>
+    <div class="row"><span>Siswa hadir hari ini</span><input type="number" min="0" data-k="hadir" id="hadir"> dari <input type="number" min="0" data-k="terdaftar"> terdaftar</div>
+    <p class="note">Rasio PC = siswa hadir ÷ PC berfungsi ≈ <output id="rasio">—</output></p>
+    <p class="muted">Logbook mencatat 39; proposal/sistem memakai 34 — pastikan angka yang benar.</p>
+    <div class="row">
+      <label class="inline-ck"><input type="radio" name="rasio_kat" value="1:2" checked> 1 PC : 2 siswa (berpasangan) <span class="muted">— terkonfirmasi wawancara</span></label>
+      <label class="inline-ck"><input type="radio" name="rasio_kat" value="1:1"> 1 PC : 1 siswa</label>
+      <label class="inline-ck"><input type="radio" name="rasio_kat" value="1:3+"> 1 PC : 3+ siswa</label>
+    </div>
+
+    <h3>B. Dinamika Kerja Berpasangan (<i>dominant-passive pair</i>)</h3>
+    <label class="ck"><input type="checkbox"> <span><b>Terjadi dominasi nyata:</b> hanya 1 siswa per meja yang aktif mengoperasikan keyboard/mouse dan konfigurasi; pasangannya pasif.</span></label>
+    <label class="ck"><input type="checkbox"> <span><b>Bekerja bergantian:</b> siswa bertukar peran secara seimbang.</span></label>
+    <textarea placeholder="Catatan khusus peneliti (mis. jumlah meja yang dominan vs bergantian)…"></textarea>
+
+    <h3>C. Respon Siswa Saat Praktikum Eror / Tidak Terhubung</h3>
+    <label class="ck"><input type="checkbox"> <span>Mencontek setelan SSID/IP dari meja teman.</span></label>
+    <label class="ck"><input type="checkbox"> <span>Mengubah setelan IP/password secara acak (<i>trial and error</i>).</span></label>
+    <label class="ck"><input type="checkbox"> <span>Langsung memanggil guru/laboran sebelum memeriksa sendiri.</span></label>
+    <label class="ck"><input type="checkbox"> <span>Memeriksa status adapter Wi-Fi dan menelusuri konfigurasi secara sistematis.</span></label>
+    <textarea placeholder="Catatan khusus peneliti…"></textarea>
+
+    <h3>D. Ekosistem Smartphone &amp; Jaringan Sekolah</h3>
+    <label class="ck"><input type="checkbox"> <span>Seluruh siswa membawa smartphone pribadi ke sekolah.</span></label>
+    <div class="row"><span>Jangkauan Wi-Fi di area lab:</span>
+      <label class="inline-ck"><input type="radio" name="wifi_lab" value="lancar"> Lancar</label>
+      <label class="inline-ck"><input type="radio" name="wifi_lab" value="cukup"> Cukup</label>
+      <label class="inline-ck"><input type="radio" name="wifi_lab" value="lemah"> Lemah</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Bagian 2 — Rekaman Wawancara Guru (12 Oktober 2026)</h2>
+    <h3>1. Materi tersulit</h3>
+    <blockquote>"Mungkin di Host hardening. Kalau di materi nirkabel, anak-anak sering kesulitan saat menghubungkan konsep topologi dengan pengujian komunikasi antar-perangkat (ICMP peer-to-peer), terutama saat mencari letak masalah kenapa perangkat tidak saling terhubung padahal SSID sudah sama."</blockquote>
+    <p class="muted"><b>Analisis:</b> kesulitan ada pada penalaran logis saat terjadi kendala pengalamatan logis dan keamanan, bukan pada aktivitas fisik.</p>
+    <h3>2. Nalar logis vs hafalan prosedural</h3>
+    <blockquote>"Disuruh coba sendiri dulu, baru kalau masih tidak bisa baru dibantu."</blockquote>
+    <p class="muted"><b>Analisis:</b> prinsip kemandirian sudah ada; tanpa petunjuk bertahap, siswa dengan penalaran rendah berisiko macet atau menghafal urutan menu.</p>
+    <h3>3. Rasio lab &amp; penilaian individu</h3>
+    <blockquote>"1 PC berdua, dibagikan secara acak. Penilaian kadang kelompok, kadang sendiri-sendiri."</blockquote>
+    <p class="muted"><b>Analisis:</b> rasio 1:2 terkonfirmasi; pembagian acak berpotensi memicu pasangan dominan-pasif; penilaian campuran menyulitkan pengukuran individu.</p>
+    <h3>4. Evaluasi formatif &amp; umpan balik</h3>
+    <blockquote>"Sampai sebelum UTS ada formatif: teoritik kuis, LKPD, praktikum. Akhir semester ada UAS sumatif teori. … Kalau praktikum pakai scaffolding: gak boleh maju kalau belum selesai. Soal formatif kebanyakan disusun bapak, disamain semua. Perlakuan khusus ada di pematerian dan remedial saja, tergantung kemampuan."</blockquote>
+    <p class="muted"><b>Analisis:</b> asesmen formatif masih seragam; perlakuan individual baru manual saat remedial. (Analisis lama menyebut "DKT" — sesuaikan dengan rancangan terbaru: mesin aturan transparan + petunjuk bertahap terkurasi.)</p>
+    <h3>Wawancara lanjutan hari ini</h3>
+    <textarea style="min-height:120px" placeholder="Transkrip/kutipan baru dari guru (18 Nov)…"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>📝 Paragraf Latar Belakang Bab I</h2>
+    <p class="warn">Tulis <b>setelah</b> data masuk. Biarkan kesimpulan mengikuti angka. Jangan pakai istilah DKT/RAG; pakai "mesin penguasaan berbasis aturan + petunjuk bertahap terkurasi".</p>
+    <details><summary>Lihat draf lama (rujukan struktur saja)</summary>
+      <p class="muted">Struktur: (1) identitas studi pendahuluan; (2) <b>Pertama</b> — sarana: rasio 1 PC : 2 siswa acak → pasangan dominan-pasif <code>[… %]</code>, penilaian bercampur; (3) <b>Kedua</b> — kognitif: hasil 5 kasus Jonassen &amp; Hung (2006) per fase <code>[… %]</code> + kelas dengan remedial tertinggi; (4) <b>Ketiga</b> — formatif seragam, perlakuan khusus manual saat remedial → urgensi LogiTrace dalam Station Rotation dengan Device-Purpose Split.</p>
+    </details>
+    <h3>Draf baru</h3>
+    <textarea style="min-height:200px" placeholder="Tulis paragraf Bab I berdasarkan data yang benar-benar diperoleh…"></textarea>
+  </div>
+</section>
+
+<!-- ================= TAB 2: DOKUMEN & MATERI ================= -->
+<section class="tab" id="t2">
+  <div class="card">
+    <h2>Instrumen Tambahan — Observasi untuk Modul Ajar &amp; Cakupan Materi</h2>
+    <p class="note"><b>Prinsip:</b> media menyesuaikan pembelajaran, bukan sebaliknya. Kumpulkan data untuk menyusun <b>modul ajar</b> lebih dulu, baru sesuaikan LogiTrace (KC, butir, petunjuk, jadwal sesi).</p>
+    <h3>A. Dokumen yang diminta dari guru (foto/salinan)</h3>
+    <div class="tw"><table>
+      <tr><th class="c">✓</th><th>Dokumen</th><th>Kegunaan</th><th>Catatan</th></tr>
+      <tr><td class="c"><input type="checkbox"></td><td><b>ATP</b> Elemen Teknologi Jaringan Kabel dan Nirkabel kelas XI</td><td>TP yang benar-benar diajarkan &amp; urutannya</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td><b>Modul ajar / RPP</b> materi nirkabel</td><td>Dasar modul ajar penelitian</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td><b>KKTP</b> / KKM</td><td>Bandingkan dengan ambang LogiTrace (m ≥ 0,60/0,70)</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td><b>LKPD / jobsheet</b> praktikum nirkabel</td><td>Tugas nyata Zona A &amp; konteks soal</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td><b>Soal kuis formatif</b> (+ contoh jawaban siswa)</td><td>Format, level kognitif, miskonsepsi nyata</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td>Rekap <b>nilai formatif/remedial</b> (anonim)</td><td>Kemampuan awal; bukti "remedial tertinggi"</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td><b>Kalender akademik</b> + jadwal XI TKJ 1</td><td>Kapan &amp; berapa pertemuan intervensi</td><td><input type="text"></td></tr>
+      <tr><td class="c"><input type="checkbox"></td><td>Aturan <b>HP di kelas</b> &amp; <b>Wi-Fi sekolah</b></td><td>Kelayakan asesmen via ponsel di Zona B</td><td><input type="text"></td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>B. Cakupan Materi &amp; Waktu (wawancara singkat guru)</h2>
+    <p><b>1. Posisi materi saat ini.</b> Topologi, SSID/keamanan, extender, uji ping peer-to-peer: sudah selesai, sedang berjalan, atau belum?</p>
+    <div class="row">
+      <label class="inline-ck"><input type="radio" name="posisi_materi" value="selesai"> Sudah selesai</label>
+      <label class="inline-ck"><input type="radio" name="posisi_materi" value="berjalan"> Sedang berjalan</label>
+      <label class="inline-ck"><input type="radio" name="posisi_materi" value="belum"> Belum</label>
+    </div>
+    <textarea placeholder="Catatan posisi materi…"></textarea>
+    <p class="warn">Kalau materi nirkabel sudah selesai, intervensi tidak bisa memakai materi ini sebagai materi baru. Tentukan materi pengganti, atau ubah desain menjadi pengayaan/remedial.</p>
+
+    <p><b>2. TP yang diajarkan</b> pada periode penelitian (perkiraan Des 2026–Jan 2027):</p>
+    <div class="row">
+      <label class="inline-ck"><input type="checkbox"> TP 2.1</label>
+      <label class="inline-ck"><input type="checkbox"> TP 2.2</label>
+      <span>Lainnya:</span><input type="text" class="m">
+    </div>
+
+    <p><b>3. Alokasi waktu</b></p>
+    <div class="row">
+      <input type="number" min="0"> <span>JP/pertemuan ×</span> <input type="number" min="0"> <span>menit/JP;</span>
+      <input type="number" min="0"> <span>pertemuan/minggu; hari</span> <input type="text" class="m">
+    </div>
+
+    <p><b>4. Pertemuan yang bisa dipakai untuk intervensi</b> (rencana proposal: 4 sesi)</p>
+    <div class="row"><input type="number" min="0"> <span>pertemuan</span></div>
+    <textarea placeholder="Libur, UAS, PKL, atau kegiatan sekolah yang memotong jadwal…"></textarea>
+
+    <p><b>5. Penandaan KC oleh guru</b> (Wajib / Opsional / Tidak diajarkan)</p>
+    <div class="tw"><table id="kcTable">
+      <tr><th class="c">KC</th><th>Topik</th><th class="c">Wajib</th><th class="c">Opsional</th><th class="c">Tidak</th><th>Catatan guru</th></tr>
+    </table></div>
+    <p class="muted">Materi yang diajarkan guru tetapi belum ada di daftar (mis. WLAN extender, konfigurasi AP Ubiquiti/TP-Link, sejarah &amp; regulasi frekuensi):</p>
+    <textarea placeholder="KC tambahan usulan guru…"></textarea>
+
+    <p><b>6. Kedalaman materi</b> — subnetting sampai /24 saja atau VLSM? MikroTik/firewall dipakai di kelas XI?</p>
+    <textarea></textarea>
+
+    <p><b>7. Perangkat praktikum</b></p>
+    <div class="row"><span>Jumlah AP/extender</span><input type="number" min="0"><span>Merek</span><input type="text" class="m"></div>
+    <textarea placeholder="Tugas praktikum yang biasa dilakukan…"></textarea>
+  </div>
+</section>
+
+<!-- ================= TAB 3: PROSES & LAB ================= -->
+<section class="tab" id="t3">
+  <div class="card">
+    <h2>C. Proses Pembelajaran (observasi satu pertemuan)</h2>
+    <h3>C1. Sintaks pertemuan</h3>
+    <div class="tw"><table>
+      <tr><th>Tahap</th><th>Mulai</th><th>Selesai</th><th>Kegiatan guru</th><th>Kegiatan siswa</th></tr>
+      <tr><td>Pembuka (apersepsi, absensi)</td><td><input type="time"></td><td><input type="time"></td><td><textarea></textarea></td><td><textarea></textarea></td></tr>
+      <tr><td>Penyampaian materi</td><td><input type="time"></td><td><input type="time"></td><td><textarea></textarea></td><td><textarea></textarea></td></tr>
+      <tr><td>Praktikum / LKPD</td><td><input type="time"></td><td><input type="time"></td><td><textarea></textarea></td><td><textarea></textarea></td></tr>
+      <tr><td>Kuis / asesmen</td><td><input type="time"></td><td><input type="time"></td><td><textarea></textarea></td><td><textarea></textarea></td></tr>
+      <tr><td>Penutup (refleksi, tugas)</td><td><input type="time"></td><td><input type="time"></td><td><textarea></textarea></td><td><textarea></textarea></td></tr>
+    </table></div>
+
+    <h3>C2. Kebutuhan bantuan saat praktikum (2 periode × 10 menit)</h3>
+    <div class="tw"><table>
+      <tr><th>Indikator</th><th class="c">Periode 1</th><th class="c">Periode 2</th></tr>
+      <tr><td>Jam pengamatan</td><td><input type="time"></td><td><input type="time"></td></tr>
+      <tr><td>Jumlah permintaan bantuan ke guru</td><td class="c"><input type="number" min="0"></td><td class="c"><input type="number" min="0"></td></tr>
+      <tr><td>Siswa/pasangan berhenti bekerja karena macet</td><td class="c"><input type="number" min="0"></td><td class="c"><input type="number" min="0"></td></tr>
+    </table></div>
+    <p>Waktu tunggu sampai dibantu (3–5 kasus, menit):</p>
+    <div class="row" id="tunggu">
+      <input type="number" min="0" step="0.5" class="wait"><input type="number" min="0" step="0.5" class="wait"><input type="number" min="0" step="0.5" class="wait"><input type="number" min="0" step="0.5" class="wait"><input type="number" min="0" step="0.5" class="wait">
+      <span>Rata-rata: <output id="avgWait">—</output></span>
+    </div>
+    <textarea placeholder="Jenis pertanyaan yang paling sering muncul…"></textarea>
+    <p class="note">Data ini jadi dasar kebutuhan scaffolding yang lebih kuat daripada pendapat. Tulis apa adanya, termasuk bila jarang ada yang macet.</p>
+
+    <h3>C3. Cara guru memberi bantuan</h3>
+    <div class="row">
+      <label class="inline-ck"><input type="checkbox"> Langsung memberi jawaban</label>
+      <label class="inline-ck"><input type="checkbox"> Bertanya balik / memancing</label>
+      <label class="inline-ck"><input type="checkbox"> Menunjuk teman yang bisa</label>
+      <label class="inline-ck"><input type="checkbox"> Menyuruh membaca modul</label>
+    </div>
+    <textarea placeholder="Contoh kalimat guru…"></textarea>
+
+    <h3>C4. Asesmen formatif yang dipakai</h3>
+    <div class="kv">
+      <dt>Bentuk (PG / esai / praktik / lisan)</dt><dd><input type="text"></dd>
+      <dt>Media (kertas / Google Form / Quizizz / lainnya)</dt><dd><input type="text"></dd>
+      <dt>Kapan diberikan</dt><dd><input type="text"></dd>
+      <dt>Umpan balik yang diterima siswa</dt><dd><input type="text"></dd>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>D. Kelayakan Station Rotation &amp; Perangkat</h2>
+    <p><b>1. Tata ruang lab</b> — meja PC, meja tanpa PC, posisi AP, stopkontak. Ada ruang Zona B (asesmen via HP) terpisah dari Zona A (praktik PC)?</p>
+    <textarea style="min-height:100px" placeholder="Deskripsi denah (foto sketsa disimpan terpisah)…"></textarea>
+    <p><b>2. PC berfungsi</b> — dengan separuh kelas di Zona A, bisa 1 PC : 1 siswa?</p>
+    <div class="row">
+      <label class="inline-ck"><input type="radio" name="zonaA_11" value="ya"> Ya</label>
+      <label class="inline-ck"><input type="radio" name="zonaA_11" value="tidak"> Tidak</label>
+      <span>(</span><input type="number" min="0"><span>PC untuk</span><input type="number" min="0"><span>siswa)</span>
+    </div>
+    <p><b>3. Jaringan untuk LogiTrace</b> — laptop peneliti sebagai server lokal + HP siswa di Wi-Fi lab yang sama? Wi-Fi lab dipakai juga untuk praktikum?</p>
+    <textarea></textarea>
+    <div class="row"><span>Internet:</span>
+      <label class="inline-ck"><input type="radio" name="internet" value="stabil"> Stabil</label>
+      <label class="inline-ck"><input type="radio" name="internet" value="putus"> Kadang putus</label>
+      <label class="inline-ck"><input type="radio" name="internet" value="tidak"> Tidak ada</label>
+    </div>
+    <p><b>4. HP siswa</b> — membawa HP &amp; baterai cukup ±30 menit:</p>
+    <div class="row"><input type="number" min="0"><span>/</span><input type="number" min="0"><span>Tanpa HP:</span><input type="number" min="0"></div>
+    <textarea placeholder="Rencana cadangan (PC bergantian / HP pinjaman)…"></textarea>
+    <p><b>5. Kesediaan guru</b> menjadi <i>roving teacher</i> &amp; memakai dasbor di laptop:</p>
+    <div class="row">
+      <label class="inline-ck"><input type="radio" name="roving" value="bersedia"> Bersedia</label>
+      <label class="inline-ck"><input type="radio" name="roving" value="dibahas"> Perlu dibahas</label>
+    </div>
+    <textarea placeholder="Catatan…"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>E. Data Siswa &amp; Administrasi</h2>
+    <p><b>1. Jumlah siswa terkini</b> XI TKJ 1 (logbook 39, proposal/sistem 34):</p>
+    <div class="row"><input type="number" min="0"><span class="muted">Kalau 39, sesuaikan angka 34 di proposal, naskah, dan sistem.</span></div>
+    <p><b>2. Prosedur izin penelitian</b></p>
+    <div class="kv"><dt>Dokumen yang diminta</dt><dd><input type="text"></dd><dt>Kontak</dt><dd><input type="text"></dd></div>
+    <p><b>3. Persetujuan orang tua/wali</b> — lewat sekolah atau peneliti?</p>
+    <input type="text">
+    <p><b>4. Penyimpanan data</b> — jawaban siswa (kode anonim) di laptop peneliti? Teks soal boleh diproses layanan AI di luar sekolah?</p>
+    <textarea></textarea>
+    <p><b>5. Guru sebagai validator</b> butir soal &amp; petunjuk:</p>
+    <div class="row">
+      <label class="inline-ck"><input type="radio" name="validator" value="ya"> Ya</label>
+      <label class="inline-ck"><input type="radio" name="validator" value="tidak"> Tidak</label>
+      <span>Validator kedua (guru TKJ lain):</span><input type="text" class="m">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>F. Perbaikan Instrumen</h2>
+    <p class="note">✅ Sudah dikerjakan 17 Nov: poin 1–6 di <code>instrumen_studi_pendahuluan_v4_gform.md</code>; poin 7–9 di logbook.</p>
+    <details><summary>Catatan alasan perubahan</summary>
+      <ol>
+        <li>Kunci jawaban mudah ditebak (opsi benar selalu paling panjang; pengecoh terlalu jelas salah).</li>
+        <li>Jumlah opsi tidak konsisten (Kasus 2 &amp; 4 hanya 3 opsi).</li>
+        <li>Pertanyaan 10 mengarahkan jawaban → skala setuju–tidak setuju netral.</li>
+        <li>Kategori pertanyaan 8 disamakan dengan tabel rekap logbook.</li>
+        <li>Privasi: nama diganti nomor absen/inisial + kalimat persetujuan.</li>
+        <li>Label fase Jonassen Kasus 2 &amp; 3 perlu pendapat dosen.</li>
+        <li>Rumus rasio memakai siswa yang benar-benar hadir.</li>
+        <li>Paragraf Bab I ditulis setelah data masuk.</li>
+        <li>Istilah DKT/RAG diganti rancangan terbaru.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- ================= TAB 4: REKAP GFORM ================= -->
+<section class="tab" id="t4">
+  <div class="card">
+    <h2>Bagian 3 — Rekap Data Google Form Siswa</h2>
+    <p class="muted">Instrumen: <code>instrumen_studi_pendahuluan_v4_gform.md</code>; nomor soal mengacu ke v4. Persentase dihitung otomatis dari f ÷ N.</p>
+    <div class="row"><span>Responden bersedia (N)</span><input type="number" min="0" id="nResp"><span>dari</span><input type="number" min="0"><span>siswa terdaftar</span></div>
+
+    <h3>A. Fasilitas &amp; Kebiasaan Belajar</h3>
+    <div class="tw"><table class="pctTable">
+      <tr><th>No</th><th>Indikator</th><th class="c">f</th><th class="c">%</th><th>Makna untuk Bab I</th></tr>
+      <tr><td>1</td><td>No. 4 — Berbagi PC (1:2 atau lebih)</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Validasi rasio lab</td></tr>
+      <tr><td>2</td><td>No. 5 — Lebih banyak melihat/mencatat</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Indikasi dominant-passive pair</td></tr>
+      <tr><td>3</td><td>No. 6 — Bawa smartphone hampir tiap hari</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Kelayakan Zona B</td></tr>
+      <tr><td>4</td><td>No. 9 — Saat eror: tanya teman / ubah setelan acak</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Pola menghadapi kebuntuan</td></tr>
+      <tr><td>5</td><td>No. 10a — Setuju "semua siswa mengerjakan soal yang sama"</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Keseragaman kuis formatif</td></tr>
+      <tr><td>6</td><td>No. 10b — Tidak setuju "tahu bagian konsep yang masih salah"</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Kebutuhan umpan balik diagnostik</td></tr>
+      <tr><td>7</td><td>No. 10c — Tidak setuju "tersedia petunjuk saat kesulitan"</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Kebutuhan scaffolding</td></tr>
+      <tr><td>8</td><td>No. 11 — Menunggu bantuan &gt; 5 menit / tidak sempat</td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td>Beban bantuan guru</td></tr>
+    </table></div>
+
+    <h3>B. Spektrum Kesulitan Materi (No. 8, maks. 2 pilihan)</h3>
+    <div class="tw"><table class="pctTable" id="rankTable">
+      <tr><th>Aspek</th><th class="c">f</th><th class="c">%</th><th class="c">Ranking</th></tr>
+      <tr><td><b>Pengalamatan IP &amp; Subnetting</b></td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td class="c"><output class="rk">—</output></td></tr>
+      <tr><td><b>Konfigurasi &amp; Topologi Nirkabel</b></td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td class="c"><output class="rk">—</output></td></tr>
+      <tr><td><b>Pengujian Koneksi &amp; Troubleshooting (ICMP)</b></td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td class="c"><output class="rk">—</output></td></tr>
+      <tr><td><b>Keamanan Nirkabel (Host &amp; Device Hardening)</b></td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td class="c"><output class="rk">—</output></td></tr>
+      <tr><td><b>Media &amp; Perangkat Keras Jaringan</b></td><td class="c"><input type="number" min="0" class="f"></td><td class="c"><output>—</output></td><td class="c"><output class="rk">—</output></td></tr>
+    </table></div>
+    <p class="muted">Total persentase bisa &gt; 100% karena maks. 2 pilihan.</p>
+
+    <h3>C. Hasil 5 Kasus Troubleshooting (Jonassen &amp; Hung, 2006)</h3>
+    <p class="muted"><b>Paham</b> = benar &amp; alasan 2; <b>Menebak/hafal</b> = benar &amp; alasan 0–1; <b>Keliru menerapkan</b> = salah &amp; alasan 1–2; <b>Miskonsepsi</b> = salah &amp; alasan 0. Isi dalam jumlah siswa; % dihitung dari N.</p>
+    <div class="tw"><table id="caseTable">
+      <tr><th>Kasus</th><th>Fase</th><th class="c">Paham</th><th class="c">Menebak</th><th class="c">Keliru</th><th class="c">Miskonsepsi</th><th>Pengecoh terbanyak</th></tr>
+    </table></div>
+    <p class="muted">Satu kasus per fase hanya gambaran awal; jangan menyimpulkan kemampuan per fase tiap siswa dari data ini.</p>
+  </div>
+</section>
+
+<!-- ================= TAB 5: CHECKLIST ================= -->
+<section class="tab" id="t5">
+  <div class="card">
+    <h2>G. Yang Harus Dibawa Pulang</h2>
+    <div id="checklist">
+      <label class="ck"><input type="checkbox"> <span>ATP + modul ajar/LKPD + KKTP guru</span></label>
+      <label class="ck"><input type="checkbox"> <span>Daftar KC bertanda Wajib/Opsional/Tidak diajarkan</span></label>
+      <label class="ck"><input type="checkbox"> <span>Posisi materi saat ini &amp; TP periode penelitian</span></label>
+      <label class="ck"><input type="checkbox"> <span>Jumlah dan jadwal pertemuan tersedia</span></label>
+      <label class="ck"><input type="checkbox"> <span>Data waktu tunggu bantuan (C2)</span></label>
+      <label class="ck"><input type="checkbox"> <span>Sketsa denah lab &amp; kondisi jaringan</span></label>
+      <label class="ck"><input type="checkbox"> <span>Jumlah siswa terkini</span></label>
+      <label class="ck"><input type="checkbox"> <span>Prosedur izin &amp; persetujuan</span></label>
+      <label class="ck"><input type="checkbox"> <span>Kesediaan guru sebagai validator &amp; <i>roving teacher</i></span></label>
+    </div>
+    <p class="note">Selesai: <output id="ckCount">0/9</output></p>
+    <h3>Tindak lanjut</h3>
+    <textarea style="min-height:120px" placeholder="Hal yang harus dikerjakan setelah kunjungan…"></textarea>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  // ---- Build repeated tables BEFORE assigning keys ----
+  var kc = [["01","Standar IEEE 802.11 & pita 2,4/5 GHz"],["02","Topologi Ad-Hoc / BSS / ESS"],["03","Pengalamatan IPv4 & subnet"],["04","Kanal non-overlapping & interferensi"],["05","Keamanan WPA2/WPA3"],["06","Host hardening (MAC filter, firewall AP)"],["07","Propagasi sinyal & RSSI"],["08","Roaming & ambang sinyal"],["09","Tabrakan kanal & CSMA/CA"],["10","Uji koneksi ICMP (ping, RTT)"],["11","Diagnosis Destination Host Unreachable"],["12","Diagnosis Request Timed Out"]];
+  var esc = function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var kt = document.getElementById("kcTable");
+  kc.forEach(function(r){
+    var tr = document.createElement("tr"), n = "kc_"+r[0];
+    tr.innerHTML = '<td class="c">'+r[0]+'</td><td>'+esc(r[1])+'</td>'+
+      ['wajib','opsional','tidak'].map(function(v){return '<td class="c"><input type="radio" name="'+n+'" value="'+v+'" aria-label="KC '+r[0]+' '+v+'"></td>';}).join('')+
+      '<td><input type="text"></td>';
+    kt.appendChild(tr);
+  });
+  var cases = [["1 (12–13)","Konstruksi ruang masalah — isolasi masalah ke laptop sendiri"],["2 (14–15)","Perumusan hipotesis — jarak/redaman → kualitas link"],["3 (16–17)","Tindakan korektif & verifikasi — Ad-Hoc → Infrastruktur + uji ping"],["4 (18–19)","Pengujian hipotesis — memeriksa AP yang sedang dipakai"],["5 (20–21)","Pengenalan gejala — membedakan DHU dan RTO"]];
+  var ct = document.getElementById("caseTable");
+  cases.forEach(function(r){
+    var tr = document.createElement("tr");
+    var cell = '<td class="c"><input type="number" min="0" class="f" style="max-width:64px"><br><output>—</output></td>';
+    tr.innerHTML = '<td>'+r[0]+'</td><td>'+esc(r[1])+'</td>'+cell+cell+cell+cell+'<td><input type="text" style="min-width:80px"></td>';
+    ct.appendChild(tr);
+  });
+
+  // ---- Storage ----
+  var KEY = "obs-smkn4-xitkj1-v1";
+  var store = {};
+  function load(){ try{ store = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ store = {}; } }
+  var statusEl = document.getElementById("status");
+  function save(){
+    store._savedAt = new Date().toISOString();
+    try{
+      localStorage.setItem(KEY, JSON.stringify(store));
+      statusEl.textContent = "Tersimpan " + new Date().toLocaleTimeString("id-ID");
+      statusEl.className = "status ok";
+    }catch(e){
+      statusEl.textContent = "Gagal simpan di browser — pakai Ekspor!";
+      statusEl.className = "status";
+    }
+  }
+
+  // ---- Assign stable keys (by order within each tab) ----
+  var fields = [];
+  document.querySelectorAll("section.tab").forEach(function(sec){
+    var i = 0;
+    sec.querySelectorAll("input:not([type=file]),textarea").forEach(function(el){
+      if (el.type === "radio") { el.dataset.k = el.dataset.k || ("r_"+el.name); }
+      else { el.dataset.k = el.dataset.k || (sec.id+"_"+(i++)); }
+      fields.push(el);
+    });
+  });
+
+  function apply(){
+    fields.forEach(function(el){
+      var v = store[el.dataset.k];
+      if (el.type === "radio") { if (v !== undefined) el.checked = (v === el.value); }
+      else if (el.type === "checkbox") { if (v !== undefined) el.checked = !!v; }
+      else { el.value = (v === undefined ? "" : v); }
+    });
+    recalc();
+  }
+  function onInput(e){
+    var el = e.target; if (!el.dataset || !el.dataset.k) return;
+    if (el.type === "radio") { if (el.checked) store[el.dataset.k] = el.value; }
+    else if (el.type === "checkbox") store[el.dataset.k] = el.checked;
+    else store[el.dataset.k] = el.value;
+    save(); recalc();
+  }
+  document.getElementById("form").addEventListener("input", onInput);
+  document.getElementById("form").addEventListener("change", onInput);
+
+  // ---- Calculations ----
+  function num(el){ var v = parseFloat(el && el.value); return isNaN(v) ? null : v; }
+  function recalc(){
+    var h = num(document.getElementById("hadir")), p = num(document.getElementById("pcOk"));
+    document.getElementById("rasio").textContent = (h && p) ? ("1 PC untuk " + (h/p).toFixed(2).replace(".",",") + " siswa") : "—";
+    var w = [].slice.call(document.querySelectorAll(".wait")).map(num).filter(function(x){return x!==null;});
+    document.getElementById("avgWait").textContent = w.length ? (w.reduce(function(a,b){return a+b;},0)/w.length).toFixed(1).replace(".",",")+" menit (n="+w.length+")" : "—";
+    var N = num(document.getElementById("nResp"));
+    document.querySelectorAll(".pctTable input.f, #caseTable input.f").forEach(function(inp){
+      var td = inp.closest("td");
+      var o = td.querySelector("output") || td.nextElementSibling.querySelector("output"), f = num(inp);
+      o.textContent = (N && f !== null) ? (f/N*100).toFixed(1).replace(".",",")+"%" : "—";
+    });
+    var rows = [].slice.call(document.querySelectorAll("#rankTable tr")).slice(1);
+    var vals = rows.map(function(r){ return num(r.querySelector("input.f")); });
+    rows.forEach(function(r,i){
+      var v = vals[i];
+      r.querySelector(".rk").textContent = v === null ? "—" : (1 + vals.filter(function(x){return x!==null && x>v;}).length);
+    });
+    var cks = document.querySelectorAll("#checklist input");
+    var done = [].filter.call(cks, function(c){ c.parentElement.classList.toggle("done", c.checked); return c.checked; }).length;
+    document.getElementById("ckCount").textContent = done + "/" + cks.length;
+  }
+
+  // ---- Tabs (remember last tab) ----
+  var tabBtns = document.querySelectorAll("#tabs button");
+  function showTab(id){
+    tabBtns.forEach(function(b){ b.classList.toggle("on", b.dataset.tab === id); });
+    document.querySelectorAll("section.tab").forEach(function(s){ s.classList.toggle("on", s.id === id); });
+    try{ localStorage.setItem(KEY+"-tab", id); }catch(e){}
+  }
+  tabBtns.forEach(function(b){ b.addEventListener("click", function(){ showTab(b.dataset.tab); window.scrollTo(0,0); }); });
+
+  // ---- Export / Import / Reset ----
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(store, null, 2)], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "observasi_smkn4_" + new Date().toISOString().slice(0,16).replace(/[:T]/g,"-") + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  document.getElementById("fileImport").addEventListener("change", function(e){
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var data = JSON.parse(r.result);
+        if (!confirm("Ganti semua isian saat ini dengan isi file \"" + f.name + "\"?")) return;
+        store = data; save(); apply();
+      }catch(err){ alert("File tidak valid: " + err.message); }
+      e.target.value = "";
+    };
+    r.readAsText(f);
+  });
+  document.getElementById("btnReset").addEventListener("click", function(){
+    if (!confirm("Hapus SEMUA isian di browser ini? Ekspor dulu bila perlu. Tidak bisa dibatalkan.")) return;
+    store = {}; try{ localStorage.removeItem(KEY); }catch(e){}
+    apply(); statusEl.textContent = "Isian dikosongkan"; statusEl.className = "status";
+  });
+
+  // ---- Markdown export ----
+  function ws(s){ return s.replace(/\s+/g, " "); }
+  function raw(node, inTable){
+    if (node.nodeType === 3) return ws(node.nodeValue);
+    if (node.nodeType !== 1) return "";
+    var t = node.tagName, el = node;
+    if (t === "INPUT") {
+      if (el.type === "checkbox") return el.checked ? " [x] " : " [ ] ";
+      if (el.type === "radio") return el.checked ? " (x) " : " ( ) ";
+      if (el.type === "file") return "";
+      return el.value ? " **" + el.value.trim() + "** " : " ____ ";
+    }
+    if (t === "TEXTAREA") {
+      var v = el.value.trim();
+      return v ? " " + v.replace(/\r?\n/g, NL) + " " : " ____ ";
+    }
+    if (t === "OUTPUT") return " " + el.textContent + " ";
+    if (t === "BR") return NL;
+    var inner = [].map.call(node.childNodes, function(c){ return raw(c, inTable); }).join("");
+    if (t === "B" || t === "STRONG") return inner.trim() ? " **" + inner.trim() + "** " : "";
+    if (t === "I" || t === "EM") return inner.trim() ? " *" + inner.trim() + "* " : "";
+    if (t === "CODE") return "`" + inner + "`";
+    return inner;
+  }
+  var NL = "\u0001"; // line-break token, resolved after whitespace collapse
+  function fin(s, inTable){
+    s = s.replace(/[ \t]+/g, " ").replace(/ ?\u0001 ?/g, NL).trim();
+    s = s.replace(/ ([.,;)])/g, "$1").replace(/\( /g, "(");
+    s = s.replace(/\(\)/g, "( )"); // keep empty radio marker
+    return s.split(NL).join(inTable ? "<br>" : "\n  ");
+  }
+  function inline(node, inTable){ return fin(raw(node, inTable), inTable); }
+  function cell(td){ return inline(td, true).replace(/\|/g, "\\|") || " "; }
+  function block(node){
+    if (node.nodeType === 3) { var s = node.nodeValue.trim(); return s ? [ws(s)] : []; }
+    if (node.nodeType !== 1) return [];
+    var t = node.tagName, el = node, out = [];
+    var kids = function(){ var r = []; [].forEach.call(node.childNodes, function(c){ r = r.concat(block(c)); }); return r; };
+    if (t === "SCRIPT" || t === "STYLE" || t === "NAV") return [];
+    if (t === "H2") return ["## " + inline(el).trim()];
+    if (t === "H3") return ["### " + inline(el).trim()];
+    if (t === "SUMMARY") return ["**" + inline(el).trim() + "**"];
+    if (t === "TEXTAREA") {
+      var v = el.value.trim();
+      return [v ? v : "_" + (el.placeholder ? el.placeholder.replace(/…$/, "") + ": " : "") + "(belum diisi)_"];
+    }
+    if (t === "LABEL" && el.classList.contains("ck")) return ["- " + inline(el).trim()];
+    if (t === "P" || (t === "DIV" && el.classList.contains("row"))) {
+      var p = inline(el).trim();
+      if (!p) return [];
+      if (el.classList.contains("note") || el.classList.contains("warn")) p = "> " + p;
+      return [p];
+    }
+    if (t === "BLOCKQUOTE") return ["> " + inline(el).trim()];
+    if (t === "TABLE") {
+      var rows = [].slice.call(el.rows).map(function(r){ return "| " + [].map.call(r.cells, cell).join(" | ") + " |"; });
+      if (!rows.length) return [];
+      var n = el.rows[0].cells.length, sep = "|" + Array(n + 1).join(" --- |");
+      rows.splice(1, 0, sep);
+      return [rows.join("\n")];
+    }
+    if (t === "DL") {
+      var lines = [];
+      [].forEach.call(el.querySelectorAll("dt"), function(dt){
+        var dd = dt.nextElementSibling;
+        lines.push("- **" + inline(dt).trim() + ":** " + (dd ? inline(dd).trim() : ""));
+      });
+      return [lines.join("\n")];
+    }
+    if (t === "OL" || t === "UL") {
+      return [[].map.call(el.children, function(li, i){ return (t === "OL" ? (i + 1) + ". " : "- ") + inline(li).trim(); }).join("\n")];
+    }
+    // group consecutive checklist items into one list block
+    var r = kids(), merged = [];
+    r.forEach(function(b){
+      if (b.indexOf("- ") === 0 && merged.length && /^- /.test(merged[merged.length - 1])) merged[merged.length - 1] += "\n" + b;
+      else merged.push(b);
+    });
+    return merged;
+  }
+  function toMarkdown(){
+    var parts = ["# Instrumen Observasi Lapangan — SMKN 4 Bandung · XI TKJ 1",
+      "_Diekspor " + new Date().toLocaleString("id-ID") + ". Keterangan: [x] dicentang, (x) dipilih, ____ belum diisi, **tebal** = isian._"];
+    document.querySelectorAll("section.tab").forEach(function(sec){
+      var btn = document.querySelector('#tabs button[data-tab="' + sec.id + '"]');
+      parts.push("---", "# " + (btn ? btn.textContent.trim() : sec.id));
+      parts = parts.concat(block(sec));
+    });
+    return parts.join("\n\n") + "\n";
+  }
+  document.getElementById("btnMd").addEventListener("click", function(){
+    var blob = new Blob([toMarkdown()], {type:"text/markdown;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "observasi_smkn4_" + new Date().toISOString().slice(0,16).replace(/[:T]/g,"-") + ".md";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  // ---- Init ----
+  load(); apply();
+  if (store._savedAt) { statusEl.textContent = "Terakhir disimpan " + new Date(store._savedAt).toLocaleString("id-ID"); statusEl.className = "status ok"; }
+  try{ var t = localStorage.getItem(KEY+"-tab"); if (t && document.getElementById(t)) showTab(t); }catch(e){}
+})();
+</script>
+</body>
+</html>
