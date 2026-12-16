@@ -107,8 +107,15 @@ async def run(n_students, n_quiz, quiz_items, pause, seed=7):
                     f"/api/tests/attempts/{state['attempt_id']}/answer",
                     json={"student_code": code, "item_id": item["item_id"],
                           "choice": rng.choice(list(item["options"])),
-                          "reason": rng.choice(list(item["reasoning_options"])), "response_time_ms": 30000}))
+                          "reason": rng.choice(list(item["reasoning_options"])),
+                          "confidence": rng.randint(1, 4),
+                          "response_time_ms": 30000}))
                 state = r.json() if r is not None and r.status_code == 200 else None
+            await rec.call("meta: self", c.post(
+                "/api/metakognisi/self/submit",
+                json={"student_code": code, "kind": "pre",
+                      **{f"v0{i}": rng.randint(1, 4) for i in range(1, 10)},
+                      "duration_ms": 45000}))
 
         async def quiz_student(code):
             for n in range(quiz_items):

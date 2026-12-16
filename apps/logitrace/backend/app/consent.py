@@ -11,7 +11,7 @@ LOGITRACE_CONSENT=off disables the gate (regression tests; tests/test_consent.py
 
 import os
 
-CONSENT_VERSION = "v1-2026-12"
+CONSENT_VERSION = "v2-2027-01"
 
 CONSENT_TITLE = "Persetujuan Ikut Serta dalam Penelitian"
 
@@ -20,18 +20,20 @@ CONSENT_SECTIONS = [
         "heading": "Tujuan",
         "body": (
             "LogiTrace dipakai dalam pembelajaran Layanan VoIP sebagai bagian dari penelitian skripsi "
-            "tentang evaluasi formatif adaptif. Penelitian ini ingin mengetahui apakah latihan yang "
-            "menyesuaikan tingkat kesulitan dan memberi petunjuk bertahap membantu kemampuan "
-            "troubleshooting jaringan."
+            "dan penelitian lanjutan tesis peneliti pada program percepatan studi (fast track) di prodi "
+            "yang sama. Penelitian ini ingin mengetahui apakah latihan adaptif dengan petunjuk bertahap "
+            "membantu kemampuan troubleshooting jaringan sekaligus ketepatan keyakinan siswa terhadap "
+            "jawabannya (metakognisi)."
         ),
     },
     {
         "heading": "Data yang dicatat",
         "body": (
-            "Kode siswa anonim (misalnya std_07), jawaban dan alasan yang kamu pilih, lama waktu menjawab, "
-            "petunjuk yang kamu buka, serta kapan kamu keluar dari halaman LogiTrace. Yang dicatat hanya "
-            "keluar dan kembalinya; apa yang kamu buka di luar LogiTrace tidak dicatat. Namamu tidak "
-            "disimpan di aplikasi."
+            "Kode siswa anonim (misalnya std_07), jawaban dan alasan yang kamu pilih, tingkat keyakinan "
+            "pada setiap soal tes, penilaian diri atas sembilan topik VoIP setelah tes, lama waktu "
+            "menjawab, petunjuk yang kamu buka, serta kapan kamu keluar dari halaman LogiTrace. Yang "
+            "dicatat hanya keluar dan kembalinya; apa yang kamu buka di luar LogiTrace tidak dicatat. "
+            "Namamu tidak disimpan di aplikasi."
         ),
     },
     {
@@ -43,10 +45,13 @@ CONSENT_SECTIONS = [
         ),
     },
     {
-        "heading": "Penggunaan hasil",
+        "heading": "Penggunaan hasil dan wawancara opsional",
         "body": (
-            "Data diolah tanpa nama dan dilaporkan sebagai hasil kelas atau dengan kode anonim. "
-            "Keikutsertaan dalam penelitian tidak memengaruhi nilai rapormu."
+            "Data diolah tanpa nama dan dilaporkan sebagai hasil kelas atau dengan kode anonim dalam "
+            "skripsi, tesis, dan publikasi ilmiah peneliti. Keikutsertaan dalam penelitian tidak "
+            "memengaruhi nilai rapormu. Setelah tes akhir, sebagian kecil siswa (sekitar 6–9 siswa) "
+            "mungkin diundang mengikuti wawancara singkat terpisah untuk penelitian tesis; wawancara itu "
+            "memiliki persetujuan tersendiri dan boleh ditolak tanpa akibat apa pun."
         ),
     },
     {

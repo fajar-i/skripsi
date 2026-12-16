@@ -88,6 +88,7 @@ _ADDED_COLUMNS = [
     ("interactions", "away_ms_total", "INTEGER NOT NULL DEFAULT 0"),
     ("students", "consent_at", "DATETIME"),
     ("students", "consent_version", "VARCHAR(32)"),
+    ("test_responses", "confidence", "INTEGER"),  # KM-08
 ]
 
 # Columns removed from the model that old databases still carry. They must be dropped because

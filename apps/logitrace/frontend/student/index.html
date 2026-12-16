@@ -311,6 +311,11 @@
         <span class="block text-xs font-bold text-wolf mt-0.5">10 pernyataan, sekitar 5 menit. Tekan untuk mengisi.</span>
       </button>
 
+      <button id="self-card" type="button" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
+        <span class="block font-display text-lg font-extrabold text-eel leading-tight">Penilaian diri pemahaman VoIP</span>
+        <span class="block text-xs font-bold text-wolf mt-0.5">9 pernyataan singkat, sekitar 2 menit. Tekan untuk mengisi.</span>
+      </button>
+
       <button id="angket-card" type="button" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
         <span class="block font-display text-lg font-extrabold text-eel leading-tight">Angket singkat</span>
         <span class="block text-xs font-bold text-wolf mt-0.5">Satu menit saja. Tekan untuk mengisi.</span>
@@ -457,6 +462,16 @@
       </div>
     </section>
 
+    <!-- SCREEN: 9-KC SELF-ASSESSMENT (KM-08, thesis follow-up) -->
+    <section id="screen-self-assessment" class="hidden py-4 pb-32">
+      <div class="space-y-1 mb-4">
+        <h2 id="self-stem" class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Seberapa yakin kamu mampu melakukan hal berikut?</h2>
+        <p id="self-note" class="text-sm font-bold text-wolf leading-relaxed">Jawab sejujurnya sesuai kemampuanmu saat ini. Tidak ada jawaban benar atau salah, dan jawabanmu tidak memengaruhi nilai.</p>
+      </div>
+      <div id="self-items" class="space-y-3"></div>
+      <div id="self-error" class="hidden mt-3 text-xs font-extrabold text-cardinal-shade"></div>
+    </section>
+
     <!-- SCREEN: SHORT QUESTIONNAIRE (modul ajar Lampiran 6) -->
     <section id="screen-angket" class="hidden py-4 pb-32">
       <div class="space-y-1 mb-4">
@@ -501,6 +516,10 @@
       <div id="test-options" class="space-y-3 mb-5"></div>
       <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 2 &mdash; Pilih alasan jawabanmu</p>
       <div id="test-reasons" class="space-y-3"></div>
+      <div id="test-confidence-wrap" class="hidden mt-5 pt-4 border-t-2 border-swan">
+        <p id="test-confidence-label" class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 3 &mdash; Seberapa yakin kamu bahwa jawaban dan alasanmu benar?</p>
+        <div id="test-confidence" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
     </section>
 
     <!-- SCREEN: TEST FINISHED (no score shown to students) -->
@@ -513,6 +532,13 @@
     </section>
 
   </main>
+
+  <div id="self-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+    <div class="max-w-xl mx-auto flex items-center gap-3">
+      <span id="self-progress" class="font-num text-xs font-bold tabular-nums text-wolf whitespace-nowrap">0/9</span>
+      <button id="btn-self-submit" type="button" disabled class="flex-1 duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim penilaian diri</button>
+    </div>
+  </div>
 
   <div id="angket-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
     <div class="max-w-xl mx-auto">
@@ -683,10 +709,11 @@
     LogiTrace &bull; SMK Negeri 4 Bandung &bull; XI TKJ 1
   </footer>
 
-  <script src="/student/app.js?v=7"></script>
-  <script src="/student/test.js?v=3"></script>
+  <script src="/student/app.js?v=8"></script>
+  <script src="/student/test.js?v=4"></script>
   <script src="/student/consent.js?v=1"></script>
   <script src="/student/sus.js?v=1"></script>
   <script src="/student/angket.js?v=1"></script>
+  <script src="/student/metakognisi.js?v=1"></script>
 </body>
 </html>

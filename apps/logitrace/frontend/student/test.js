@@ -7,6 +7,8 @@ const TEST_CODE_KEY = "logitrace_test_code";
 let testState = null;
 let testChoice = null;
 let testReason = null;
+let testConfidence = null;
+let testNeedsConfidence = false;
 let testShownAt = 0;
 let testTimer = null;
 let testDeadline = 0;
@@ -66,6 +68,8 @@ function renderTestItem(state) {
   const item = state.item;
   testChoice = null;
   testReason = null;
+  testConfidence = null;
+  testNeedsConfidence = Boolean(state.confidence_prompt);
   testShownAt = Date.now();
   document.getElementById("btn-test-next").disabled = true;
   document.getElementById("test-title").textContent =
@@ -76,8 +80,58 @@ function renderTestItem(state) {
   document.getElementById("test-prompt").textContent = item.prompt;
   fillChoices("test-options", item.options, k => { testChoice = k; });
   fillChoices("test-reasons", item.reasoning_options, k => { testReason = k; });
+  renderConfidencePart(state.confidence_prompt);
   const last = item.number === state.total_items;
   document.getElementById("btn-test-next").textContent = last ? "Simpan & Selesai" : "Simpan & Lanjut";
+}
+
+function updateTestNextButton() {
+  const ready = Boolean(testChoice && testReason && (!testNeedsConfidence || testConfidence));
+  document.getElementById("btn-test-next").disabled = !ready;
+}
+
+function renderConfidencePart(prompt) {
+  const wrap = document.getElementById("test-confidence-wrap");
+  const box = document.getElementById("test-confidence");
+  if (!wrap || !box) return;
+  if (!prompt) {
+    wrap.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  const labelEl = document.getElementById("test-confidence-label");
+  if (labelEl) labelEl.textContent = `Bagian 3 — ${prompt.text}`;
+  box.innerHTML = "";
+  Object.entries(prompt.scale).forEach(([k, label]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rounded-xl border-2 border-swan bg-snow px-2.5 py-2.5 text-center transition";
+    btn.setAttribute("aria-pressed", "false");
+    btn.innerHTML = `<span class="block font-num text-base font-extrabold text-eel">${escapeHtml(k)}</span>
+      <span class="block text-[11px] font-bold text-wolf leading-tight mt-0.5">${escapeHtml(label)}</span>`;
+    btn.onclick = () => {
+      box.querySelectorAll("button").forEach(el => {
+        el.classList.remove("bg-macaw", "border-macaw");
+        el.classList.add("bg-snow", "border-swan");
+        el.setAttribute("aria-pressed", "false");
+        el.querySelectorAll("span").forEach(sp => {
+          sp.classList.remove("text-white");
+          sp.classList.add(sp.classList.contains("font-num") ? "text-eel" : "text-wolf");
+        });
+      });
+      btn.classList.remove("bg-snow", "border-swan");
+      btn.classList.add("bg-macaw", "border-macaw");
+      btn.setAttribute("aria-pressed", "true");
+      btn.querySelectorAll("span").forEach(sp => {
+        sp.classList.remove("text-eel", "text-wolf");
+        sp.classList.add("text-white");
+      });
+      testConfidence = Number(k);
+      updateTestNextButton();
+    };
+    box.appendChild(btn);
+  });
+  wrap.classList.remove("hidden");
 }
 
 function fillChoices(containerId, options, onPick) {
@@ -98,23 +152,25 @@ function fillChoices(containerId, options, onPick) {
       btn.classList.add("is-selected");
       btn.setAttribute("aria-pressed", "true");
       onPick(k);
-      document.getElementById("btn-test-next").disabled = !(testChoice && testReason);
+      updateTestNextButton();
     };
     box.appendChild(btn);
   });
 }
 
 async function submitTestAnswer() {
-  if (!testState || !testState.item || testBusy || !(testChoice && testReason)) return;
+  if (!testState || !testState.item || testBusy || !(testChoice && testReason && (!testNeedsConfidence || testConfidence))) return;
   testBusy = true;
   document.getElementById("btn-test-next").disabled = true;
   try {
+    const payload = {
+      student_code: currentStudentCode, item_id: testState.item.item_id,
+      choice: testChoice, reason: testReason, response_time_ms: Date.now() - testShownAt
+    };
+    if (testNeedsConfidence && testConfidence) payload.confidence = testConfidence;
     const resp = await fetch(`${API_BASE}/api/tests/attempts/${testState.attempt_id}/answer`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        student_code: currentStudentCode, item_id: testState.item.item_id,
-        choice: testChoice, reason: testReason, response_time_ms: Date.now() - testShownAt
-      })
+      body: JSON.stringify(payload)
     });
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 409) { await refreshTestState(); return; }
@@ -158,8 +214,9 @@ function showTestDone(status) {
   const doneBtn = document.querySelector("#screen-test-done button");
   doneBtn.textContent = "Kembali";
   doneBtn.onclick = leaveTest;
-  // After a test: the short questionnaire (Lampiran 6), and after the post-test also SUS.
-  if (testState && typeof offerAfterTest === "function") offerAfterTest(testState.kind);
+  // After a test: 9-KC self-assessment (KM-08, if active), then short questionnaire (Lampiran 6), then SUS.
+  if (testState && typeof offerSelfAfterTest === "function") offerSelfAfterTest(testState.kind);
+  else if (testState && typeof offerAfterTest === "function") offerAfterTest(testState.kind);
   const msg = {
     TIMED_OUT: "Waktu tes sudah habis. Jawaban yang sempat kamu simpan sudah tercatat.",
     CLOSED: "Guru sudah menutup tes. Jawaban yang sempat kamu simpan sudah tercatat."

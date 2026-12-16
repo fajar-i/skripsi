@@ -1,7 +1,7 @@
 # Catatan Keputusan Metodologis
 
 **Penelitian:** LogiTrace — evaluasi formatif adaptif dalam pembelajaran Station Rotation, materi layanan VoIP (TP 2.3), XI TKJ 1 SMKN 4 Bandung, 39 siswa, mulai ±12 Januari 2027.
-**Dibuat:** 25 November 2026 (KM-07 ditambahkan 6 Desember 2026). **Status:** keputusan peneliti (dosen pembimbing meminta instrumen diselesaikan; cara diserahkan ke peneliti selama valid). KM-05 butir teknis disepakati dengan guru mitra.
+**Dibuat:** 25 November 2026 (KM-07 ditambahkan 6 Desember 2026; KM-08 ditambahkan 16 Desember 2026). **Status:** keputusan peneliti (dosen pembimbing meminta instrumen diselesaikan; cara diserahkan ke peneliti selama valid). KM-05 butir teknis disepakati dengan guru mitra.
 
 Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, keputusan, alasan dan rujukan, serta dampaknya ke instrumen. Bila keputusan berubah, tambahkan entri baru dan tandai entri lama sebagai digantikan; jangan menghapusnya.
 
@@ -189,6 +189,49 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 
 ---
 
+## KM-08. Pengukuran metakognitif tambahan untuk penelitian lanjutan (tesis), tanpa mengubah perlakuan
+
+**Masalah.** Peneliti mengikuti program percepatan studi (*fast track*) S1–S2 di prodi yang sama. Dosen pembimbing menyarankan agar data tesis diambil dalam pengumpulan data yang sama dengan skripsi, dengan menambahkan kompetensi kedua, yaitu metakognisi, di samping penalaran *troubleshooting*. Pedoman Penyelenggaraan Pendidikan UPI 2024 (Bab XII B.8.f) membolehkan tema skripsi dilanjutkan ke tesis secara berkesinambungan. Tambahan ini tidak boleh mengubah perlakuan yang diterima siswa, rancangan skripsi, maupun aturan analisis butir yang sudah dibekukan (KM-02, KM-07).
+
+**Pilihan yang dipertimbangkan.**
+1. Tes berpikir kritis terpisah (20–30 menit di pre-test dan post-test): ditolak karena konstruknya tumpang tindih dengan fase Jonassen, menambah beban tes, dan butuh validasi instrumen baru.
+2. Angket efikasi diri terpisah: ditolak sebagai ukuran utama karena efikasi bukan inti metakognisi. Butir 3 angket yang sudah ada (I6) tetap dipakai sebagai data pelengkap.
+3. **Butir keyakinan pada setiap butir tes pre/post, ditambah penilaian diri per KC setelah pre-test dan setelah post-test.**
+4. Pertanyaan keyakinan juga pada kuis formatif LogiTrace: ditolak karena *prompt* metakognitif selama latihan merupakan perlakuan tambahan yang akan mengubah intervensi skripsi.
+
+**Keputusan (peneliti bersama dosen pembimbing, rencana disetujui 16 Des 2026).** Pilihan 3, dengan rincian:
+- **Butir keyakinan (*three-tier*).** Setiap butir tes (20 target + 4 NEDV per bentuk) diberi bagian 3 pada layar yang sama, sesudah bagian 1 (jawaban) dan bagian 2 (alasan): "Seberapa yakin kamu bahwa jawaban dan alasanmu benar?" dengan skala 1 = *Tidak yakin (menebak)*, 2 = *Kurang yakin*, 3 = *Yakin*, 4 = *Sangat yakin*. Satu keyakinan per butir, bukan per bagian. Tombol simpan aktif setelah ketiga bagian dipilih. Server menerima keyakinan kosong (nilai hilang, bukan 0).
+- **Penilaian diri per KC.** Sembilan pernyataan (V01–V09) dengan skala 1–4, diisi setelah pre-test dan setelah post-test (keduanya retrospektif dan di luar batas waktu tes), sebelum angket singkat. Waktu pengisian sama di kedua titik supaya bisa dibandingkan. Tidak diisi sebelum pre-test, agar tidak memotong waktu tes.
+- **Tidak ada pada kuis formatif.** Metakognisi selama intervensi diambil dari log yang sudah ada: petunjuk (`hint_events`), tebakan cepat (RTE), dan keluar aplikasi.
+- **Tidak ditampilkan.** Siswa tidak melihat skor atau kalibrasinya. Panel guru hanya menampilkan jumlah keyakinan dan penilaian diri yang terisi, supaya cara mengajar tidak berubah karena data ini.
+- **Saklar** `LOGITRACE_METAKOGNISI` (bawaan `on`). Bila izin pemakaian data untuk tesis tidak diberikan, saklar dimatikan dan alur skripsi kembali persis seperti rancangan awal.
+- **Persetujuan siswa** naik ke versi `v2-2027-01`: menyebut data keyakinan dan penilaian diri, pemakaian data untuk tesis peneliti, dan kemungkinan wawancara terpisah (dengan persetujuan tersendiri).
+- **Durasi tes** diusulkan naik dari 40 ke **45 menit**. Disepakati dengan guru seperti KM-05.
+
+**Pemisahan dari skripsi.**
+- Data keyakinan dan penilaian diri **tidak dipakai** dalam analisis skripsi dan **tidak dipakai** untuk menggugurkan butir. `tools/analisis_butir_prepost.py` tidak diubah. Kolom `confidence` ditambahkan di **akhir** CSV ekspor, dan skrip membaca kolom berdasarkan nama, sehingga hasil analisis butir tetap sama. Hal ini dijaga oleh test regresi.
+- Laporan akhir skripsi (Bab 3) menyebut bahwa tes juga memuat butir keyakinan untuk penelitian lanjutan. Tesis menyatakan bahwa data *troubleshooting* juga dilaporkan di skripsi, dan mengutip angkanya tanpa analisis ulang yang berbeda.
+- Butir yang digugurkan aturan KM-02/KM-07 juga dikeluarkan dari perhitungan kalibrasi di tesis.
+
+**Alasan dan rujukan.**
+- Kalibrasi (kesesuaian keyakinan dengan ketepatan jawaban) adalah ukuran pemantauan metakognitif yang lazim. Akurasi absolut, bias, dan resolusi dapat dihitung dari keyakinan per butir (Schraw, 2009) dalam kerangka pemantauan–kontrol (Nelson & Narens, 1990).
+- Keyakinan per butir pada tes diagnostik bertingkat sudah lazim dalam bentuk *Certainty of Response Index* (Hasan, Bagayoko, & Kelley, 1999), sehingga tidak menambah butir baru yang perlu dianalisis dengan aturan KM-02.
+- Penilaian keyakinan dapat sedikit memengaruhi cara siswa menjawab (reaktivitas; Double & Birney, 2019). Untuk mengurangi efek ini, keyakinan diminta **setelah** kedua bagian dipilih. Sisa risikonya dicatat sebagai keterbatasan di kedua naskah.
+
+**Pembekuan rencana tesis.** Rumusan masalah, ukuran, dan rencana analisis tesis disimpan di dokumen privat peneliti (folder `tesis/`, tidak ikut ke repo publik). Sebelum pre-test, SHA-256 dokumen dan skrip analisis tesis dicatat di bawah ini dan di-commit, sebagai bukti bahwa rencana ditetapkan sebelum data ada.
+
+| Berkas privat | SHA-256 | Tanggal beku |
+|---|---|---|
+| ⟦diisi saat WP-T10⟧ | | |
+
+**Dampak ke instrumen.**
+- Aplikasi: kolom `test_responses.confidence`, bagian 3 di layar tes, tabel `self_assessments` (penilaian diri per KC), router `/api/metakognisi`, kolom `confidence` di ekspor CSV, jumlah keterisian di panel guru, saklar `LOGITRACE_METAKOGNISI`, persetujuan `v2-2027-01`.
+- Instrumen: butir keyakinan + 9 pernyataan penilaian diri divalidasi isi (Aiken's V, panel KM-03) lewat lembar tambahan kecil.
+- Modul ajar: durasi pre/post-test mengikuti kesepakatan (usul 45 menit).
+- Proposal skripsi tidak diubah. Satu kalimat ditambahkan di Bab 3 laporan akhir skripsi.
+
+---
+
 ## Keputusan terkait yang tercatat di tempat lain
 
 | Hal | Status | Tempat |
@@ -204,8 +247,12 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 Aiken, L. R. (1985). Three coefficients for analyzing the reliability and validity of ratings. *Educational and Psychological Measurement*, *45*(1), 131–142.
 Azwar, S. (2012). *Penyusunan skala psikologi* (Edisi 2). Pustaka Pelajar.
 Crocker, L., & Algina, J. (1986). *Introduction to classical and modern test theory*. Holt, Rinehart and Winston.
+Double, K. S., & Birney, D. P. (2019). Reactivity to measures of metacognition. *Frontiers in Psychology*, *10*, 2755.
 Ebel, R. L., & Frisbie, D. A. (1991). *Essentials of educational measurement* (5th ed.). Prentice Hall.
+Hasan, S., Bagayoko, D., & Kelley, E. L. (1999). Misconceptions and the certainty of response index (CRI). *Physics Education*, *34*(5), 294–299.
 Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in Neural Information Processing Systems*, *33*, 9459–9474.
+Nelson, T. O., & Narens, L. (1990). Metamemory: A theoretical framework and new findings. *Psychology of Learning and Motivation*, *26*, 125–173.
 Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, *3*(4), 333–389.
+Schraw, G. (2009). A conceptual analysis of five measures of metacognitive monitoring. *Metacognition and Learning*, *4*(1), 33–45.
 Shadish, W. R., Cook, T. D., & Campbell, D. T. (2002). *Experimental and quasi-experimental designs for generalized causal inference*. Houghton Mifflin.
 Wang et al. (2026). Guiding, not solving: Agentic scaffolding for LLM programming tutors. ⟦lengkapi sesuai Daftar Pustaka proposal⟧

@@ -10,6 +10,9 @@ Design (master/catatan_keputusan_metodologis.md, KM-01/KM-02; proposal §2.8.5):
   Target items (20, max 40) and NEDV control items (4, max 8) are reported separately.
 - Timer runs per attempt from the student's start; answers after the deadline or after the teacher
   closes the sitting are rejected. Responses are append-only; response time is measured by the server.
+- KM-08 (thesis): when LOGITRACE_METAKOGNISI is on, each item also asks a confidence rating (1-4,
+  part 3). It is stored and exported (last CSV column) but never scored, shown, or used by the skripsi
+  item analysis.
 """
 
 import csv
@@ -23,7 +26,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import content_bank
+from .. import content_bank, metakognisi
 from ..auth import Principal, new_class_code, require_consented_student, require_teacher
 from ..db.database import get_db
 from ..db.models import FocusEvent, Student, TestAttempt, TestResponse, TestSession, utc_now
@@ -126,6 +129,7 @@ async def _state(db: AsyncSession, attempt: TestAttempt, session: TestSession) -
         "answered": len(answered),
         "remaining_seconds": remaining if attempt.status == "IN_PROGRESS" else 0,
         "item": nxt,
+        "confidence_prompt": metakognisi.confidence_prompt(),
     }
 
 
@@ -234,12 +238,15 @@ async def test_results(session_id: str, db: AsyncSession = Depends(get_db), _: P
             "target_score": sum(r.score for r in rs if not r.is_nedv),
             "nedv_score": sum(r.score for r in rs if r.is_nedv),
             "left_app_count": sum(r.left_app_count for r in rs),
+            # KM-08: only how many ratings were given; the ratings themselves are not shown to teachers.
+            "confidence_answered": sum(1 for r in rs if r.confidence is not None),
         })
     out.sort(key=lambda x: x["student_code"] or "")
     items = form_items(s.form)
     return {"session": _session_view(s, await _counts(db, s.id)),
             "max_target": 2 * sum(1 for it in items if not is_nedv(it)),
             "max_nedv": 2 * sum(1 for it in items if is_nedv(it)),
+            "metakognisi": metakognisi.enabled(),
             "students": out}
 
 
@@ -250,15 +257,19 @@ async def export_csv(session_id: str, db: AsyncSession = Depends(get_db), _: Pri
     items = item_map(s.form)
     buf = io.StringIO()
     w = csv.writer(buf)
+    # "confidence" (KM-08) is appended as the LAST column so the frozen skripsi item analysis, which reads
+    # columns by name, sees exactly the same data as before.
     w.writerow(["student_code", "kind", "form", "item_id", "pair_id", "phase", "is_nedv", "choice",
                 "correct_option", "reason", "correct_reasoning", "tier1_correct", "tier2_correct", "score",
-                "response_time_ms", "server_elapsed_ms", "left_app_count", "away_ms_total", "answered_at"])
+                "response_time_ms", "server_elapsed_ms", "left_app_count", "away_ms_total", "answered_at",
+                "confidence"])
     for r in sorted(responses, key=lambda r: (students.get(r.student_id) or "", r.created_at)):
         it = items.get(r.item_id, {})
         w.writerow([students.get(r.student_id), s.kind, att[r.attempt_id].form, r.item_id, r.pair_id, r.phase,
                     int(r.is_nedv), r.choice, it.get("correct_option"), r.reason, it.get("correct_reasoning"),
                     int(r.tier1_correct), int(r.tier2_correct), r.score, r.response_time_ms, r.server_elapsed_ms,
-                    r.left_app_count, r.away_ms_total, _aware(r.created_at).isoformat()])
+                    r.left_app_count, r.away_ms_total, _aware(r.created_at).isoformat(),
+                    "" if r.confidence is None else r.confidence])
     return PlainTextResponse(buf.getvalue(), media_type="text/csv",
                              headers={"Content-Disposition": f'attachment; filename="tes_{s.kind}_{s.form}_{s.code}.csv"'})
 
@@ -275,6 +286,7 @@ class AnswerRequest(BaseModel):
     choice: Optional[str] = Field(default=None, pattern="^[A-Da-d]$")
     reason: Optional[str] = Field(default=None, pattern="^[1-3]$")
     response_time_ms: Optional[int] = Field(default=None, ge=0)
+    confidence: Optional[int] = Field(default=None, ge=1, le=4)  # KM-08, part 3
 
 
 class StudentOnly(BaseModel):
@@ -351,6 +363,7 @@ async def answer_item(attempt_id: str, req: AnswerRequest, db: AsyncSession = De
         tier1_correct=t1, tier2_correct=t2, score=score,
         response_time_ms=req.response_time_ms, server_elapsed_ms=server_ms,
         left_app_count=left, away_ms_total=away_total,
+        confidence=req.confidence if metakognisi.enabled() else None,
     ))
     attempt.current_item_id, attempt.current_item_served_at = None, None
     await db.flush()

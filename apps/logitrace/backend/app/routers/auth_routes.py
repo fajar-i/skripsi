@@ -261,6 +261,8 @@ def _student_view(student: Student) -> dict:
         "student_code": student.anonymous_code,
         "class_rombel": student.class_rombel,
         "consent_at": student.consent_at.isoformat() if student.consent_at else None,
+        "consent_version": student.consent_version,
+        "consent_current": bool(student.consent_at and student.consent_version == CONSENT_VERSION),
         "consent_required": consent_required(),
     }
 
@@ -283,7 +285,8 @@ async def accept_consent(req: ConsentRequest, request: Request, db: AsyncSession
     student = await db.get(Student, principal.student_id)
     if student is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Siswa tidak ditemukan")
-    if student.consent_at is None:  # the first acceptance is the one that counts
+    if student.consent_at is None or student.consent_version != CONSENT_VERSION:
+        # First acceptance of the current version counts; re-accepting an older version updates it.
         student.consent_at = auth.utc_now()
         student.consent_version = CONSENT_VERSION
         await auth.log_event(db, "student", "consent_given", request, student_id=student.id,

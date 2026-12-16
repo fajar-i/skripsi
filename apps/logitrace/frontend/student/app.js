@@ -195,13 +195,14 @@ async function initStudentDropdown() {
 }
 
 function showScreen(screenId) {
-  ["screen-login", "screen-classroom", "screen-quiz", "screen-summary", "screen-test", "screen-test-done", "screen-consent", "screen-sus", "screen-sus-done", "screen-angket"].forEach(id => {
+  ["screen-login", "screen-classroom", "screen-quiz", "screen-summary", "screen-test", "screen-test-done", "screen-consent", "screen-sus", "screen-sus-done", "screen-angket", "screen-self-assessment"].forEach(id => {
     document.getElementById(id).classList.add("hidden");
   });
   document.getElementById("quiz-dock").classList.add("hidden");
   document.getElementById("test-dock").classList.add("hidden");
   document.getElementById("sus-dock").classList.add("hidden");
   document.getElementById("angket-dock").classList.add("hidden");
+  document.getElementById("self-dock").classList.add("hidden");
   document.getElementById("feedback-banner").classList.add("hidden");
   document.getElementById("quiz-error-banner").classList.add("hidden");
 
@@ -219,6 +220,9 @@ function showScreen(screenId) {
   }
   if (screenId === "screen-angket") {
     document.getElementById("angket-dock").classList.remove("hidden");
+  }
+  if (screenId === "screen-self-assessment") {
+    document.getElementById("self-dock").classList.remove("hidden");
   }
   if (screenId === "screen-sus") {
     document.getElementById("sus-dock").classList.remove("hidden");
@@ -283,7 +287,7 @@ function enterAsStudent(code, info) {
   currentStudentCode = code;
   localStorage.setItem("logitrace_student_code", code); // only to prefill the login form next time
   updateStudentBadge();
-  if (info && info.consent_required && !info.consent_at && typeof showConsent === "function") {
+  if (info && info.consent_required && !(info.consent_at && info.consent_current !== false) && typeof showConsent === "function") {
     showConsent();
     return;
   }
@@ -350,6 +354,7 @@ async function loadClassroomSessions() {
   showScreen("screen-classroom");
   if (typeof checkSusCard === "function") checkSusCard();
   if (typeof checkAngketCard === "function") checkAngketCard();
+  if (typeof checkSelfCard === "function") checkSelfCard();
   const container = document.getElementById("classroom-sessions-list");
   container.innerHTML = `<div class="p-6 text-center text-sm font-bold text-wolf bg-snow rounded-3xl border-2 border-swan">Memuat daftar sesi...</div>`;
 

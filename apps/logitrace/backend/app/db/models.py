@@ -330,6 +330,7 @@ class TestResponse(Base):
     server_elapsed_ms = Column(Integer, nullable=True)    # served -> answered, measured by the server
     left_app_count = Column(Integer, nullable=False, default=0)
     away_ms_total = Column(Integer, nullable=False, default=0)
+    confidence = Column(Integer, nullable=True)           # KM-08: 1-4 after both tiers; empty = missing
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
 
@@ -400,3 +401,36 @@ def _angket_no_update(mapper, connection, target):
 @event.listens_for(AngketResponse, "before_delete")
 def _angket_no_delete(mapper, connection, target):
     raise PermissionError("angket_responses is append-only")
+
+
+class SelfAssessment(Base):
+    """KM-08: self-assessment of the nine knowledge components (1-4), after the pre-test and after the
+    post-test. One row per student per kind. Append-only. Thesis data; not used by the skripsi analysis."""
+    __tablename__ = "self_assessments"
+    __table_args__ = (UniqueConstraint("student_id", "kind", name="uq_self_assessment_student_kind"),)
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    student_id = Column(String(36), ForeignKey("students.id"), nullable=False, index=True)
+    kind = Column(String(8), nullable=False)          # 'pre' | 'post'
+    version = Column(String(32), nullable=False)
+    v01 = Column(Integer, nullable=False)
+    v02 = Column(Integer, nullable=False)
+    v03 = Column(Integer, nullable=False)
+    v04 = Column(Integer, nullable=False)
+    v05 = Column(Integer, nullable=False)
+    v06 = Column(Integer, nullable=False)
+    v07 = Column(Integer, nullable=False)
+    v08 = Column(Integer, nullable=False)
+    v09 = Column(Integer, nullable=False)
+    duration_ms = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+
+
+@event.listens_for(SelfAssessment, "before_update")
+def _self_no_update(mapper, connection, target):
+    raise PermissionError("self_assessments is append-only")
+
+
+@event.listens_for(SelfAssessment, "before_delete")
+def _self_no_delete(mapper, connection, target):
+    raise PermissionError("self_assessments is append-only")

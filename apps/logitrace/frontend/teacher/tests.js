@@ -81,6 +81,7 @@ async function showTestResults(id) {
     const res = await fetch(`${API_BASE}/api/tests/${id}/results`);
     if (!res.ok) throw new Error();
     const r = await res.json();
+    const showConf = Boolean(r.metakognisi);
     const rows = r.students.map(s => `
       <tr>
         <td class="py-2 px-3 text-left font-num font-bold text-eel">${escapeHtml(s.student_code || "-")}</td>
@@ -88,6 +89,7 @@ async function showTestResults(id) {
         <td class="py-2 px-3 font-num tabular-nums">${s.answered}/${r.session.total_items}</td>
         <td class="py-2 px-3 font-num tabular-nums font-bold text-eel">${s.target_score}</td>
         <td class="py-2 px-3 font-num tabular-nums">${s.nedv_score}</td>
+        ${showConf ? `<td class="py-2 px-3 font-num tabular-nums">${s.confidence_answered ?? 0}/${s.answered}</td>` : ""}
         <td class="py-2 px-3 font-num tabular-nums ${s.left_app_count ? "text-fox font-bold" : ""}">${s.left_app_count}</td>
       </tr>`).join("");
     box.innerHTML = `
@@ -99,9 +101,10 @@ async function showTestResults(id) {
         <thead class="bg-snow text-[11px] uppercase tracking-wide">
           <tr><th class="py-2 px-3 text-left">Siswa</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Dijawab</th>
           <th class="py-2 px-3">Skor target (maks ${r.max_target})</th><th class="py-2 px-3">Skor NEDV (maks ${r.max_nedv})</th>
+          ${showConf ? `<th class="py-2 px-3">Keyakinan terisi</th>` : ""}
           <th class="py-2 px-3">Keluar aplikasi</th></tr>
         </thead>
-        <tbody class="divide-y divide-swan">${rows || `<tr><td colspan="6" class="py-4">Belum ada siswa yang mulai.</td></tr>`}</tbody>
+        <tbody class="divide-y divide-swan">${rows || `<tr><td colspan="${showConf ? 7 : 6}" class="py-4">Belum ada siswa yang mulai.</td></tr>`}</tbody>
       </table>`;
     box.classList.remove("hidden");
   } catch (e) {
@@ -151,10 +154,27 @@ async function loadAngketResults() {
   }
 }
 
+async function loadMetakognisiResults() {
+  const box = document.getElementById("metakognisi-summary");
+  const wrap = document.getElementById("metakognisi-box");
+  if (!box) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/metakognisi/self/results`);
+    if (!res.ok) throw new Error();
+    const r = await res.json();
+    if (wrap) wrap.classList.toggle("hidden", !r.enabled);
+    if (!r.enabled) return;
+    if (!r.n_pre && !r.n_post) { box.textContent = "Penilaian diri per KC: belum ada jawaban."; return; }
+    box.textContent = `Penilaian diri per KC terisi — setelah tes awal: ${r.n_pre} siswa · setelah tes akhir: ${r.n_post} siswa · keduanya: ${r.n_both} siswa.`;
+  } catch (e) {
+    box.textContent = "Rekap keterisian metakognisi belum bisa dimuat.";
+  }
+}
+
 document.getElementById("tests-details").addEventListener("toggle", e => {
-  if (e.target.open) { loadTests(); loadSusResults(); loadAngketResults(); }
+  if (e.target.open) { loadTests(); loadSusResults(); loadAngketResults(); loadMetakognisiResults(); }
 });
 // Refresh counts while the panel is open (students start and finish during the sitting).
 setInterval(() => {
-  if (document.getElementById("tests-details").open && document.visibilityState === "visible") { loadTests(); loadSusResults(); loadAngketResults(); }
+  if (document.getElementById("tests-details").open && document.visibilityState === "visible") { loadTests(); loadSusResults(); loadAngketResults(); loadMetakognisiResults(); }
 }, 15000);

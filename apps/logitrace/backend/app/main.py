@@ -21,7 +21,7 @@ from .db.database import init_db, get_db, AsyncSessionLocal
 from .db.models import Interaction, Student
 from .db.seeder import seed_database
 from .auth import Principal, describe_teacher_password_source, require_teacher
-from .routers import auth_routes, student_quiz, teacher_ambient, session_management, prepost_tests, sus, angket
+from .routers import auth_routes, student_quiz, teacher_ambient, session_management, prepost_tests, sus, angket, metakognisi as metakognisi_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("logitrace_app")
@@ -66,6 +66,7 @@ app.include_router(session_management.router)
 app.include_router(prepost_tests.router)
 app.include_router(sus.router)
 app.include_router(angket.router)
+app.include_router(metakognisi_router.router)
 
 # Mount Frontend & Documentation Static Directories
 FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))

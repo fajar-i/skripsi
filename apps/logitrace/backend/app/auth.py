@@ -288,11 +288,11 @@ async def require_student(conn: HTTPConnection, db: AsyncSession = Depends(get_d
 async def require_consented_student(principal: Principal = Depends(require_student),
                                     db: AsyncSession = Depends(get_db)) -> Principal:
     """A logged-in student who has accepted the research terms (KM-06); 403 CONSENT_REQUIRED otherwise."""
-    from .consent import consent_required
+    from .consent import CONSENT_VERSION, consent_required
     if principal.wildcard or principal.student_id is None or not consent_required():
         return principal
     student = await db.get(Student, principal.student_id)
-    if student is None or student.consent_at is None:
+    if student is None or student.consent_at is None or student.consent_version != CONSENT_VERSION:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="CONSENT_REQUIRED")
     return principal
 
