@@ -15,9 +15,13 @@ __pycache__/
 !.env.example
 
 # Personal / private administration documents (never commit to public repo)
-private/
-tesis/
+/private/
+/tesis/
 proposal/studi_pendahuluan_tkj/deskripsi_penelitian_logitrace.*
+
+# Office temporary / recovery files
+*(AutoRecovered)*
+~$*
 
 # Third-party school jobsheets (keep only own command transcription)
 modul_ajar/rujukan/*.docx

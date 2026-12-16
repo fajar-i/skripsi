@@ -1,0 +1,98 @@
+{
+  "dibuat": "2026-12-16T10:28:59",
+  "db_sementara": "C:\\Users\\user\\AppData\\Local\\Temp\\logitrace_beban_nu60cryk",
+  "parameter": {
+    "siswa": 39,
+    "zona_b": 20,
+    "butir_kuis": 12,
+    "jeda": 0.15,
+    "out_dir": "C:\\kuliah\\semester_7\\skripsi\\apps\\logitrace\\evals\\results"
+  },
+  "skenario": {
+    "pretest": {
+      "durasi_s": 16.1
+    },
+    "kuis": {
+      "durasi_s": 21.7
+    }
+  },
+  "endpoint": {
+    "guru: ambient": {
+      "n": 23,
+      "p50_ms": 398.7,
+      "p95_ms": 888.7,
+      "maks_ms": 910.4,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "guru: tests": {
+      "n": 23,
+      "p50_ms": 228.7,
+      "p95_ms": 360.4,
+      "maks_ms": 387.6,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: focus": {
+      "n": 62,
+      "p50_ms": 667.5,
+      "p95_ms": 1291.3,
+      "maks_ms": 1411.4,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: hint": {
+      "n": 72,
+      "p50_ms": 233.7,
+      "p95_ms": 958.0,
+      "maks_ms": 2336.7,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: next": {
+      "n": 240,
+      "p50_ms": 364.5,
+      "p95_ms": 1065.2,
+      "maks_ms": 2710.0,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "kuis: submit": {
+      "n": 240,
+      "p50_ms": 755.2,
+      "p95_ms": 1566.4,
+      "maks_ms": 4829.7,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "meta: self": {
+      "n": 39,
+      "p50_ms": 118.7,
+      "p95_ms": 929.8,
+      "maks_ms": 2715.7,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "tes: answer": {
+      "n": 936,
+      "p50_ms": 296.3,
+      "p95_ms": 1162.4,
+      "maks_ms": 6555.0,
+      "galat": 0,
+      "contoh_galat": []
+    },
+    "tes: join": {
+      "n": 39,
+      "p50_ms": 238.6,
+      "p95_ms": 6603.6,
+      "maks_ms": 8213.2,
+      "galat": 0,
+      "contoh_galat": []
+    }
+  },
+  "mesin": {
+    "python": "3.13.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": 8
+  }
+}

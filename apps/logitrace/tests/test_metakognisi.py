@@ -221,16 +221,21 @@ async def test_consent_v2_reprompts_v1_student(monkeypatch):
 
     monkeypatch.setenv("LOGITRACE_CONSENT", "on")
     app.dependency_overrides.clear()
-    code = await _new_student()
-    join_code = f"MK{uuid.uuid4().hex[:4].upper()}"
-    # Mark student as having accepted old v1 consent and give them a PIN + active session
+    tag = uuid.uuid4().hex[:6]
+    rombel = f"MK_{tag}"
+    code = f"mkc_{tag}"
+    join_code = f"MK{tag[:4].upper()}"
+    # Isolated class so we never add a second active QuizSession to XI TKJ 1
     async with AsyncSessionLocal() as s:
-        st = (await s.execute(select(Student).where(Student.anonymous_code == code))).scalar_one()
-        st.consent_at = datetime(2026, 12, 6, 8, 0, tzinfo=timezone.utc)
-        st.consent_version = "v1-2026-12"
-        st.pin_hash = auth_mod.hash_pin("1234")
+        s.add(Student(
+            anonymous_code=code,
+            class_rombel=rombel,
+            consent_at=datetime(2026, 12, 6, 8, 0, tzinfo=timezone.utc),
+            consent_version="v1-2026-12",
+            pin_hash=auth_mod.hash_pin("1234"),
+        ))
         s.add(QuizSession(
-            title="Sesi Uji Consent", class_rombel="XI TKJ 1", session_number=1,
+            title=f"Sesi Uji Consent {tag}", class_rombel=rombel, session_number=1,
             is_active=True, join_code=join_code,
         ))
         await s.commit()

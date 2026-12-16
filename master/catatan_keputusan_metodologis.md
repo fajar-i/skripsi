@@ -220,9 +220,15 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 
 **Pembekuan rencana tesis.** Rumusan masalah, ukuran, dan rencana analisis tesis disimpan di dokumen privat peneliti (folder `tesis/`, tidak ikut ke repo publik). Sebelum pre-test, SHA-256 dokumen dan skrip analisis tesis dicatat di bawah ini dan di-commit, sebagai bukti bahwa rencana ditetapkan sebelum data ada.
 
-| Berkas privat | SHA-256 | Tanggal beku |
+| Berkas preregistrasi & skrip analisis | SHA-256 | Tanggal beku |
 |---|---|---|
-| ⟦diisi saat WP-T10⟧ | | |
+| `tesis/catatan/protokol_preregistrasi_KM09.md` | `796d7e4a319c97ddfd0740fcf3762bb938f3b07ae8ac1935d96f3fa1a4e1b361` | 16 Des 2026 |
+| `tesis/instrumen/pedoman_wawancara_siswa.md` | `dba2ecc64492ef9bd038a69cc4cd3d68d709c385a5cedb884d547e1f5d1a0399` | 16 Des 2026 |
+| `apps/logitrace/tools/tesis/_common.py` | `345c0d6353d34cc247be5e0455b97f3450076c4ef8c9170a3e981499eb833330` | 16 Des 2026 |
+| `apps/logitrace/tools/tesis/kalibrasi.py` | `9c2e2ab4d1a20ab9e64be54494884895c047fe9d9235a58fe3ee2281372ba392` | 16 Des 2026 |
+| `apps/logitrace/tools/tesis/bandingkan_gain.py` | `1ab045b5cf24fcfa1c531450cb9f101f8981db94158189f32ed351dd1c84b58e` | 16 Des 2026 |
+| `apps/logitrace/tools/tesis/kt_vs_diri_vs_tes.py` | `3443d8910e0287bc07803a8b017b4f943e074f01b964b1baf88cfca8bc2c1926` | 16 Des 2026 |
+| `apps/logitrace/tools/tesis/indikator_log.py` | `b68a7b2e149b1b13f9e9745124fda4b4fbe419ec7ddff50f4e48342cd7fdc89b` | 16 Des 2026 |
 
 **Dampak ke instrumen.**
 - Aplikasi: kolom `test_responses.confidence`, bagian 3 di layar tes, tabel `self_assessments` (penilaian diri per KC), router `/api/metakognisi`, kolom `confidence` di ekspor CSV, jumlah keterisian di panel guru, saklar `LOGITRACE_METAKOGNISI`, persetujuan `v2-2027-01`.

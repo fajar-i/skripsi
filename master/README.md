@@ -1,6 +1,6 @@
 # Folder Master
 
-Salinan versi terbaru setiap dokumen utama skripsi LogiTrace, **per 13 Desember 2026**. Berkas di sini adalah salinan; sumber aslinya tetap di lokasi asal (kolom *Sumber*). Bila sumber diubah, salin ulang ke sini agar folder ini tetap menjadi rujukan tunggal.
+Salinan versi terbaru setiap dokumen utama skripsi LogiTrace, **per 16 Desember 2026**. Berkas di sini adalah salinan; sumber aslinya tetap di lokasi asal (kolom *Sumber*). Bila sumber diubah, salin ulang ke sini agar folder ini tetap menjadi rujukan tunggal.
 
 | Dokumen | Berkas master | Sumber | Catatan |
 |---|---|---|---|
@@ -27,8 +27,9 @@ Salinan versi terbaru setiap dokumen utama skripsi LogiTrace, **per 13 Desember 
 | Panduan jaringan kelas & gladi | `panduan_ap_lab.md` | `apps/logitrace/docs/` | AP tanpa internet, IP tetap, firewall, DB penelitian baru, kartu, gladi, cadangan, uji beban |
 | Telaah petunjuk RAG | `telaah_petunjuk_rag_voip.xlsx` | `apps/logitrace/docs/` | 324 petunjuk (108 butir × 3 tingkat) hasil DeepSeek + retrieval, untuk guru (Setuju/Revisi/Tolak + skor) |
 | **Panduan pengerjaan instrumen** | `panduan_pengerjaan_instrumen.md` | (asli di sini) | Diselaraskan 15 Des (`132` test, ronde-2 `audit_trim_proposal.py`, histeresis/penghalang progresif, *guard* akronim 3 huruf, simulasi BKT/Elo `simulate_l3_vs_baselines.py`, `P1`–`P2` + subsampel `54` petunjuk `D1` via `evals/e2_hint_quality.py`, Opsi A, E2/E3/E6 mutakhir); definisi "instrumen selesai", aturan kerja, WP1–WP13, jadwal |
-| Catatan Keputusan Metodologis | `catatan_keputusan_metodologis.md` | (asli di sini) | KM-01–KM-07: bentuk A/B, analisis butir tanpa uji coba + rincian beku, Aiken's V, RAG di muka + DeepSeek, AP & teknis, persetujuan elektronik |
-| To-do + keputusan | `todo_logitrace_lanjutan.md` | (asli di sini) | Per 15 Des 2026 (WP1–WP10, WP12, implikasi bimbingan Poin 2–4, histeresis `0,50` & *guard* akronim 3 huruf `4/324`, simulasi BKT/Elo `simulate_l3_vs_baselines.py`, panel `P1`–`P2`, subsampel `54` petunjuk `D1` + `evals/e2_hint_quality.py`, perangkat ajar/media, bundel offline, HTML bimbingan, paket sekolah/bimbingan/validator, alat demo `demo_validator.db`, `132` test lulus, & 7 PDF paket validator; SLR di `old/slr/`) |
+| Catatan Keputusan Metodologis | `catatan_keputusan_metodologis.md` | (asli di sini) | KM-01–KM-08: bentuk A/B, analisis butir tanpa uji coba + rincian beku, Aiken's V, RAG di muka + DeepSeek, AP & teknis, persetujuan elektronik (`v2-2027-01`), pengukuran metakognitif tesis + SHA-256 preregistrasi KM-09 |
+| To-do + keputusan | `todo_logitrace_lanjutan.md` | (asli di sini) | Per 16 Des 2026 (WP1–WP12 skripsi selesai + paket tesis Fast Track WP-T1/T3/T5/T6–T7/T11 selesai, `141` test lulus) |
+| Dokumen & instrumen tesis *(privat, di-ignore git)* | (lihat sumber) | `tesis/` (`proposal/draf_proposal_tesis_bab_1_2_3.md`, `catatan/protokol_preregistrasi_KM09.md`, `instrumen/lembar_validasi_metakognisi_voip.xlsx`, `instrumen/pedoman_wawancara_siswa.md`) | Tidak disalin ke repo publik; skrip analisis beku & builder di `apps/logitrace/tools/tesis/` |
 | Paket naskah J-KIP *(arsip)* | `old/slr/` (`naskah_J-KIP_ringkas.md/.docx`, `checklist_prisma_scr_J-KIP.md`, `lampiran_AB_J-KIP.md`, `daftar_pustaka_polos.txt`, `Suplemen_1/2_*.pdf`, `md2pdf.py`) | (asli di sini) | SLR selesai; seluruh paket dipindah ke `master/old/slr/` |
 
 **Tidak disalin ke sini:** dokumen berisi data pribadi (surat izin, deskripsi penelitian — salinan lokal hanya ada di `Paket_Siap_Sekolah_SMKN4/` yang di-exclude git), bundel gabungan `Paket_Bimbingan_Dosen/` dan paket kirim validator `Paket_Untuk_Validator/` (keduanya di-exclude git agar tidak menggandakan berkas biner), jobsheet pihak ketiga, dan versi lama (artikel v1/v2, berkas SLR selesai di `old/`, proposal tanpa revisi). Repo `fajar-i/skripsi` bersifat publik, jadi jangan menaruh dokumen berdata pribadi di folder ini.
