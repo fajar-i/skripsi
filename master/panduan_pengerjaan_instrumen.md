@@ -15,7 +15,7 @@
 | Sekolah / kelas | SMKN 4 Bandung, XI TKJ 1, **39 siswa**, lab 20 PC |
 | Materi intervensi | **Layanan VoIP, TP 2.3** (Kurikulum Merdeka Fase F TKJ), 4–5 pertemuan @ 3 JP, mulai ±12 Jan 2027 |
 | Model pembelajaran | Station Rotation 2 zona: Zona A praktik PC, Zona B asesmen adaptif LogiTrace di HP; peneliti = *roving teacher* |
-| Desain | Pra-eksperimen satu kelompok pretest–posttest + kontrol NEDV (fiber optik) + analisis dosis-respons |
+| Desain | Pra-eksperimen satu kelompok pretest–posttest + kontrol NEDV (fiber optik) + analisis dosis-respons parsial non-sirkular terkontrol *pre-test* + E3 4 *baseline* (termasuk BKT prior standar) |
 | Sistem | LogiTrace: FastAPI + SQLite, mesin penguasaan deterministik, seleksi ZPD + DAG, pipeline RAG di muka (DeepSeek), mode petunjuk `pregenerated` |
 | Bahasa dokumen | Bahasa Indonesia formal untuk naskah dan instrumen |
 
@@ -25,9 +25,9 @@ Instrumen dianggap selesai bila **semua** baris berikut berstatus ✔. Status te
 
 | ID | Instrumen | Selesai bila |
 |---|---|---|
-| I1 | Bank soal formatif (108 butir, 27 indikator) | Ditelaah guru; Aiken's V ≥ 0,70 per butir dari ≥ 2 penelaah (target 3); butir gagal direvisi; `label_status = divalidasi_pakar`; kisi-kisi diekspor ulang; validator lulus |
-| I2 | Tes troubleshooting pre/post (Bentuk A pre, B post; 20 target + 4 NEDV per bentuk, two-tier) | Aiken's V ≥ 0,70; lembar Kesetaraan A–B diisi; JSON memakai aturan KM-01; validator lulus; aturan analisis butir KM-02 sudah dikodekan sebelum pre-test |
-| I3 | Petunjuk Sokratik RAG (324 = 108 × 3) | Ditelaah guru (Setuju/Revisi/Tolak + skor 1–4), diimpor, butir yang dipakai berstatus `ditinjau_guru` dengan guard `ok` |
+| I1 | Bank soal formatif (108 butir, 27 indikator) | Ditelaah **2 penelaah (1 dosen ahli [P1] & 1 guru TKJ mitra [P2])**; Aiken's V ≥ 0,70 deskriptif (`V` diskret + kesepakatan ≥ 3); butir gagal direvisi; `label_status = divalidasi_pakar`; kisi-kisi diekspor ulang; validator lulus |
+| I2 | Tes troubleshooting pre/post (Bentuk A pre, B post; 20 target + 4 NEDV per bentuk, two-tier) | Aiken's V ≥ 0,70 (`P1` & `P2`); lembar Kesetaraan A–B diisi; JSON memakai aturan KM-01; validator lulus; aturan analisis butir KM-02 sudah dikodekan sebelum pre-test |
+| I3 | Petunjuk Sokratik RAG (324 = 108 × 3) | Ditelaah guru (324 petunjuk: Setuju/Revisi/Tolak + skor 1–4), diimpor, butir yang dipakai berstatus `ditinjau_guru` dengan guard `ok`; **subsampel 54 (`D1`)** dinilai dosen untuk `ICC(2,1)` E2 |
 | I4 | Lembar validasi ahli media (LORI 2.0) dan ahli materi | Lembar siap isi (xlsx/docx) sesuai Lampiran 1–2 proposal; skrip rekap |
 | I5 | Kuesioner SUS (10 butir, Bahasa Indonesia) | Tersedia untuk siswa setelah post-test (di aplikasi atau Google Form) + skrip skor Brooke |
 | I6 | Angket singkat "penyebab bertanya ke guru" (3 butir, opsional) | Tersedia setelah pre-test |
@@ -45,7 +45,7 @@ Instrumen dianggap selesai bila **semua** baris berikut berstatus ✔. Status te
 | Catatan keputusan | `master/catatan_keputusan_metodologis.md` |
 | To-do | `master/todo_logitrace_lanjutan.md` (rujukan utama; salinan arsip `paper SLR/` di `master/old/slr/paper SLR/`) |
 | Proposal (revisi, tracked changes) | `proposal/proposal_skripsi_bab_1_2_3_revisi_voip.docx` (berkas asli `proposal_skripsi_bab_1_2_3.docx` **jangan diubah**) |
-| Alat revisi docx | `proposal/tools/tracked.py` (mesin tracked changes) + `revise_proposal.py` (spesifikasi revisi 19 & 24 Nov, serta 8 Des, diterapkan ke berkas asli) |
+| Alat revisi docx | `proposal/tools/tracked.py` (mesin tracked changes) + `revise_proposal.py` (ronde-1: 8 Des, diarsipkan ke `proposal/old/`) + `audit_trim_proposal.py` (ronde-2: 13 Des + Perbaikan #2) |
 | Modul ajar | `modul_ajar/Modul_Ajar_VoIP_TP2.3_v2.docx` & `modul_ajar/_sumber_md/draf_modul_ajar_voip_v2.md` (`v1` diarsipkan di `old/`) |
 | Aplikasi | `apps/logitrace/` (backend `backend/app/`, frontend `frontend/`, data `data/`, alat `tools/`, test `tests/`) |
 | Bank VoIP + tes + RAG | `apps/logitrace/data/voip/` (README di sana menjelaskan setiap berkas) |
@@ -59,7 +59,7 @@ Instrumen dianggap selesai bila **semua** baris berikut berstatus ✔. Status te
 2. **Kunci API** (`DEEPSEEK_API_KEY`) diisi pengguna sendiri. Pipeline yang memanggil DeepSeek hanya mengirim teks butir/KC/indikator/potongan basis pengetahuan; **opsi jawaban, kunci, dan data siswa tidak pernah dikirim**.
 3. **Jangan menjalankan ulang generator** `apps/logitrace/data/voip/_build_voip_bank_draft.py` atau `_build_voip_prepost_draft.py`: keduanya menimpa JSON yang sudah ditelaah. Ubah JSON langsung, lalu jalankan validator.
 4. **Proposal docx:** semua perubahan sebagai *tracked changes* atas nama "Claude (revisi VoIP)". Sebelum menimpa berkas revisi, cek apakah pengguna sudah mengubahnya (bandingkan waktu ubah dengan `master/` atau tanyakan). Bila pengguna sudah meng-Accept/Reject di Word, jangan membangun ulang dari berkas asli; unpack berkas revisi dan terapkan edit baru dengan `tracked.py`. Validasi dengan skrip `validate.py` dari skill docx dan buka di Word (COM) untuk memastikan berkas terbaca.
-5. **Test harus lulus** setelah setiap perubahan kode: `cd apps/logitrace && python -m pytest -q` (saat ini 117+ lulus). Test regresi lama memakai bank nirkabel (diatur di `tests/conftest.py`); bank VoIP diuji di `tests/test_voip_bank.py`.
+5. **Test harus lulus** setelah setiap perubahan kode: `cd apps/logitrace && python -m pytest -q` (saat ini **132** lulus, termasuk `tests/test_multi_session_and_evals.py` dan `tests/test_e2_and_two_raters.py`). Test regresi lama memakai bank nirkabel (diatur di `tests/conftest.py`); bank VoIP diuji di `tests/test_voip_bank.py`.
 6. **Tidak ada uji coba butir** (KM-02). Jangan menyarankannya lagi; validitas isi lewat Aiken's V, analisis empiris dari pre-test dengan aturan yang dibekukan sebelum post-test.
 7. **Jangan mengklaim fitur yang tidak ada** di naskah (pelajaran dari audit: embedding/pgvector, LLM real-time sebagai inti). RAG di LogiTrace = basis pengetahuan + BM25 + pembangkitan DeepSeek di muka + guard + telaah guru.
 8. Setelah selesai satu paket kerja: perbarui to-do (status + tanggal), salin berkas yang berubah ke `master/`, dan sebutkan apa yang belum diverifikasi.
@@ -102,11 +102,11 @@ Setiap paket: tujuan → langkah → berkas → kriteria selesai. **Siapa:** *AI
 - Selesai bila test lulus dan uji ujung-ke-ujung (seperti `tests/voip_e2e_check.py`) mengerjakan pre-test lengkap untuk 1 siswa.
 
 ### WP3 — Lembar validasi pakar + skrip Aiken's V (AI, lalu Peneliti) — ▶ bagian AI selesai 6 Des 2026
-> **Hasil:** `tools/build_lembar_validasi.py` (`--penelaah P1 P2 P3`) → `docs/lembar_validasi_pakar_voip.xlsx` dan `docs/validasi/lembar_validasi_pakar_voip_<kode>.xlsx`. Kode penelaah ada di sel `Petunjuk!B5`; jangan diubah. Lembar terisi disimpan di `docs/validasi_terisi/` (git-ignored karena memuat nama). `tools/aiken_v.py [berkas…] [--out] [--min-v 0.70] [--mark]` → `docs/hasil_aiken_v_voip.xlsx`. Status butir: `lolos` (V ≥ 0,70 dan semua penelaah memberi skor), `revisi`, `skor belum lengkap`, `belum dinilai`. Skor di luar 1–4 diabaikan dengan peringatan. `--mark` hanya mengubah `label_status` (format JSON tetap). Test: `tests/test_aiken_v.py`.
-> **Sisa:** penelaah mengisi → jalankan skrip → revisi butir `revisi` di JSON (bukan lewat skrip `_build_*`), jalankan validator, telaah ulang butir yang direvisi oleh penelaah yang sama → `--mark` → ekspor ulang kisi-kisi dan lembar telaah tes.
+> **Hasil:** `tools/build_lembar_validasi.py` (`--penelaah P1 P2`, `1` dosen & `1` guru) → `docs/lembar_validasi_pakar_voip.xlsx` dan `docs/validasi/lembar_validasi_pakar_voip_<kode>.xlsx`. Kode penelaah ada di sel `Petunjuk!B5`; jangan diubah. Lembar terisi disimpan di `docs/validasi_terisi/` (git-ignored karena memuat nama). `tools/aiken_v.py [berkas…] [--out] [--min-v 0.70] [--mark]` → `docs/hasil_aiken_v_voip.xlsx` (beserta distribusi diskret `V` & kesepakatan `≥ 3` untuk `n = 2`). Status butir: `lolos` (V ≥ 0,70 dan semua penelaah memberi skor), `revisi`, `skor belum lengkap`, `belum dinilai`. Skor di luar 1–4 diabaikan dengan peringatan. `--mark` hanya mengubah `label_status` (format JSON tetap). Test: `tests/test_aiken_v.py`, `tests/test_e2_and_two_raters.py`.
+> **Sisa:** penelaah (`P1` dosen & `P2` guru) mengisi → jalankan skrip → revisi butir `revisi` (`V < 0,70`, termasuk pasangan `3,3` = `0,667`) di JSON (bukan lewat skrip `_build_*`), jalankan validator, telaah ulang butir yang direvisi → `--mark` → ekspor ulang kisi-kisi dan lembar telaah tes.
 - Buat `docs/lembar_validasi_pakar_voip.xlsx`: satu lembar per penelaah; baris = 108 butir bank + 40 butir target tes + 8 butir NEDV; kolom: ID, indikator, teks butir + opsi + kunci, skor kesesuaian 1–4, komentar kejelasan/pengecoh. Lembar petunjuk berisi definisi skala.
-- Skrip `tools/aiken_v.py`: baca lembar terisi dari 2–3 penelaah; V = Σ(r − 1) / [n(c − 1)] dengan c = 4; keluarkan tabel V per butir, daftar butir V < 0,70, rata-rata per KC/indikator; untuk tes, laporkan juga per pasangan A–B.
-- Peneliti: kirim ke penelaah (guru mitra, dosen ahli, guru TKJ lain), kumpulkan, jalankan skrip, revisi butir gagal (lewat JSON + validator).
+- Skrip `tools/aiken_v.py`: baca lembar terisi dari **2 penelaah (`P1`, `P2`)**; V = Σ(r − 1) / [n(c − 1)] dengan c = 4; keluarkan tabel V per butir, daftar butir V < 0,70, rata-rata per KC/indikator; untuk tes, laporkan juga per pasangan A–B.
+- Peneliti: kirim ke **2 penelaah (1 dosen ahli `P1` & 1 guru mitra `P2`)**, kumpulkan, jalankan skrip, revisi butir gagal (lewat JSON + validator).
 - Selesai bila I1 dan I2 bagian Aiken terpenuhi.
 
 ### WP4 — Skrip analisis butir pre-test, dibekukan sebelum post-test (AI) — ✔ selesai 6 Des 2026 (menunggu commit)
@@ -140,9 +140,9 @@ Setiap paket: tujuan → langkah → berkas → kriteria selesai. **Siapa:** *AI
 - Selesai bila gladi di lab lulus (Peneliti mencatat hasilnya di to-do).
 
 ### WP9 — Telaah petunjuk RAG dan data E1/E2 (Peneliti, lalu AI)
-- Guru mengisi `docs/telaah_petunjuk_rag_voip.xlsx` (salinan di `master/`); fokus kebocoran makna pada L2.
+- Guru mengisi `docs/telaah_petunjuk_rag_voip.xlsx` (324 petunjuk; salinan di `master/`); fokus kebocoran makna pada L2. **Dosen ahli menilai subsampel 54 petunjuk** pada `docs/telaah_petunjuk_rag_voip_subsampel_D1.xlsx` (`python tools/rag_review.py export-subsample`) untuk `ICC(2,1)` E2.
 - `python tools/rag_review.py import`; untuk butir yang ditolak, bangkitkan ulang dengan `rag_pregenerate.py --task hints --overwrite` hanya untuk ID terkait (tambahkan opsi `--ids` bila perlu) lalu telaah ulang.
-- AI: skrip E1 (κ label RAG `data/voip/rag/labels_rag_voip.json` vs label pakar hasil WP3) dan E2 (rekap skor 1–4; ICC bila ≥ 2 penilai pada subsampel).
+- AI: skrip E1 (κ label RAG `data/voip/rag/labels_rag_voip.json` vs label pakar hasil WP3) dan E2 (`python evals/e2_hint_quality.py` → `ICC(2,1)` + *weighted κ* dari subsampel 54 skor guru vs dosen `D1`).
 
 ### WP10 — Instrumen non-tes (AI) — ✔ selesai 6 Des 2026
 > **Hasil:** `tools/build_instrumen_nontes.py [--penelaah V1 V2]` → `apps/logitrace/docs/instrumen_nontes/` (lembar validasi ahli media LORI dan ahli materi VoIP, lembar observasi keterlaksanaan, pedoman wawancara guru; salinan per validator di `validasi/`; isian terisi disimpan di `validasi_terisi/`, git-ignored). `tools/rekap_validasi_ahli.py` → `evals/results/validasi_ahli_<media|materi>_<tgl>.json/.md`. Angket Lampiran 6: `backend/app/routers/angket.py`, model `AngketResponse` (append-only, satu per siswa per jenis), `frontend/student/angket.js`, rekap di panel tes guru. Test: `tests/test_instrumen_nontes.py`, `tests/test_angket.py`.
@@ -156,12 +156,12 @@ Setiap paket: tujuan → langkah → berkas → kriteria selesai. **Siapa:** *AI
 - Peneliti mengisi bersama guru: tanggal, 4/5 pertemuan, durasi JP & pre-test, model IP phone, langkah ATA, subnet VM per meja/switch terpisah, istilah profil pelajar, bentuk KKTP, templat sekolah.
 - AI: terapkan isian, hapus ⟦…⟧, sesuaikan kegiatan P1 (pre-test Bentuk A) dan pertemuan terakhir (post-test Bentuk B + SUS), ekspor docx/pdf (Times New Roman 12, rata kiri-kanan) ke `modul_ajar/` dan `master/`.
 
-### WP12 — Selaraskan Bab 3 proposal (AI) — ✔ selesai 8 Des 2026
-- Tambah tracked changes ke berkas revisi sesuai kolom "Dampak ke instrumen" di KM-01–KM-07: tidak bersilang, aturan analisis butir tanpa uji coba beserta rinciannya (KM-07), Aiken's V 2–3 penelaah, pipeline RAG di muka + DeepSeek (hapus embedding/pgvector/`item_labels_history`/Redis; rumuskan ulang E1, E2, E4), AP terisolasi, persetujuan (§3.6) + risikonya (§3.7), jadwal 12 Jan, sisa "34 siswa"/"4 sesi"/"LLM lokal".
+### WP12 — Selaraskan Bab 1–3 proposal (AI) — ✔ selesai ronde-2, Perbaikan #2, & Diagram 2.1–2.2 (13–14 Des 2026)
+- Ronde-1 (`459` revisi, 8 Des) diarsipkan ke `proposal/old/proposal_skripsi_bab_1_2_3_revisi_voip_2026-12-08.docx`; ronde-2 (`audit_trim_proposal.py`, `387` revisi *tracked changes*, judul **Opsi A**, perampingan `-21,5%` kata, penyelaras Perbaikan #1/#2, serta pembaruan diagram PNG `Gambar 2.1` & `Gambar 2.2` via `build_proposal_diagrams.py`) lulus `validate.py` & Word COM (`137` hal. tampilan revisi / `88` hal. bersih pasca-Accept, `3` InlineShapes).
 - Ikuti aturan kerja no. 4.
 
-### WP13 — Penutup (AI + Peneliti) — ▶ bagian AI selesai 8–9 Des 2026
-- Perbarui `apps/AGENTS.md`, `master/tanya-jawab-penguji-rag-kt.md`, PRD, desain sistem, dan aset frontend luring bebas CDN.
+### WP13 — Penutup (AI + Peneliti) — ▶ bagian AI selesai 13 Des 2026
+- Perbarui `apps/AGENTS.md`, `master/tanya-jawab-penguji-rag-kt.md`, PRD (`v2.2.1`), desain sistem, `evals/e3_predictive_accuracy.py`, `evals/e6_learning_impact.py`, perbaikan multi-sesi (`student_quiz.py`, `zpd_selector.py`), panduan/HTML bimbingan dosen, dan aset frontend luring bebas CDN.
 - Commit bertahap dengan pesan jelas; push; perbarui deskripsi PR/rilis. Pengguna yang memutuskan merge.
 
 ## 7. Jadwal yang disarankan
@@ -177,7 +177,7 @@ Setiap paket: tujuan → langkah → berkas → kriteria selesai. **Siapa:** *AI
 
 ## 8. Keputusan yang masih milik pengguna
 
-- **Judul skripsi** (sampul menyebut "Deep Knowledge Tracing", isi memakai aturan deterministik + RAG di muka). Usulkan 2–3 alternatif bila diminta; jangan mengubah judul tanpa persetujuan.
+- **Judul skripsi** — Draf **Opsi A** (*Pengembangan Sistem Evaluasi Formatif Adaptif Berbasis Knowledge Tracing Tanpa-Latih dan RAG...*) sudah dipasang di sampul revisi proposal ronde-2 (13 Des 2026) untuk diajukan; tunggu **pengesahan pembimbing** saat bimbingan sebelum *Accept All Changes*.
 - Butir teknis dengan guru (KM-05): jumlah pertemuan, durasi pre-test, alamat VM per meja.
 
 ## 9. Ceklis akhir setiap sesi

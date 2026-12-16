@@ -180,21 +180,36 @@ def write_report(path, codes, bank, tests, pairs, comments, min_v):
 
     def summary(rows):
         vs = [r["v"] for r in rows if r["v"] is not None]
+        both_ge3 = sum(
+            len([v for v in r["scores"].values() if v is not None]) >= 2
+            and all(v >= 3 for v in r["scores"].values() if v is not None)
+            for r in rows
+        )
         return [len(rows), sum(r["status"] == "lolos" for r in rows), sum(r["status"] == "revisi" for r in rows),
                 sum(r["status"] in ("belum dinilai", "skor belum lengkap") for r in rows),
-                round(mean(vs), 3) if vs else None, round(min(vs), 3) if vs else None]
+                both_ge3, round(mean(vs), 3) if vs else None, round(min(vs), 3) if vs else None]
 
     lines = [["Aiken's V — validitas isi instrumen LogiTrace VoIP"],
              [f"Penelaah: {', '.join(codes)} (n = {len(codes)}); c = {C}; batas V ≥ {min_v:.2f} (KM-03)"],
-             ["Rumus: V = Σ(r − 1) / [n(c − 1)]" + ("; dua penelaah: V dilaporkan deskriptif" if len(codes) < 3 else "")],
+             ["Rumus: V = Σ(r − 1) / [n(c − 1)]" + ("; dua penelaah (1 dosen, 1 guru): V dilaporkan deskriptif beserta kesepakatan skor ≥ 3" if len(codes) < 3 else "")],
              [],
-             ["Instrumen", "Butir", "Lolos", "Revisi (V < batas)", "Belum lengkap", "Rerata V", "V terendah"],
+             ["Instrumen", "Butir", "Lolos (V ≥ batas)", "Revisi (V < batas)", "Belum lengkap", "Semua penelaah ≥ 3", "Rerata V", "V terendah"],
              ["Bank formatif", *summary(bank)],
              ["Tes target (A+B)", *summary([t for t in tests if not t["nedv"]])],
              ["Tes NEDV (A+B)", *summary([t for t in tests if t["nedv"]])],
              [],
              ["Pasangan A-B lolos keduanya", sum(p["both_pass"] for p in pairs), "dari", len(pairs)],
              ["Pasangan dinilai setara oleh semua penelaah", sum(p["setara"] for p in pairs), "dari", len(pairs)]]
+    if len(codes) == 2:
+        all_rows = bank + tests
+        lines.extend([
+            [],
+            ["Distribusi nilai diskret V pada n = 2 (c = 4)", "Jumlah butir", "Keterangan"],
+            ["V = 1,000 (skor 4 & 4)", sum(1 for r in all_rows if r["v"] is not None and abs(r["v"] - 1.0) < 1e-6), "Lolos mutlak"],
+            ["V = 0,833 (skor 3 & 4)", sum(1 for r in all_rows if r["v"] is not None and abs(r["v"] - 5 / 6) < 1e-6), "Lolos (V ≥ 0,70)"],
+            ["V = 0,667 (skor 3 & 3 atau 4 & 2)", sum(1 for r in all_rows if r["v"] is not None and abs(r["v"] - 2 / 3) < 1e-6), "Ditandai revisi oleh ambang 0,70"],
+            ["V ≤ 0,500", sum(1 for r in all_rows if r["v"] is not None and r["v"] <= 0.5001), "Wajib revisi substansial"],
+        ])
     for line in lines:
         ws.append(line)
     ws["A1"].font = Font(bold=True, size=13)

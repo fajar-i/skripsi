@@ -147,12 +147,20 @@ async def get_next_question(
     # 2. Resolve the active QuizSession (inactive sessions: result screen only, if completed)
     target_session = await _resolve_session(db, student, session_id, allow_completed_review=True)
 
-    # 3. Resolve or create StudentAttempt for this session
+    # 3. Resolve or create StudentAttempt for this session, plus cross-session history
     attempt = None
-    answered_item_ids = set()
+    session_answered_ids: Set[str] = set()
     current_seq = 0
     max_items = target_session.max_items if target_session else 20
     sess_id = target_session.id if target_session else None
+
+    hist_stmt = (
+        select(Interaction.item_id, Interaction.is_calibration)
+        .where(Interaction.student_id == student.id)
+        .order_by(Interaction.created_at, Interaction.id)
+    )
+    hist_rows = (await db.execute(hist_stmt)).all()
+    prior_answered_ids: Set[str] = {row[0] for row in hist_rows}
 
     if target_session:
         att_stmt = select(StudentAttempt).where(
@@ -173,7 +181,7 @@ async def get_next_question(
             await db.flush()
 
         current_seq = attempt.current_sequence
-        answered_item_ids = set(attempt.answered_item_ids or [])
+        session_answered_ids = set(attempt.answered_item_ids or [])
 
         # Check if attempt is already completed
         if attempt.status == "COMPLETED" or current_seq >= max_items:
@@ -191,38 +199,51 @@ async def get_next_question(
                 is_completed=True
             )
     else:
-        int_stmt = select(Interaction.item_id).where(Interaction.student_id == student.id)
-        int_res = await db.execute(int_stmt)
-        answered_item_ids = {r[0] for r in int_res.all()}
-        current_seq = len(answered_item_ids)
+        session_answered_ids = prior_answered_ids
+        current_seq = len(prior_answered_ids)
 
-    # 4. Cold-Start Calibration Phase (Items 1 - 6)
+    all_answered_ids = prior_answered_ids | session_answered_ids
+
+    # If the student already has an unanswered item served in this session (e.g., page reload), return it directly.
     selected_item = None
-    if calibration_manager.is_calibrating(current_seq):
+    if attempt is not None and attempt.current_item_id and attempt.current_item_id not in all_answered_ids:
+        existing_it = await db.get(Item, attempt.current_item_id)
+        if existing_it and existing_it.is_active:
+            selected_item = existing_it
+
+    # 4. Cold-Start Calibration Phase (once per student across sessions, up to 6 calibration items)
+    if not selected_item:
         cal_stmt = select(Item).where(Item.is_calibration == True, Item.is_active == True)
-        cal_res = await db.execute(cal_stmt)
-        calibration_items = cal_res.scalars().all()
+        calibration_items = (await db.execute(cal_stmt)).scalars().all()
+        active_cal_ids = {item.id for item in calibration_items}
+        answered_cal_ids = all_answered_ids & active_cal_ids
+        cal_done_count = max(
+            len(answered_cal_ids),
+            sum(1 for item_id, is_cal in hist_rows if is_cal),
+        )
 
-        cal_candidates = [
-            CalibrationItem(
-                id=item.id,
-                primary_kc=item.primary_kc_id,
-                difficulty=item.difficulty_nominal,
-                is_calibration=item.is_calibration
-            )
-            for item in calibration_items
-        ]
-        chosen_cal = calibration_manager.get_next_calibration_item(cal_candidates, answered_item_ids)
-        if chosen_cal:
-            selected_item = next((it for it in calibration_items if it.id == chosen_cal.id), None)
+        if calibration_manager.is_calibrating(cal_done_count) and len(answered_cal_ids) < len(active_cal_ids):
+            cal_candidates = [
+                CalibrationItem(
+                    id=item.id,
+                    primary_kc=item.primary_kc_id,
+                    difficulty=item.difficulty_nominal,
+                    is_calibration=item.is_calibration
+                )
+                for item in calibration_items
+            ]
+            chosen_cal = calibration_manager.get_next_calibration_item(cal_candidates, answered_cal_ids)
+            if chosen_cal:
+                selected_item = next((it for it in calibration_items if it.id == chosen_cal.id), None)
 
-    # 5. Adaptive ZPD Phase (Items 7+)
+    # 5. Adaptive ZPD Phase (cross-session deduplication, current-session KC touch bonus)
     if not selected_item:
         # Get current mastery snapshot
         snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id == student.id)
         snap_res = await db.execute(snap_stmt)
         snapshots = snap_res.scalars().all()
         student_mastery = {s.kc_id: _read_mastery(s) for s in snapshots}
+        persisted_mastery = {s.kc_id: s.current_mastery for s in snapshots}
 
         # Last KC answered
         last_int_stmt = (
@@ -253,20 +274,27 @@ async def get_next_question(
         chosen_candidate = zpd_selector.select_next_item(
             candidate_items=candidates,
             student_mastery=student_mastery,
-            answered_item_ids=answered_item_ids,
+            answered_item_ids=all_answered_ids,
             last_kc_id=last_kc_id,
-            allow_relaxation=True
+            allow_relaxation=True,
+            session_answered_item_ids=session_answered_ids,
+            persisted_mastery=persisted_mastery,
         )
 
         if chosen_candidate:
             selected_item = next((it for it in all_items if it.id == chosen_candidate.id), None)
 
-    if not selected_item:
-        # Fallback to any active unattempted item
-        for it in all_items:
-            if it.id not in answered_item_ids:
-                selected_item = it
-                break
+        if not selected_item:
+            # Prefer remaining non-calibration active items before falling back to any unattempted item
+            for it in all_items:
+                if it.id not in all_answered_ids and not it.is_calibration:
+                    selected_item = it
+                    break
+            if not selected_item:
+                for it in all_items:
+                    if it.id not in all_answered_ids:
+                        selected_item = it
+                        break
 
     if not selected_item:
         raise HTTPException(status_code=404, detail="No further items available in item bank")
@@ -350,7 +378,7 @@ async def submit_answer(req: SubmitAnswerRequest, db: AsyncSession = Depends(get
         past_count = count_res.scalar() or 0
         seq_num = past_count + 1
 
-    is_calibration = seq_num <= 6
+    is_calibration = bool(item.is_calibration)
 
     # 3. Retrieve current mastery for this KC
     snap_stmt = select(MasterySnapshot).where(

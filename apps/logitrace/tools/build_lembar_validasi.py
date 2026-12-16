@@ -6,8 +6,8 @@ One workbook per reviewer. Each item gets one score, 1-4, for how well it fits i
 quality are written as comments. tools/aiken_v.py reads the filled workbooks back.
 
 Usage (from apps/logitrace):
-    python tools/build_lembar_validasi.py                      # blank template
-    python tools/build_lembar_validasi.py --penelaah P1 P2 P3  # one copy per reviewer code
+    python tools/build_lembar_validasi.py                   # blank template
+    python tools/build_lembar_validasi.py --penelaah P1 P2  # one copy per reviewer code (1 dosen, 1 guru)
 
 Output: docs/lembar_validasi_pakar_voip.xlsx (template) and docs/validasi/lembar_validasi_pakar_voip_<kode>.xlsx.
 Filled sheets hold reviewers' names: keep them in docs/validasi_terisi/ (git-ignored), never commit them.
@@ -141,8 +141,8 @@ def build(path, reviewer_code=""):
         ["Skala penilaian", "Kategori", "Keterangan"],
         *[[s, k, d] for s, k, d in SCALE],
         [],
-        ["Pengolahan", "", "Skor dari 2-3 penelaah diolah dengan koefisien Aiken's V: V = Σ(r − 1) / [n(c − 1)], "
-                         "c = 4. Butir dengan V < 0,70 direvisi atau diganti sebelum dipakai."],
+        ["Pengolahan", "", "Skor dari 2 penelaah (1 dosen ahli [P1] dan 1 guru mitra TKJ [P2]; KM-03) diolah dengan koefisien Aiken's V: V = Σ(r − 1) / [n(c − 1)], "
+                         "c = 4. Pada n = 2, nilai V hanya bernilai diskret (1,00 [4,4]; 0,833 [3,4]; 0,667 [3,3/4,2]; ≤ 0,500) dan dilaporkan secara deskriptif bersama kesepakatan penelaah; butir V < 0,70 ditelaah ulang/direvisi."],
         ["Kerahasiaan", "", "Identitas penelaah hanya dipakai untuk lampiran skripsi dan tidak dipublikasikan bersama data."],
     ]
     for r in rows:
@@ -221,7 +221,7 @@ def build(path, reviewer_code=""):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--penelaah", nargs="*", default=[], help="reviewer codes, e.g. P1 P2 P3")
+    ap.add_argument("--penelaah", nargs="*", default=[], help="reviewer codes, e.g. P1 P2")
     ap.add_argument("--out-dir", default=os.path.join(ROOT, "docs"))
     args = ap.parse_args()
     print("Saved", build(os.path.join(args.out_dir, "lembar_validasi_pakar_voip.xlsx")))

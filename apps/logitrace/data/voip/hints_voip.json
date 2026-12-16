@@ -6,7 +6,7 @@
   },
   "VOIP_SIGNALING": {
     "1": "Perhatikan protokol dan port yang muncul pada soal, serta perangkat yang memakainya.",
-    "2": "Baca kode respons SIP berdasarkan kelompoknya: 1xx proses, 2xx berhasil, 4xx masalah pada permintaan/tujuan.",
+    "2": "Baca kode respons protokol pensinyalan berdasarkan kelompoknya: 1xx proses, 2xx berhasil, 4xx masalah pada permintaan/tujuan.",
     "3": "Kode respons memberi tahu sampai mana permintaan berhasil berjalan; gunakan itu untuk menyingkirkan lapisan yang sudah terbukti sehat."
   },
   "VOIP_NETWORK": {

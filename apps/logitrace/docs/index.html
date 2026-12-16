@@ -1121,7 +1121,7 @@
               <span class="badge badge-accent">Aktor: Guru / Peneliti</span>
             </div>
             <div class="accordion-content">
-              <strong>Alur Utama:</strong> Bank penelitian dilabeli di muka via BM25 + DeepSeek dan divalidasi 2–3 penelaah (Aiken's V &ge; 0,70). Tab "Cek soal" di dasbor memakai pengklasifikasi kata kunci deterministik (tanpa pgvector).
+              <strong>Alur Utama:</strong> Bank penelitian dilabeli di muka via BM25 + DeepSeek dan divalidasi 2 penelaah (<code>P1</code> dosen &amp; <code>P2</code> guru; Aiken's V &ge; 0,70). Tab "Cek soal" di dasbor memakai pengklasifikasi kata kunci deterministik (tanpa pgvector).
             </div>
           </div>
 
@@ -1158,7 +1158,7 @@
         <strong>Data subjek manusia belum dikumpulkan</strong> (intervensi dimulai ±12 Januari 2027). Skrip simulasi acak lama diarsipkan di <code>old/evals_simulated/</code> hanya sebagai kerangka uji kode dan tidak pernah dikutip sebagai hasil.
       </p>
       <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
-        <li><code>pytest -q</code> &mdash; <strong>117 test lulus</strong> (regresi nirkabel, bank VoIP, pre/post A/B, consent KM-06, Aiken's V, analisis butir KM-07, SUS, angket, RTE, focus events).</li>
+        <li><code>pytest -q</code> &mdash; <strong>132 test lulus</strong> (<code>10</code> regresi bank rujukan awal + <code>122</code> sistem &amp; bank VoIP: pre/post A/B, consent KM-06, Aiken's V 2 penelaah, analisis butir KM-07, SUS, angket, RTE, focus events, histeresis &amp; penghalang progresif ZPD, guard akronim 3 huruf, multi-sesi &amp; evals E2/E3/E6/simulasi).</li>
         <li><code>python data/voip/validate_voip_bank.py</code> &amp; <code>validate_voip_prepost.py</code> &mdash; <strong>PASS (0 error)</strong>.</li>
         <li><code>python tools/uji_beban.py</code> (6 Des 2026) &mdash; simulasi 39 siswa tes + 20 kuis serentak pada SQLite WAL: <strong>0 galat</strong>, p95 kirim jawaban tes <strong>0,07 detik</strong>.</li>
         <li><code>evals/benchmark_l3_engine.py</code> &mdash; latensi mesin L3 &lt; 10 ms dan fallback luring &lt; 50 ms.</li>

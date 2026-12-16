@@ -48,6 +48,7 @@ def summarize(samples_ms):
 
     return {
         "n": n,
+        "min_ms": round(s[0], 5),
         "mean_ms": round(statistics.fmean(s), 5),
         "sd_ms": round(statistics.stdev(s), 5) if n > 1 else 0.0,
         "p50_ms": round(pct(50), 5),

@@ -65,3 +65,21 @@ def test_answer_must_match_whole_phrase(guard):
     """'ping' inside 'mapping' is not a leak; standalone 'ping' is."""
     assert guard.check_leakage("Perhatikan mapping alamat pada tabel ARP.", correct_answer="ping")[0] is True
     assert guard.check_leakage("Gunakan ping untuk menguji.", correct_answer="ping")[0] is False
+
+
+def test_short_acronym_options_rejected_while_short_numbers_skipped(guard):
+    """3-char alphabetic VoIP acronyms (SIP, NAT, BYE) are checked; 2-digit numbers (53, 80) are not."""
+    is_safe, reason = guard.check_leakage(
+        "Protokol apa yang memakai port 5060 seperti SIP pada konfigurasi ini?",
+        correct_answer="SCCP",
+        options=["SIP", "RTP", "SCCP", "TFTP"],
+    )
+    assert is_safe is False
+    assert "Option text" in reason
+
+    ok_num, _ = guard.check_leakage(
+        "Perhatikan nomor port di bawah 80 pada daftar layanan standar.",
+        correct_answer="5060",
+        options=["53", "80", "443", "5060"],
+    )
+    assert ok_num is True

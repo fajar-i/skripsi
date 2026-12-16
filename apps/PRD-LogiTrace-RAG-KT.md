@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
-# LogiTrace: Platform Web Evaluasi Formatif Adaptif Berbasis Knowledge Tracing dan RAG dalam Pembelajaran Station Rotation untuk SMK TKJ
+# LogiTrace: Platform Web Evaluasi Formatif Adaptif Berbasis Knowledge Tracing Tanpa-Latih dan RAG dalam Pembelajaran Station Rotation untuk SMK TKJ
 
-**Status Dokumen:** Baseline Final Terkini (Selaras KM-01–KM-07 & Modul Ajar v2)  
-**Versi:** 2.2.0 (Diperbarui 9 Desember 2026; materi intervensi VoIP TP 2.3)  
+**Status Dokumen:** Baseline Final Terkini (Selaras KM-01–KM-07, Modul Ajar v2, & Perbaikan Lintas-Sesi)  
+**Versi:** 2.2.1 (Diperbarui 13 Desember 2026; materi intervensi VoIP TP 2.3)  
 **Target Pengguna:** 1 Rombongan Belajar SMK TKJ (39 Siswa Kelas XI TKJ 1) & Guru Konsentrasi Keahlian TKJ  
 **Sekolah Mitra:** SMK Negeri 4 Bandung  
 **Konteks Pengembangan:** Penelitian & Pengembangan (R&D) Model ADDIE  
@@ -14,7 +14,7 @@
 > - **Subjek & Lab:** 39 siswa XI TKJ 1 SMKN 4 Bandung (sensus kelas; Kelompok A 20, B 19); lab 20 PC (1 PC : 1 VM per siswa di Zona A).
 > - **Pipeline RAG & LLM (KM-04):** Basis pengetahuan kurikulum 96 potongan diindeks dengan **BM25** (tanpa embedding/pgvector) dan diproses **di muka** menggunakan **DeepSeek (`deepseek-chat`)** untuk menghasilkan 108 label dan 324 petunjuk Sokratik, diikuti *leakage guard* dan telaah guru. Kelas berjalan pada mode bawaan **`LOGITRACE_HINT_MODE=pregenerated`** (< 50 ms, luring tanpa internet); mode `live` dan `9router` hanya opsi teknis yang tidak dipakai di kelas.
 > - **Penjaminan Kualitas Respons:** Penanda tebakan cepat (`engine/rte.py`, `LOGITRACE_RTE=on`) dan pencatatan keluar aplikasi (`focus_events`, US-08, US-09).
-> - **Tes Pre/Post & Non-Tes (KM-01, KM-02, KM-06, KM-07):** Bentuk A (pre-test) & Bentuk B (post-test) **tidak bersilang** untuk seluruh 39 siswa; 20 butir target two-tier + 4 butir kontrol NEDV (fiber optik TP 2.4–2.5) per bentuk. Tanpa uji coba butir terpisah — validitas isi via Aiken's V (2–3 penelaah) dan analisis butir empiris dari data pre-test dengan skrip beku `tools/analisis_butir_prepost.py`. Halaman persetujuan elektronik (`consent.py`), SUS (10 butir), dan angket singkat (3 butir) tertanam di aplikasi.
+> - **Tes Pre/Post & Non-Tes (KM-01, KM-02, KM-06, KM-07):** Bentuk A (pre-test) & Bentuk B (post-test) **tidak bersilang** untuk seluruh 39 siswa; 20 butir target two-tier + 4 butir kontrol NEDV (fiber optik TP 2.4–2.5) per bentuk (dipertahankan paralel meski pembimbing mengizinkan sama, guna menekan *testing effect*). Tanpa uji coba butir terpisah — validitas isi via Aiken's V oleh **2 penelaah (1 dosen ahli [P1] & 1 guru TKJ mitra [P2])** dan analisis butir empiris dari data pre-test dengan skrip beku `tools/analisis_butir_prepost.py`. Halaman persetujuan elektronik (`consent.py`) + izin resmi kampus dan sekolah ditetapkan pembimbing memadai tanpa formulir tertulis wali; SUS (10 butir) dan angket singkat (3 butir) tertanam di aplikasi.
 > - **Basis Data & Jaringan Kelas (KM-05):** SQLite lokal mode WAL + `busy_timeout=30000` (tanpa PostgreSQL/Redis) di laptop peneliti; AP/router Wi-Fi khusus (≥ 45 klien, port WAN kosong / tanpa internet, subnet `192.168.50.0/24`) terpisah dari switch praktik VoIP.
 
 ---
@@ -40,12 +40,12 @@ LogiTrace diimplementasikan bukan sebagai perangkat lunak terisolasi di ruang ha
 
 | ID KPI | Dimensi Evaluasi | Indikator Kinerja Utama (Measurable Target KPI) | Metode Verifikasi |
 |:---|:---|:---|:---|
-| **KPI-1** | **Validitas Isi & Pemetaan (E1)** | Validitas isi **Aiken's $V \ge 0{,}70$** oleh 2–3 penelaah pada 108 butir bank + 48 butir tes (+ lembar kesetaraan A–B), serta kesepakatan **Cohen's $\kappa \ge 0{,}60$** antara label pipeline RAG di muka (`labels_rag_voip.json`) dan konsensus pakar. | `tools/aiken_v.py`, matriks konfusi, & Cohen's Kappa. |
-| **KPI-2** | **Mutu Petunjuk Sokratik (E2)** | Seluruh 324 petunjuk Sokratik (108 × 3) ditelaah guru (Setuju/Revisi/Tolak + skor 1–4 pada 4 dimensi) dengan **100% bebas kebocoran kunci jawaban (*zero answer leakage*)**, ditambah subsampel berstrata dinilai 2–3 penilai dengan target **ICC(2,1) $\ge 0{,}70$**. | *Leakage guard*, `tools/rag_review.py`, & perhitungan ICC. |
-| **KPI-3** | **Akurasi Prediksi Pasca-Kalibrasi (E3)** | Pada butir ke-7 hingga 20 (maksimal $546$ prediksi; tebakan cepat dikecualikan), akurasi prediksi performa siswa mencapai **minimal 5 poin persentase di atas *baseline* tanpa-latih terbaik** (*base rate*, *running accuracy*, *difficulty-only*), signifikan via **Uji McNemar ($p < 0{,}05$)** dan bootstrap 95% CI. | Komparasi log prediksi vs aktual pada butir 7–20 (butir 1–6 kalibrasi dieksklusi). |
+| **KPI-1** | **Validitas Isi & Pemetaan (E1)** | Validitas isi **Aiken's $V \ge 0{,}70$** oleh **2 penelaah (1 dosen ahli `P1` & 1 guru mitra TKJ `P2`)** pada 108 butir bank + 48 butir tes (+ lembar kesetaraan A–B; pada $n = 2$, nilai diskret $V$ dilaporkan deskriptif bersama kesepakatan skor $\ge 3$), serta kesepakatan **Cohen's $\kappa \ge 0{,}60$** antara label pipeline RAG di muka (`labels_rag_voip.json`) dan konsensus pakar. | `tools/aiken_v.py`, matriks konfusi, & Cohen's Kappa. |
+| **KPI-2** | **Mutu Petunjuk Sokratik (E2)** | Seluruh 324 petunjuk Sokratik (108 × 3) ditelaah guru mitra (`Setuju/Revisi/Tolak` + skor mutu holistik 1–4 berbasis 4 kriteria pedagogis) dengan **100% bebas kebocoran kunci jawaban (*zero answer leakage*)**, ditambah **subsampel berstrata 54 petunjuk** (`18` butir × `3` tingkat lintas `9` KC; `telaah_petunjuk_rag_voip_subsampel_D1.xlsx`) dinilai independen oleh **dosen ahli (`D1`)** & guru dengan target **ICC(2,1) $\ge 0{,}70$** (dilengkapi *weighted $\kappa$*). | *Leakage guard*, `tools/rag_review.py`, & `evals/e2_hint_quality.py`. |
+| **KPI-3** | **Akurasi Prediksi Pasca-Kalibrasi (E3)** | Pada **seluruh interaksi adaptif non-RTE lintas sesi** (serta irisan butir ke-7 hingga 20 / maks. $546$ prediksi), akurasi prediksi performa siswa mencapai **minimal 5 poin persentase di atas *baseline* tanpa pelatihan terbaik** (*base rate* sekuensial, *running accuracy* sekuensial, *difficulty-only* $\sigma(\theta_d)$, dan **BKT prior standar**), dengan CI 95% berbasis **cluster bootstrap level siswa**, uji signifikansi utama pada **unit siswa** (*Paired t* / Wilcoxon, $n \le 39$), serta McNemar *pooled* pelengkap. | `evals/e3_predictive_accuracy.py` (interaksi `is_calibration = false` non-RTE). |
 | **KPI-4** | **Reproduktifitas Pipeline RAG & Guard (E4)** | Konsistensi pipeline RAG DeepSeek (`deepseek-chat`, `temperature = 0`) pada subsampel butir mencapai **$\ge 95\%$ identik** dalam 3 kali pengulangan, tahan terhadap 2 variasi *prompt*, serta efektivitas `AnswerLeakageGuard` dan `PIIScrubber` terukur. | Skrip audit reproduktifitas pipeline RAG & guard. |
 | **KPI-5** | **Kelayakan Teknis & UX (E5)** | Latensi aturan L3 $< 10$ ms ($p95$); penyajian petunjuk mode `pregenerated` $< 50$ ms tanpa internet; kestabilan server lokal SQLite WAL pada beban serentak 39 siswa (`tools/uji_beban.py`: 0 galat); serta skor **System Usability Scale (SUS) $\ge 68{,}0$** (*Acceptable*) dari 39 siswa. | `evals/`, `tools/uji_beban.py`, & kuesioner SUS 10 butir di aplikasi. |
-| **KPI-6** | **Dampak Belajar & Keseimbangan Fase Troubleshooting (E6)** | (a) Peningkatan signifikan pada skor tes troubleshooting VoIP (**$N\text{-Gain} \ge 0{,}30$** kategori sedang, ukuran efek berpasangan **Cohen's $d_z$ signifikan $p < 0{,}05$**);<br/>(b) Keseimbangan profil peningkatan terpetakan melalui **One-Way Repeated Measures ANOVA (RM-ANOVA)** dengan uji sferisitas Mauchly dan koreksi Greenhouse-Geisser/Huynh-Feldt (atau Uji Friedman) serta diagram radar $d_z$ per fase Jonassen;<br/>(c) Kontribusi spesifik software adaptif terbukti via **Analisis Hubungan Dosis-Respons** ($r \ge 0{,}35, p < 0{,}05$) antara log transaksi digital ($h, m$, volume soal) dengan $N\text{-Gain}$; serta<br/>(d) Validitas internal terkonfirmasi melalui **4 butir kontrol NEDV** (TP 2.4/2.5 Fiber Optik) yang **tidak mengalami peningkatan signifikan ($p > 0{,}05$)**. | *Paired t-test*, One-Way RM-ANOVA / Friedman, korelasi Pearson/Spearman, dan uji beda NEDV. |
+| **KPI-6** | **Dampak Belajar & Keseimbangan Fase Troubleshooting (E6)** | (a) Peningkatan signifikan pada skor tes troubleshooting VoIP (*Aggregate & Safe Individual* **$N\text{-Gain} \ge 0{,}30$** kategori sedang, ukuran efek berpasangan **Cohen's $d_z$ signifikan $p < 0{,}05$**, mendukung butir gugur `KM-07`);<br/>(b) Keseimbangan profil peningkatan terpetakan melalui **One-Way Repeated Measures ANOVA** atas **proporsi gain terstandar per fase ($\Delta\% = (S_{\text{post}} - S_{\text{pre}})/S_{\text{maks,fase}}$)** dengan uji Mauchly + koreksi GG/HF (atau Friedman) serta diagram radar $d_z$ per fase Jonassen;<br/>(c) Kontribusi spesifik software adaptif terbukti via **Analisis Dosis-Respons Non-Sirkular** (korelasi paparan perilaku sah `valid_items_count`, `zpd_items_count`, `hint_events_count`, `rte_share` terhadap skor *post-test* dengan **mengontrol *pre-test* lewat korelasi parsial**, tanpa mencampur $m$ akhir; daya 80% $r \ge 0{,}436$, ambang indikatif $r = 0{,}35$); serta<br/>(d) Validitas internal terkonfirmasi melalui **4 butir kontrol NEDV** (TP 2.4/2.5 Fiber Optik) yang **tidak mengalami peningkatan signifikan ($p > 0{,}05$)**. | `evals/e6_learning_impact.py`, *Paired t-test*, RM-ANOVA / Friedman, korelasi parsial, dan uji beda NEDV. |
 
 ---
 
@@ -63,26 +63,26 @@ LogiTrace diimplementasikan bukan sebagai perangkat lunak terisolasi di ruang ha
 
 ### 2.2 User Stories & Acceptance Criteria
 
-#### US-01: Protokol Kalibrasi Cold-Start (Sesi 1 Siswa Baru)
-- **Sebagai** siswa baru di sesi pertama,
-- **Saya ingin** mengerjakan 6 butir soal awal yang terstandar,
-- **Agar** sistem dapat memetakan status penguasaan awal saya tanpa memerlukan korpus data perilaku masa lalu.
+#### US-01: Protokol Kalibrasi Cold-Start Lintas Sesi (Sekali per Siswa)
+- **Sebagai** siswa yang baru mengikuti LogiTrace,
+- **Saya ingin** mengerjakan 6 butir soal awal yang terstandar hanya pada fase awal keikutsertaan,
+- **Agar** sistem dapat memetakan status penguasaan awal saya tanpa memerlukan korpus data perilaku masa lalu dan tanpa mengulang kalibrasi di pertemuan berikutnya.
 - **Acceptance Criteria**:
   - Sistem menginisialisasi nilai prioritas rendah $m_k = 0{,}25$ untuk seluruh 9 KC kurikulum.
-  - Tepat 6 butir kalibrasi terstandar disajikan (2 mudah, 2 sedang, 2 sulit) dari minimal 4 KC materi pertemuan pertama, termasuk akar DAG (`VOIP_CONCEPT`, `VOIP_SIGNALING`, `VOIP_NETWORK`, `VOIP_SIM_CISCO`), disajikan berurutan kesulitan 1, 1, 2, 2, 3, 3.
-  - Sistem secara ketat menandai baris interaksi dengan flag `is_calibration = TRUE`.
-  - Butir 1–6 secara otomatis **dikecualikan** dari perhitungan metrik akurasi prediksi pasca-kalibrasi Jalur E3.
+  - Tepat 6 butir kalibrasi terstandar disajikan **sekali per siswa secara kumulatif lintas sesi** (2 mudah, 2 sedang, 2 sulit dari minimal 4 KC materi pertemuan pertama termasuk akar DAG `VOIP_CONCEPT`, berurutan kesulitan 1, 1, 2, 2, 3, 3; bila Sesi 1 terputus sebelum 6 butir, sisanya dituntaskan di awal Sesi 2).
+  - Sistem menandai `is_calibration = bool(item.is_calibration)` pada log interaksi sehingga penanda akurat di seluruh sesi.
+  - Seluruh interaksi `is_calibration = TRUE` secara otomatis **dikecualikan** dari perhitungan metrik akurasi prediksi pasca-kalibrasi Jalur E3.
   - KC yang belum terukur diestimasi dari rata-rata klaster prasyarat dan ditampilkan dengan motif arsir khusus (`confidence: low`) pada dasbor guru.
 
 #### US-02: Pengerjaan Kuis Formatif Adaptif Real-Time (Zona B)
 - **Sebagai** siswa yang belajar di Zona B,
-- **Saya ingin** menerima butir soal yang sesuai dengan kapasitas penalaran dan zona perkembangan proksimal saya,
+- **Saya ingin** menerima butir soal yang sesuai dengan kapasitas penalaran dan zona perkembangan proksimal saya tanpa mengulang soal yang pernah dikerjakan pada pertemuan sebelumnya,
 - **Agar** saya tertantang secara optimal tanpa merasa jenuh atau putus asa.
 - **Acceptance Criteria**:
-  - Mesin runtime L3 menyeleksi butir pada **pita peluang sasaran optimal $0{,}60 \le \hat{p} \le 0{,}85$** (meminimalkan jarak ke target tengah $0{,}72$).
-  - Butir soal hanya dapat disajikan jika **seluruh simpul prasyarat langsungnya** pada DAG telah mencapai status penguasaan $m \ge 0{,}60$.
+  - Mesin runtime L3 menyeleksi butir pada **pita peluang sasaran optimal $0{,}60 \le \hat{p} \le 0{,}85$** (meminimalkan jarak ke target tengah $0{,}72$), dilengkapi **histeresis prasyarat mingguan** (induk yang sudah mencapai $\ge 0{,}60$ tetap terbuka selama peluruhan $\ge 0{,}50$) serta **relaksasi penghalang progresif** (`unmet_parents`, kedalaman DAG minimal) apabila kandidat ketat habis. Karena pada $m_0 = 0{,}25$ peluang maksimum ($d = 1$) adalah $\hat{p} = 0{,}4505$ (pita $\ge 0{,}60$ baru tercapai saat $m \ge 0{,}3788$), saat pita ketat kosong `ZPDSelector` beralih ke **mode relaksasi terkendali** (`allow_relaxation = True`) tanpa melompat prematur ke puncak `V09`, dan rasionya dicatat untuk *treatment fidelity*.
+  - Butir soal hanya dapat disajikan jika **seluruh simpul prasyarat langsungnya** pada DAG telah mencapai status penguasaan $m \ge 0{,}60$ (kecuali dilepas pada fallback darurat saat kandidat ketat kosong).
   - Setiap jawaban siswa langsung memperbarui nilai status penguasaan $m$ secara deterministik (< 1 ms).
-  - Soal yang sudah diselesaikan pada sesi berjalan tidak akan diulang kecuali terjadi kondisi habis bank soal (*fallback relaxation*).
+  - Soal yang sudah dijawab siswa **lintas semua sesi (`prior_answered_ids`) dan sesi berjalan** tidak akan diulang antar-pertemuan; bonus `KC belum tersentuh` memakai `session_answered_item_ids` per sesi.
 
 #### US-03: Bantuan Petunjuk Sokratik Bertingkat (Agen RAG T2)
 - **Sebagai** siswa yang mengalami kebuntuan kognitif,
@@ -155,7 +155,7 @@ LogiTrace diimplementasikan bukan sebagai perangkat lunak terisolasi di ruang ha
 
 ### 2.3 Non-Goals (Batasan Ruang Lingkup Sistem)
 1. **Tidak Melatih Model Neural dari Nol (*Training-Free*):** Sistem tidak melakukan pelatihan jaringan saraf tiruan berulang (seperti RNN/LSTM pada DKT konvensional) atau *gradient descent updates*. LLM lokal dijalankan secara beku (*frozen*).
-2. **Tidak Melacak Praktik Fisik Lab PC Secara Digital:** Aktivitas motorik siswa di Zona A (mencolokkan kabel LAN, crimping RJ-45, atau menekan tombol saklar) tidak direkam ke dalam basis data DKT LogiTrace. Rekaman kognitif berasal murni dari Zona B.
+2. **Tidak Melacak Praktik Fisik Lab PC Secara Digital:** Aktivitas motorik siswa di Zona A (mencolokkan kabel LAN, crimping RJ-45, atau menekan tombol saklar) tidak direkam ke dalam basis data LogiTrace. Rekaman kognitif berasal murni dari Zona B.
 3. **Tidak Memodelkan Variabel Afektif / Psikologis:** Sistem tidak menyimpulkan suasana hati, ekspresi wajah, atau kondisi emosional siswa.
 4. **Tidak Mengklaim Keunggulan DKT pada Big Data:** LogiTrace dirancang khusus untuk memecahkan masalah evaluasi adaptif pada skala kelas kejuruan (*small data regime*), bukan bersaing pada dataset publik masif 100.000 data.
 5. **Kedaulatan & Perlindungan Data Pribadi (Zero-PII Isolation):** Seluruh identitas pribadi siswa (nama, NISN, NIK, dsb.) disensor 100% oleh modul `PIIScrubber` sebelum kueri konsep dikirim ke cloud AI, dan basis data analitik disimpan eksklusif pada server/laptop lokal peneliti.
@@ -247,8 +247,8 @@ Semua pembaruan status kognitif siswa dieksekusi secara instan (< 1 ms) mengguna
 
 4. **Algoritma Seleksi Butir Adaptif (ZPD):**
    Memilih butir $q$ yang meminimalkan fungsi penalti:
-   $$\text{Skor}(q) = |\hat{p}(q) - 0{,}72| - 0{,}05 \cdot \mathbb{I}(\text{KC belum tersentuh}) + 0{,}10 \cdot \mathbb{I}(\text{KC sama dengan butir sebelumnya})$$
-   dengan syarat: belum dijawab pada sesi bersangkutan, seluruh prasyarat DAG $m \ge 0{,}60$, dan $\hat{p}(q) \in [0{,}60;\ 0{,}85]$.
+   $$\text{Skor}(q) = |\hat{p}(q) - 0{,}72| - 0{,}05 \cdot \mathbb{I}(\text{KC belum tersentuh sesi ini}) + 0{,}10 \cdot \mathbb{I}(\text{KC sama dengan butir sebelumnya})$$
+   dengan syarat: belum dijawab siswa **lintas seluruh sesi maupun sesi berjalan**, seluruh prasyarat DAG $m \ge 0{,}60$ (atau $\ge 0{,}50$ berhisteresis setelah penguasaan tersimpan $\ge 0{,}60$), dan $\hat{p}(q) \in [0{,}60;\ 0{,}85]$ (atau relaksasi pita/penghalang progresif terurut lapisan DAG bila kandidat ketat habis, tanpa melompat langsung ke `V09`).
 
 ---
 
@@ -289,7 +289,7 @@ Basis data memakai **SQLite lokal** (`logitrace.db`) dengan mode **WAL + `busy_t
 - **Instrumen tes & angket penelitian (*append-only*):** `test_sessions`, `test_attempts`, `test_responses`, `sus_responses`, dan `angket_responses`.
 
 * **Aturan Mutlak Integritas Audit:** Tabel `interactions`, `test_responses`, `sus_responses`, dan `angket_responses` bersifat *append-only* (tanpa `UPDATE` atau `DELETE` pada log respons).
-* **Pemisahan Kalibrasi:** Kolom `is_calibration = TRUE` menandai butir 1–6 agar secara otomatis tereksklusi dari perhitungan metrik akurasi prediktif E3.
+* **Pemisahan Kalibrasi:** Kolom `is_calibration = bool(item.is_calibration)` menandai 6 butir kalibrasi awal (sekali per siswa lintas sesi) agar secara akurat tereksklusi dari perhitungan metrik akurasi prediktif E3.
 
 ---
 
@@ -321,14 +321,14 @@ flowchart LR
   * Pengkodean aplikasi FastAPI + SQLite WAL (`pregenerated` < 50 ms), mode tes pre/post A/B tidak bersilang, halaman persetujuan elektronik (KM-06), kuesioner SUS & angket 3 butir, 39 akun + kartu login, serta penanda RTE & `focus_events`.
   * Penyusunan instrumen validasi pakar (`build_lembar_validasi.py`, `aiken_v.py`), instrumen non-tes (`build_instrumen_nontes.py`: LORI 2.0, ahli materi VoIP, observasi, wawancara guru), serta pembekuan skrip analisis butir pre-test (`tools/analisis_butir_prepost.py`, KM-07).
 * **Fase 3: Validasi Ahli, Telaah Guru, & Gladi Teknis Lab (Desember 2026)**
-  * Validasi isi bank & tes oleh 2–3 penelaah (`Aiken's V ≥ 0,70` + kesetaraan A–B; Jalur E1), validasi ahli media (LORI 2.0) & ahli materi, serta telaah guru atas 324 petunjuk RAG (Jalur E2) tanpa uji coba butir terpisah (KM-02).
+  * Validasi isi bank & tes oleh **2 penelaah (1 dosen ahli `P1` & 1 guru TKJ mitra `P2`; `KM-03`)** (`Aiken's V ≥ 0,70` deskriptif + kesetaraan A–B; Jalur E1), validasi ahli media (LORI 2.0) & ahli materi (`V1`–`V2`), telaah guru atas 324 petunjuk RAG + **subsampel 54 petunjuk oleh dosen ahli (`D1`)** untuk **ICC(2,1)** (Jalur E2) tanpa uji coba butir terpisah (KM-02).
   * Gladi teknis 11 langkah di lab (`panduan_ap_lab.md`) pada salinan basis data: uji AP ≥ 45 klien tanpa WAN, IP tetap `192.168.50.10`, 39 ponsel serentak, pencetakan 39 kartu login, dan pembekuan commit/tag `aturan-analisis-butir-beku`.
 * **Fase 4: Implementasi Lapangan Station Rotation (Mulai ±12 Januari 2027)**
   * Pertemuan 1: Orientasi, persetujuan elektronik, *pre-test* **Bentuk A** untuk seluruh 39 siswa (KM-01) + angket singkat, diikuti awal *Station Rotation* Zona A (20 PC/VM 1:1) & Zona B (LogiTrace ponsel).
   * Pertemuan 2–4/5: *Station Rotation* layanan VoIP (TP 2.3) sesuai Modul Ajar v2 + lembar observasi keterlaksanaan per pertemuan.
   * Pertemuan terakhir: *post-test* **Bentuk B** untuk seluruh 39 siswa + angket singkat + kuesioner **SUS** di aplikasi + wawancara semi-terstruktur guru mitra.
 * **Fase 5: Evaluasi Statistik & Pelaporan (E1–E6)**
-  * Analisis butir pre-test Bentuk A (n = 39) memakai skrip beku KM-07; pengolahan E1–E6 (Aiken's V, κ, ICC, prediksi E3 maks 546 prediksi vs 3 baseline, reproduktifitas DeepSeek E4, teknis/SUS E5, $N\text{-Gain}$, $d_z$, RM-ANOVA/Friedman 5 fase Jonassen, korelasi dosis-respons, serta uji kontrol NEDV $p > 0{,}05$).
+  * Analisis butir pre-test Bentuk A (n = 39) memakai skrip beku KM-07; pengolahan E1–E6 (Aiken's V, κ, ICC, prediksi E3 **seluruh interaksi adaptif non-RTE lintas sesi** + irisan 546 prediksi vs **4 baseline** incl. *BKT prior standar* lewat `evals/e3_predictive_accuracy.py` dengan *cluster bootstrap* level siswa + uji unit siswa + McNemar pelengkap, reproduktifitas DeepSeek E4, teknis/SUS E5, *Aggregate & Safe Individual* $N\text{-Gain}$, $d_z$, RM-ANOVA atas **proporsi gain** 5 fase Jonassen, korelasi dosis-respons parsial non-sirkular terkontrol *pre-test* lewat `evals/e6_learning_impact.py`, serta uji kontrol NEDV $p > 0{,}05$).
   * Finalisasi penulisan Bab IV dan Bab V naskah skripsi.
 
 ---

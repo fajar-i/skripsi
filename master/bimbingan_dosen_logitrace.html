@@ -779,7 +779,7 @@
             </div>
             <div class="field">
               <label for="f-next">Tindak Lanjut &amp; Target Berikutnya</label>
-              <textarea id="f-next" style="min-height: 112px;" placeholder="Mis. Accept All proposal, kirim P1-P3 ke validator, isi 12 ⟦…⟧ modul ajar v2 bersama Pak Yofi..." oninput="updateSessionField('nextAction', this.value)"></textarea>
+              <textarea id="f-next" style="min-height: 112px;" placeholder="Mis. Accept All proposal, kirim P1-P2 & subsampel D1 ke validator, isi 11 ⟦…⟧ modul ajar v2 bersama Pak Yofi..." oninput="updateSessionField('nextAction', this.value)"></textarea>
             </div>
           </div>
         </div>
@@ -939,21 +939,21 @@ const DECISIONS_SCHEMA = [
   },
   {
     id: "d2_validator",
-    title: "2. Penetapan Penelaah Aiken's V (P1–P3) & Validator Ahli LORI / Materi",
-    statusOptions: ["Belum dibahas", "Sudah ditunjuk", "Menunggu konfirmasi dosen"],
-    defaultNote: "Target 2–3 penelaah soal (guru mitra + dosen ahli + guru TKJ lain) dan validator ahli media/materi."
+    title: "2. Penetapan Penelaah Aiken's V (P1–P2), Subsampel E2 (D1), & Validator LORI/Materi (V1–V2)",
+    statusOptions: ["Sudah ditetapkan: 1 dosen & 1 guru", "Sudah ditunjuk", "Menunggu konfirmasi jadwal", "Belum dibahas"],
+    defaultNote: "Ketetapan bimbingan (Poin 2): panel terdiri atas 2 penelaah — 1 dosen ahli (P1/V1) + 1 guru kejuruan TKJ mitra (P2/V2). Subsampel E2 berstrata 54 petunjuk (D1) untuk dosen agar efisien."
   },
   {
     id: "d3_proposal",
-    title: "3. Persetujuan Tracked Changes Proposal Bab 1–3 & Lampiran 1–4 (459 revisi)",
+    title: "3. Persetujuan Tracked Changes Proposal Bab 1–3 & Lampiran 1–5 (397 revisi ronde-2)",
     statusOptions: ["Belum dibahas", "Disetujui (siap Accept All)", "Revisi minor", "Tinjau ulang bab tertentu"],
-    defaultNote: "Termasuk KM-01–KM-07, Lampiran 1 (+ Reusability LORI 2.0), dan Lampiran 2 (7 aspek materi VoIP)."
+    defaultNote: "Termasuk KM-01–KM-07, Perbaikan #1 & #2, Gambar 2.1–2.2 VoIP/BM25, implikasi bimbingan Poin 2–4 (pretest-posttest boleh sama 20 soal, tetapi tetap dipertahankan A/B paralel 20+4 NEDV), Lampiran 1 (+ Reusability LORI 2.0), dan Lampiran 2."
   },
   {
     id: "d4_consent",
     title: "4. Kecukupan Persetujuan Elektronik Siswa (KM-06 / UU PDP usia ±17 tahun)",
-    statusOptions: ["Belum dibahas", "Cukup di aplikasi", "Tambah surat opt-out orang tua"],
-    defaultNote: "Saat ini siswa mencentang S&K saat login pertama (consent.py); siswa menolak belajar memakai LKPD."
+    statusOptions: ["Sudah ditetapkan: Cukup izin kampus & sekolah", "Cukup di aplikasi", "Belum dibahas"],
+    defaultNote: "Ketetapan bimbingan (Poin 4): perizinan resmi kampus (UPI) + sekolah (SMKN 4 Bandung) beserta assent aplikasi (consent.py) dinyatakan memadai tanpa surat opt-out wali; risiko UU PDP tetap dicatat terbuka di §3.7 #12."
   },
   {
     id: "d5_rte",
@@ -996,7 +996,7 @@ const SCRIPT_SECTIONS = [
     paragraphs: [
       "Pada proposal awal sampul menyebut Deep Knowledge Tracing (DKT), padahal dari temuan SLR terhadap 21 artikel Scopus, DKT konvensional butuh ratusan ribu data interaksi. Dengan hanya 39 siswa dan tanpa dataset publik VoIP SMK, DKT pasti overfitting.",
       "Karena itu LogiTrace menerapkan Training-Free Knowledge Tracing (menggeser kebutuhan data ke korpus kurikulum) dengan dua komponen utama:",
-      "Pertama, mesin pelacakan penguasaan deterministik (< 10 ms): 6 butir kalibrasi awal lalu pembaruan penguasaan m per KC yang transparan dan dapat diaudit dari log append-only SQLite WAL, memilih soal berikutnya pada pita ZPD (peluang benar 0,60–0,85) mengikuti DAG, disertai deteksi tebakan cepat (Response-Time Effort, Wise & Kong 2005) dan pencatatan keluar aplikasi.",
+      "Pertama, mesin pelacakan penguasaan deterministik (< 10 ms): 6 butir kalibrasi awal (sekali per siswa lintas sesi tanpa kalibrasi ulang dan tanpa pengulangan butir antar-pertemuan) lalu pembaruan penguasaan m per KC yang transparan dari log append-only SQLite WAL, memilih soal pada pita ZPD (0,60–0,85) mengikuti DAG dengan mode relaksasi terkendali bila kandidat ketat kosong, disertai deteksi tebakan cepat (Response-Time Effort, Wise & Kong 2005) dan pencatatan keluar aplikasi.",
       "Kedua, pipeline RAG di muka dengan DeepSeek (KM-04): 96 potongan basis pengetahuan diindeks memakai BM25; sebelum pelajaran dimulai, DeepSeek membangkitkan 108 label butir dan 324 petunjuk Sokratik (3 tingkat). Semua petunjuk lolos guard kebocoran jawaban dan telaah guru. Saat kelas, aplikasi berjalan luring (< 50 ms) dalam mode pregenerated lewat Access Point khusus tanpa internet (192.168.50.10) yang terpisah dari switch praktik VoIP — opsi jawaban, kunci, dan data siswa tidak pernah dikirim ke DeepSeek."
     ]
   },
@@ -1006,11 +1006,11 @@ const SCRIPT_SECTIONS = [
     dur: "±2 menit",
     title: "Desain Penelitian, Kontrol Internal, & Keputusan KM-01–KM-07",
     paragraphs: [
-      "Desain penelitian: pra-eksperimen satu kelompok pretest–posttest (sensus n = 39, daya uji minimal dz ≈ 0,46) dengan 6 kontrol internal, termasuk 4 butir kontrol NEDV bermateri Fiber Optik TP 2.4–2.5 (yang belum diajarkan) serta analisis dosis-respons.",
+      "Desain penelitian: pra-eksperimen satu kelompok pretest–posttest (sensus n = 39; daya uji 80%: beda berpasangan dz ≈ 0,46 dan korelasi dosis-respons r ≥ 0,436, ambang r = 0,35 berdaya ~59,2%) dengan 6 kontrol internal, termasuk 4 butir kontrol NEDV bermateri Fiber Optik TP 2.4–2.5 (yang belum diajarkan) serta analisis dosis-respons non-sirkular terkontrol pre-test.",
       "Empat keputusan metodologis krusial (catatan_keputusan_metodologis.md, sudah diselaraskan ke Bab 3 Proposal):",
       "• KM-01 (Tidak bersilang): Seluruh 39 siswa mengerjakan Bentuk A di pre-test dan Bentuk B di post-test (20 butir target skor 0/1/2 maks 40 + 4 NEDV maks 8), agar n = 39 utuh untuk analisis butir. Kesetaraan dikontrol lewat kisi-kisi paralel & lembar Kesetaraan penelaah.",
-      "• KM-02 & KM-07 (Tanpa uji coba terpisah): Validitas awal lewat Aiken's V ≥ 0,70 oleh 2–3 penelaah (KM-03). Analisis butir empiris dijalankan hanya pada pre-test Bentuk A memakai skrip Python yang dibekukan di Git (tag aturan-analisis-butir-beku). Post-test tidak pernah dipakai menggugurkan butir.",
-      "• Evaluasi 6 jalur (E1–E6): E1 (Aiken's V & κ label RAG), E2 (mutu 324 petunjuk), E3 (akurasi prediksi pasca-kalibrasi vs 3 baseline tanpa-latih, McNemar & bootstrap), E4 (reproduktifitas RAG temperature=0 & guard), E5 (uji beban & SUS target ≥ 68 + wawancara guru), E6 (N-Gain, dz, profil 5 fase Jonassen + RM-ANOVA, dosis-respons, kontrol NEDV).",
+      "• KM-02 & KM-07 (Tanpa uji coba terpisah): Validitas awal lewat Aiken's V ≥ 0,70 oleh 2 penelaah (1 dosen ahli P1 & 1 guru mitra P2; nilai diskret n=2 {0; 0,167; 0,333; 0,500; 0,667; 0,833; 1,00} dilaporkan deskriptif + kesepakatan skor ≥ 3, KM-03). Analisis butir empiris dijalankan hanya pada pre-test Bentuk A memakai skrip Python yang dibekukan di Git (tag aturan-analisis-butir-beku). Post-test tidak pernah dipakai menggugurkan butir.",
+      "• Evaluasi 6 jalur (E1–E6): E1 (Aiken's V 2 penelaah & κ label RAG), E2 (telaah penuh 324 petunjuk guru + subsampel berstrata 54 petunjuk D1 dosen → ICC(2,1) via evals/e2_hint_quality.py), E3 (akurasi prediksi lintas sesi pasca-kalibrasi vs 4 baseline incl. BKT prior standar, cluster bootstrap & uji level siswa + McNemar pelengkap), E4 (reproduktifitas RAG temperature=0 & guard), E5 (uji beban & SUS target ≥ 68 + wawancara guru mitra), E6 (Safe N-Gain, dz, RM-ANOVA proporsi gain 5 fase, dosis-respons parsial non-sirkular, kontrol NEDV).",
       "• KM-06 (Persetujuan elektronik): Centang S&K saat login pertama (consent.py); siswa yang menolak tetap belajar dengan LKPD tanpa pencatatan. Risiko UU PDP untuk usia < 18 tahun dicatat eksplisit di keterbatasan Bab 3."
     ]
   },
@@ -1020,10 +1020,10 @@ const SCRIPT_SECTIONS = [
     dur: "±1 menit",
     title: "Status Progres Terkini — Apa yang Sudah Selesai",
     paragraphs: [
-      "Aplikasi LogiTrace siap lapangan: mode kuis adaptif, pre/post-test, persetujuan elektronik, 39 akun + kartu login, SUS & angket 3 butir di aplikasi, SQLite WAL. Sebanyak 117 automated test lulus, dan uji beban 39 siswa serentak mencatat 0 galat dengan p95 kirim jawaban 0,07 detik.",
+      "Aplikasi LogiTrace siap lapangan: mode kuis adaptif (termasuk kalibrasi & deduplikasi lintas sesi, histeresis DAG 7 hari & relaksasi penghalang progresif, serta guard akronim 3 huruf), pre/post-test, persetujuan elektronik, 39 akun + kartu login, SUS & angket 3 butir di aplikasi, SQLite WAL, serta skrip evaluasi E2 (e2_hint_quality.py), E3, E6, & simulasi BKT/Elo (simulate_l3_vs_baselines.py). Sebanyak 132 automated test lulus, dan uji beban 39 siswa serentak mencatat 0 galat dengan p95 kirim jawaban 0,07 detik.",
       "Seluruh instrumen & lembar validasi siap: kisi-kisi 108 butir, lembar telaah tes A/B, telaah 324 petunjuk RAG, lembar Aiken's V + skrip hitung, lembar ahli media (LORI 2.0) & ahli materi VoIP + skrip rekap, observasi keterlaksanaan, wawancara guru, serta panduan AP & gladi lab.",
       "Perangkat ajar lengkap siap pakai: Modul Ajar VoIP v2 (terhubung langsung ke 9 KC, 27 indikator, 5 fase Jonassen, & rubrik Sikap/K3/Praktik/LKPD), 7 berkas perangkat cetak siswa (Bahan Ajar, LKPD 1–4, Kartu Gejala, Slip Bantuan), 4 dek slide Media Ajar P1–P4, serta bundel siap bawa ke sekolah.",
-      "Proposal Bab 1–3 & Lampiran 1–4 sudah diselaraskan penuh dengan Tracked Changes di Word (130 halaman, 459 revisi)."
+      "Proposal Bab 1–3 & Lampiran 1–5 sudah diaudit teknis & metodologis, dirampingkan (-21,5% kata), diperbarui Gambar 2.1–2.2 ke diagram VoIP/BM25, dan diselaraskan dengan ketetapan bimbingan 15 Des + perbaikan histeresis DAG/guard (Poin 2: panel 1 dosen P1/V1/D1 + 1 guru P2/V2 & subsampel 54 petunjuk E2; Poin 4: izin kampus+sekolah) melalui Tracked Changes ronde-2 di Word (91 halaman tampilan revisi / 90 halaman bersih pasca-Accept / 16.573 kata; 397 revisi setelah ronde-1 8 Des diterima & diarsipkan), memakai judul Opsi A."
     ]
   },
   {
@@ -1032,10 +1032,10 @@ const SCRIPT_SECTIONS = [
     dur: "±1 menit",
     title: "Lima Poin Arahan yang Dimohonkan Hari Ini",
     paragraphs: [
-      "1) Judul skripsi final (mengganti Deep Knowledge Tracing di sampul menjadi Training-Free KT / pelacakan deterministik & RAG VoIP).",
-      "2) Kesediaan pembimbing atau rekomendasi dosen ahli untuk menjadi penelaah Aiken's V (P1–P3) dan validator LORI / ahli materi (V1–V2).",
-      "3) Persetujuan atas revisi Tracked Changes Proposal Bab 1–3 sebelum Accept All Changes.",
-      "4) Apakah persetujuan elektronik (consent.py) cukup untuk kelas XI (±17 tahun), atau perlu ditambah surat pemberitahuan orang tua (opt-out).",
+      "1) Pengesahan judul skripsi Opsi A yang sudah dipasang di sampul revisi proposal (Knowledge Tracing Tanpa-Latih dan RAG untuk Penalaran Troubleshooting Layanan VoIP).",
+      "2) Penetapan validator (Poin 2 — Sudah ditetapkan 15 Des): 1 dosen ahli (P1 soal, V1 LORI/materi, & D1 subsampel 54 petunjuk E2) + 1 guru TKJ mitra (P2 soal, V2 LORI/materi, & telaah 324 petunjuk RAG).",
+      "3) Persetujuan atas revisi Tracked Changes Proposal Bab 1–3 (termasuk catatan Poin 3: meski pretest-posttest dibolehkan sama 20 soal, rancangan paralel Bentuk A/B 20+4 NEDV tetap dipertahankan) sebelum Accept All Changes.",
+      "4) Persetujuan elektronik (Poin 4 — Sudah ditetapkan 15 Des): izin resmi kampus (UPI) + sekolah (SMKN 4 Bandung) beserta assent aplikasi (consent.py) dinyatakan memadai tanpa surat opt-out wali; risiko UU PDP tetap dicatat terbuka di §3.7 #12.",
       "5) Kesepakatan ambang batas keputusan pasca-P1 (response-time effort, usulan < 0,80) di Catatan Pelaksanaan Penelitian Modul Ajar v2."
     ]
   },
@@ -1045,7 +1045,7 @@ const SCRIPT_SECTIONS = [
     dur: "±30 detik",
     title: "Rencana Kerja Sampai ±12 Januari 2027",
     paragraphs: [
-      "Minggu ini (9–13 Des): kirim lembar telaah 324 petunjuk RAG, kisi-kisi, & tes A/B ke guru mitra; kirim lembar Aiken's V (P1–P3) dan LORI/materi (V1–V2) ke penelaah/validator; sepakati 11 isian guru pada Modul Ajar v2.",
+      "Minggu ini: kirim lembar telaah 324 petunjuk RAG, kisi-kisi, & tes A/B ke guru mitra (P2/V2); kirim lembar Aiken's V (P1), subsampel 54 petunjuk (D1), dan LORI/materi (V1) ke dosen ahli; sepakati 11 isian guru pada Modul Ajar v2.",
       "Minggu depan (14–20 Des): gladi teknis AP tanpa internet (≥ 45 klien) + 39 ponsel di lab SMKN 4 Bandung, hitung Aiken's V & rekap ahli, revisi butir < 0,70, impor telaah RAG, dan finalisasi Modul Ajar v2 (WP11).",
       "±12 Januari 2027: mulai intervensi di XI TKJ 1 dengan Pre-test Bentuk A."
     ]
@@ -1067,7 +1067,7 @@ const QA_CARDS = [
   },
   {
     q: "Kenapa tidak melakukan uji coba empiris soal dulu sebelum penelitian?",
-    a: "Kalender akademik SMKN 4 sebelum libur akhir Desember tidak memungkinkan uji coba di kelas non-sampel lain. Mitigasinya dibuat dua lapis (KM-02 & KM-03): validasi isi Aiken's V ≥ 0,70 oleh 2–3 penelaah sebelum intervensi, lalu analisis butir dari data pre-test (n = 39) dengan aturan gugur yang sudah dibekukan di Git (tag aturan-analisis-butir-beku + SHA-256) sebelum post-test dilakukan."
+    a: "Kalender akademik SMKN 4 sebelum libur akhir Desember tidak memungkinkan uji coba di kelas non-sampel lain. Mitigasinya dibuat dua lapis (KM-02 & KM-03): validasi isi Aiken's V ≥ 0,70 oleh 2 penelaah (1 dosen ahli P1 & 1 guru mitra P2; nilai diskret n=2 dilaporkan deskriptif + kesepakatan skor ≥ 3) sebelum intervensi, lalu analisis butir dari data pre-test (n = 39) dengan aturan gugur yang sudah dibekukan di Git (tag aturan-analisis-butir-beku + SHA-256) sebelum post-test dilakukan."
   },
   {
     q: "Kenapa tes Bentuk A dan B tidak bersilang (counterbalancing)?",
@@ -1083,7 +1083,7 @@ const QA_CARDS = [
   },
   {
     q: "Angka-angka kunci yang wajib langsung ingat saat ditanya",
-    a: "39 siswa · 20 PC (1:2 di kelas reguler, 1:1 per rotasi di Zona A) · 4–5 pertemuan (@ 3 JP) · 9 KC · 27 indikator · 108 butir bank · 324 petunjuk RAG · 96 potongan KB · 24 butir/tes (20 target maks 40 + 4 NEDV maks 8, skor 0/1/2) · 6 butir kalibrasi · maks 546 prediksi E3 · daya minimal dz ≈ 0,46 · 117 automated test lulus · uji beban 0 galat (p95 0,07 detik)."
+    a: "39 siswa · 20 PC (1:2 di kelas reguler, 1:1 per rotasi di Zona A) · 4–5 pertemuan (@ 3 JP) · 9 KC · 27 indikator · 108 butir bank · 324 petunjuk RAG (54 subsampel D1 dosen) · 2 penelaah (P1/V1 & P2/V2) · 96 potongan KB · 24 butir/tes (20 target maks 40 + 4 NEDV maks 8, skor 0/1/2) · 6 butir kalibrasi lintas sesi · irisan 546 prediksi (E3 full lintas sesi) · daya 80% dz ≈ 0,46 & r ≥ 0,436 · 132 automated test lulus · uji beban 0 galat (p95 0,07 detik)."
   }
 ];
 
@@ -1158,9 +1158,9 @@ const TODO_SECTIONS = [
     id: "lapangan",
     title: "A. Tindakan Peneliti Saat Ini (Bimbingan, Sekolah, Teknis AP, & Hari-H)",
     items: [
-      { id: "T1", code: "Bimbingan-1", title: "Konsultasi Proposal Bab 1–3 (Tracked Changes) & 5 Keputusan Pembimbing", desc: "Tinjau proposal_skripsi_bab_1_2_3_revisi_voip.docx, tetapkan judul final, mekanisme UU PDP/opt-out, penelaah Aiken's V & LORI/materi, dan ambang RTE pasca-P1.", defaultDone: false, statusText: "Siap bimbingan" },
+      { id: "T1", code: "Bimbingan-1", title: "Konsultasi Proposal Bab 1–3 (Tracked Changes) & Penetapan Poin 1–5", desc: "Tinjau proposal_skripsi_bab_1_2_3_revisi_voip.docx; catat ketetapan Poin 2 (1 dosen P1/V1/D1 + 1 guru P2/V2), Poin 3 (paralel A/B 20+4 dipertahankan), Poin 4 (izin kampus+sekolah tanpa opt-out wali); konfirmasi judul final Opsi A & ambang RTE pasca-P1.", defaultDone: false, statusText: "Review final" },
       { id: "T2", code: "Guru-Kirim", title: "Kirim Paket Telaah ke Guru Mitra (Bapak Yofi)", desc: "Kirim telaah_petunjuk_rag_voip.xlsx (324 hints, cek kebocoran L2), kisi_kisi_bank_soal_voip.xlsx, tes_pre_post_voip_telaah.xlsx, serta sepakati 11 isian ⟦…⟧ Modul Ajar v2.", defaultDone: false, statusText: "Minggu ini" },
-      { id: "T3", code: "Validator-Kirim", title: "Kirim Lembar Aiken's V (P1–P3) & Validasi Ahli Media/Materi (V1–V2)", desc: "Distribusikan salinan per penelaah dari Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/. Ingatkan sel Petunjuk!B5 tidak diubah & isi lembar Kesetaraan A–B.", defaultDone: false, statusText: "Minggu ini" },
+      { id: "T3", code: "Validator-Kirim", title: "Kirim Lembar Aiken's V (P1–P2), Subsampel D1 (54 hints), & LORI/Materi (V1–V2)", desc: "Distribusikan salinan dari Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/ (P1/V1/D1 dosen; P2/V2 guru). Ingatkan sel Petunjuk!B5 tidak diubah & isi lembar Kesetaraan A–B.", defaultDone: false, statusText: "Minggu ini" },
       { id: "T4", code: "Teknis-AP", title: "Siapkan .env Lokal, Router/AP (≥ 45 perangkat), & Gladi Lab 11 Langkah", desc: "Isi LOGITRACE_RESEARCHER_CONTACT & LOGITRACE_STUDENT_URL di apps/logitrace/.env; siapkan AP terpisah dari switch VoIP; buat DB penelitian baru; cetak 39 kartu; uji gladi.", defaultDone: false, statusText: "14–20 Des" },
       { id: "T5", code: "Pasca-Val", title: "Rekap Validasi (WP3, WP9, WP10) & Finalisasi Modul Ajar v2 (WP11)", desc: "Jalankan tools/aiken_v.py, rag_review.py import, rekap_validasi_ahli.py; revisi butir < 0,70; terapkan isian guru pada Modul_Ajar_VoIP_TP2.3_v2.docx (WP11).", defaultDone: false, statusText: "14–20 Des" },
       { id: "T6", code: "Hari-H", title: "Pelaksanaan ±12 Jan 2027 & Analisis Butir Pre-test Sebelum Post-test", desc: "Jalankan cek_kesiapan.py & cadangkan_db.py tiap sesi; cetak perangkat_siswa & observasi; jalankan analisis_butir_prepost.py pre <csv> sesudah Pre-test Bentuk A.", defaultDone: false, statusText: "±12 Jan 2027" }
@@ -1179,8 +1179,8 @@ const TODO_SECTIONS = [
       { id: "I7", code: "I7", title: "Lembar observasi keterlaksanaan + tally observer", desc: "docs/instrumen_nontes/lembar_observasi_keterlaksanaan.docx siap cetak per pertemuan.", defaultDone: true, statusText: "Selesai" },
       { id: "I8", code: "I8", title: "Pedoman wawancara guru", desc: "docs/instrumen_nontes/pedoman_wawancara_guru.docx siap dipakai.", defaultDone: true, statusText: "Selesai" },
       { id: "I9", code: "I9", title: "Modul ajar VoIP v2 + perangkat_siswa + media_ajar (WP11)", desc: "v2 (.md & .docx), 7 berkas perangkat_siswa, & 4 slide media_ajar siap; menunggu 11 isian ⟦…⟧ guru + 1 ambang dosen.", defaultDone: false, statusText: "Menunggu konfirmasi" },
-      { id: "I10", code: "I10", title: "Aplikasi LogiTrace siap lapangan", desc: "117 test lulus, uji beban 0 galat; tinggal isi .env, buat DB bersih, cetak 39 kartu, & gladi.", defaultDone: false, statusText: "Berjalan" },
-      { id: "I11", code: "I11", title: "Bab 3 Proposal selaras KM-01–KM-07 (WP12)", desc: "Tracked changes 459 revisi lulus validate.py & Word COM (130 hal); siap ditinjau pembimbing.", defaultDone: true, statusText: "Selesai" }
+      { id: "I10", code: "I10", title: "Aplikasi LogiTrace siap lapangan", desc: "132 test lulus (+histeresis DAG, penghalang progresif, guard akronim 3 huruf, lintas sesi, & skrip E2/E3/E6/simulasi), uji beban 0 galat; tinggal isi .env, buat DB bersih, cetak 39 kartu, & gladi.", defaultDone: false, statusText: "Berjalan" },
+      { id: "I11", code: "I11", title: "Bab 1–3 Proposal selaras & dirampingkan (WP12)", desc: "Tracked changes ronde-2 (397 revisi, judul Opsi A, perbaikan metodologis #2, Gambar 2.1–2.2 VoIP/BM25, implikasi bimbingan Poin 2–4, & histeresis/guard) lulus validate.py & Word COM (91 hal revisi / 90 hal bersih).", defaultDone: true, statusText: "Selesai" }
     ]
   },
   {
@@ -1189,16 +1189,16 @@ const TODO_SECTIONS = [
     items: [
       { id: "WP1", code: "WP1", title: "Selaraskan tes pre/post dengan KM-01 (tidak bersilang)", desc: "JSON, lembar telaah, dan skrip selaras.", defaultDone: true, statusText: "Selesai 6 Des" },
       { id: "WP2", code: "WP2", title: "Mode pre/post-test di aplikasi (/api/tests)", desc: "Layar two-tier tanpa petunjuk/umpan balik + ekspor CSV.", defaultDone: true, statusText: "Selesai 6 Des" },
-      { id: "WP3", code: "WP3", title: "Validasi isi Aiken's V oleh 2–3 penelaah", desc: "Bagian AI ✔; menunggu isian penelaah → aiken_v.py → revisi butir V < 0,70.", defaultDone: false, statusText: "Menunggu penelaah" },
+      { id: "WP3", code: "WP3", title: "Validasi isi Aiken's V oleh 2 penelaah (1 dosen P1 & 1 guru P2)", desc: "Bagian AI ✔ (termasuk nilai diskret n=2); menunggu isian P1/P2 → aiken_v.py → revisi butir V < 0,70.", defaultDone: false, statusText: "Menunggu P1–P2" },
       { id: "WP4", code: "WP4", title: "Skrip analisis butir pre-test dibekukan (KM-02, KM-07)", desc: "tools/analisis_butir_prepost.py sudah di-commit & di-tag aturan-analisis-butir-beku di GitHub.", defaultDone: true, statusText: "Selesai & Tag Beku" },
       { id: "WP5", code: "WP5", title: "SUS di aplikasi + skrip sus_skor.py", desc: "Skor Brooke otomatis + rekap Bangor.", defaultDone: true, statusText: "Selesai 6 Des" },
       { id: "WP6", code: "WP6", title: "Halaman persetujuan elektronik (KM-06)", desc: "Teks + consent_at aktif; peneliti isi LOGITRACE_RESEARCHER_CONTACT di .env.", defaultDone: true, statusText: "Selesai (isi .env)" },
       { id: "WP7", code: "WP7", title: "39 akun XI TKJ 1 + kartu login QR", desc: "Seeder 39 siswa + panel cetak kartu siap; dicetak saat gladi.", defaultDone: true, statusText: "Selesai 6 Des" },
       { id: "WP8", code: "WP8", title: "Jaringan AP khusus & gladi lab 11 langkah", desc: "Panduan AP & uji beban ✔; peneliti siapkan AP ≥ 45 klien, DB baru, & gladi.", defaultDone: false, statusText: "Menunggu gladi" },
-      { id: "WP9", code: "WP9", title: "Telaah 324 petunjuk RAG oleh guru → impor → E1/E2", desc: "Menunggu isian guru pada telaah_petunjuk_rag_voip.xlsx.", defaultDone: false, statusText: "Menunggu guru" },
+      { id: "WP9", code: "WP9", title: "Telaah 324 petunjuk (guru) + subsampel 54 D1 (dosen) → impor → E1/E2", desc: "Menunggu isian guru (324 hints) & dosen (D1 54 hints) → rag_review.py import + evals/e2_hint_quality.py.", defaultDone: false, statusText: "Menunggu guru/dosen" },
       { id: "WP10", code: "WP10", title: "Instrumen non-tes (LORI, ahli materi, observasi, wawancara, angket)", desc: "Seluruh berkas siap kirim; menunggu pengisian validator ahli.", defaultDone: true, statusText: "Selesai 6 Des" },
       { id: "WP11", code: "WP11", title: "Modul ajar VoIP final tanpa ⟦…⟧", desc: "Menunggu kesepakatan isian guru mitra & pembimbing untuk v2 final.", defaultDone: false, statusText: "Menunggu guru" },
-      { id: "WP12", code: "WP12", title: "Selaraskan Bab 1–3 Proposal & Lampiran 1–4", desc: "Tracked changes selesai 8 Des; siap di-review pembimbing.", defaultDone: true, statusText: "Selesai 8 Des" },
+      { id: "WP12", code: "WP12", title: "Audit, perampingan, & selaraskan Proposal Bab 1–3 + Lampiran 1–5", desc: "Ronde-2 + Perbaikan #2 + Gambar 2.1–2.2 + implikasi bimbingan 15 Des Poin 2–4 + histeresis DAG/guard selesai (Opsi A, -21,5% kata, 397 revisi tracked di atas base 8 Des); siap review pembimbing.", defaultDone: true, statusText: "Selesai 15 Des" },,
       { id: "WP13", code: "WP13", title: "Penyelarasan dokumen & push ke origin/main", desc: "AGENTS.md, tanya-jawab, Modul Ajar v2, paket sekolah & bimbingan selesai; siap sync commit terbaru bila diminta.", defaultDone: true, statusText: "Selesai (main 143a868)" }
     ]
   }
@@ -1207,8 +1207,8 @@ const TODO_SECTIONS = [
 const FILES_DATA = [
   {
     cat: "inti", catLabel: "Inti Bimbingan",
-    name: "Proposal Skripsi Bab 1–3 & Lampiran 1–4 (Tracked Changes)",
-    desc: "130 halaman, 459 revisi 'Claude (revisi VoIP)' — tinjau bersama pembimbing sebelum Accept All Changes.",
+    name: "Proposal Skripsi Bab 1–3 & Lampiran 1–5 (Tracked Changes Ronde-2)",
+    desc: "91 halaman tampilan revisi (90 halaman bersih pasca-Accept, 16.573 kata), 397 revisi 'Claude (audit & perampingan)' di atas base 8 Des terterima (arsip di proposal/old/) — selaras Perbaikan #2, Gambar 2.1–2.2 VoIP/BM25, implikasi bimbingan Poin 2–4, & histeresis DAG/guard; tinjau sebelum Accept All Changes.",
     mainRel: "master/proposal_skripsi_bab_1_2_3_revisi_voip.docx",
     packRel: "Paket_Bimbingan_Dosen/01_Proposal_Revisi/proposal_skripsi_bab_1_2_3_revisi_voip.docx"
   },
@@ -1256,7 +1256,7 @@ const FILES_DATA = [
   },
   {
     cat: "validasi", catLabel: "Validasi & Telaah",
-    name: "Lembar Validasi Pakar Soal & Tes (Templat + Salinan P1, P2, P3)",
+    name: "Lembar Validasi Pakar Soal & Tes (Templat + P1 Dosen, P2 Guru) + Subsampel D1 (54 Petunjuk E2)",
     desc: "Bank 108 butir + Pre/Post A & B + Kesetaraan A–B untuk penelaah Aiken's V.",
     mainRel: "master/lembar_validasi_pakar_voip.xlsx",
     packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/lembar_validasi_pakar_voip_P1.xlsx"
@@ -1299,7 +1299,7 @@ const FILES_DATA = [
   {
     cat: "validasi", catLabel: "Validasi & Telaah",
     name: "Naskah Persetujuan Elektronik Siswa (consent.py — KM-06)",
-    desc: "Teks persetujuan resmi di aplikasi untuk konsultasi kecukupan UU PDP / opt-out orang tua.",
+    desc: "Teks persetujuan resmi di aplikasi (consent.py); ditetapkan pembimbing memadai bersama izin resmi kampus & sekolah tanpa surat opt-out wali (UU PDP tetap dicatat di §3.7 #12).",
     mainRel: "apps/logitrace/backend/app/consent.py",
     packRel: "Paket_Bimbingan_Dosen/02_Instrumen_Validasi_dan_Telaah/consent.py"
   },
@@ -1362,7 +1362,7 @@ const FILES_DATA = [
   {
     cat: "pendukung", catLabel: "Sistem, UPI & Arsip SLR",
     name: "Draf Artikel SINTA 3 LogiTrace (v3) & Pedoman UPI 2024",
-    desc: "Naskah artikel sistem LogiTrace (v3 VoIP) dan Pedoman Penyelenggaraan Pendidikan UPI 2024.",
+    desc: "Naskah artikel sistem LogiTrace mutakhir 15 Des pasca-verifikasi Putaran 2 (simulasi 200 siswa BKT/Elo, histeresis DAG, guard akronim, WAL 39 siswa 0 galat, 132 uji) dan Pedoman UPI 2024.",
     mainRel: "master/draf_artikel_logitrace_sinta3_v3.md",
     packRel: "Paket_Bimbingan_Dosen/04_Pendukung_Sistem_Observasi_UPI/Pedoman_Penyelenggaran_Pendidikan_UPI_Tahun_2024.pdf"
   },
@@ -1725,7 +1725,7 @@ function updateTodoNote(id, val) {
 }
 
 function resetTodoState() {
-  if (!confirm("Kembalikan status centang dan catatan to-do ke bawaan 9 Des 2026?")) return;
+  if (!confirm("Kembalikan status centang dan catatan to-do ke bawaan 13 Des 2026?")) return;
   for (const sec of TODO_SECTIONS) {
     for (const it of sec.items) {
       state.todos[it.id] = { done: !!it.defaultDone, note: "" };

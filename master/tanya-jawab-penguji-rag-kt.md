@@ -8,7 +8,7 @@
 ## 0. Lima aturan menjawab
 
 1. **Jawab dulu, jelaskan kemudian.** Satu kalimat jawaban, baru alasan. Jangan membuka dengan latar belakang.
-2. **Sebut angka.** "39 siswa", "9 KC, 27 indikator, 108 butir", "maksimal 546 prediksi", "Aiken's V ≥ 0,70", "κ ≥ 0,60". Angka membuat jawaban terasa dikerjakan, bukan dikarang.
+2. **Sebut angka.** "39 siswa", "9 KC, 27 indikator, 108 butir", "seluruh interaksi adaptif lintas sesi (irisan 546 prediksi)", "2 penelaah (P1 dosen & P2 guru)", "Aiken's V ≥ 0,70", "κ ≥ 0,60", "ICC(2,1) ≥ 0,70 (54 subsampel D1)", "132 test lulus". Angka membuat jawaban terasa dikerjakan, bukan dikarang.
 3. **Akui batas lebih dulu.** Setiap kali ada celah (tanpa kelas kontrol, tanpa uji coba terpisah, bentuk A/B tidak bersilang, risiko UU PDP pada persetujuan elektronik), sebutkan sebelum ditanyakan. Penguji berhenti menekan ketika Anda sudah menyebutnya.
 4. **Jangan berdebat tentang istilah.** Jika penguji memakai istilah berbeda, terima dan jelaskan maksud Anda.
 5. **Bila tidak tahu, katakan tidak tahu** — lalu sebutkan bagaimana Anda akan mengetahuinya. Itu jawaban yang dihargai; mengarang tidak.
@@ -57,7 +57,7 @@
 
 **Q8. "39 siswa itu cukup?"**
 
-> **Jawab:** Untuk **sensus** kelas ya. Untuk **daya uji**, saya sudah menghitung *power analysis* (paired t-test dua arah, $\alpha = 0{,}05$, daya 80%): dengan $n = 39$, efek terkecil yang dapat dideteksi secara andal adalah $d_z \approx 0{,}46$. Saya mencantumkan batas resolusi ini secara eksplisit agar tidak mengklaim efek kecil yang memang tidak bisa dideteksi.
+> **Jawab:** Untuk **sensus** kelas ya. Untuk **daya uji**, saya sudah menghitung *power analysis* (dua arah, $\alpha = 0{,}05$, daya 80%): dengan $n = 39$, efek terkecil yang dapat dideteksi secara andal pada *paired t-test* adalah $d_z \approx 0{,}46$, sedangkan pada korelasi dosis-respons adalah $r \ge 0{,}436$ (ambang $r = 0{,}35$ memiliki daya uji ~59,2%). Saya mencantumkan batas resolusi ini secara eksplisit agar tidak mengklaim efek kecil yang memang tidak bisa dideteksi.
 
 **Q9. "Purposive atau convenience?"**
 
@@ -77,27 +77,27 @@
 
 **Q12. "Model Anda tidak dilatih. Dari mana Anda tahu ia benar?"**
 
-> **Jawab:** Dari empat jalur yang tidak membutuhkan pelatihan data siswa. (1) **E1 — Validitas isi & pemetaan:** Aiken's V ≥ 0,70 oleh 2–3 penelaah pada 108 butir bank + 48 butir tes, serta Cohen's κ ≥ 0,60 antara label pipeline RAG dan konsensus pakar. (2) **E2 — Mutu petunjuk:** telaah guru pada seluruh 324 petunjuk + subsampel oleh 2–3 penilai dengan target ICC ≥ 0,70. (3) **E3 — Akurasi prediksi pasca-kalibrasi:** maksimal 546 prediksi (39 × 14) dibandingkan tiga pembanding tanpa-latih. (4) **E4 — Reproduktifitas pipeline RAG & efektivitas guard** pada `temperature = 0`.
+> **Jawab:** Dari empat jalur yang tidak membutuhkan pelatihan data siswa. (1) **E1 — Validitas isi & pemetaan:** Aiken's V ≥ 0,70 oleh 2 penelaah (1 dosen ahli `P1` dan 1 guru TKJ mitra `P2`; karena pada $n = 2, c = 4$ nilai $V$ bersifat diskret $\{0;\ 0{,}167;\ 0{,}333;\ 0{,}500;\ 0{,}667;\ 0{,}833;\ 1{,}00\}$, nilai $V$ dilaporkan secara deskriptif beserta persentase kesepakatan kedua skor $\ge 3$) pada 108 butir bank + 48 butir tes, serta Cohen's κ ≥ 0,60 antara label pipeline RAG dan konsensus pakar. (2) **E2 — Mutu petunjuk:** telaah guru pada seluruh 324 petunjuk + subsampel berstrata 54 petunjuk (2 butir × 9 KC × 3 tingkat, berkas `D1`) yang dinilai dosen ahli terhadap skor guru memakai `evals/e2_hint_quality.py` dengan target ICC(2,1) ≥ 0,70. (3) **E3 — Akurasi prediksi pasca-kalibrasi:** seluruh interaksi adaptif non-RTE lintas sesi (serta irisan butir 7–20 / maks. 546 untuk komparabilitas) dibandingkan empat model pembanding tanpa pelatihan (*base rate*, *running accuracy*, *difficulty-only*, dan *BKT prior standar*). (4) **E4 — Reproduktifitas pipeline RAG & efektivitas guard** pada `temperature = 0`.
 
 **Q13. "Mana angka akurasinya?"**
 
-> **Jawab:** Evaluasi E3 menguji maksimal **546 prediksi** (39 siswa × 14 butir setelah 6 butir kalibrasi), dengan mengecualikan respons tebakan cepat (RTE). Saya membandingkannya dengan tiga pembanding tanpa-latih: *base rate* kelas, rata-rata benar siswa sejauh ini, dan model kesulitan-saja. Klaim saya adalah selisih di atas pembanding terbaik (target ≥ 5 poin persentase), diuji dengan McNemar dan bootstrap 1.000 iterasi.
+> **Jawab:** Evaluasi E3 (`evals/e3_predictive_accuracy.py`) menguji **seluruh interaksi adaptif pasca-kalibrasi non-RTE** lintas pertemuan, serta melaporkan irisan 14 butir adaptif pertama (butir 7–20; maksimal **546 prediksi** = 39 siswa × 14 butir) untuk komparabilitas. Saya membandingkannya dengan empat model pembanding tanpa pelatihan: *base rate* kelas sekuensial, *running accuracy* siswa sekuensial, *difficulty-only* ($\sigma(\theta_d)$), dan **BKT prior standar** ($p_{L_0}=0{,}25, p_T=0{,}15, p_G=0{,}25, p_S=0{,}10$). Klaim saya adalah keunggulan ≥ 5 poin persentase dengan interval kepercayaan 95% berbasis **cluster bootstrap level siswa** (1.000 iterasi *resampling* siswa, bukan baris) serta uji signifikansi berpasangan **pada unit siswa yang independen** (*Paired t* / Wilcoxon, $n \le 39$), dilengkapi Uji McNemar *pooled* sebagai pelengkap beranotasi.
 
 **Q14. "Kenapa tidak melaporkan AUC saja seperti penelitian lain?"**
 
-> **Jawab:** AUC tetap dilaporkan, tetapi sebagai metrik sekunder. Dengan maksimal 546 prediksi yang mengelompok per siswa, interval kepercayaan AUC cukup lebar. Akurasi klasifikasi dan Brier Score lebih stabil pada ukuran ini dan langsung terkait keputusan pemilihan butir di sistem.
+> **Jawab:** AUC tetap dilaporkan bersama Brier Score dan Akurasi Klasifikasi. Karena beberapa prediksi berasal dari siswa yang sama (berklaster), interval kepercayaan ketiga metrik dihitung memakai *cluster bootstrap* level siswa; dengan jumlah siswa $n = 39$, interval kepercayaan AUC bisa lebih lebar sehingga Akurasi Klasifikasi dan Brier Score langsung mencerminkan ketepatan keputusan pemilih butir ZPD.
 
 **Q15. "Bagaimana cold start-nya?"**
 
-> **Jawab:** Enam butir kalibrasi terstandar (2 mudah, 2 sedang, 2 sulit dari minimal 4 KC termasuk akar DAG), diberi tanda `is_calibration = true`. Penguasaan awal seluruh 9 KC ditetapkan 0,25 lalu diperbarui dengan aturan yang sama. KC yang belum terukur diberi estimasi awal dari prasyarat DAG dan ditandai berkeyakinan rendah di dasbor guru.
+> **Jawab:** Enam butir kalibrasi terstandar (2 mudah, 2 sedang, 2 sulit dari minimal 4 KC termasuk akar DAG), diberi tanda `is_calibration = true`, dijalankan **hanya sekali per siswa lintas sesi** secara kumulatif (bila Sesi 1 belum genap 6 butir, sisanya dituntaskan di awal Sesi 2; sesi selanjutnya langsung masuk mode adaptif ZPD tanpa kalibrasi ulang dan tanpa pengulangan butir). Penguasaan awal seluruh 9 KC ditetapkan 0,25 lalu diperbarui dengan aturan yang sama. KC yang belum terukur diberi estimasi awal dari prasyarat DAG dan ditandai berkeyakinan rendah di dasbor guru; pada $m_0 = 0{,}25$, $\hat{p}(0{,}25, d=1) = 0{,}4505$ (*pita ZPD* $\ge 0{,}60$ baru tercapai saat $m \ge 0{,}3788$), sehingga bila pita ketat kosong atau akar DAG habis sebelum prasyarat $\ge 0{,}60$, `ZPDSelector` mengaktifkan mode relaksasi terkendali (`allow_relaxation = True`) agar sesi tidak buntu dan rasionya dicatat dalam *treatment fidelity*.
 
 **Q16. "Kalau pipeline RAG salah memberi label KC?"**
 
-> **Jawab:** Ada dua penjaga. Pertama, seluruh 108 butir ditelaah oleh 2–3 penelaah pakar sebelum kelas berlangsung (KM-03), dan status butir baru menjadi `divalidasi_pakar` setelah lolos Aiken's V ≥ 0,70; label RAG dibandingkan terhadap konsensus pakar pada E1 (uji awal terhadap label draf: κ KC = 0,95, indikator = 0,92). Kedua, dampaknya terlokalisasi: label hanya menentukan KC mana yang diperbarui, sehingga tidak merusak model latih karena memang tidak ada model yang dilatih.
+> **Jawab:** Ada dua penjaga. Pertama, seluruh 108 butir ditelaah oleh 2 penelaah (1 dosen ahli `P1` dan 1 guru kejuruan TKJ mitra `P2`) sebelum kelas berlangsung (KM-03), dan status butir baru menjadi `divalidasi_pakar` setelah lolos Aiken's V ≥ 0,70 (yakni minimal berpasangan skor 3 dan 4, $V = 0{,}833$, sedangkan pasangan 3 dan 3 / $V = 0{,}667$ ditelaah ulang bersama); label RAG dibandingkan terhadap konsensus pakar pada E1 (uji awal terhadap label draf: κ KC = 0,95, indikator = 0,92). Kedua, dampaknya terlokalisasi: label hanya menentukan KC mana yang diperbarui, sehingga tidak merusak model latih karena memang tidak ada model yang dilatih.
 
 **Q17. "Bagaimana kalau petunjuknya membocorkan jawaban?"**
 
-> **Jawab:** Ada tiga lapis pengaman. Pertama, opsi jawaban dan kunci **tidak pernah dikirim** ke DeepSeek. Kedua, pemeriksa kebocoran otomatis (*leakage guard*) menolak petunjuk yang memuat kebocoran harfiah (pada uji 24 November 2026, 3 dari 324 petunjuk tertangkap dan ditolak). Ketiga, seluruh 324 petunjuk ditelaah guru mitra (`Setuju/Revisi/Tolak` + skor 1–4) sebelum dipakai di kelas, terutama untuk menangkap kebocoran makna pada petunjuk tingkat 2.
+> **Jawab:** Ada tiga lapis pengaman. Pertama, opsi jawaban dan kunci **tidak pernah dikirim** ke DeepSeek. Kedua, pemeriksa kebocoran otomatis (*leakage guard*, termasuk penyaringan akronim alfabetis 3 huruf seperti `SIP`, `RTP`, `NAT`, `BYE`) menolak petunjuk yang memuat kebocoran harfiah (3 dari 324 pada uji awal 24 Nov 2026, bertambah menjadi **4 dari 324** pasca-penguatan akronim `SIP`; seluruh 648 pasangan uji statis lulus aman). Ketiga, seluruh 324 petunjuk ditelaah guru mitra (`Setuju/Revisi/Tolak` + skor 1–4) sebelum dipakai di kelas, terutama untuk menangkap kebocoran makna pada petunjuk tingkat 2.
 
 **Q18. "Kenapa RAG dijalankan di muka, bukan real-time saat kelas? Apakah itu masih RAG?"**
 
@@ -129,7 +129,7 @@
 
 **Q24. "Kenapa tidak ada uji coba butir di kelas lain? Bagaimana Anda menjamin validitas empirisnya?"**
 
-> **Jawab:** Karena keterbatasan waktu kalender sekolah sebelum intervensi 12 Januari 2027 (KM-02). Mitigasinya dua lapis: (1) sebelum intervensi, seluruh 108 butir bank + 48 butir tes divalidasi isi oleh 2–3 penelaah memakai **Aiken's V ≥ 0,70** (KM-03) plus lembar **Kesetaraan A–B**; (2) analisis butir empiris dijalankan **hanya pada data pre-test Bentuk A (n = 39)** dengan aturan gugur yang **dikodekan dan dibekukan** (di-commit + hash SHA-256 tercatat di `analisis_butir_prepost.py`) sebelum pre-test berlangsung (KM-07). Statistik post-test dilaporkan tetapi **tidak pernah dipakai** untuk menggugurkan butir, sehingga menutup bias analisis.
+> **Jawab:** Karena keterbatasan waktu kalender sekolah sebelum intervensi 12 Januari 2027 (KM-02). Mitigasinya dua lapis: (1) sebelum intervensi, seluruh 108 butir bank + 48 butir tes divalidasi isi oleh 2 penelaah (`P1` dosen ahli & `P2` guru TKJ mitra) memakai **Aiken's V ≥ 0,70** (dilaporkan deskriptif beserta kesepakatan $\ge 3$, KM-03) plus lembar **Kesetaraan A–B**; (2) analisis butir empiris dijalankan **hanya pada data pre-test Bentuk A (n = 39)** dengan aturan gugur yang **dikodekan dan dibekukan** (di-commit + hash SHA-256 tercatat di `analisis_butir_prepost.py`) sebelum pre-test berlangsung (KM-07). Statistik post-test dilaporkan tetapi **tidak pernah dipakai** untuk menggugurkan butir, sehingga menutup bias analisis.
 
 **Q25. "Kenapa Bentuk A dan B tidak dibagikan bersilang (counterbalanced)?"**
 
@@ -145,15 +145,15 @@
 
 **Q27. "Kenapa tidak ada kelas kontrol?"**
 
-> **Jawab:** Keterbatasan jumlah rombel paralel yang seragam dan pertimbangan ekuitas agar tidak ada kelas yang sengaja ditahan dari inovasi. Saya tidak menyebut ini eksperimen murni — ini **pra-eksperimen satu kelompok** dengan enam mekanisme kontrol internal: dua bentuk tes paralel A/B, **4 butir kontrol NEDV** (fiber optik), **analisis dosis-respons** (menguji korelasi keterlibatan LogiTrace dengan N-Gain), penegasan konstruk penalaran, kode anonim, dan indikator kualitas data respons (RTE & keluar aplikasi).
+> **Jawab:** Keterbatasan jumlah rombel paralel yang seragam dan pertimbangan ekuitas agar tidak ada kelas yang sengaja ditahan dari inovasi. Saya tidak menyebut ini eksperimen murni — ini **pra-eksperimen satu kelompok** dengan enam mekanisme kontrol internal: dua bentuk tes paralel A/B, **4 butir kontrol NEDV** (fiber optik), **analisis dosis-respons non-sirkular** terkontrol skor *pre-test*, penegasan konstruk penalaran, kode anonim, dan indikator kualitas data respons (RTE & keluar aplikasi).
 
 **Q28. "N-Gain saja cukup?"**
 
-> **Jawab:** Tidak, karena N-Gain peka terhadap skor awal. Saya melaporkan gain mentah, N-Gain, ukuran efek berpasangan Cohen's $d_z$, interval kepercayaan 95%, serta profil $d_z$ per fase Jonassen bersama RM-ANOVA / Friedman.
+> **Jawab:** Tidak, karena N-Gain peka terhadap skor awal dan pada sub-tes 3–4 butir berisiko pembagian nol ($0/0$) atau nilai negatif ekstrem. Melalui `evals/e6_learning_impact.py`, saya melaporkan gain mentah, *Aggregate Hake N-Gain*, *Safe Individual N-Gain* (dengan pengecualian aman kasus *ceiling* $S_{\text{pre}} = S_{\text{maks}}$), ukuran efek berpasangan Cohen's $d_z$, interval kepercayaan 95%, serta profil $d_z$ per fase Jonassen bersama RM-ANOVA atas **proporsi gain terstandar ($\Delta\% = (S_{\text{post}} - S_{\text{pre}})/S_{\text{maks,fase}}$)** atau Uji Friedman.
 
 **Q29. "Bagaimana Anda tahu peningkatan bukan efek tes atau hanya efek 1 PC : 1 siswa?"**
 
-> **Jawab:** Efek tes dikendalikan oleh **4 butir NEDV** (materi fiber optik yang tidak diajarkan; bila NEDV ikut naik signifikan, efek tes terdeteksi) dan penggunaan **Bentuk B** yang berbeda kasus dari Bentuk A. Sedangkan kontribusi spesifik LogiTrace di dalam ekosistem 1 PC : 1 siswa diuji lewat **analisis dosis-respons** (korelasi volume latihan sah, petunjuk, dan penguasaan akhir $m$ terhadap N-Gain).
+> **Jawab:** Efek tes dikendalikan oleh **4 butir NEDV** (materi fiber optik yang tidak diajarkan; bila NEDV ikut naik signifikan, efek tes terdeteksi) dan penggunaan **Bentuk B** yang berbeda kasus dari Bentuk A. Sedangkan kontribusi spesifik LogiTrace di dalam ekosistem 1 PC : 1 siswa diuji lewat **analisis dosis-respons non-sirkular** (`evals/e6_learning_impact.py`): korelasi antara paparan perilaku sah di Zona B (jumlah butir non-RTE, volume butir ZPD, jumlah petunjuk, serta proporsi RTE) dengan capaian *post-test* sambil **mengontrol skor *pre-test* melalui korelasi parsial** ($r_{\text{parsial}}$). Estimasi penguasaan akhir $m$ tidak dicampur sebagai variabel dosis karena dipengaruhi skor benar/salah siswa itu sendiri.
 
 **Q30. "Efek Hawthorne / efek kebaruan (novelty effect)?"**
 
@@ -185,7 +185,7 @@
 
 **Q36. "Persetujuan hanya centang di aplikasi tanpa tanda tangan orang tua — bagaimana dengan UU PDP?"**
 
-> **Jawab:** Saya mengakui risikonya secara terbuka di Bab 3 (§3.6 dan §3.7 keterbatasan no. 12). Pertimbangannya: siswa berusia ±17 tahun, data yang dicatat anonim tanpa data pribadi sensitif yang keluar dari laptop, tidak ada data siswa yang dikirim ke LLM, dan kegiatan merupakan bagian pembelajaran reguler; siswa bebas menolak (tetap belajar dengan LKPD) atau mundur kapan saja tanpa akibat nilai. Namun karena UU No. 27 Tahun 2022 mengategorikan usia di bawah 18 tahun sebagai anak, bila penguji atau sekolah menghendaki, opsi pemberitahuan orang tua (*opt-out*) melalui sekolah dapat ditambahkan tanpa mengubah instrumen lain.
+> **Jawab:** Saya mengakui risikonya secara terbuka di Bab 3 (§3.6 dan §3.7 keterbatasan no. 12). Pertimbangannya: siswa berusia ±17 tahun, data yang dicatat anonim tanpa data pribadi sensitif yang keluar dari laptop, tidak ada data siswa yang dikirim ke LLM, dan kegiatan merupakan bagian pembelajaran reguler; siswa bebas menolak (tetap belajar dengan LKPD) atau mundur kapan saja tanpa akibat nilai. Saat bimbingan proposal, dosen pembimbing menetapkan bahwa perizinan resmi kampus (UPI) dan sekolah (SMKN 4 Bandung) beserta *assent* elektronik di aplikasi memadai tanpa menambah surat pemberitahuan orang tua (*opt-out*) terpisah. Namun karena UU No. 27 Tahun 2022 tetap mengategorikan usia di bawah 18 tahun sebagai anak, aspek hukum ini tetap saya laporkan secara jujur dalam bagian keterbatasan penelitian.
 
 **Q37. "Kalau guru tidak membuka dasbor?"**
 
@@ -221,7 +221,7 @@
 
 **Q43. "Apa kontribusi teoretisnya, bukan hanya produk?"**
 
-> **Jawab:** Dua hal: (1) bukti empiris sejauh mana pelacakan pengetahuan tanpa korpus perilaku (*training-free KT*) berbasis konten kurikulum + aturan deterministik dapat memprediksi respons siswa SMK dibandingkan tiga *baseline* tanpa-latih; (2) operasionalisasi penalaran troubleshooting lima fase Jonassen dalam sistem evaluasi formatif adaptif kejuruan.
+> **Jawab:** Dua hal: (1) bukti empiris sejauh mana pelacakan pengetahuan tanpa korpus perilaku (*training-free KT*) berbasis konten kurikulum + aturan deterministik dapat memprediksi respons siswa SMK dibandingkan empat *baseline* tanpa pelatihan (termasuk *BKT prior standar*); (2) operasionalisasi penalaran troubleshooting lima fase Jonassen dalam sistem evaluasi formatif adaptif kejuruan.
 
 **Q44. "Apa yang bisa direplikasi sekolah lain?"**
 
@@ -245,7 +245,7 @@
 
 **Q48. "Kenapa judul proposal masih menyebut Deep Knowledge Tracing, padahal mesinnya deterministik?"**
 
-> **Jawab:** Judul awal disusun sebelum keputusan pergeseran ke aturan deterministik + RAG di muka; saya sudah mencatat keputusan pemutakhiran judul sebagai item terbuka untuk disepakati bersama dosen pembimbing agar selaras 100% dengan isi Bab 1–3.
+> **Jawab:** Judul awal disusun sebelum keputusan pergeseran ke aturan deterministik + RAG di muka; pada revisi proposal Bab 1–3 per 13 Desember 2026 (*tracked changes* ronde-2) sudah dipasang **Opsi A** (*Pengembangan Sistem Evaluasi Formatif Adaptif Berbasis Knowledge Tracing Tanpa-Latih dan RAG ...*) agar 100% selaras isi, dan saat ini menunggu pengesahan resmi dosen pembimbing.
 
 **Q49. "Kalau LLM atau DeepSeek tidak boleh dipakai?"**
 
@@ -272,12 +272,13 @@
 | **24** | Butir per bentuk tes (20 target + 4 NEDV fiber optik; Bentuk A pre, Bentuk B post, tidak bersilang) |
 | **40 / 8** | Skor maksimal tes target (20 × 2) dan NEDV (4 × 2), penskoran polikotomis 0/1/2 |
 | **6** | Butir kalibrasi cold-start (`is_calibration = true`, dikeluarkan dari E3) |
-| **546** | Maksimal prediksi E3 (39 siswa × 14 butir pasca-kalibrasi; tebakan cepat dikecualikan) |
+| **546** | Irisan 14 butir adaptif pertama pasca-kalibrasi (39 siswa × butir 7–20); E3 utama memakai seluruh interaksi adaptif non-RTE lintas sesi |
 | **0,60–0,85** | Pita peluang benar ZPD untuk pemilihan butir adaptif |
-| **V ≥ 0,70** | Target validitas isi Aiken's V dari 2–3 penelaah |
+| **V ≥ 0,70** | Target validitas isi Aiken's V dari 2 penelaah (`P1` dosen & `P2` guru; $n = 2$ diskret deskriptif + kesepakatan $\ge 3$) |
 | **κ ≥ 0,60** | Target kesepakatan label pipeline RAG vs konsensus pakar (E1) |
-| **ICC ≥ 0,70** | Target kesepakatan penilai pada subsampel mutu petunjuk (E2) |
+| **ICC(2,1) ≥ 0,70** | Target kesepakatan penilai (`D1` dosen vs guru) pada subsampel 54 petunjuk (E2) |
 | **SUS ≥ 68** | Target skor kepraktisan pengguna (E5) |
-| **0,46** | Efek terkecil yang dapat dideteksi ($d_z$, $n = 39$, $\alpha = 0{,}05$, daya 80%) |
+| **0,46 / 0,436** | Daya uji 80% ($n = 39, \alpha = 0{,}05$): beda berpasangan $d_z \approx 0{,}46$; korelasi dosis-respons $r \ge 0{,}436$ ($r = 0{,}35$ hanya ~59,2%) |
+| **132** | Total uji otomatis (`pytest`) yang lulus (`122` sistem/VoIP + `10` regresi rujukan) |
 | **< 10 ms / < 50 ms** | Latensi mesin deterministik L3 (< 10 ms) & saji petunjuk `pregenerated` (< 50 ms) |
 | **0 galat / 0,07 s** | Hasil uji beban 39 siswa serentak (SQLite WAL; p95 kirim jawaban tes 0,07 detik) |

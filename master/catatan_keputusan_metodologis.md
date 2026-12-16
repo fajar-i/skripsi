@@ -64,7 +64,7 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 
 ---
 
-## KM-03. Validitas isi: Aiken's V dari 2–3 penelaah
+## KM-03. Validitas isi: Aiken's V dari 2 penelaah (1 dosen ahli + 1 guru TKJ mitra)
 
 **Masalah.** Tanpa uji coba, bukti validitas isi menjadi satu-satunya bukti validitas sebelum intervensi. Butir bank formatif dan tes pre/post disusun dengan bantuan AI dan belum ditelaah pakar.
 
@@ -73,15 +73,15 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 2. Aiken's V dari 2–3 penelaah dengan skala 1–4.
 3. CVR Lawshe, yang membutuhkan lebih banyak panelis.
 
-**Keputusan.** Pilihan 2. Penelaah: guru TKJ mitra, satu dosen ahli, dan (bila memungkinkan) satu guru TKJ lain. Setiap butir dinilai 1–4 untuk kesesuaian dengan indikator; kejelasan bahasa dan berfungsinya pengecoh dicatat sebagai komentar. Butir dengan V < 0,70 direvisi atau diganti sebelum 12 Januari.
+**Keputusan.** Pilihan 2, dan **ditetapkan bersama dosen pembimbing (`Poin 2` bimbingan): panel terdiri atas `2` penelaah — `1` dosen ahli (`P1`) dan `1` guru kejuruan TKJ mitra (`P2`)**. Setiap butir dinilai 1–4 untuk kesesuaian dengan indikator; kejelasan bahasa dan berfungsinya pengecoh dicatat sebagai komentar. Butir dengan V < 0,70 direvisi atau diganti sebelum 12 Januari.
 
 **Alasan dan rujukan.**
 - Aiken's V dirancang untuk penilaian rating oleh sedikit penelaah (Aiken, 1985) dan sudah tercantum dalam rencana E1 proposal.
-- Dengan 2 penelaah, nilai V tidak dapat diuji signifikansinya secara bermakna; karena itu diusahakan 3 penelaah, dan bila hanya 2, V dilaporkan secara deskriptif.
+- **Implikasi matematis $n = 2, c = 4$:** Karena nilai $V = \Sigma(r - 1)/[2 \times 3]$ hanya mengambil nilai diskret $\{0;\ 0{,}167;\ 0{,}333;\ 0{,}500;\ 0{,}667;\ 0{,}833;\ 1{,}00\}$, butir berstatus lolos ($V \ge 0{,}70$) apabila skor berpasangan $(3,4)$ ($V = 0{,}833$) atau $(4,4)$ ($V = 1{,}00$), sedangkan pasangan $(3,3)$ ($V = 0{,}667$) atau lebih rendah masuk antrean revisi/telaah ulang. Sesuai Aiken (1985), tabel signifikansi memerlukan lebih banyak penilai, sehingga pada $n = 2$ nilai $V$ dilaporkan **secara deskriptif** dilengkapi tingkat kesepakatan penelaah (*kedua skor $\ge 3$*).
 - Beban penelaah dijaga: yang dinilai adalah 108 butir bank + 40 butir target tes (2 bentuk × 20) + 8 butir NEDV, dengan satu skor per butir.
 
 **Dampak ke instrumen.**
-- Lembar telaah pakar + skrip Aiken's V (to-do B2): dibuat dari `kisi_kisi_bank_soal_voip.xlsx` dan `tes_pre_post_voip_telaah.xlsx`.
+- Lembar telaah pakar (`P1` Dosen, `P2` Guru) + skrip `tools/aiken_v.py` (to-do B2): dibuat dari `kisi_kisi_bank_soal_voip.xlsx` dan `tes_pre_post_voip_telaah.xlsx`; rekap melaporkan distribusi nilai diskret $V$ dan kesepakatan $\ge 3$.
 - `label_status` butir diubah menjadi `divalidasi_pakar` setelah lolos.
 - Label pakar sekaligus menjadi rujukan pembanding untuk label hasil RAG (KM-04, jalur E1).
 
@@ -102,12 +102,12 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 **Alasan dan rujukan.**
 - RAG didefinisikan sebagai pembangkitan yang dikondisikan pada dokumen hasil retrieval (Lewis et al., 2020); waktu pembangkitan tidak menjadi syarat. Pipeline LogiTrace memenuhinya: basis pengetahuan kurikulum (96 potongan: KC, indikator, miskonsepsi, kartu gejala, skenario gangguan, langkah jobsheet), retrieval BM25 (Robertson & Zaragoza, 2009), lalu pembangkitan oleh DeepSeek. Setiap petunjuk menyimpan daftar sumber, model, waktu, dan hash prompt sehingga dapat ditelusuri.
 - Hasil uji 24 November 2026 (108 butir): latensi p50 1,5 detik, p95 2,2 detik, maksimum 6,1 detik per panggilan berurutan; beban 20 siswa serentak belum diuji. Pembangkitan di muka menghilangkan risiko ini dan memungkinkan kelas berjalan tanpa internet.
-- Telaah guru sebelum petunjuk dipakai menjaga prinsip *guiding, not solving* (Wang et al., 2026): pemeriksa otomatis hanya menangkap kebocoran harfiah (3 dari 324 petunjuk ditolak), sedangkan kebocoran makna perlu dinilai manusia.
+- Telaah guru sebelum petunjuk dipakai menjaga prinsip *guiding, not solving* (Wang et al., 2026): pemeriksa otomatis hanya menangkap kebocoran harfiah (3/324 awal 24 Nov, bertambah menjadi **4 dari 324** pasca-penguatan *guard* akronim 3 huruf `SIP`, sementara `648/648` cek statis aman), sedangkan kebocoran makna perlu dinilai manusia.
 - Kunci jawaban dan opsi tidak pernah dikirim ke LLM; data siswa tidak pernah dikirim. Teks butir diproses di server DeepSeek di luar Indonesia, sehingga dicantumkan pada bagian etika dan pelindungan data.
 
 **Dampak ke instrumen.**
 - **E1 (validitas pemetaan):** Cohen's κ antara label hasil RAG (`data/voip/rag/labels_rag_voip.json`) dan label pakar (KM-03), menggantikan "pelabelan LLM real-time". Hasil awal terhadap label draf: KC κ = 0,95; indikator 0,92; fase 0,60; Bloom 0,52; kesulitan 0,22.
-- **E2 (mutu petunjuk):** skor 1–4 dari telaah guru atas 324 petunjuk (`telaah_petunjuk_rag_voip.xlsx`); subsampel dinilai 2–3 penilai untuk ICC.
+- **E2 (mutu petunjuk):** skor mutu holistik 1–4 berbasis empat kriteria dari telaah guru atas 324 petunjuk (`telaah_petunjuk_rag_voip.xlsx`), ditambah penilaian **subsampel berstrata 54 petunjuk** (`18` butir × `3` tingkat lintas `9` KC; `telaah_petunjuk_rag_voip_subsampel_D1.xlsx`) oleh **1 dosen ahli (`D1`)** & guru untuk menghitung `ICC(2,1)` dan *weighted κ* melalui `evals/e2_hint_quality.py`.
 - **E4 (reliabilitas LLM):** dirumuskan ulang menjadi reproduktifitas pipeline (pembangkitan ulang subsampel pada temperature 0) dan efektivitas guard, bukan perbandingan multi-penyedia.
 - **E5:** latensi real-time tidak lagi menjadi kriteria utama; yang diukur latensi mesin deterministik dan ketersediaan petunjuk.
 - Proposal §1.1, §2.4.2, §2.8.2, §3.2.2, §3.5, §3.6: 9router diganti DeepSeek; klaim embedding/pgvector dihapus; alur pipeline RAG di muka ditambahkan.
@@ -148,11 +148,11 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 2. Centang syarat & ketentuan (assent) oleh siswa saat pertama masuk aplikasi.
 3. Pilihan 2 ditambah pemberitahuan kepada orang tua melalui sekolah dengan opsi menolak (*opt-out*).
 
-**Keputusan (peneliti, 25 Nov 2026).** Pilihan 2: halaman syarat & ketentuan yang wajib dicentang siswa sebelum mengerjakan apa pun, berisi tujuan penelitian, data yang dicatat, pemrosesan teks soal oleh DeepSeek, hak menolak/mundur tanpa konsekuensi nilai, dan kontak peneliti. Waktu persetujuan dicatat per siswa.
+**Keputusan (peneliti 25 Nov 2026; diperkuat arahan pembimbing):** Pilihan 2: halaman syarat & ketentuan yang wajib dicentang siswa sebelum mengerjakan apa pun, berisi tujuan penelitian, data yang dicatat, pemrosesan teks soal oleh DeepSeek, hak menolak/mundur tanpa konsekuensi nilai, dan kontak peneliti. Waktu persetujuan dicatat per siswa. Saat bimbingan dosen (`Poin 4` notulensi), pembimbing menetapkan **"cukup gunakan izin kampus dan izin sekolah"** bersama persetujuan elektronik di aplikasi sehingga tidak perlu menambah surat *opt-out* wali.
 
-**Alasan dan rujukan.** Siswa sudah berusia ±17 tahun, data yang disimpan anonim (kode siswa), tidak ada data pribadi yang dikirim ke penyedia LLM, dan kegiatan merupakan bagian pembelajaran reguler.
+**Alasan dan rujukan.** Siswa sudah berusia ±17 tahun, data yang disimpan anonim (kode siswa), tidak ada data pribadi yang dikirim ke penyedia LLM, kegiatan merupakan bagian pembelajaran reguler dengan surat izin resmi UPI dan SMKN 4 Bandung.
 
-**Risiko yang dicatat.** UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi memperlakukan orang di bawah 18 tahun sebagai anak, dan pemrosesan data anak memerlukan persetujuan orang tua/wali. Bila dosen, penguji, atau sekolah mempersoalkannya, pilihan 3 dapat ditambahkan tanpa mengubah instrumen lain. Proposal §3.6 butir 1 harus disesuaikan dengan keputusan ini agar naskah tidak menjanjikan hal yang tidak dilakukan.
+**Risiko yang dicatat.** UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi memperlakukan orang di bawah 18 tahun sebagai anak. Pertimbangan ketiadaan formulir tertulis wali tetap dicatat secara terbuka di keterbatasan §3.7 no. 12 sebagai dasar ilmiah dan akuntabilitas etis saat sidang. Proposal §3.6 butir 1 diselaraskan dengan keputusan ini.
 
 **Dampak ke instrumen.**
 - Aplikasi: halaman persetujuan + kolom waktu persetujuan pada data siswa (to-do WP6).

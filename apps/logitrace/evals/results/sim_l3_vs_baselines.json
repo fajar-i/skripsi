@@ -1,0 +1,94 @@
+{
+  "generated_at_utc": "2026-12-15T11:02:28.659348+00:00",
+  "config": {
+    "n_students": 200,
+    "n_sessions": 4,
+    "items_per_session": 8,
+    "session_gap_days": 7.0,
+    "seed": 2027,
+    "item_bank": "voip_108",
+    "guess_prob": 0.25,
+    "slip_prob": 0.1,
+    "elo_k": 0.5,
+    "bkt_priors": {
+      "L0": 0.25,
+      "T": 0.15,
+      "G": 0.25,
+      "S": 0.1
+    }
+  },
+  "n_post_calibration_predictions": 5200,
+  "positive_rate": 0.6517,
+  "predictive_metrics": {
+    "logitrace_l3": {
+      "accuracy": 0.6038,
+      "brier": 0.2516,
+      "log_loss": 0.7165,
+      "roc_auc": 0.5702
+    },
+    "bkt_prior": {
+      "accuracy": 0.5935,
+      "brier": 0.2604,
+      "log_loss": 0.7452,
+      "roc_auc": 0.5108
+    },
+    "elo_adaptive": {
+      "accuracy": 0.5127,
+      "brier": 0.267,
+      "log_loss": 0.7331,
+      "roc_auc": 0.612
+    },
+    "difficulty_only": {
+      "accuracy": 0.6337,
+      "brier": 0.2425,
+      "log_loss": 0.679,
+      "roc_auc": 0.5871
+    },
+    "class_base_rate": {
+      "accuracy": 0.6517,
+      "brier": 0.2268,
+      "log_loss": 0.646,
+      "roc_auc": 0.5152
+    }
+  },
+  "latent_mastery_recovery": {
+    "logitrace_l3": {
+      "pearson_r": 0.4043,
+      "mae": 0.2324,
+      "n_kc_obs": 910
+    },
+    "bkt_prior": {
+      "pearson_r": 0.3971,
+      "mae": 0.2475,
+      "n_kc_obs": 910
+    },
+    "elo_adaptive": {
+      "pearson_r": 0.4332,
+      "mae": 0.2492,
+      "n_kc_obs": 910
+    }
+  },
+  "ablation_and_bounds": {
+    "weekly_7day_relock": {
+      "eligible_parent_checks": 795,
+      "relocked_without_hysteresis": 231,
+      "relocked_with_hysteresis": 0,
+      "relock_rate_without": 0.2906,
+      "relock_rate_with": 0.0
+    },
+    "premature_capstone_v09_weak_cohort": {
+      "weak_students": 46,
+      "v09_exposures_old_fallback": 19,
+      "v09_exposures_progressive_barrier": 0
+    },
+    "tutor_overpromotion_under_guessing": {
+      "measured_kc_states": 910,
+      "false_positives_m_ge_070_true_lt_045": 18,
+      "false_positive_rate": 0.0198
+    },
+    "guttman_2step_boundary": {
+      "easy_ok_then_hard_fail": 0.35625,
+      "easy_fail_then_hard_ok": 0.60325
+    }
+  }
+}

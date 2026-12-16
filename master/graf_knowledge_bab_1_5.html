@@ -1524,31 +1524,31 @@
                       <td>Gap SLR data kecil + rasio lab 1:2 + asesmen statis → pergeseran ke <em>Content Corpus</em> (§1.1).</td>
                       <td>Arsitektur 3 Lapis L1 (9 KC, DAG, 96 KB) · L2 (108 butir, BM25, DeepSeek di muka) · L3 (aturan &lt;1 ms, ZPD, T1–T3) + <em>Station Rotation</em> (§2.4–2.5).</td>
                       <td>Prosedur ADDIE 14 minggu, FastAPI + SQLite WAL (<em>append-only</em>), <strong>KM-04</strong> <code>pregenerated</code>, <strong>KM-05</strong> AP khusus tanpa internet (§3.1–3.2, §3.4.4).</td>
-                      <td>Artefak web terbangun, 117 test lulus, uji beban 39 siswa 0 galat (p95 0,07 s), latensi L3 &lt;10 ms, saji &lt;50 ms, <strong>E4</strong> reproduktifitas <code>temp=0</code> &amp; <em>guard</em> (3/324 awal).</td>
+                      <td>Artefak web terbangun, 132 test lulus (+histeresis DAG, penghalang progresif, *guard* akronim 3 huruf, lintas sesi, &amp; skrip E2/E3/E6/simulasi BKT-Elo), uji beban 39 siswa 0 galat (p95 0,07 s), latensi L3 &lt;10 ms, saji &lt;50 ms, <strong>E4</strong> reproduktifitas <code>temp=0</code> &amp; <em>guard</em> (4/324 mutakhir).</td>
                       <td>Simpulan produk L1–L3 + implikasi teknis AP luring &amp; sifat <em>plug-in</em> lintas TP (§5.1–5.2).</td>
                     </tr>
                     <tr>
                       <td><strong>RM2 · Kelayakan &amp; Kepraktisan</strong></td>
                       <td>Pencarian bantuan eksekutif siswa &amp; kebutuhan media ajar yang valid untuk guru/siswa (§1.1).</td>
                       <td><em>Scaffolding</em> ZPD <em>Guiding, Not Solving</em> (Wang 2026), 9 dimensi LORI 2.0, SUS Brooke, serta materi VoIP TP 2.3 (§2.2, §2.7, §2.8.3).</td>
-                      <td><strong>KM-03</strong> Aiken's V ≥ 0,70 (2–3 penelaah) + Kesetaraan A–B; <strong>E1</strong> κ ≥ 0,60; <strong>E2</strong> telaah 324 petunjuk + ICC ≥ 0,70; <strong>E5</strong> SUS ≥ 68 + wawancara 3 guru (§3.4.1, §3.5.1–3.5.5).</td>
+                      <td><strong>KM-03</strong> Aiken's V ≥ 0,70 (2 penelaah: 1 dosen <code>P1</code> &amp; 1 guru <code>P2</code>) + Kesetaraan A–B; <strong>E1</strong> κ ≥ 0,60; <strong>E2</strong> telaah 324 petunjuk guru + subsampel 54 (<code>D1</code> dosen) ICC(2,1) ≥ 0,70; <strong>E5</strong> SUS ≥ 68 + wawancara guru mitra (§3.4.1, §3.5.1–3.5.5).</td>
                       <td>Rekap validasi ahli media (LORI) &amp; materi, V Aiken, κ final (awal vs draf: 0,95/0,92), ICC(2,1), skor SUS siswa, tematik wawancara, &amp; observasi keterlaksanaan.</td>
                       <td>Simpulan kelayakan isi, mutu petunjuk Sokratik, &amp; kepraktisan orkestrasi dasbor guru (§5.1–5.2).</td>
                     </tr>
                     <tr>
                       <td><strong>RM3 · Akurasi Prediksi KT (E3)</strong></td>
                       <td>DKT butuh ≥10⁵ data (<em>overfitting</em> pada 39 siswa, F₁=0,0; CLST butuh LoRA) (§1.1).</td>
-                      <td>Klarifikasi ontologis <em>rule-based</em> vs <em>latent neural</em> (§2.3.2), aturan pembaruan <em>m</em>, peluruhan τ=60 hari, kalibrasi 6 butir, &amp; RTE (§2.4.3).</td>
-                      <td>Protokol <strong>E3</strong> pada butir 7–20 (maks. 546 observasi tanpa RTE) vs 3 <em>baseline</em> tanpa-latih via McNemar, Brier Score, AUC &amp; bootstrap 1000× (§3.5.3).</td>
-                      <td>Akurasi L3 vs <em>Base Rate</em>, <em>Running Accuracy</em>, &amp; <em>Difficulty-Only</em> (target +5 pp), analisis sensitivitas (α₀, γ₀, τ), &amp; kejujuran batas <em>training-free</em>.</td>
+                      <td>Klarifikasi ontologis <em>rule-based</em> vs <em>latent neural</em> (§2.3.2), aturan pembaruan <em>m</em>, peluruhan τ=60 hari, kalibrasi 6 butir sekali lintas sesi, relaksasi ZPD terkendali, &amp; RTE (§2.4.3).</td>
+                      <td>Protokol <strong>E3</strong> seluruh interaksi adaptif non-RTE lintas sesi (+ irisan butir 7–20 / maks. 546) vs 4 <em>baseline</em> incl. <em>BKT prior standar</em> via <em>cluster bootstrap</em> level siswa, uji berpasangan siswa, McNemar pelengkap, Brier Score, &amp; AUC (§3.5.3).</td>
+                      <td>Akurasi L3 vs <em>Base Rate</em>, <em>Running Accuracy</em>, <em>Difficulty-Only</em>, &amp; <em>BKT Prior Standar</em> (target +5 pp), analisis sensitivitas (α₀, γ₀, τ), &amp; kejujuran batas <em>training-free</em>.</td>
                       <td>Kontribusi teoretis bukti &amp; batas <em>Training-Free KT</em> pada <em>small-data regime</em> + rekomendasi uji banding DKT (§5.1–5.3).</td>
                     </tr>
                     <tr>
                       <td><strong>RM4 · Dampak Penalaran &amp; Dosis</strong></td>
                       <td>Kelemahan penalaran kausal di lab &amp; fenomena <em>dominant-passive pair</em> pada rasio 1:2 (§1.1).</td>
-                      <td>5 Fase Jonassen &amp; Hung (2006) ganti TOLT, <em>Device-Purpose Split</em> (1 PC:1 siswa), CTT polikotomis 0/1/2, N-Gain, Cohen's d<sub>z</sub>, RM-ANOVA (§2.5–2.8).</td>
-                      <td><em>One-Group Pre–Post</em> sensus 39 siswa (d<sub>z</sub>≥0,46), <strong>KM-01</strong> A→B tak bersilang, <strong>KM-02/07</strong> CTT beku pre-test, 4 NEDV Fiber Optik, <strong>E6</strong> RM-ANOVA + dosis-respons + <em>fidelity</em> (§3.3–3.6).</td>
-                      <td>Keluaran CTT beku (α, gugur maks 4), N-Gain &amp; d<sub>z</sub>, radar 5 fase Jonassen (RM-ANOVA/Friedman), NEDV (p&gt;0,05?), korelasi dosis-respons (r≥0,35), &amp; pembahasan 12 batas.</td>
+                      <td>5 Fase Jonassen &amp; Hung (2006) ganti TOLT, <em>Device-Purpose Split</em> (1 PC:1 siswa), CTT polikotomis 0/1/2, Safe <em>N-Gain</em>, Cohen's d<sub>z</sub>, RM-ANOVA proporsi gain Δ% (§2.5–2.8).</td>
+                      <td><em>One-Group Pre–Post</em> sensus 39 siswa (daya 80%: d<sub>z</sub>≈0,46; r≥0,436), <strong>KM-01</strong> A→B tak bersilang, <strong>KM-02/07</strong> CTT beku pre-test, 4 NEDV Fiber Optik, <strong>E6</strong> RM-ANOVA proporsi gain + dosis-respons parsial non-sirkular + <em>fidelity</em> (§3.3–3.6).</td>
+                      <td>Keluaran CTT beku (α, gugur maks 4), Aggregate &amp; Safe <em>N-Gain</em> + d<sub>z</sub>, radar 5 fase Jonassen (RM-ANOVA Δ% / Friedman), NEDV (p&gt;0,05?), dosis-respons parsial tanpa mencampur <em>m</em> akhir, &amp; 12 batas.</td>
                       <td>Simpulan efektivitas ekosistem sosio-teknis, implikasi desain kelas 1:1 tanpa PC baru, refleksi §3.7, &amp; 4 agenda lanjutan (§5.1–5.3).</td>
                     </tr>
                   </tbody>
@@ -1559,7 +1559,7 @@
             <div class="section-card">
               <h2>Keputusan Metodologis Mengikat (KM-01 s.d. KM-07) yang Menjembatani Bab II–V</h2>
               <p class="lead">
-                Seluruh keputusan terdokumentasi di <code>catatan_keputusan_metodologis.md</code> dan telah diselaraskan ke proposal Bab 1–3 (8 Desember 2026).
+                Seluruh keputusan terdokumentasi di <code>catatan_keputusan_metodologis.md</code> dan telah diselaraskan ke proposal Bab 1–3 (13 Desember 2026).
               </p>
               <div class="km-grid">
                 <div class="km-card">
@@ -1574,7 +1574,7 @@
                 </div>
                 <div class="km-card">
                   <div class="km-code">KM-03 · Validitas Isi</div>
-                  <h4>Aiken's V dari 2–3 Penelaah</h4>
+                  <h4>Aiken's V dari 2 Penelaah (1 Dosen &amp; 1 Guru)</h4>
                   <p>Skala 1–4 pada 108 butir bank + 40 butir target + 8 NEDV; ambang <code>V ≥ 0,70</code> sebelum 12 Jan 2027. Konsensus pakar sekaligus menjadi pembanding Jalur E1.</p>
                 </div>
                 <div class="km-card">
@@ -1590,7 +1590,7 @@
                 <div class="km-card">
                   <div class="km-code">KM-06 · Etika Partisipasi</div>
                   <h4>Persetujuan Elektronik (Assent) + Risiko UU PDP</h4>
-                  <p>Siswa mencentang S&amp;K di aplikasi sebelum kuis/tes (<code>consent_at</code> tercatat); penolak tetap belajar pakai LKPD. Risiko UU PDP No. 27/2022 (&lt; 18 thn) diakui terbuka di §3.7 (opsi <em>opt-out</em> tersedia).</p>
+                  <p>Siswa mencentang S&amp;K di aplikasi sebelum kuis/tes (<code>consent_at</code> tercatat); penolak tetap belajar pakai LKPD. Ditetapkan pembimbing cukup dengan izin resmi kampus &amp; sekolah tanpa surat <em>opt-out</em> wali; risiko UU PDP No. 27/2022 (&lt; 18 thn) tetap dicatat terbuka di §3.7 #12.</p>
                 </div>
               </div>
             </div>
@@ -1679,13 +1679,13 @@
         id: 'b1-rm34', chap: 1, subcol: '1B', x: 308, y: 452,
         ref: '§1.2–1.5 · RM3 & RM4', status: 'Naskah Final', statusKind: 'ok',
         title: 'RM3, RM4, Manfaat & Peta Bab I–V',
-        short: 'Menguji akurasi prediksi vs 3 baseline, dampak Logical Thinking Jonassen & dosis-respons.',
+        short: 'Menguji akurasi prediksi vs 4 baseline (incl. BKT prior standar), dampak Jonassen & dosis-respons parsial.',
         tags: ['RM3', 'RM4', 'Manfaat §1.4'],
         threads: ['T3', 'T4'],
         summary: 'Dua rumusan masalah lanjutan menguji validitas empiris model kognitif serta dampak pembelajaran ekosistem Station Rotation berbantuan LogiTrace, beserta sistematika utuh Bab I–V (§1.5).',
         bullets: [
-          'RM3: Bagaimana akurasi prediksi pasca-kalibrasi LogiTrace dibandingkan 3 model pembanding tanpa-latih (base rate, running accuracy, difficulty-only)?',
-          'RM4: Bagaimana peningkatan Logical Thinking (5 fase troubleshooting Jonassen), profil ukuran efek antar-fase, dan kontribusi spesifik interaksi digital (dosis-respons)?',
+          'RM3: Bagaimana akurasi prediksi pasca-kalibrasi LogiTrace dibandingkan 4 model pembanding tanpa pelatihan (base rate, running accuracy, difficulty-only, BKT prior standar)?',
+          'RM4: Bagaimana peningkatan Logical Thinking (5 fase troubleshooting Jonassen), profil ukuran efek antar-fase, dan kontribusi spesifik interaksi digital (dosis-respons non-sirkular)?',
           'Manfaat (§1.4): bukti empiris training-free KT pada vokasi, solusi rasio PC 1:1 tanpa pengadaan hardware baru, dan asesmen ZPD individual.'
         ]
       },
@@ -1828,23 +1828,23 @@
         threads: ['T4', 'T5'],
         summary: 'Desain pra-eksperimen yang memandang perlakuan sebagai satu ekosistem sosio-teknis terpadu dengan enam pengendali validitas internal.',
         bullets: [
-          'Sensus 39 siswa XI TKJ 1 SMKN 4 Bandung (power 80%, α = 0,05 → efek minimal terdeteksi d_z ≈ 0,46).',
-          '6 Kontrol Internal: (1) Bentuk paralel A/B; (2) 4 butir kontrol NEDV bermateri Fiber Optik TP 2.4–2.5 yang tidak diajarkan; (3) Analisis korelasi dosis-respons.',
+          'Sensus 39 siswa XI TKJ 1 SMKN 4 Bandung (daya 80%, α = 0,05 → d_z ≈ 0,46 & r ≥ 0,436; ambang r = 0,35 berdaya ~59,2%).',
+          '6 Kontrol Internal: (1) Bentuk paralel A/B; (2) 4 butir kontrol NEDV bermateri Fiber Optik TP 2.4–2.5 yang tidak diajarkan; (3) Analisis dosis-respons parsial non-sirkular terkontrol pre-test.',
           '(4) Penegasan konstruk penalaran tertulis (bukan psikomotorik); (5) Kode anonim std_01–std_39; (6) Indikator kualitas RTE & keluar aplikasi.'
         ]
       },
       {
         id: 'b3-e3', chap: 3, subcol: '3B', x: 1448, y: 94,
         ref: '§3.5.3 · Jalur E3', status: 'Protokol Siap', statusKind: 'ok',
-        title: 'Jalur E3: Uji Akurasi Prediksi vs 3 Baseline',
-        short: 'Maks 546 prediksi pasca-kalibrasi (butir 7–20, tanpa RTE) vs 3 baseline tanpa-latih.',
-        tags: ['Maks 546 Prediksi', 'Target +5 pp', 'McNemar'],
+        title: 'Jalur E3: Uji Akurasi Prediksi vs 4 Baseline',
+        short: 'Seluruh interaksi adaptif non-RTE lintas sesi (+ irisan 546) vs 4 baseline incl. BKT prior standar.',
+        tags: ['E3 Lintas Sesi', '4 Baseline', 'Cluster Bootstrap'],
         threads: ['T3'],
-        summary: 'Protokol pengujian ketat untuk membuktikan apakah model heuristik deterministik LogiTrace mampu mengungguli pembanding sederhana tanpa pelatihan.',
+        summary: 'Protokol pengujian ketat melalui evals/e3_predictive_accuracy.py untuk menguji apakah model heuristik deterministik LogiTrace mengungguli pembanding tanpa pelatihan.',
         bullets: [
-          'Sampel evaluasi: interaksi butir ke-7 s.d. ke-20 (maks. 39 × 14 = 546 prediksi); butir kalibrasi 1–6 dan respons tebakan cepat (RTE) dikeluarkan.',
-          '3 Baseline tanpa-latih: (1) Base Rate Kelas, (2) Running Accuracy Siswa, dan (3) Difficulty-Only Model.',
-          'Metrik: Akurasi Klasifikasi (target unggul ≥ 5 poin persentase), Brier Score, AUC (95% CI bootstrap 1.000×), dan uji signifikansi McNemar (p < 0,05).'
+          'Sampel evaluasi: seluruh interaksi adaptif pasca-kalibrasi non-RTE lintas sesi (+ irisan butir 7–20 / maks. 546 prediksi); 6 butir kalibrasi sekali per siswa dikeluarkan.',
+          '4 Baseline tanpa pelatihan: (1) Base Rate sekuensial, (2) Running Accuracy sekuensial, (3) Difficulty-Only σ(θ_d), dan (4) BKT Prior Standar (p_L0=0,25, p_T=0,15, p_G=0,25, p_S=0,10).',
+          'Metrik: Akurasi (+5 pp), Brier Score, AUC dengan 95% CI cluster bootstrap level siswa (1.000×), uji berpasangan unit siswa (n≤39), & McNemar pooled pelengkap.'
         ]
       },
       {
@@ -1856,8 +1856,8 @@
         threads: ['T2'],
         summary: 'Tiga jalur evaluasi pra-intervensi dan kualitas AI yang memastikan isi soal, pemetaan label, dan bimbingan Sokratik sahih sebelum dipakai siswa.',
         bullets: [
-          'E1 (Validitas & Pemetaan): KM-03 Aiken’s V ≥ 0,70 oleh 2–3 penelaah pada 108 butir bank + 48 butir tes + Kesetaraan A–B; Cohen’s κ ≥ 0,60 antara label RAG dan konsensus pakar.',
-          'E2 (Mutu Petunjuk): telaah guru atas seluruh 324 petunjuk (Setuju/Revisi/Tolak + skor 1–4) dan subsampel 2–3 penilai untuk ICC(2,1) ≥ 0,70.',
+          'E1 (Validitas & Pemetaan): KM-03 Aiken’s V ≥ 0,70 oleh 2 penelaah (1 dosen ahli P1 & 1 guru mitra P2; nilai diskret n=2 dilaporkan deskriptif + kesepakatan ≥ 3) pada 108 butir bank + 48 butir tes + Kesetaraan A–B; Cohen’s κ ≥ 0,60 antara label RAG dan konsensus pakar.',
+          'E2 (Mutu Petunjuk): telaah penuh guru atas 324 petunjuk (Setuju/Revisi/Tolak + skor 1–4) dan subsampel berstrata 54 petunjuk oleh dosen (D1) untuk ICC(2,1) ≥ 0,70 via evals/e2_hint_quality.py.',
           'E4 (Reproduktifitas & Guard): 3× pengulangan pipeline DeepSeek pada temperature = 0 (target ≥ 95% identik), uji variasi prompt, efektivitas Leakage Guard & PIIScrubber.'
         ]
       },
@@ -1865,14 +1865,14 @@
         id: 'b3-e5-e6', chap: 3, subcol: '3B', x: 1448, y: 405,
         ref: '§3.5.5–3.5.7 · E5 & E6', status: 'Protokol Siap', statusKind: 'ok',
         title: 'Jalur E5 (Teknis/SUS) & E6 (Dampak/Fidelity)',
-        short: 'Latensi, SUS ≥ 68, N-Gain, RM-ANOVA 5 fase Jonassen, Dosis-Respons, NEDV & 6 bukti fidelity.',
-        tags: ['SUS ≥ 68', 'RM-ANOVA', 'Dosis r≥0,35'],
+        short: 'Latensi, SUS ≥ 68, Safe N-Gain, RM-ANOVA proporsi gain Δ%, Dosis-Respons parsial, NEDV & 7 fidelity.',
+        tags: ['SUS ≥ 68', 'RM-ANOVA Δ%', 'Dosis Parsial'],
         threads: ['T1', 'T2', 'T4'],
         summary: 'Protokol pengukuran kelayakan teknis, penerimaan pengguna, dampak belajar komprehensif, serta pembuktian bahwa sistem benar-benar bekerja adaptif di kelas.',
         bullets: [
-          'E5: latensi L3 < 10 ms, saji pregenerated < 50 ms, stabilitas AP 39 siswa, biaya API DeepSeek, skor SUS ≥ 68,0 (Bangor 2008/2009), & wawancara 3 guru.',
-          'E6: N-Gain, Paired t-Test/Wilcoxon, Cohen’s d_z; profil 5 fase Jonassen via RM-ANOVA (Mauchly + GG/HF) / Friedman + radar d_z; Dosis-Respons (r ≥ 0,35); NEDV (p > 0,05).',
-          'Treatment Fidelity (§3.5.7): 6 bukti log termasuk korelasi positif m vs kesulitan butir d, tepat 6 butir kalibrasi awal, frekuensi T1–T3, & tren RTE.'
+          'E5: latensi L3 < 10 ms, saji pregenerated < 50 ms, stabilitas AP 39 siswa, biaya API DeepSeek, skor SUS ≥ 68,0 (Bangor 2008/2009), & wawancara guru kejuruan mitra.',
+          'E6: Aggregate & Safe N-Gain, Paired t/Wilcoxon, Cohen’s d_z; RM-ANOVA atas proporsi gain Δ% 5 fase (Mauchly+GG/HF) / Friedman + radar d_z; Dosis-Respons parsial tanpa m (daya 80% r≥0,436); NEDV (p > 0,05).',
+          'Treatment Fidelity (§3.5.7): 7 bukti log termasuk korelasi m vs d, 6 butir kalibrasi sekali lintas sesi tanpa ulang, T1–T3, tren RTE, & rasio allow_relaxation/DAG.'
         ]
       },
       {
@@ -1884,7 +1884,7 @@
         threads: ['T5'],
         summary: 'Protokol perlindungan subjek remaja (16–17 tahun) dan deklarasi transparan batas metodologis penelitian sebelum pengumpulan data.',
         bullets: [
-          'KM-06: halaman S&K wajib dicentang di aplikasi (consent_at tercatat); siswa menolak tetap belajar memakai LKPD; risiko UU PDP No. 27/2022 (<18 thn) diakui terbuka (opsi opt-out tersedia).',
+          'KM-06: halaman S&K wajib dicentang di aplikasi (consent_at tercatat); siswa menolak tetap belajar memakai LKPD; pembimbing menetapkan izin kampus & sekolah memadai tanpa opt-out wali (UU PDP <18 thn tetap diakui terbuka di §3.7 #12).',
           'Kedaulatan data: data siswa tersimpan lokal di SQLite laptop peneliti dengan kode anonim; opsi/kunci/data siswa tidak pernah dikirim ke DeepSeek; dasbor dilarang melabeli vonis psikologis.',
           '12 Keterbatasan §3.7: satu rombel tanpa kontrol luar (compound treatment), bias KB, bank 108 butir, batas generalisasi, retensi, A/B tak bersilang, tanpa uji coba, ambang RTE, & novelty effect.'
         ]
@@ -1895,13 +1895,13 @@
         id: 'b4-e3-prediksi', chap: 4, subcol: '4A', x: 1746, y: 94,
         ref: '§4.2 · Rencana E3', status: 'Menunggu Data Jan 2027', statusKind: 'plan',
         title: 'Hasil Akurasi Prediksi (E3) & Sensitivitas',
-        short: 'Komparasi akurasi, Brier Score & AUC (maks 546 prediksi) vs 3 baseline + sensitivitas parameter.',
-        tags: ['Output E3', 'McNemar', 'Sensitivitas'],
+        short: 'Komparasi akurasi, Brier Score & AUC (lintas sesi + 546) vs 4 baseline + sensitivitas parameter.',
+        tags: ['Output E3', 'Cluster Bootstrap', 'Sensitivitas'],
         threads: ['T3'],
-        summary: 'Bagian Bab IV yang akan menyajikan bukti empiris apakah aturan deterministik L3 mengungguli 3 model baseline tanpa-latih, atau di mana batasnya.',
+        summary: 'Bagian Bab IV yang akan menyajikan bukti empiris apakah aturan deterministik L3 mengungguli 4 model baseline tanpa pelatihan (termasuk BKT prior standar), atau di mana batasnya.',
         bullets: [
-          'Tabel perbandingan Akurasi Klasifikasi, Brier Score, & AUC (95% CI bootstrap) pada butir ke-7–20 setelah mengeksklusi tebakan cepat (RTE).',
-          'Hasil Uji McNemar melawan pembanding terbaik (target selisih ≥ +5 poin persentase, p < 0,05).',
+          'Tabel perbandingan Akurasi Klasifikasi, Brier Score, & AUC (95% CI cluster bootstrap level siswa) pada interaksi adaptif non-RTE lintas sesi (+ irisan 7–20).',
+          'Hasil uji berpasangan pada unit siswa independen (n ≤ 39) & Uji McNemar pooled pelengkap terhadap pembanding terbaik (target ≥ +5 pp, p < 0,05).',
           'Analisis sensitivitas pasca-intervensi terhadap variasi parameter apriori (α₀, γ₀, τ) guna memastikan hasil tidak rapuh terhadap pilihan heuristik.'
         ]
       },
@@ -1909,14 +1909,14 @@
         id: 'b4-validasi', chap: 4, subcol: '4A', x: 1746, y: 226,
         ref: '§4.1 · E1, E2, E4', status: 'Data Awal + Menunggu Pakar', statusKind: 'plan',
         title: 'Hasil Validasi Ahli, E1, E2 & E4',
-        short: 'Guard awal 3/324 & κ draf 0,95/0,92; menunggu rekapan LORI, Aiken V, ICC & temp=0.',
-        tags: ['3/324 Guard', 'κ Awal 0,95', 'Aiken & ICC'],
+        short: 'Guard 4/324 mutakhir & κ draf 0,95/0,92; menunggu rekapan LORI, Aiken V, ICC & temp=0.',
+        tags: ['4/324 Guard', 'κ Awal 0,95', 'Aiken & ICC'],
         threads: ['T2'],
         summary: 'Menyatukan hasil pembangkitan RAG pra-kelas yang sudah terukur dengan hasil validasi ahli media, ahli materi, penelaah Aiken’s V, dan guru mitra.',
         bullets: [
-          'Capaian pra-kelas (24 Nov): 108 butir, 108 label & 324 petunjuk dibangkitkan; Leakage Guard menolak 3/324 petunjuk; κ awal vs draf: KC = 0,95, indikator = 0,92.',
+          'Capaian pra-kelas (24 Nov): 108 butir, 108 label & 324 petunjuk dibangkitkan; Leakage Guard menolak 3/324 awal (menjadi 4/324 setelah penguatan akronim 3 huruf; 648/648 statis aman); κ awal vs draf: KC = 0,95, indikator = 0,92.',
           'Menunggu pengisian & rekap (WP3/WP9/WP10): LORI 2.0 (9 dimensi), Ahli Materi VoIP (7 aspek), Aiken’s V (≥ 0,70) & Kesetaraan A–B, κ final vs pakar (E1).',
-          'Menunggu telaah guru atas 324 petunjuk + ICC(2,1) subsampel (E2) serta uji reproduktifitas 3× DeepSeek pada temperature = 0 (E4).'
+          'Menunggu telaah guru atas 324 petunjuk + subsampel 54 petunjuk dosen (D1) untuk ICC(2,1) (E2 via evals/e2_hint_quality.py) serta uji reproduktifitas 3× DeepSeek pada temperature = 0 (E4).'
         ]
       },
       {
@@ -1942,23 +1942,23 @@
         threads: ['T4'],
         summary: 'Inti pengujian efektivitas pembelajaran ekosistem Station Rotation berbantuan LogiTrace dan isolasi ancaman validitas internal.',
         bullets: [
-          'Capaian Pre-Test (A) vs Post-Test (B): gain mentah, N-Gain (target ≥ 0,30), Paired t-Test/Wilcoxon, dan Cohen’s d_z (batas resolusi 0,46).',
-          'Profil 5 fase Jonassen: uji RM-ANOVA (Mauchly + GG/HF) atau Friedman + diagram radar d_z & 95% CI (mencegah Accepting the Null Fallacy).',
-          'Verifikasi kausalitas internal: uji beda 4 butir NEDV Fiber Optik (diharapkan p > 0,05) dan korelasi Dosis-Respons (h, m, volume sah RTE vs N-Gain, target r ≥ 0,35).'
+          'Capaian Pre-Test (A) vs Post-Test (B): gain mentah, Aggregate & Safe N-Gain (target ≥ 0,30), Paired t/Wilcoxon, dan Cohen’s d_z (batas resolusi 0,46).',
+          'Profil 5 fase Jonassen: uji RM-ANOVA atas proporsi gain Δ% (Mauchly + GG/HF) atau Friedman + diagram radar d_z & 95% CI (mencegah Accepting the Null Fallacy).',
+          'Verifikasi kausalitas internal: uji beda 4 butir NEDV Fiber Optik (p > 0,05?) dan Dosis-Respons parsial non-sirkular terkontrol O₁ tanpa m akhir (daya 80% r ≥ 0,436).'
         ]
       },
       {
         id: 'b4-teknis-sus', chap: 4, subcol: '4A', x: 1746, y: 628,
         ref: '§4.1 · E5 & Fidelity', status: 'Uji Teknis OK + Kelas', statusKind: 'ok',
         title: 'Hasil Teknis (E5), SUS, Wawancara & Fidelity',
-        short: '117 test lulus; uji beban 39 siswa 0 galat (0,07 s); menunggu SUS ≥ 68, wawancara & fidelity.',
-        tags: ['117 Test OK', '0 Galat (0,07s)', 'SUS & Fidelity'],
+        short: '132 test lulus; uji beban 39 siswa 0 galat (0,07 s); menunggu SUS ≥ 68, wawancara & fidelity.',
+        tags: ['132 Test OK', '0 Galat (0,07s)', 'SUS & Fidelity'],
         threads: ['T1', 'T2'],
         summary: 'Menggabungkan bukti benchmark rekayasa perangkat lunak yang telah lulus di laptop uji dengan hasil kepraktisan dan kesetiaan implementasi di kelas.',
         bullets: [
-          'Terverifikasi pra-lapangan: 117 automated test lulus; uji beban 39 siswa serentak (SQLite WAL) 0 galat dengan p95 kirim jawaban 0,07 s; L3 < 10 ms; saji < 50 ms; DeepSeek pra-kelas p50 1,5 s / p95 2,2 s.',
-          'Menunggu kelas: skor SUS (Brooke, n = 39, target ≥ 68 / Bangor), analisis tematik wawancara 3 guru, & observasi keterlaksanaan + tally per pertemuan.',
-          'Laporan 6 metrik Treatment Fidelity: korelasi positif m vs kesulitan butir d, tepat 6 butir kalibrasi awal, serta tren RTE dan keluar aplikasi antar-pertemuan.'
+          'Terverifikasi pra-lapangan: 132 automated test lulus; uji beban 39 siswa serentak (SQLite WAL) 0 galat dengan p95 kirim jawaban 0,07 s; L3 < 10 ms; saji < 50 ms; DeepSeek pra-kelas p50 1,5 s / p95 2,1 s.',
+          'Menunggu kelas: skor SUS (Brooke, n = 39, target ≥ 68 / Bangor), analisis tematik wawancara guru kejuruan mitra, & observasi keterlaksanaan + tally per pertemuan.',
+          'Laporan 7 metrik Treatment Fidelity: korelasi m vs d, 6 kalibrasi sekali lintas sesi tanpa ulang butir, T1–T3, RTE, & rasio allow_relaxation/DAG.'
         ]
       },
       {
@@ -2001,7 +2001,7 @@
         bullets: [
           'Simpulan 1 (RM1): Rancang bangun LogiTrace 3 lapis + Station Rotation berhasil direalisasikan & siap operasi luring.',
           'Simpulan 2 (RM2): Tingkat kelayakan ahli (LORI/materi/Aiken), kesepakatan label E1, mutu petunjuk E2, dan usabilitas SUS E5.',
-          'Simpulan 3 (RM3) & 4 (RM4): Capaian/batas akurasi prediksi E3 vs 3 baseline serta efektivitas peningkatan penalaran VoIP E6 (N-Gain, profil Jonassen, dosis-respons, & NEDV).'
+          'Simpulan 3 (RM3) & 4 (RM4): Capaian/batas akurasi prediksi E3 vs 4 baseline serta efektivitas penalaran VoIP E6 (Safe N-Gain, RM-ANOVA Δ%, dosis parsial, & NEDV).'
         ]
       },
       {

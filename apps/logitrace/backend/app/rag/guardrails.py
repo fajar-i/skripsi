@@ -25,7 +25,8 @@ FORBIDDEN_PHRASES = [
 
 MAX_HINT_WORDS = 60
 MIN_ANSWER_CHARS = 3   # answer key texts shorter than this are too generic to match
-MIN_OPTION_CHARS = 4   # option texts shorter than this are skipped
+MIN_OPTION_CHARS = 4   # general option texts shorter than this are skipped
+MIN_ACRONYM_OPTION_CHARS = 3  # 3-char alphabetic technical acronyms (e.g. SIP, RTP, NAT, BYE) are checked
 
 
 def _contains_phrase(haystack: str, phrase: str) -> bool:
@@ -69,7 +70,10 @@ class AnswerLeakageGuard:
 
         for opt in options or []:
             opt_clean = (opt or "").strip()
-            if len(opt_clean) >= MIN_OPTION_CHARS and _contains_phrase(normalized_hint, opt_clean):
+            is_alphabetic_acronym = len(opt_clean) >= MIN_ACRONYM_OPTION_CHARS and opt_clean.isalpha()
+            if (len(opt_clean) >= MIN_OPTION_CHARS or is_alphabetic_acronym) and _contains_phrase(
+                normalized_hint, opt_clean
+            ):
                 return False, f"Option text detected in hint text: '{opt_clean[:60]}'"
 
         return True, "Passed"

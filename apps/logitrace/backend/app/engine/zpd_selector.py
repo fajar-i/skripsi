@@ -11,6 +11,7 @@ TARGET_P: float = 0.72
 ZPD_P_MIN: float = 0.60
 ZPD_P_MAX: float = 0.85
 PREREQUISITE_THRESHOLD: float = 0.60
+PREREQUISITE_HYSTERESIS_FLOOR: float = 0.50
 
 
 @dataclass
@@ -28,28 +29,78 @@ class ZPDSelector:
         dag_edges format: [{'from': 'PARENT_KC', 'to': 'CHILD_KC'}, ...]
         """
         self.prerequisites: Dict[str, Set[str]] = {}
+        nodes: Set[str] = set()
         for edge in dag_edges:
             parent = edge["from"]
             child = edge["to"]
+            nodes.add(parent)
+            nodes.add(child)
             if child not in self.prerequisites:
                 self.prerequisites[child] = set()
             self.prerequisites[child].add(parent)
+        self.kc_depth: Dict[str, int] = self._compute_depths(nodes)
+
+    def _compute_depths(self, nodes: Set[str]) -> Dict[str, int]:
+        depths: Dict[str, int] = {}
+
+        def depth(kc: str, visiting: Set[str]) -> int:
+            if kc in depths:
+                return depths[kc]
+            parents = self.prerequisites.get(kc, set())
+            if not parents or kc in visiting:
+                return 0
+            visiting.add(kc)
+            d = 1 + max(depth(p, visiting) for p in parents)
+            visiting.remove(kc)
+            depths[kc] = d
+            return d
+
+        for node in nodes:
+            depths[node] = depth(node, set())
+        return depths
+
+    def _parent_is_met(
+        self,
+        parent_kc: str,
+        student_mastery: Dict[str, float],
+        persisted_mastery: Optional[Dict[str, float]] = None,
+    ) -> bool:
+        decayed_m = student_mastery.get(parent_kc, 0.25)
+        if decayed_m >= PREREQUISITE_THRESHOLD:
+            return True
+        if persisted_mastery is not None:
+            raw_m = persisted_mastery.get(parent_kc, decayed_m)
+            if raw_m >= PREREQUISITE_THRESHOLD and decayed_m >= PREREQUISITE_HYSTERESIS_FLOOR:
+                return True
+        return False
 
     def are_prerequisites_met(
         self,
         kc_id: str,
-        student_mastery: Dict[str, float]
+        student_mastery: Dict[str, float],
+        persisted_mastery: Optional[Dict[str, float]] = None,
     ) -> bool:
         """
-        Returns True if all direct parents of kc_id have mastery >= PREREQUISITE_THRESHOLD (0.60).
-        Root KCs have no prerequisites and always return True.
+        Returns True if all direct parents satisfy threshold >= 0.60 (or hysteresis >= 0.50
+        when persisted session mastery had already cleared 0.60 before temporal decay).
         """
         required_parents = self.prerequisites.get(kc_id, set())
-        for parent_kc in required_parents:
-            parent_m = student_mastery.get(parent_kc, 0.25)
-            if parent_m < PREREQUISITE_THRESHOLD:
-                return False
-        return True
+        return all(
+            self._parent_is_met(parent_kc, student_mastery, persisted_mastery)
+            for parent_kc in required_parents
+        )
+
+    def _unmet_parent_count(
+        self,
+        kc_id: str,
+        student_mastery: Dict[str, float],
+        persisted_mastery: Optional[Dict[str, float]] = None,
+    ) -> int:
+        required_parents = self.prerequisites.get(kc_id, set())
+        return sum(
+            0 if self._parent_is_met(parent_kc, student_mastery, persisted_mastery) else 1
+            for parent_kc in required_parents
+        )
 
     def calculate_penalty_score(
         self,
@@ -77,11 +128,15 @@ class ZPDSelector:
         student_mastery: Dict[str, float],
         answered_item_ids: Set[str],
         last_kc_id: Optional[str] = None,
-        allow_relaxation: bool = True
+        allow_relaxation: bool = True,
+        session_answered_item_ids: Optional[Set[str]] = None,
+        persisted_mastery: Optional[Dict[str, float]] = None,
     ) -> Optional[ItemCandidate]:
         """
         Selects the optimal candidate item minimizing the penalty function within the ZPD band.
-        If strict ZPD yields no candidates, gracefully relaxes bounds if allow_relaxation is True.
+        When all fully unlocked KCs are exhausted, barrier relaxation advances only to the
+        nearest DAG layer (lowest unmet-prerequisite count and topological depth), avoiding
+        premature jumps to capstone KCs.
         """
         # 1. Filter out already answered items
         unanswered = [
@@ -91,19 +146,28 @@ class ZPDSelector:
         if not unanswered:
             return None
 
-        # 2. Filter by DAG prerequisites
+        # 2. Filter by DAG prerequisites (with weekly decay hysteresis when persisted_mastery is provided)
         eligible = [
             item for item in unanswered
-            if self.are_prerequisites_met(item.primary_kc, student_mastery)
+            if self.are_prerequisites_met(item.primary_kc, student_mastery, persisted_mastery)
         ]
         if not eligible:
-            # If no items have satisfied prerequisites, pick an available root item
-            eligible = unanswered
+            # Progressive frontier relaxation: pick minimum (unmet_parents, topological_depth) KCs
+            # so a struggling student steps to the closest layer instead of unlocking capstone V09.
+            def barrier_key(it: ItemCandidate) -> tuple:
+                return (
+                    self._unmet_parent_count(it.primary_kc, student_mastery, persisted_mastery),
+                    self.kc_depth.get(it.primary_kc, 0),
+                )
 
-        # Determine touched KCs
+            min_barrier = min(barrier_key(it) for it in unanswered)
+            eligible = [it for it in unanswered if barrier_key(it) == min_barrier]
+
+        # Determine touched KCs within the current session (or overall if not provided)
+        touched_ids = session_answered_item_ids if session_answered_item_ids is not None else answered_item_ids
         touched_kcs = {
             item.primary_kc for item in candidate_items 
-            if item.id in answered_item_ids
+            if item.id in touched_ids
         }
 
         # 3. Filter candidates within strict ZPD band [0.60, 0.85]

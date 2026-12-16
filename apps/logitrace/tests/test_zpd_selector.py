@@ -83,3 +83,42 @@ def test_consecutive_kc_penalty_and_untouched_bonus(sample_dag_edges):
         touched_kcs={"KC_B"}
     )
     assert pytest.approx(score_b, abs=1e-4) == 0.10
+
+
+def test_progressive_barrier_fallback_never_jumps_to_capstone():
+    """When unlocked root items run out below 0.60, fallback steps to depth=1, not capstone."""
+    edges = [
+        {"from": "V01", "to": "V02"},
+        {"from": "V01", "to": "V03"},
+        {"from": "V02", "to": "V09"},
+        {"from": "V03", "to": "V09"},
+    ]
+    selector = ZPDSelector(edges)
+    candidates = [
+        ItemCandidate(id="v01_1", primary_kc="V01", difficulty=1),
+        ItemCandidate(id="v02_1", primary_kc="V02", difficulty=1),
+        ItemCandidate(id="v09_1", primary_kc="V09", difficulty=1),
+    ]
+    selected = selector.select_next_item(
+        candidate_items=candidates,
+        student_mastery={"V01": 0.35, "V02": 0.25, "V09": 0.25},
+        answered_item_ids={"v01_1"},
+    )
+    assert selected is not None
+    assert selected.primary_kc == "V02"
+
+
+def test_weekly_decay_hysteresis_keeps_prerequisite_unlocked():
+    """Weekly decay from 0.65 down to ~0.578 keeps child KCs unlocked above hysteresis floor 0.50."""
+    edges = [{"from": "V01", "to": "V02"}]
+    selector = ZPDSelector(edges)
+    # Without persisted mastery (legacy / cold decay), 0.5784 < 0.60 locks V02
+    assert selector.are_prerequisites_met("V02", {"V01": 0.5784}) is False
+    # With persisted mastery = 0.65 (>= 0.60) and decayed = 0.5784 (>= 0.50), V02 stays open
+    assert selector.are_prerequisites_met(
+        "V02", {"V01": 0.5784}, persisted_mastery={"V01": 0.65}
+    ) is True
+    # Dropping further below 0.50 re-locks V02
+    assert selector.are_prerequisites_met(
+        "V02", {"V01": 0.48}, persisted_mastery={"V01": 0.65}
+    ) is False
