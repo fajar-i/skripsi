@@ -36,6 +36,8 @@ class ReviewQueueItem(BaseModel):
     current_difficulty: int
     confidence: float
     status: str  # "pending_review", "approved", "modified"
+    session_ids: List[str] = Field(default_factory=list, description="Daftar ID sesi tempat butir pernah muncul")
+    session_numbers: List[int] = Field(default_factory=list, description="Daftar nomor pertemuan tempat butir pernah muncul")
 
 
 class LabelApprovalRequest(BaseModel):

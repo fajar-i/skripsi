@@ -4,19 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LogiTrace — Latihan Siswa</title>
+  <link rel="icon" type="image/png" href="/assets/maskot.png?v=2">
 
   <link rel="stylesheet" href="/assets/fonts.css?v=1">
   <link rel="stylesheet" href="/assets/tailwind.css?v=1">
+  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=17">
 
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background-color: #FFFFFF;
-      color: #4B4B4B;
+      background-color: #F7F7F7;
+      color: #3C3C3C;
       font-family: Nunito, system-ui, -apple-system, sans-serif;
       font-weight: 700;
       touch-action: manipulation;
@@ -36,78 +35,44 @@
       justify-content: center;
       gap: 8px;
       font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.8px;
+      font-size: 14px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       border-radius: 16px;
       border: 0;
       cursor: pointer;
-      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
     }
-
-    .duo-btn-green {
-      background: #58CC02;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #46A302;
-    }
+    .duo-btn-green { background: #58CC02; color: #FFFFFF; box-shadow: 0 4px 0 #46A302; }
     .duo-btn-green:hover:not(:disabled) { filter: brightness(1.05); }
-    .duo-btn-green:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #46A302;
-    }
+    .duo-btn-green:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #46A302; }
 
-    .duo-btn-blue {
-      background: #1CB0F6;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #1899D6;
-    }
+    .duo-btn-blue { background: #1CB0F6; color: #FFFFFF; box-shadow: 0 4px 0 #1899D6; }
     .duo-btn-blue:hover:not(:disabled) { filter: brightness(1.05); }
-    .duo-btn-blue:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #1899D6;
-    }
+    .duo-btn-blue:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #1899D6; }
     .duo-btn-blue:disabled,
     .duo-btn-green:disabled {
-      background: #CFCFCF;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #AFAFAF;
+      background: #E5E5E5;
+      color: #777777;
+      box-shadow: 0 4px 0 #CFCFCF;
       cursor: not-allowed;
     }
 
-    .duo-btn-red {
-      background: #FF4B4B;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #D33131;
-    }
+    .duo-btn-red { background: #FF4B4B; color: #FFFFFF; box-shadow: 0 4px 0 #D33131; }
     .duo-btn-red:hover:not(:disabled) { filter: brightness(1.05); }
-    .duo-btn-red:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #D33131;
-    }
+    .duo-btn-red:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #D33131; }
 
     .duo-btn-ghost {
       background: #FFFFFF;
       color: #4B4B4B;
-      border: 2px solid #E5E5E5;
-      border-bottom-width: 6px;
-      box-shadow: none;
+      border: 0;
+      box-shadow: inset 0 0 0 2px #E5E5E5, 0 4px 0 #CFCFCF;
     }
     .duo-btn-ghost:hover:not(:disabled) { background: #F7F7F7; }
-    .duo-btn-ghost:active:not(:disabled) {
-      transform: translateY(4px);
-      border-bottom-width: 2px;
-    }
+    .duo-btn-ghost:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 0 0 2px #E5E5E5, 0 0 0 #CFCFCF; }
 
-    .duo-btn-white {
-      background: #FFFFFF;
-      color: #58CC02;
-      box-shadow: 0 4px 0 #46A302;
-    }
+    .duo-btn-white { background: #FFFFFF; color: #46A302; box-shadow: 0 4px 0 #46A302; }
     .duo-btn-white:hover { filter: brightness(0.98); }
-    .duo-btn-white:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #46A302;
-    }
+    .duo-btn-white:active { transform: translateY(4px); box-shadow: 0 0 0 #46A302; }
 
     /* Tactile Multiple-Choice Tiles */
     .mc-opt {
@@ -117,247 +82,269 @@
       border: 2px solid #E5E5E5;
       border-bottom-width: 4px;
       border-radius: 16px;
-      padding: 14px 16px;
-      min-height: 56px;
+      padding: 13px 15px;
+      min-height: 54px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       cursor: pointer;
-      transition: transform 0.06s ease, border-bottom-width 0.06s ease, background-color 0.12s ease, border-color 0.12s ease;
     }
     .mc-opt:hover:not(:disabled) { background: #F7F7F7; }
-    .mc-opt:active:not(:disabled) {
-      transform: translateY(2px);
-      border-bottom-width: 2px;
-    }
+    .mc-opt:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
     .mc-opt .opt-key {
-      width: 34px;
-      height: 34px;
-      flex: none;
-      border: 2px solid #E5E5E5;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 34px; height: 34px; flex: none;
+      border: 2px solid #E5E5E5; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
       font-family: Fredoka, Nunito, system-ui, sans-serif;
-      font-weight: 700;
-      font-size: 13px;
-      color: #777777;
-      background: #FFFFFF;
+      font-weight: 700; font-size: 13px; color: #777777; background: #FFFFFF;
     }
-    .mc-opt.is-selected {
-      border-color: #1CB0F6;
-      background: #DFF4FF;
-    }
-    .mc-opt.is-selected .opt-key {
-      border-color: #1CB0F6;
-      background: #1CB0F6;
-      color: #FFFFFF;
-    }
-    .mc-opt.is-correct {
-      border-color: #58CC02;
-      background: #EAFBD6;
-    }
-    .mc-opt.is-correct .opt-key {
-      border-color: #58CC02;
-      background: #58CC02;
-      color: #FFFFFF;
-    }
-    .mc-opt.is-wrong {
-      border-color: #FF4B4B;
-      background: #FFDFDF;
-    }
-    .mc-opt.is-wrong .opt-key {
-      border-color: #FF4B4B;
-      background: #FF4B4B;
-      color: #FFFFFF;
-    }
-
-    /* Progress & Animations */
-    .spring-bar {
-      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    .banner-slide {
-      animation: slideUp 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.85); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .pop-in {
-      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+    .mc-opt.is-selected { border-color: #1CB0F6; background: #DFF4FF; }
+    .mc-opt.is-selected .opt-key { border-color: #1CB0F6; background: #1CB0F6; color: #FFFFFF; }
+    .mc-opt.is-correct { border-color: #58CC02; background: #EAFBD6; }
+    .mc-opt.is-correct .opt-key { border-color: #58CC02; background: #58CC02; color: #FFFFFF; }
+    .mc-opt.is-wrong { border-color: #FF4B4B; background: #FFDFDF; }
+    .mc-opt.is-wrong .opt-key { border-color: #FF4B4B; background: #FF4B4B; color: #FFFFFF; }
 
     .confetti-piece {
-      position: absolute;
-      top: -20px;
-      width: 10px;
-      height: 16px;
-      border-radius: 3px;
-      z-index: 1;
-      animation: confettiFall linear forwards;
+      position: absolute; top: -20px; width: 10px; height: 16px;
+      border-radius: 3px; z-index: 1; animation: confettiFall linear forwards;
     }
-    @keyframes confettiFall {
-      to { transform: translateY(110vh) rotate(720deg); }
-    }
+    @keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); } }
 
+    .lt-student-tabs {
+      display: flex;
+      width: 100%;
+      gap: 0;
+      background: #FFFFFF;
+    }
+    .lt-student-tabs .lt-tab {
+      flex: 1 1 0;
+      padding: 11px 8px;
+      font-size: 12px;
+    }
+    .lt-prompt-card {
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 2px solid #E0E0E0;
+      border-bottom-width: 5px;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+    }
+    .lt-hint-row {
+      border: 2px solid #E5E5E5;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .lt-hint-row[data-open="true"] {
+      border-color: #9EE0FF;
+    }
     @media (prefers-reduced-motion: reduce) {
-      .spring-bar, .banner-slide, .pop-in, .confetti-piece {
-        animation: none !important;
-        transition: none !important;
-      }
+      .confetti-piece { animation: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-polar text-eel font-sans selection:bg-feather-soft selection:text-eel">
+<body class="min-h-screen flex flex-col justify-between bg-snow text-eel font-sans selection:bg-feather-soft selection:text-eel">
 
-  <!-- TOP APP BAR (Visible on Login & Classroom) -->
+  <!-- TOP APP BAR -->
   <header id="app-topbar" class="bg-polar border-b-2 border-swan sticky top-0 z-30">
-    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <a href="/" class="flex items-center gap-2.5">
-        <img src="/assets/maskot.png" alt="Logo LogiTrace" width="40" height="40" draggable="false"
-          class="w-10 h-10 object-contain flex-shrink-0 select-none">
-        <div>
+        <div class="lt-brand-badge">
+          <img src="/assets/maskot.png?v=2" alt="Logo LogiTrace" width="32" height="32" draggable="false"
+            class="w-8 h-8 object-contain select-none">
+        </div>
+        <div class="leading-tight">
           <h1 class="font-display font-extrabold text-base leading-none text-eel">LogiTrace</h1>
-          <p class="text-[11px] text-wolf font-num font-semibold mt-0.5">XI TKJ 1</p>
+          <p class="text-[11px] text-wolf font-num font-bold mt-0.5">XI TKJ 1</p>
         </div>
       </a>
-      <div id="student-badge-container" class="flex items-center gap-2">
-        <!-- Rendered via JS -->
-      </div>
+      <div id="student-badge-container" class="flex items-center gap-2"></div>
     </div>
   </header>
 
   <!-- MAIN CONTAINER -->
   <main class="max-w-xl w-full mx-auto px-4 py-5 flex-1 flex flex-col">
 
-    <!-- SCREEN 1: LOGIN / SELECT STUDENT -->
-    <section id="screen-login" class="my-auto py-4">
-      <div class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] p-6 sm:p-7 space-y-5">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-feather-soft border-2 border-feather/30 text-feather-shade flex items-center justify-center flex-shrink-0">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" stroke="#46A302" stroke-width="2.4" stroke-linejoin="round"/>
-              <path d="M9 12l2 2 4-4" stroke="#46A302" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div>
-            <h2 class="font-display text-2xl font-extrabold text-eel leading-tight">Ayo Mulai Latihan!</h2>
-            <p class="text-sm text-wolf font-bold mt-0.5">Pakai kartu masukmu dan kode kelas di layar guru.</p>
+    <!-- SCREEN 1: LOGIN -->
+    <section id="screen-login" class="my-auto py-4 lt-enter">
+      <div class="lt-card lt-card-green">
+        <div class="lt-banner lt-banner-green py-5 px-5">
+          <span class="wm-num-hero" style="font-size:132px;right:-8px;bottom:-38px" aria-hidden="true">1</span>
+          <svg class="vec-bg vec-banner vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <path d="M56 10 L86 22 v20 c0 18 -14 28 -30 32 C40 70 26 60 26 42 V22 L56 10 Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M44 42 l8 8 16 -16" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="relative z-10">
+            <h2 class="font-display text-2xl font-extrabold text-white leading-tight">Masuk Latihan</h2>
+            <p class="text-xs font-extrabold text-white/90 mt-0.5">Kartu siswa &amp; kode kelas</p>
           </div>
         </div>
 
-        <div id="login-error" class="hidden p-3.5 rounded-2xl bg-cardinal-soft border-2 border-cardinal/40 text-xs font-extrabold text-cardinal-shade">
-          Lengkapi kode siswa, PIN, dan kode kelas.
+        <div class="p-5 sm:p-6 space-y-4">
+          <div id="login-error" class="hidden p-3 rounded-2xl bg-cardinal-soft border-2 border-cardinal/40 text-xs font-extrabold text-cardinal-shade">
+            Lengkapi kode siswa, PIN, dan kode kelas.
+          </div>
+
+          <form id="login-form" class="space-y-4" autocomplete="off">
+            <div>
+              <label for="student-select" class="block text-xs font-extrabold uppercase tracking-wider text-wolf mb-1.5">
+                Kode siswa
+              </label>
+              <select id="student-select" class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-sm font-num font-bold text-eel focus:border-macaw focus:bg-polar focus:outline-none tap-target cursor-pointer">
+                <option value="">-- Pilih kode --</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="login-pin" class="block text-xs font-extrabold uppercase tracking-wider text-wolf mb-1.5">PIN</label>
+                <input id="login-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"
+                  class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-lg font-num font-bold tracking-[0.4em] text-eel text-center focus:border-macaw focus:bg-polar focus:outline-none tap-target">
+              </div>
+              <div>
+                <label for="login-class-code" class="block text-xs font-extrabold uppercase tracking-wider text-wolf mb-1.5">Kode kelas</label>
+                <input id="login-class-code" type="text" maxlength="8" autocapitalize="characters" placeholder="ABCD"
+                  class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-lg font-num font-bold tracking-[0.3em] uppercase text-eel text-center focus:border-macaw focus:bg-polar focus:outline-none tap-target">
+              </div>
+            </div>
+
+            <button id="btn-login" type="submit" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">
+              <span>Masuk</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
         </div>
+      </div>
+    </section>
 
-        <form id="login-form" class="space-y-4" autocomplete="off">
-          <div>
-            <label for="student-select" class="block text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">
-              Kode siswa (lihat kartu)
-            </label>
-            <select id="student-select" class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3.5 text-sm font-num font-semibold text-eel focus:border-macaw focus:bg-polar focus:outline-none tap-target cursor-pointer">
-              <option value="">-- Pilih kode --</option>
-            </select>
-          </div>
+    <!-- SCREEN 2: CLASSROOM (TABBED: Latihan / Tes / Angket) -->
+    <section id="screen-classroom" class="hidden flex-1 flex flex-col gap-4 pb-6 lt-enter">
 
-          <div class="grid grid-cols-2 gap-3">
+      <!-- Bold Feather Green Course Banner + Integrated Tabs -->
+      <div class="lt-card lt-card-green">
+        <div class="lt-banner lt-banner-green py-5 px-5">
+          <span class="wm-num-hero" style="font-size:138px;right:-8px;bottom:-40px" aria-hidden="true">1</span>
+          <svg class="vec-bg vec-banner vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <path d="M24 52 C24 22 88 22 88 52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <rect x="18" y="46" width="14" height="22" rx="6" fill="currentColor"/>
+            <rect x="80" y="46" width="14" height="22" rx="6" fill="currentColor"/>
+          </svg>
+          <div class="relative z-10 flex items-center justify-between gap-2">
             <div>
-              <label for="login-pin" class="block text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">PIN</label>
-              <input id="login-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"
-                class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3.5 text-lg font-num font-bold tracking-[0.4em] text-eel text-center focus:border-macaw focus:bg-polar focus:outline-none tap-target">
+              <span class="text-xs font-extrabold text-white/90">XI TKJ 1</span>
+              <h2 class="font-display text-2xl font-extrabold text-white leading-tight mt-0.5">Kelas Latihan</h2>
             </div>
-            <div>
-              <label for="login-class-code" class="block text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Kode kelas</label>
-              <input id="login-class-code" type="text" maxlength="8" autocapitalize="characters" placeholder="ABCD"
-                class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3.5 text-lg font-num font-bold tracking-[0.3em] uppercase text-eel text-center focus:border-macaw focus:bg-polar focus:outline-none tap-target">
-            </div>
+            <button type="button" onclick="loadClassroomSessions()" aria-label="Muat ulang"
+              class="hdr-acc-btn px-2.5" title="Muat ulang">&#8635;</button>
           </div>
-
-          <button id="btn-login" type="submit" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">
-            <span>Masuk</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+        </div>
+        <nav id="student-tablist" class="lt-tabs lt-student-tabs" style="border:0;border-bottom-width:0;border-radius:0;padding:0" role="tablist" aria-label="Menu siswa">
+          <button type="button" id="stab-latihan" role="tab" aria-selected="true" onclick="switchStudentTab('latihan')" class="lt-tab">
+            Latihan
           </button>
+          <button type="button" id="stab-tes" role="tab" aria-selected="false" onclick="switchStudentTab('tes')" class="lt-tab">
+            Tes
+          </button>
+          <button type="button" id="stab-angket" role="tab" aria-selected="false" onclick="switchStudentTab('angket')" class="hidden lt-tab">
+            Angket <span id="stab-badge-angket" class="hidden lt-tab-badge lt-tab-badge-red">!</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- STUDENT TAB: LATIHAN -->
+      <div id="spanel-latihan" class="space-y-3.5 flex-1 lt-panel-enter">
+        <div id="classroom-sessions-list" class="space-y-3.5 lt-stagger" data-acc-group="stu-sessions"></div>
+      </div>
+
+      <!-- STUDENT TAB: TES -->
+      <div id="spanel-tes" class="hidden space-y-3.5">
+        <form id="test-join-form" class="lt-card lt-card-blue" autocomplete="off">
+          <div class="lt-banner lt-banner-blue py-4 px-5">
+            <span class="wm-num wm-num-sm" aria-hidden="true">T</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="20" y="10" width="46" height="58" rx="8" stroke="currentColor" stroke-width="5"/>
+              <path d="M32 28 h22 M32 42 h16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="relative z-10">
+              <h3 class="font-display text-xl font-extrabold text-white leading-tight">Tes Awal / Akhir</h3>
+              <p class="text-xs font-extrabold text-white/90">Kode dari guru</p>
+            </div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="flex gap-2">
+              <input id="test-code" type="text" maxlength="8" autocapitalize="characters" placeholder="KODE TES"
+                class="flex-1 min-w-0 bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-sm font-num font-bold tracking-widest text-eel focus:border-macaw focus:bg-polar focus:outline-none tap-target uppercase">
+              <button id="btn-test-join" type="submit" class="duo-btn duo-btn-blue py-3 px-5 tap-target">Mulai</button>
+            </div>
+            <div id="test-join-error" class="hidden text-xs font-extrabold text-cardinal-shade"></div>
+          </div>
         </form>
       </div>
-    </section>
 
-    <!-- SCREEN 2: ASSIGNMENT LIST (CLASSROOM) -->
-    <section id="screen-classroom" class="hidden flex-1 flex flex-col gap-4 pb-6">
-
-      <!-- Feather Green Course Header -->
-      <div class="bg-feather rounded-3xl p-5 text-white border-2 border-feather-shade border-b-[6px]">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/20 font-num text-[11px] font-semibold uppercase tracking-wider">
-            XI TKJ 1 &bull; SMKN 4 Bandung
-          </span>
-        </div>
-        <h2 class="font-display text-xl sm:text-2xl font-extrabold leading-snug">
-          Layanan Voice over IP (TP 2.3)
-        </h2>
-      </div>
-
-      <!-- SUS questionnaire entry, shown after the post-test until answered -->
-      <button id="sus-card" type="button" onclick="showSus()" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
-        <span class="block font-display text-lg font-extrabold text-eel leading-tight">Angket penggunaan LogiTrace</span>
-        <span class="block text-xs font-bold text-wolf mt-0.5">10 pernyataan, sekitar 5 menit. Tekan untuk mengisi.</span>
-      </button>
-
-      <button id="self-card" type="button" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
-        <span class="block font-display text-lg font-extrabold text-eel leading-tight">Penilaian diri pemahaman VoIP</span>
-        <span class="block text-xs font-bold text-wolf mt-0.5">9 pernyataan singkat, sekitar 2 menit. Tekan untuk mengisi.</span>
-      </button>
-
-      <button id="angket-card" type="button" class="hidden w-full text-left bg-bee-soft rounded-3xl p-4 border-2 border-bee/60 border-b-[5px]">
-        <span class="block font-display text-lg font-extrabold text-eel leading-tight">Angket singkat</span>
-        <span class="block text-xs font-bold text-wolf mt-0.5">Satu menit saja. Tekan untuk mengisi.</span>
-      </button>
-
-      <!-- Pre-test / post-test entry (teacher shares a 6-character code) -->
-      <form id="test-join-form" class="bg-polar rounded-3xl p-4 border-2 border-swan border-b-[5px] space-y-3" autocomplete="off">
-        <div>
-          <h3 class="font-display text-lg font-extrabold text-eel leading-tight">Tes Awal / Tes Akhir</h3>
-          <p class="text-xs font-bold text-wolf mt-0.5">Masukkan kode tes dari guru. Tes dikerjakan sendiri, tanpa petunjuk.</p>
-        </div>
-        <div class="flex gap-2">
-          <input id="test-code" type="text" maxlength="8" autocapitalize="characters" placeholder="KODE TES"
-                 class="flex-1 min-w-0 bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-sm font-num font-bold tracking-widest text-eel focus:border-macaw focus:bg-polar focus:outline-none tap-target uppercase">
-          <button id="btn-test-join" type="submit" class="duo-btn duo-btn-blue py-3 px-5 tap-target">Mulai Tes</button>
-        </div>
-        <div id="test-join-error" class="hidden text-xs font-extrabold text-cardinal-shade"></div>
-      </form>
-
-      <!-- Section Title -->
-      <div class="flex items-center justify-between pt-1">
-        <h3 class="font-sans text-xs font-extrabold uppercase tracking-wider text-wolf">Daftar Sesi Latihan</h3>
-        <button type="button" onclick="loadClassroomSessions()" class="px-3 py-1.5 rounded-xl bg-snow hover:bg-swan/60 border-2 border-swan text-xs font-extrabold text-eel transition flex items-center gap-1.5">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Muat Ulang</span>
+      <!-- STUDENT TAB: ANGKET -->
+      <div id="spanel-angket" class="hidden space-y-3">
+        <button id="sus-card" type="button" onclick="showSus()" class="hidden w-full text-left lt-card lt-card-amber">
+          <div class="lt-banner lt-banner-amber py-4 px-5 flex items-center justify-between gap-3">
+            <span class="wm-num wm-num-sm" aria-hidden="true">10</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-[#6E5100]" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="16" y="38" width="16" height="28" rx="4" fill="currentColor"/>
+              <rect x="42" y="24" width="16" height="42" rx="4" fill="currentColor"/>
+              <rect x="68" y="14" width="16" height="52" rx="4" fill="currentColor"/>
+            </svg>
+            <div class="relative z-10">
+              <span class="block font-display text-lg font-extrabold leading-tight">Angket SUS</span>
+              <span class="block text-xs font-extrabold opacity-85">10 pernyataan · ~5 mnt</span>
+            </div>
+            <span class="relative z-10 font-extrabold text-sm">&rarr;</span>
+          </div>
         </button>
-      </div>
 
-      <!-- Sessions Container -->
-      <div id="classroom-sessions-list" class="space-y-3.5 flex-1">
-        <!-- Rendered via JS -->
+        <button id="self-card" type="button" class="hidden w-full text-left lt-card lt-card-blue">
+          <div class="lt-banner lt-banner-blue py-4 px-5 flex items-center justify-between gap-3">
+            <span class="wm-num wm-num-sm" aria-hidden="true">9</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <circle cx="32" cy="38" r="14" stroke="currentColor" stroke-width="5"/>
+              <circle cx="80" cy="38" r="14" stroke="currentColor" stroke-width="5"/>
+              <path d="M46 38 h20" stroke="currentColor" stroke-width="4.5" stroke-dasharray="5 4"/>
+            </svg>
+            <div class="relative z-10">
+              <span class="block font-display text-lg font-extrabold leading-tight">Penilaian Diri</span>
+              <span class="block text-xs font-extrabold text-white/90">9 butir · ~2 mnt</span>
+            </div>
+            <span class="relative z-10 font-extrabold text-sm">&rarr;</span>
+          </div>
+        </button>
+
+        <button id="angket-card" type="button" class="hidden w-full text-left lt-card lt-card-green">
+          <div class="lt-banner lt-banner-green py-4 px-5 flex items-center justify-between gap-3">
+            <span class="wm-num wm-num-sm" aria-hidden="true">3</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <path d="M22 44 l14 14 34 -34" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="relative z-10">
+              <span class="block font-display text-lg font-extrabold leading-tight">Angket Singkat</span>
+              <span class="block text-xs font-extrabold text-white/90">~1 mnt</span>
+            </div>
+            <span class="relative z-10 font-extrabold text-sm">&rarr;</span>
+          </div>
+        </button>
+
+        <div id="angket-empty-state" class="hidden lt-card p-5 text-center text-xs font-bold text-wolf">
+          Belum ada angket terbuka.
+        </div>
       </div>
     </section>
 
-    <!-- SCREEN 3: DUOLINGO QUIZ INTERFACE -->
-    <section id="screen-quiz" class="hidden flex-1 flex flex-col pb-40">
+    <!-- SCREEN 3: QUIZ INTERFACE -->
+    <section id="screen-quiz" class="hidden flex-1 flex flex-col pb-40 lt-enter">
 
       <!-- Top Lesson HUD -->
       <div class="flex items-center gap-2.5 pt-1 pb-4">
-        <button id="btn-exit-quiz" type="button" onclick="returnToClassroom()" class="w-11 h-11 rounded-xl border-2 border-swan bg-polar hover:bg-snow text-wolf hover:text-eel flex items-center justify-center flex-shrink-0 transition" aria-label="Kembali ke daftar sesi" title="Kembali ke daftar tugas">
+        <button id="btn-exit-quiz" type="button" onclick="returnToClassroom()" class="w-11 h-11 rounded-xl border-2 border-swan bg-polar hover:bg-snow text-wolf hover:text-eel flex items-center justify-center shrink-0 transition" aria-label="Kembali">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
             <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
           </svg>
@@ -367,220 +354,273 @@
           <div id="progress-bar" class="h-full bg-feather rounded-full shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)] spring-bar" style="width: 5%"></div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span id="label-sequence" class="font-num text-xs font-bold tabular-nums text-eel bg-snow border-2 border-swan px-2.5 py-1 rounded-xl">
-            1/20
-          </span>
-          <button id="btn-toggle-sound" type="button" onclick="toggleSound()" aria-pressed="false" aria-label="Bisukan efek suara" title="Efek suara aktif — klik untuk bisukan" class="w-11 h-11 rounded-xl border-2 border-swan bg-polar hover:bg-snow text-macaw-shade flex items-center justify-center flex-shrink-0 transition">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="label-sequence" class="font-num text-xs font-bold lt-tabular text-eel bg-polar border-2 border-swan px-2.5 py-1 rounded-xl">1/20</span>
+          <button id="btn-toggle-sound" type="button" onclick="toggleSound()" aria-pressed="false" aria-label="Bisukan efek suara" class="w-11 h-11 rounded-xl border-2 border-swan bg-polar hover:bg-snow text-macaw-shade flex items-center justify-center shrink-0 transition">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M11 5L6 9H2v6h4l5 4V5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <span id="badge-stage" class="hidden sm:inline-block px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-macaw-soft text-macaw-shade">
-            Soal Awal
-          </span>
+          <span id="badge-stage" class="hidden sm:inline-block px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-macaw-soft text-macaw-shade">Awal</span>
         </div>
       </div>
 
       <!-- Topic & Difficulty Pills -->
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span id="badge-kc" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-snow border-2 border-swan text-xs font-extrabold text-eel">
+        <span id="badge-kc" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-polar border-2 border-swan text-xs font-extrabold text-eel">
           <span class="w-2 h-2 rounded-full bg-macaw"></span>
-          <span id="text-kc-name">Materi Jaringan</span>
+          <span id="text-kc-name">Materi</span>
         </span>
-        <span id="badge-diff" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-feather-soft text-feather-shade">
-          Mudah
-        </span>
+        <span id="badge-diff" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-feather-soft text-feather-shade">Mudah</span>
       </div>
 
-      <!-- Prompt -->
-      <div class="mb-5">
-        <h2 id="question-prompt" class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">
+      <!-- Question Prompt Card with subtle vector bg -->
+      <div class="lt-prompt-card mb-4">
+        <svg class="vec-bg vec-prompt vec-sz-lg text-macaw" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+          <circle cx="28" cy="54" r="13" stroke="currentColor" stroke-width="5"/>
+          <circle cx="72" cy="24" r="15" stroke="currentColor" stroke-width="5"/>
+          <circle cx="106" cy="56" r="11" stroke="currentColor" stroke-width="5"/>
+          <path d="M40 46 L59 32 M85 32 L98 48" stroke="currentColor" stroke-width="4" stroke-dasharray="6 5"/>
+        </svg>
+        <h2 id="question-prompt" class="relative z-10 font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">
           Memuat soal...
         </h2>
       </div>
 
-      <!-- Options Container -->
-      <div id="options-container" class="space-y-3 mb-5">
-        <!-- Rendered via JS -->
-      </div>
+      <!-- Options -->
+      <div id="options-container" class="space-y-3 mb-4 lt-stagger"></div>
 
-      <!-- Socratic Hint Drawer (RAG T2) -->
-      <div class="bg-snow rounded-2xl border-2 border-swan p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <button id="btn-toggle-hint" type="button" class="text-xs sm:text-sm font-extrabold text-macaw-shade hover:underline flex items-center gap-2 py-0.5">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <!-- Exclusive Single-Open 3-Level Hint Drawer -->
+      <div class="lt-card p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <button id="btn-toggle-hint" type="button" class="text-xs font-extrabold uppercase tracking-wider text-macaw-shade flex items-center gap-1.5 cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2Z" stroke="#1899D6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>Buntu? Minta Petunjuk</span>
+            <span>Petunjuk</span>
           </button>
-          <span id="hint-status-pill" class="hidden text-[11px] font-num font-semibold px-2.5 py-0.5 rounded-full bg-fox-soft text-fox border border-fox/30">
-            Petunjuk Dibuka
+          <span id="hint-status-pill" class="hidden text-[11px] font-num font-bold px-2.5 py-0.5 rounded-full bg-fox-soft text-fox border border-fox/30">
+            Aktif
           </span>
         </div>
 
-        <div id="hint-panel" class="hidden pt-2.5 border-t-2 border-swan space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-wolf">Pilih Level Panduan:</span>
-            <div class="flex gap-1.5 font-num">
-              <button type="button" data-level="1" onclick="loadHint(1)" class="btn-hint-lvl px-3 py-1.5 rounded-xl text-xs font-extrabold bg-polar hover:bg-macaw-soft text-eel border-2 border-swan transition">
-                Lv 1
-              </button>
-              <button type="button" data-level="2" onclick="loadHint(2)" class="btn-hint-lvl px-3 py-1.5 rounded-xl text-xs font-extrabold bg-polar hover:bg-macaw-soft text-eel border-2 border-swan transition">
-                Lv 2
-              </button>
-              <button type="button" data-level="3" onclick="loadHint(3)" class="btn-hint-lvl px-3 py-1.5 rounded-xl text-xs font-extrabold bg-polar hover:bg-macaw-soft text-eel border-2 border-swan transition">
-                Lv 3
-              </button>
+        <div id="hint-panel" class="hidden space-y-2 pt-1" data-acc-group="stu-hints">
+          <div class="lt-hint-row acc-item" data-open="false" data-hint-level="1">
+            <button type="button" onclick="toggleHintLevel(1)" data-acc-manual="true" class="btn-hint-lvl acc-trigger w-full px-3 py-2.5 flex items-center justify-between text-xs font-extrabold text-eel cursor-pointer" data-level="1" aria-expanded="false">
+              <span>Lv 1 · Ringan</span><span class="acc-chev text-wolf">&#9662;</span>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-inner">
+                <div id="hint-body-1" class="lt-dropdown-surface lt-dropdown-blue text-xs sm:text-sm font-bold text-eel leading-relaxed">Ketuk untuk membuka petunjuk Lv 1.</div>
+              </div>
             </div>
           </div>
-          <div id="hint-body" class="p-3 rounded-xl bg-polar border-2 border-swan text-xs sm:text-sm font-bold leading-relaxed text-eel min-h-[40px]">
-            Pilih Level 1 untuk arahan ringan, atau Level 2–3 untuk langkah berpikir yang lebih rinci tanpa membocorkan kunci jawaban.
+
+          <div class="lt-hint-row acc-item" data-open="false" data-hint-level="2">
+            <button type="button" onclick="toggleHintLevel(2)" data-acc-manual="true" class="btn-hint-lvl acc-trigger w-full px-3 py-2.5 flex items-center justify-between text-xs font-extrabold text-eel cursor-pointer" data-level="2" aria-expanded="false">
+              <span>Lv 2 · Langkah</span><span class="acc-chev text-wolf">&#9662;</span>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-inner">
+                <div id="hint-body-2" class="lt-dropdown-surface lt-dropdown-blue text-xs sm:text-sm font-bold text-eel leading-relaxed">Ketuk untuk membuka petunjuk Lv 2.</div>
+              </div>
+            </div>
           </div>
+
+          <div class="lt-hint-row acc-item" data-open="false" data-hint-level="3">
+            <button type="button" onclick="toggleHintLevel(3)" data-acc-manual="true" class="btn-hint-lvl acc-trigger w-full px-3 py-2.5 flex items-center justify-between text-xs font-extrabold text-eel cursor-pointer" data-level="3" aria-expanded="false">
+              <span>Lv 3 · Fokus</span><span class="acc-chev text-wolf">&#9662;</span>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-inner">
+                <div id="hint-body-3" class="lt-dropdown-surface lt-dropdown-blue text-xs sm:text-sm font-bold text-eel leading-relaxed">Ketuk untuk membuka petunjuk Lv 3.</div>
+              </div>
+            </div>
+          </div>
+          <!-- Legacy container compatibility -->
+          <div id="hint-body" class="hidden"></div>
         </div>
       </div>
 
     </section>
 
-    <!-- SCREEN: RESEARCH CONSENT (KM-06), shown once before any quiz or test -->
-    <section id="screen-consent" class="hidden py-4">
-      <div class="bg-polar rounded-3xl p-5 sm:p-6 border-2 border-swan border-b-[6px] space-y-4">
-        <h2 id="consent-title" class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Persetujuan Ikut Serta dalam Penelitian</h2>
-        <div id="consent-sections" class="space-y-3 text-sm font-bold text-wolf leading-relaxed"></div>
-        <p class="text-xs font-bold text-wolf"><span class="font-extrabold text-eel">Kontak peneliti:</span> <span id="consent-contact"></span></p>
-        <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-swan bg-snow cursor-pointer">
-          <input id="consent-check" type="checkbox" class="mt-1 w-5 h-5 accent-[#58CC02] flex-shrink-0">
-          <span id="consent-checkbox-label" class="text-sm font-extrabold text-eel leading-snug"></span>
-        </label>
-        <div id="consent-error" class="hidden text-xs font-extrabold text-cardinal-shade"></div>
-        <button id="btn-consent-agree" type="button" disabled class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Setuju dan lanjutkan</button>
-        <button id="btn-consent-decline" type="button" class="w-full duo-btn duo-btn-ghost py-3 px-5 tap-target">Saya tidak ingin ikut</button>
-        <p id="consent-declined" class="hidden p-3.5 rounded-2xl bg-bee-soft border-2 border-bee/60 text-sm font-bold text-eel leading-relaxed">
-          Tidak apa-apa. Beri tahu guru bahwa kamu tidak ikut penelitian; kamu tetap belajar bersama teman sekelas dengan lembar kerja, dan nilaimu tidak terpengaruh. Kamu bisa mengubah pilihan ini kapan saja.
-        </p>
+    <!-- SCREEN: RESEARCH CONSENT (KM-06; all clauses preserved inside exclusive single-open accordion) -->
+    <section id="screen-consent" class="hidden py-4 lt-enter">
+      <div class="lt-card lt-card-blue">
+        <div class="lt-banner lt-banner-blue py-5 px-5">
+          <svg class="vec-bg vec-banner-right vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <path d="M56 10 L86 22 v20 c0 18 -14 28 -30 32 C40 70 26 60 26 42 V22 L56 10 Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+          </svg>
+          <h2 id="consent-title" class="relative z-10 font-display text-xl font-extrabold text-white leading-snug">Persetujuan Penelitian</h2>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <div id="consent-sections" class="space-y-2" data-acc-group="consent-clauses"></div>
+
+          <div class="px-3 py-2 rounded-xl bg-snow border-2 border-swan text-xs font-bold text-wolf">
+            <span class="font-extrabold text-eel">Kontak:</span> <span id="consent-contact"></span>
+          </div>
+
+          <label class="flex items-start gap-3 p-3 rounded-2xl border-2 border-swan bg-polar cursor-pointer">
+            <input id="consent-check" type="checkbox" class="mt-1 w-5 h-5 accent-[#58CC02] shrink-0">
+            <span id="consent-checkbox-label" class="text-xs sm:text-sm font-extrabold text-eel leading-snug"></span>
+          </label>
+          <div id="consent-error" class="hidden text-xs font-extrabold text-cardinal-shade"></div>
+          <button id="btn-consent-agree" type="button" disabled class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Setuju &amp; Lanjut</button>
+          <button id="btn-consent-decline" type="button" class="w-full duo-btn duo-btn-ghost py-3.5 px-5 tap-target">Tidak Ikut</button>
+          <p id="consent-declined" class="hidden p-3 rounded-2xl bg-bee-soft border-2 border-bee/60 text-xs font-bold text-eel leading-relaxed">
+            Tidak apa-apa. Beri tahu guru bahwa kamu tidak ikut penelitian; kamu tetap belajar bersama teman sekelas dengan lembar kerja, dan nilaimu tidak terpengaruh.
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- SCREEN: 9-KC SELF-ASSESSMENT (KM-08, thesis follow-up) -->
-    <section id="screen-self-assessment" class="hidden py-4 pb-32">
-      <div class="space-y-1 mb-4">
-        <h2 id="self-stem" class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Seberapa yakin kamu mampu melakukan hal berikut?</h2>
-        <p id="self-note" class="text-sm font-bold text-wolf leading-relaxed">Jawab sejujurnya sesuai kemampuanmu saat ini. Tidak ada jawaban benar atau salah, dan jawabanmu tidak memengaruhi nilai.</p>
+    <!-- SCREEN: 9-KC SELF-ASSESSMENT (KM-08) -->
+    <section id="screen-self-assessment" class="hidden py-4 pb-32 lt-enter">
+      <div class="lt-card lt-card-blue mb-4">
+        <div class="lt-banner lt-banner-blue py-4 px-5">
+          <span class="wm-num wm-num-sm" aria-hidden="true">9</span>
+          <h2 id="self-stem" class="relative z-10 font-display text-lg sm:text-xl font-extrabold text-white leading-snug">Penilaian Diri</h2>
+          <p id="self-note" class="relative z-10 text-xs font-bold text-white/90 mt-1 leading-snug">Tidak memengaruhi nilai.</p>
+        </div>
       </div>
       <div id="self-items" class="space-y-3"></div>
       <div id="self-error" class="hidden mt-3 text-xs font-extrabold text-cardinal-shade"></div>
     </section>
 
-    <!-- SCREEN: SHORT QUESTIONNAIRE (modul ajar Lampiran 6) -->
-    <section id="screen-angket" class="hidden py-4 pb-32">
-      <div class="space-y-1 mb-4">
-        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Angket singkat</h2>
-        <p class="text-sm font-bold text-wolf leading-relaxed">Jawab sesuai kebiasaanmu. Tidak ada jawaban benar atau salah, dan jawabanmu tidak memengaruhi nilai.</p>
+    <!-- SCREEN: SHORT QUESTIONNAIRE -->
+    <section id="screen-angket" class="hidden py-4 pb-32 lt-enter">
+      <div class="lt-card lt-card-green mb-4">
+        <div class="lt-banner lt-banner-green py-4 px-5">
+          <span class="wm-num wm-num-sm" aria-hidden="true">3</span>
+          <h2 class="relative z-10 font-display text-lg sm:text-xl font-extrabold text-white leading-snug">Angket Singkat</h2>
+          <p class="relative z-10 text-xs font-bold text-white/90 mt-0.5">Tidak memengaruhi nilai.</p>
+        </div>
       </div>
       <div id="angket-items" class="space-y-3"></div>
       <div id="angket-error" class="hidden mt-3 text-xs font-extrabold text-cardinal-shade"></div>
     </section>
 
-    <!-- SCREEN: SUS QUESTIONNAIRE (Brooke, 1996; proposal Lampiran 3) -->
-    <section id="screen-sus" class="hidden py-4 pb-32">
-      <div class="space-y-1 mb-4">
-        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Angket penggunaan LogiTrace</h2>
-        <p class="text-sm font-bold text-wolf leading-relaxed">Pilih angka yang paling sesuai dengan pengalamanmu: 1 = sangat tidak setuju, 5 = sangat setuju. Tidak ada jawaban benar atau salah, dan jawabanmu tidak memengaruhi nilai.</p>
+    <!-- SCREEN: SUS QUESTIONNAIRE -->
+    <section id="screen-sus" class="hidden py-4 pb-32 lt-enter">
+      <div class="lt-card lt-card-amber mb-4">
+        <div class="lt-banner lt-banner-amber py-4 px-5">
+          <span class="wm-num wm-num-sm" aria-hidden="true">10</span>
+          <h2 class="relative z-10 font-display text-lg sm:text-xl font-extrabold leading-snug">Angket SUS</h2>
+          <p class="relative z-10 text-xs font-extrabold opacity-85 mt-0.5">1 = sangat tidak setuju · 5 = sangat setuju</p>
+        </div>
       </div>
       <ol id="sus-items" class="space-y-3"></ol>
       <div id="sus-error" class="hidden mt-3 text-xs font-extrabold text-cardinal-shade"></div>
     </section>
 
     <!-- SCREEN: SUS DONE -->
-    <section id="screen-sus-done" class="hidden my-auto py-6">
-      <div class="bg-polar rounded-3xl p-6 border-2 border-swan border-b-[6px] text-center space-y-3">
-        <h2 class="font-display text-2xl font-extrabold text-eel">Terima kasih</h2>
-        <p class="text-sm font-bold text-wolf leading-relaxed">Jawaban angketmu sudah tersimpan.</p>
-        <button type="button" onclick="loadClassroomSessions()" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Kembali</button>
+    <section id="screen-sus-done" class="hidden my-auto py-6 lt-enter">
+      <div class="lt-card lt-card-green text-center">
+        <div class="lt-banner lt-banner-green py-6 px-5">
+          <svg class="vec-bg vec-banner-right vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <path d="M22 44 l14 14 34 -34" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 class="relative z-10 font-display text-2xl font-extrabold text-white">Terima kasih!</h2>
+        </div>
+        <div class="p-5 space-y-3">
+          <p class="text-sm font-bold text-wolf">Jawaban tersimpan.</p>
+          <button type="button" onclick="loadClassroomSessions()" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Kembali</button>
+        </div>
       </div>
     </section>
 
-    <!-- SCREEN: PRE-TEST / POST-TEST (two-tier, one item per screen, no hints, no feedback) -->
-    <section id="screen-test" class="hidden flex-1 flex flex-col pb-32">
-      <div class="flex items-center gap-3 mb-4">
+    <!-- SCREEN: PRE-TEST / POST-TEST -->
+    <section id="screen-test" class="hidden flex-1 flex flex-col pb-32 lt-enter">
+      <div class="flex items-center gap-2.5 mb-3">
         <div class="flex-1 h-4 bg-swan rounded-full overflow-hidden">
           <div id="test-progress" class="h-full bg-macaw rounded-full spring-bar" style="width: 0%"></div>
         </div>
-        <span id="test-seq" class="font-num text-xs font-bold tabular-nums text-eel bg-snow border-2 border-swan px-2.5 py-1 rounded-xl">1/24</span>
-        <span id="test-timer" class="font-num text-xs font-bold tabular-nums text-eel bg-snow border-2 border-swan px-2.5 py-1 rounded-xl" aria-live="off">40:00</span>
+        <span id="test-seq" class="font-num text-xs font-bold lt-tabular text-eel bg-polar border-2 border-swan px-2.5 py-1 rounded-xl">1/24</span>
+        <span id="test-timer" class="font-num text-xs font-bold lt-tabular text-eel bg-polar border-2 border-swan px-2.5 py-1 rounded-xl" aria-live="off">40:00</span>
       </div>
+
       <span id="test-title" class="self-start mb-3 px-3 py-1 rounded-xl bg-macaw-soft text-macaw-shade text-xs font-extrabold">Tes Awal</span>
-      <h2 id="test-prompt" class="font-display text-lg sm:text-xl font-extrabold text-eel leading-snug mb-4"></h2>
-      <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 1 &mdash; Pilih jawaban</p>
-      <div id="test-options" class="space-y-3 mb-5"></div>
-      <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 2 &mdash; Pilih alasan jawabanmu</p>
-      <div id="test-reasons" class="space-y-3"></div>
+
+      <div class="lt-prompt-card mb-4">
+        <svg class="vec-bg vec-prompt vec-sz-md text-macaw" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+          <rect x="20" y="10" width="46" height="58" rx="8" stroke="currentColor" stroke-width="5"/>
+          <path d="M32 28 h22 M32 42 h16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <h2 id="test-prompt" class="relative z-10 font-display text-lg sm:text-xl font-extrabold text-eel leading-snug"></h2>
+      </div>
+
+      <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">1 · Jawaban</p>
+      <div id="test-options" class="space-y-2.5 mb-4"></div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">2 · Alasan</p>
+      <div id="test-reasons" class="space-y-2.5"></div>
       <div id="test-confidence-wrap" class="hidden mt-5 pt-4 border-t-2 border-swan">
-        <p id="test-confidence-label" class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">Bagian 3 &mdash; Seberapa yakin kamu bahwa jawaban dan alasanmu benar?</p>
+        <p id="test-confidence-label" class="text-xs font-extrabold uppercase tracking-wider text-wolf mb-2">3 · Keyakinan</p>
         <div id="test-confidence" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
     </section>
 
-    <!-- SCREEN: TEST FINISHED (no score shown to students) -->
-    <section id="screen-test-done" class="hidden my-auto py-6">
-      <div class="bg-polar rounded-3xl p-6 border-2 border-swan border-b-[6px] text-center space-y-3">
-        <h2 class="font-display text-2xl font-extrabold text-eel">Tes selesai</h2>
-        <p id="test-done-text" class="text-sm font-bold text-wolf leading-relaxed">Jawabanmu sudah tersimpan. Terima kasih.</p>
-        <button type="button" onclick="leaveTest()" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Kembali</button>
+    <!-- SCREEN: TEST FINISHED -->
+    <section id="screen-test-done" class="hidden my-auto py-6 lt-enter">
+      <div class="lt-card lt-card-blue text-center">
+        <div class="lt-banner lt-banner-blue py-6 px-5">
+          <h2 class="relative z-10 font-display text-2xl font-extrabold text-white">Tes Selesai</h2>
+        </div>
+        <div class="p-5 space-y-3">
+          <p id="test-done-text" class="text-sm font-bold text-wolf leading-relaxed">Jawaban tersimpan.</p>
+          <button type="button" onclick="leaveTest()" class="w-full duo-btn duo-btn-green py-3.5 px-5 tap-target">Kembali</button>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <div id="self-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+  <!-- STICKY DOCKS -->
+  <div id="self-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3">
     <div class="max-w-xl mx-auto flex items-center gap-3">
-      <span id="self-progress" class="font-num text-xs font-bold tabular-nums text-wolf whitespace-nowrap">0/9</span>
-      <button id="btn-self-submit" type="button" disabled class="flex-1 duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim penilaian diri</button>
+      <span id="self-progress" class="font-num text-xs font-bold lt-tabular text-wolf whitespace-nowrap">0/9</span>
+      <button id="btn-self-submit" type="button" disabled class="flex-1 duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim</button>
     </div>
   </div>
 
-  <div id="angket-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+  <div id="angket-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3">
     <div class="max-w-xl mx-auto">
       <button id="btn-angket-submit" type="button" disabled class="w-full duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim</button>
     </div>
   </div>
 
-  <div id="sus-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+  <div id="sus-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3">
     <div class="max-w-xl mx-auto flex items-center gap-3">
-      <span id="sus-progress" class="font-num text-xs font-bold tabular-nums text-wolf whitespace-nowrap">0/10</span>
-      <button id="btn-sus-submit" type="button" disabled class="flex-1 duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim angket</button>
+      <span id="sus-progress" class="font-num text-xs font-bold lt-tabular text-wolf whitespace-nowrap">0/10</span>
+      <button id="btn-sus-submit" type="button" disabled class="flex-1 duo-btn duo-btn-green py-3.5 px-6 tap-target">Kirim</button>
     </div>
   </div>
 
-  <div id="test-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+  <div id="test-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3">
     <div class="max-w-xl mx-auto">
-      <button id="btn-test-next" type="button" disabled class="w-full duo-btn duo-btn-blue py-3.5 px-6 tap-target">Simpan &amp; Lanjut</button>
+      <button id="btn-test-next" type="button" disabled class="w-full duo-btn duo-btn-blue py-3.5 px-6 tap-target">Lanjut</button>
     </div>
   </div>
 
-  <!-- GLOBAL FLOATING ERROR BANNER (Visible across Classroom, Quiz, and Summary screens) -->
-  <div id="quiz-error-banner" role="alert" class="hidden fixed top-4 inset-x-4 max-w-xl mx-auto z-[70] p-3.5 rounded-2xl bg-cardinal-soft border-2 border-cardinal text-xs font-extrabold text-cardinal-shade shadow-lg">
+  <!-- GLOBAL FLOATING ERROR -->
+  <div id="quiz-error-banner" role="alert" class="hidden fixed top-4 inset-x-4 max-w-xl mx-auto z-[70] p-3 rounded-2xl bg-cardinal-soft border-2 border-cardinal text-xs font-extrabold text-cardinal-shade shadow-lg lt-enter">
     <div class="flex items-center justify-between gap-3">
       <span id="quiz-error-text"></span>
-      <button type="button" onclick="document.getElementById('quiz-error-banner').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-polar border border-cardinal/30 text-cardinal-shade hover:bg-cardinal hover:text-white transition flex-shrink-0" aria-label="Tutup pesan galat">
-        &#10005;
-      </button>
+      <button type="button" onclick="document.getElementById('quiz-error-banner').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-polar border border-cardinal/30 text-cardinal-shade shrink-0" aria-label="Tutup">&#10005;</button>
     </div>
   </div>
 
-  <!-- NOTICE AFTER LEAVING THE APP (tab switch / other app) -->
-  <div id="focus-notice" role="status" class="hidden fixed top-4 inset-x-4 max-w-xl mx-auto z-[70] p-3.5 rounded-2xl bg-bee-soft border-2 border-bee text-xs font-extrabold text-eel shadow-lg">
+  <!-- FOCUS NOTICE -->
+  <div id="focus-notice" role="status" class="hidden fixed top-4 inset-x-4 max-w-xl mx-auto z-[70] p-3 rounded-2xl bg-bee-soft border-2 border-bee text-xs font-extrabold text-eel shadow-lg lt-enter">
     <div class="flex items-center justify-between gap-3">
       <span id="focus-notice-text"></span>
-      <button type="button" onclick="document.getElementById('focus-notice').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-polar border border-bee text-eel transition flex-shrink-0" aria-label="Tutup pemberitahuan">
-        &#10005;
-      </button>
+      <button type="button" onclick="document.getElementById('focus-notice').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-polar border border-bee text-eel shrink-0" aria-label="Tutup">&#10005;</button>
     </div>
   </div>
 
-  <!-- STICKY BOTTOM ACTION DOCK (Visible during Quiz before Submit) -->
-  <div id="quiz-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3.5">
+  <!-- QUIZ DOCK -->
+  <div id="quiz-dock" class="hidden fixed inset-x-0 bottom-0 z-40 bg-polar border-t-2 border-swan px-4 py-3">
     <div class="max-w-xl mx-auto">
       <button id="btn-submit" type="button" disabled class="w-full duo-btn duo-btn-blue py-3.5 px-6 tap-target">
         <span>Cek Jawaban</span>
@@ -588,32 +628,31 @@
     </div>
   </div>
 
-  <!-- WARM SLIDE-UP FEEDBACK BANNER (After Answer Submit) -->
+  <!-- SLIDE-UP FEEDBACK BANNER -->
   <div id="feedback-banner" class="hidden fixed inset-x-0 bottom-0 z-50 border-t-2 px-4 py-5 banner-slide">
-    <div class="max-w-xl mx-auto space-y-3.5">
+    <div class="max-w-xl mx-auto space-y-3">
       <div class="flex items-start gap-3">
-        <div id="fb-icon-container" class="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 text-white mt-0.5">
-          <!-- Rendered via JS -->
-        </div>
+        <div id="fb-icon-container" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-white mt-0.5"></div>
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 id="fb-title" class="font-display text-2xl font-extrabold leading-tight">Mantap!</h3>
-            <span id="fb-delta-m" class="font-num text-xs font-bold tabular-nums px-2.5 py-1 rounded-full bg-polar border border-swan">
-              +0.150
-            </span>
+            <span id="fb-delta-m" class="font-num text-xs font-bold lt-tabular px-2.5 py-1 rounded-full bg-polar border border-swan">+0.150</span>
           </div>
-          <p id="fb-subtitle" class="text-sm font-bold mt-0.5">Dijawab mandiri tanpa petunjuk</p>
+          <p id="fb-subtitle" class="text-sm font-bold mt-0.5">Mandiri</p>
         </div>
       </div>
 
-      <!-- Compact Mastery & Explanation Strip -->
-      <div class="bg-polar/90 rounded-2xl border-2 border-black/10 p-3.5 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-wolf pb-2 border-b border-swan">
-          <span>Penguasaan: <strong id="fb-mastery-shift" class="font-num font-bold text-eel tabular-nums">0.25 &rarr; 0.40</strong></span>
-          <span>Peluang: <strong id="fb-p-hat" class="font-num font-bold text-eel tabular-nums">72%</strong></span>
-        </div>
-        <div class="max-h-28 overflow-y-auto pr-1">
-          <p id="fb-explanation" class="text-xs sm:text-sm font-bold text-eel leading-relaxed"></p>
+      <div class="lt-card acc-item" data-open="true" data-acc-group="feedback-detail">
+        <button type="button" class="acc-trigger w-full px-3.5 py-2 flex items-center justify-between text-xs font-extrabold text-wolf cursor-pointer" aria-expanded="true">
+          <span class="lt-tabular">Penguasaan <strong id="fb-mastery-shift" class="text-eel">0.25 &rarr; 0.40</strong> · Peluang <strong id="fb-p-hat" class="text-eel">72%</strong></span>
+          <span class="acc-chev">&#9662;</span>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-neutral max-h-28 overflow-y-auto">
+              <p id="fb-explanation" class="text-xs sm:text-sm font-bold text-eel leading-relaxed"></p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -623,10 +662,9 @@
     </div>
   </div>
 
-  <!-- FULL-BLEED CELEBRATION TAKEOVER (SCREEN 5: COMPLETION SUMMARY) -->
+  <!-- CELEBRATION SUMMARY -->
   <div id="screen-summary" class="hidden fixed inset-0 z-50 bg-feather overflow-y-auto flex items-center justify-center p-4">
     <div id="confetti-layer" class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true"></div>
-
     <div class="relative z-10 max-w-md w-full text-center text-white space-y-5 pop-in my-auto py-4">
       <div class="w-20 h-20 rounded-3xl bg-white/20 border-2 border-white/30 flex items-center justify-center mx-auto">
         <svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -634,86 +672,56 @@
           <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
+      <h2 class="font-display text-4xl font-extrabold leading-none">Selesai!</h2>
 
-      <div>
-        <span class="inline-block px-3 py-1 rounded-full bg-feather-shade/50 font-num text-xs font-bold uppercase tracking-wider text-white mb-2">
-          Kerja Bagus!
-        </span>
-        <h2 class="font-display text-4xl sm:text-5xl font-extrabold leading-none">
-          Latihan Selesai!
-        </h2>
-        <p class="text-base font-bold text-white/95 mt-2">
-          Semua soal pada sesi ini berhasil kamu tuntaskan.
-        </p>
-      </div>
-
-      <!-- White Tactile Stats Card -->
-      <div class="bg-polar text-eel rounded-3xl border-2 border-feather-shade border-b-[6px] p-5 text-left space-y-3">
+      <div class="lt-card text-eel p-5 text-left space-y-3">
         <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="font-bold text-wolf">Kode Siswa</span>
-          <span id="sum-student" class="font-num font-bold text-eel">std_01 (XI TKJ 1)</span>
+          <span class="font-bold text-wolf">Siswa</span>
+          <span id="sum-student" class="font-num font-bold text-eel">std_01</span>
         </div>
         <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="font-bold text-wolf">Soal Diselesaikan</span>
-          <span id="sum-total-items" class="font-num font-bold text-eel">20 Soal</span>
+          <span class="font-bold text-wolf">Soal</span>
+          <span id="sum-total-items" class="font-num font-bold text-eel">20</span>
         </div>
         <div class="flex items-center justify-between text-xs sm:text-sm">
-          <span class="font-bold text-wolf">Petunjuk Dipakai</span>
-          <span id="sum-hints" class="font-num font-bold text-macaw-shade">0 kali</span>
+          <span class="font-bold text-wolf">Petunjuk</span>
+          <span id="sum-hints" class="font-num font-bold text-macaw-shade">0</span>
         </div>
         <div class="flex items-center justify-between pt-3 border-t-2 border-swan">
-          <span class="font-extrabold text-sm text-eel">Penguasaan Akhir</span>
-          <span id="sum-avg-mastery" class="font-num text-2xl font-bold tabular-nums text-feather-shade">0.00</span>
+          <span class="font-extrabold text-sm text-eel">Penguasaan</span>
+          <span id="sum-avg-mastery" class="font-num text-2xl font-bold lt-tabular text-feather-shade">0.00</span>
         </div>
       </div>
 
-      <div class="space-y-3 pt-1">
-        <button type="button" onclick="returnToClassroom()" class="w-full duo-btn duo-btn-white py-4 px-6 tap-target">
-          Kembali ke Daftar Tugas
-        </button>
-        <button type="button" onclick="restartActiveAttempt()" class="w-full py-3 px-6 rounded-2xl border-2 border-white/40 text-white hover:bg-white/10 font-extrabold text-xs uppercase tracking-wider transition tap-target">
-          Ulangi Dari Soal 1
-        </button>
+      <div class="space-y-2.5">
+        <button type="button" onclick="returnToClassroom()" class="w-full duo-btn duo-btn-white py-3.5 px-6 tap-target">Kembali</button>
+        <button type="button" onclick="restartActiveAttempt()" class="w-full py-3 px-6 rounded-2xl border-2 border-white/40 text-white hover:bg-white/10 font-extrabold text-xs uppercase tracking-wider transition tap-target">Ulangi</button>
       </div>
     </div>
   </div>
 
-  <!-- CUSTOM TACTILE CONFIRM MODAL (Replaces native browser confirm()) -->
-  <div id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="hidden fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] max-w-sm w-full p-6 text-center space-y-4 pop-in">
-      <div class="w-12 h-12 rounded-2xl bg-fox-soft text-fox flex items-center justify-center mx-auto">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke="#FF9600" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M3 3v5h5" stroke="#FF9600" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+  <!-- CONFIRM MODAL -->
+  <div id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="hidden fixed inset-0 z-[60] lt-modal-backdrop flex items-center justify-center p-4">
+    <div class="lt-card lt-card-amber lt-modal-box max-w-sm w-full text-center">
+      <div class="lt-banner lt-banner-amber py-4 px-5">
+        <h3 id="confirm-title" class="font-display text-xl font-extrabold">Konfirmasi</h3>
       </div>
-      <div>
-        <h3 id="confirm-title" class="font-display text-2xl font-extrabold text-eel">Ulangi dari Soal 1?</h3>
-        <p id="confirm-body" class="text-sm font-bold text-wolf mt-1 leading-relaxed">
-          Progresmu di sesi ini akan diatur ulang ke Soal 1.
-        </p>
-      </div>
-      <div class="space-y-2.5 pt-1">
-        <button id="confirm-ok-btn" type="button" class="w-full duo-btn duo-btn-red py-3 px-4 tap-target">
-          Ya, Ulangi Sekarang
-        </button>
-        <button id="confirm-cancel-btn" type="button" class="w-full duo-btn duo-btn-ghost py-3 px-4 tap-target">
-          Batal
-        </button>
+      <div class="p-5 space-y-4">
+        <p id="confirm-body" class="text-sm font-bold text-wolf leading-relaxed"></p>
+        <div class="space-y-2.5">
+          <button id="confirm-ok-btn" type="button" class="w-full duo-btn duo-btn-red py-3 px-4 tap-target">Ya</button>
+          <button id="confirm-cancel-btn" type="button" class="w-full duo-btn duo-btn-ghost py-3 px-4 tap-target">Batal</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- FOOTER (Hidden during Quiz/Summary) -->
-  <footer id="app-footer" class="py-3.5 text-center text-xs font-bold text-wolf border-t-2 border-swan bg-snow">
-    LogiTrace &bull; SMK Negeri 4 Bandung &bull; XI TKJ 1
-  </footer>
-
-  <script src="/student/app.js?v=8"></script>
-  <script src="/student/test.js?v=4"></script>
-  <script src="/student/consent.js?v=1"></script>
-  <script src="/student/sus.js?v=1"></script>
-  <script src="/student/angket.js?v=1"></script>
-  <script src="/student/metakognisi.js?v=1"></script>
+  <script src="/assets/ui-overhaul.js?v=2"></script>
+  <script src="/student/app.js?v=13"></script>
+  <script src="/student/test.js?v=5"></script>
+  <script src="/student/consent.js?v=3"></script>
+  <script src="/student/sus.js?v=2"></script>
+  <script src="/student/angket.js?v=2"></script>
+  <script src="/student/metakognisi.js?v=2"></script>
 </body>
 </html>

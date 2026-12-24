@@ -1,50 +1,37 @@
 let currentSummaryData = null;
+let activeManageTab = "cards";
+const MANAGE_TAB_ORDER = ["cards", "materi", "labeler", "reset"];
 
-// Kelola modal: visibility & tabs. "Sesi" is the default tab; destructive actions never open first.
-function openManageModal() {
-  document.getElementById("modal-manage").classList.remove("hidden");
-  toggleCreateForm(false);
-  switchModalTab("list");
-  loadSessions();
-  loadReviewQueue(); // also refreshes the "Cek soal" badge
+// Compatibility helpers
+function openManageView(tab = "cards") {
+  if (tab === "materi") { navigateTeacher("praktik", { sessionId: currentSessionId }); return; }
+  if (tab === "labeler") { navigateTeacher("review"); return; }
+  navigateTeacher("siswa");
+}
+function openManageModal() { openManageView("cards"); }
+function closeManageModal() { goNavBack(); }
+function switchManageTab(tab) { openManageView(tab); }
+
+// ---------- Inline Summary Tab (inside Stasiun Formatif) ----------
+function openSummaryModal() {
+  navigateTeacher("formatif", { sessionId: currentSessionId });
+  switchTeacherTab("ringkasan");
 }
 
-function closeManageModal() {
-  document.getElementById("modal-manage").classList.add("hidden");
+function closeSummaryModal() {
+  switchTeacherTab("topik");
 }
 
-function switchModalTab(tab) {
-  const tabs = {
-    list: { content: "tab-content-list", btn: "tab-btn-list" },
-    reset: { content: "tab-content-reset", btn: "tab-btn-reset" },
-    cards: { content: "tab-content-cards", btn: "tab-btn-cards" },
-    labeler: { content: "tab-content-labeler", btn: "tab-btn-labeler" }
-  };
-  if (tab === "create") { tab = "list"; toggleCreateForm(true); }
-  const active = tabs[tab];
-  if (!active) return;
-
-  Object.entries(tabs).forEach(([key, t]) => {
-    document.getElementById(t.content).classList.toggle("hidden", key !== tab);
-    document.getElementById(t.btn).setAttribute("aria-selected", key === tab ? "true" : "false");
-  });
-
-  if (tab === "list") renderSessionCardsInModal();
-  if (tab === "reset") prepareResetTab();
-  if (tab === "labeler") loadReviewQueue();
-  if (tab === "cards") loadCardsTab();
-}
-
-// Agent T3 Summary Modal Handlers
-async function openSummaryModal() {
-  const modal = document.getElementById("modal-summary");
-  modal.classList.remove("hidden");
-  document.getElementById("summary-loading").classList.remove("hidden");
-  document.getElementById("summary-loading").innerHTML = `
+async function loadSummaryInline() {
+  const loading = document.getElementById("summary-loading");
+  const content = document.getElementById("summary-content");
+  if (!loading || !content) return;
+  loading.classList.remove("hidden");
+  loading.innerHTML = `
     <div class="w-9 h-9 border-4 border-swan border-t-feather rounded-full animate-spin"></div>
-    <p class="text-xs font-sans font-bold text-wolf">Menyusun ringkasan kelas...</p>
+    <p class="text-xs font-sans font-bold text-wolf">Memuat ringkasan...</p>
   `;
-  document.getElementById("summary-content").classList.add("hidden");
+  content.classList.add("hidden");
 
   try {
     const url = currentSessionId
@@ -55,28 +42,23 @@ async function openSummaryModal() {
     currentSummaryData = await res.json();
     renderSessionSummary(currentSummaryData);
   } catch (err) {
-    showToast("Gagal memuat ringkasan sesi: " + err.message, "error");
-    document.getElementById("summary-loading").innerHTML = `
+    showToast("Gagal memuat ringkasan: " + err.message, "error");
+    loading.innerHTML = `
       <div class="text-center text-cardinal-shade p-4 space-y-1">
-        <p class="font-display text-lg font-extrabold">Gagal menghasilkan ringkasan sesi</p>
+        <p class="font-display text-lg font-extrabold">Gagal memuat</p>
         <p class="text-xs text-wolf font-sans font-bold">${escapeHtml(err.message)}</p>
       </div>
     `;
   }
 }
 
-function closeSummaryModal() {
-  document.getElementById("modal-summary").classList.add("hidden");
-}
-
-const WEAK_TOPIC_MAX = 0.55;   // below this a topic is worth re-teaching
-const STRONG_TOPIC_MIN = 0.75; // at/above this a topic counts as mastered by the class
+const WEAK_TOPIC_MAX = 0.55;
+const STRONG_TOPIC_MIN = 0.75;
 
 function isTeacherGroup(pt) {
   return String(pt.tutor_student_code || "").startsWith("Guru");
 }
 
-// Backend narrative uses research notation; translate it for teachers
 function humanizeNarrative(text) {
   return String(text || "")
     .replace(/m\s*=\s*(0?\.\d+|1(?:\.0+)?)/g, (_, v) => pct(parseFloat(v)))
@@ -88,113 +70,86 @@ function renderSessionSummary(data) {
   document.getElementById("summary-loading").classList.add("hidden");
   document.getElementById("summary-content").classList.remove("hidden");
 
-  const pill = document.getElementById("summary-source-pill");
-  if (pill) {
-    pill.textContent = String(data.source || "").startsWith("llm_") ? "Disusun AI" : "Otomatis";
-    pill.title = `Disusun dalam ${data.latency_ms} ms`;
-  }
-
   document.getElementById("sum-session-line").textContent = `${data.session_title} · ${data.class_rombel}`;
 
-  // A. Kondisi kelas
   const total = data.total_students || 0;
   const done = data.completed_students || 0;
   const started = done + (data.in_progress_students || 0);
   document.getElementById("sum-completion").textContent = `${done}/${total}`;
   document.getElementById("sum-completion-sub").textContent = data.in_progress_students
-    ? `${data.in_progress_students} masih mengerjakan` : "siswa";
+    ? `${data.in_progress_students} aktif` : "Selesai";
   document.getElementById("sum-accuracy").textContent = pct(data.accuracy_rate || 0);
-  document.getElementById("sum-total-resp").textContent = `dari ${data.total_responses} soal dijawab`;
+  document.getElementById("sum-total-resp").textContent = `${data.total_responses} soal`;
 
   const avgEl = document.getElementById("sum-avg-mastery");
   const avgLvl = document.getElementById("sum-avg-level");
   if (data.total_responses > 0) {
     const lvl = masteryLevel(data.class_avg_mastery);
     avgEl.textContent = pct(data.class_avg_mastery);
-    avgEl.className = `kpi-value ${lvl.text}`;
+    avgEl.className = `lt-kpi-num ${lvl.text}`;
     avgLvl.textContent = lvl.label;
   } else {
     avgEl.textContent = "—";
-    avgEl.className = "kpi-value text-wolf";
-    avgLvl.textContent = "belum ada jawaban";
+    avgEl.className = "lt-kpi-num text-wolf";
+    avgLvl.textContent = "Kelas";
   }
 
   const warn = document.getElementById("sum-coverage-warning");
   if (total > 0 && started / total < 0.5) {
     warn.classList.remove("hidden");
-    warn.innerHTML = `<span aria-hidden="true">&#9888;</span><span>Baru <b>${started} dari ${total} siswa</b> yang mengerjakan. Ringkasan ini belum mewakili seluruh kelas; buka lagi setelah lebih banyak siswa selesai.</span>`;
+    warn.innerHTML = `<span aria-hidden="true">&#9888;</span><span>Baru ${started}/${total} siswa mengerjakan.</span>`;
   } else {
     warn.classList.add("hidden");
   }
 
-  // B. Topik
   const weak = (data.bottlenecks || []).filter(b => b.avg_mastery < WEAK_TOPIC_MAX);
   const btnBox = document.getElementById("sum-bottlenecks-list");
   if (weak.length === 0) {
-    btnBox.innerHTML = `<p class="text-sm font-bold text-wolf px-1">Tidak ada topik yang lemah. Lanjutkan ke materi berikutnya.</p>`;
+    btnBox.innerHTML = `<p class="text-xs font-bold text-wolf">Tidak ada topik lemah.</p>`;
   } else {
     btnBox.innerHTML = weak.map(b => {
       const lvl = masteryLevel(b.avg_mastery);
       return `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border-2 border-cardinal/30 bg-cardinal-soft/40">
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border-2 border-cardinal/30 bg-polar">
           <div class="min-w-0">
-            <p class="text-sm font-extrabold text-eel">${escapeHtml(b.kc_name)}</p>
-            <p class="text-[11px] font-bold text-wolf">${b.struggling_count} dari ${b.student_count} siswa belum paham</p>
+            <p class="text-xs sm:text-sm font-extrabold text-eel truncate">${escapeHtml(b.kc_name)}</p>
+            <p class="text-[11px] font-bold text-wolf">${b.struggling_count}/${b.student_count} belum paham</p>
           </div>
-          <div class="text-right flex-shrink-0">
-            <span class="font-num font-bold text-base ${lvl.text}">${pct(b.avg_mastery)}</span>
-            <span class="block text-[11px] font-bold text-wolf">${lvl.label}</span>
-          </div>
+          <span class="font-num font-bold text-base lt-tabular shrink-0 ${lvl.text}">${pct(b.avg_mastery)}</span>
         </div>`;
     }).join("");
   }
 
   const strong = (data.strengths || []).filter(s => s.avg_mastery >= STRONG_TOPIC_MIN);
   document.getElementById("sum-strengths-list").innerHTML = strong.length
-    ? strong.map(s => `<span class="px-3 py-1 rounded-full bg-feather-soft text-feather-shade text-xs font-extrabold border border-feather/30" title="${s.mastered_count} dari ${s.student_count} siswa mahir">&#10003; ${escapeHtml(s.kc_name)} · ${pct(s.avg_mastery)}</span>`).join("")
-    : `<span class="text-xs font-bold text-wolf">Belum ada topik yang dikuasai kelas.</span>`;
+    ? strong.map(s => `<span class="px-3 py-1 rounded-full bg-polar text-feather-shade text-xs font-extrabold border-2 border-feather/30 lt-tabular">&#10003; ${escapeHtml(s.kc_name)} · ${pct(s.avg_mastery)}</span>`).join("")
+    : `<span class="text-xs font-bold text-wolf">Belum ada.</span>`;
 
-  // C. Kelompok belajar
   const peerBox = document.getElementById("sum-peer-tutoring-cards");
   const groups = data.peer_tutoring_recommendations || [];
   if (groups.length === 0) {
-    peerBox.innerHTML = `<p class="p-4 rounded-2xl bg-snow border-2 border-swan text-sm font-bold text-wolf">Tidak perlu kelompok belajar: belum ada siswa yang tertinggal pada topik terlemah.</p>`;
+    peerBox.innerHTML = `<p class="text-xs font-bold text-wolf">Belum diperlukan.</p>`;
   } else {
-    const chip = (code, cls) => `<span class="px-2.5 py-1 rounded-xl font-num text-sm font-bold ${cls}">${escapeHtml(code)}</span>`;
+    const chip = (code, cls) => `<span class="px-2 py-0.5 rounded-lg font-num text-xs font-bold ${cls}">${escapeHtml(code)}</span>`;
     peerBox.innerHTML = groups.map((pt, i) => {
-      const mentees = pt.mentee_student_codes.map(c => chip(c, "bg-bee-soft text-eel border-2 border-bee/60")).join("");
+      const mentees = pt.mentee_student_codes.map(c => chip(c, "bg-bee-soft text-eel border border-bee/60")).join("");
       const teacher = isTeacherGroup(pt);
       const leader = teacher
-        ? `<div class="flex flex-col items-start gap-1">
-             <span class="text-[11px] font-extrabold uppercase text-cardinal-shade">Dibimbing oleh</span>
-             <span class="px-2.5 py-1 rounded-xl text-sm font-extrabold bg-cardinal-soft text-cardinal-shade border-2 border-cardinal/30">Anda (guru)</span>
-           </div>`
-        : `<div class="flex flex-col items-start gap-1">
-             <span class="text-[11px] font-extrabold uppercase text-feather-shade">Teman pengajar</span>
-             <span class="flex items-center gap-1.5">${chip(pt.tutor_student_code, "bg-feather-soft text-feather-shade border-2 border-feather/40")}<span class="text-[11px] font-bold text-wolf">${pct(pt.tutor_mastery)}</span></span>
-           </div>`;
-      const note = teacher
-        ? `Belum ada siswa yang menguasai topik ini, jadi kelompok ini perlu Anda dampingi langsung.`
-        : `Minta ${escapeHtml(pt.tutor_student_code)} menjelaskan ulang konsep inti, lalu temannya mencoba soal serupa.`;
+        ? `<span class="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-cardinal-soft text-cardinal-shade border border-cardinal/30">Guru</span>`
+        : `${chip(pt.tutor_student_code, "bg-feather-soft text-feather-shade border border-feather/40")}`;
       return `
-        <article class="p-4 rounded-2xl border-2 ${teacher ? "border-cardinal/30" : "border-swan"} border-b-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-sm font-extrabold text-eel"><span class="text-wolf">Kelompok ${i + 1} ·</span> ${escapeHtml(pt.kc_name)}</p>
-          </div>
-          <div class="flex flex-wrap items-end gap-3">
+        <article class="relative overflow-hidden px-3 py-2 rounded-xl border-2 ${teacher ? "border-cardinal/30" : "border-swan"} bg-polar flex flex-wrap items-center justify-between gap-2">
+          <span class="wm-num-light" style="font-size:48px;bottom:-14px;right:-2px" aria-hidden="true">${i + 1}</span>
+          <p class="relative z-10 text-xs font-extrabold text-eel truncate min-w-0 flex-1">${escapeHtml(pt.kc_name)}</p>
+          <div class="relative z-10 flex flex-wrap items-center gap-1 shrink-0">
             ${leader}
-            <span class="text-hare text-xl font-extrabold pb-1" aria-hidden="true">&rarr;</span>
-            <div class="flex flex-col items-start gap-1">
-              <span class="text-[11px] font-extrabold uppercase text-fox">Yang dibantu</span>
-              <span class="flex flex-wrap items-center gap-1.5">${mentees}<span class="text-[11px] font-bold text-wolf">rata-rata ${pct(pt.mentee_avg_mastery)}</span></span>
-            </div>
+            <span class="text-hare font-extrabold text-xs" aria-hidden="true">&rarr;</span>
+            ${mentees}
           </div>
-          <p class="text-xs font-bold text-wolf leading-relaxed">${note}</p>
         </article>`;
     }).join("");
   }
 
-  // D. Catatan lengkap
   const narrativeBox = document.getElementById("sum-narrative-text");
   narrativeBox.innerHTML = "";
   humanizeNarrative(data.narrative_summary).split(/\n\n+/).forEach(p => {
@@ -228,39 +183,6 @@ function buildSummaryExportText(includeTimestamp) {
   );
 }
 
-function copySummaryText() {
-  if (!currentSummaryData) return;
-  const summaryText = buildSummaryExportText(false);
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-    navigator.clipboard.writeText(summaryText).then(() => {
-      showToast("Ringkasan berhasil disalin!", "success");
-    }).catch(() => {
-      showToast("Gagal menyalin teks ke clipboard.", "error");
-    });
-    return;
-  }
-
-  // Fallback for non-HTTPS LAN origins where navigator.clipboard is unavailable
-  try {
-    const tempArea = document.createElement("textarea");
-    tempArea.value = summaryText;
-    tempArea.setAttribute("readonly", "");
-    tempArea.style.position = "fixed";
-    tempArea.style.left = "-9999px";
-    document.body.appendChild(tempArea);
-    tempArea.select();
-    const copied = document.execCommand("copy");
-    document.body.removeChild(tempArea);
-    if (copied) {
-      showToast("Ringkasan berhasil disalin!", "success");
-    } else {
-      showToast("Clipboard tidak tersedia di HTTP. Gunakan tombol 'Unduh .txt'.", "info");
-    }
-  } catch (err) {
-    showToast("Clipboard tidak tersedia di HTTP. Gunakan tombol 'Unduh .txt'.", "info");
-  }
-}
-
 function downloadSummaryFile() {
   if (!currentSummaryData) return;
   const blob = new Blob([buildSummaryExportText(true)], { type: "text/plain;charset=utf-8" });
@@ -269,10 +191,163 @@ function downloadSummaryFile() {
   a.download = `LogiTrace_Ringkasan_${currentSummaryData.session_id}.txt`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast("Ringkasan berhasil diunduh!", "success");
+  showToast("Terunduh!", "success");
 }
 
-// ---------- Shared helpers for Kelola ----------
+// ---------- Daftar soal yang dipakai di sesi ini + success rate ----------
+let sessionItemsStatsData = null;
+let sessionItemsSortMode = "rate"; // "rate" | "attempts" | "difficulty"
+let sessionItemsKcFilter = "all";
+let sessionItemsLoadedForId = null;
+
+function setSessionItemsSort(mode) {
+  if (mode !== "rate" && mode !== "attempts" && mode !== "difficulty") return;
+  sessionItemsSortMode = mode;
+  document.querySelectorAll("[data-ses-item-sort]").forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.dataset.sesItemSort === mode ? "true" : "false");
+  });
+  renderSessionItemStats();
+}
+
+function setSessionItemsKcFilter(kcId) {
+  sessionItemsKcFilter = kcId || "all";
+  renderSessionItemStats();
+}
+
+function populateSessionItemsKcFilter(items) {
+  const sel = document.getElementById("session-items-kc-filter");
+  if (!sel) return;
+  const counts = new Map();
+  items.forEach(it => {
+    const entry = counts.get(it.primary_kc_id) || { id: it.primary_kc_id, name: it.primary_kc_name, n: 0 };
+    entry.n += 1;
+    counts.set(it.primary_kc_id, entry);
+  });
+  const sorted = [...counts.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (sessionItemsKcFilter !== "all" && !counts.has(sessionItemsKcFilter)) {
+    sessionItemsKcFilter = "all";
+  }
+  sel.innerHTML = `<option value="all">Semua topik (${items.length})</option>` +
+    sorted.map(k => `<option value="${escapeHtml(k.id)}">${escapeHtml(k.name)} (${k.n})</option>`).join("");
+  sel.value = sessionItemsKcFilter;
+}
+
+async function loadSessionItemStats() {
+  const listEl = document.getElementById("session-items-stats-list");
+  const sumEl = document.getElementById("session-items-summary");
+  const badge = document.getElementById("tab-badge-ses-soal");
+  if (!currentSessionId) {
+    if (sumEl) sumEl.textContent = "Pilih sesi terlebih dahulu.";
+    if (listEl) listEl.innerHTML = "";
+    if (badge) badge.textContent = "0";
+    return;
+  }
+
+  if (sessionItemsLoadedForId !== currentSessionId) {
+    sessionItemsKcFilter = "all";
+    sessionItemsLoadedForId = currentSessionId;
+  }
+
+  if (listEl && activeTeacherTab === "soal") {
+    listEl.innerHTML = `<p class="text-xs font-bold text-wolf">Memuat...</p>`;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/teacher/sessions/${encodeURIComponent(currentSessionId)}/items-stats`);
+    if (!res.ok) throw new Error("Gagal memuat daftar soal sesi");
+    sessionItemsStatsData = await res.json();
+    if (badge) badge.textContent = sessionItemsStatsData.total_items || 0;
+    populateSessionItemsKcFilter(sessionItemsStatsData.items || []);
+    renderSessionItemStats();
+  } catch (err) {
+    if (sumEl) sumEl.textContent = "Gagal memuat.";
+    if (listEl) listEl.innerHTML = `<p class="text-xs font-bold text-cardinal-shade">Gagal: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+function renderSessionItemStats() {
+  const listEl = document.getElementById("session-items-stats-list");
+  const sumEl = document.getElementById("session-items-summary");
+  if (!listEl || !sessionItemsStatsData) return;
+
+  const allItems = sessionItemsStatsData.items || [];
+  const items = sessionItemsKcFilter === "all"
+    ? [...allItems]
+    : allItems.filter(it => it.primary_kc_id === sessionItemsKcFilter);
+
+  if (sumEl) {
+    if (sessionItemsKcFilter === "all") {
+      sumEl.textContent = `${sessionItemsStatsData.total_items} soal · ${sessionItemsStatsData.total_attempts} jawaban`;
+    } else {
+      const att = items.reduce((acc, it) => acc + (it.attempts || 0), 0);
+      sumEl.textContent = `${items.length}/${sessionItemsStatsData.total_items} soal · ${att} jawaban`;
+    }
+  }
+  if (!items.length) {
+    listEl.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">${
+      allItems.length ? "Tidak ada soal pada topik ini." : "Belum ada soal yang dijawab di sesi ini."
+    }</div>`;
+    return;
+  }
+
+  if (sessionItemsSortMode === "attempts") {
+    items.sort((a, b) => (b.attempts - a.attempts) || (a.success_rate - b.success_rate));
+  } else if (sessionItemsSortMode === "difficulty") {
+    items.sort((a, b) => ((b.difficulty_nominal || 0) - (a.difficulty_nominal || 0)) || (a.success_rate - b.success_rate) || (b.attempts - a.attempts));
+  } else {
+    items.sort((a, b) => (a.success_rate - b.success_rate) || (b.attempts - a.attempts));
+  }
+
+  listEl.innerHTML = items.map((it, idx) => {
+    const lvl = masteryLevel(it.success_rate);
+    const ratePct = pct(it.success_rate);
+    const diffLabel = DIFFICULTY_LABELS[it.difficulty_nominal] || "—";
+    const opts = Object.entries(it.options || {}).map(([k, v]) => {
+      const isKey = String(k).toUpperCase() === String(it.correct_answer || "").toUpperCase();
+      return `<li class="${isKey ? "text-feather-shade font-extrabold" : "text-eel font-bold"}"><b>${escapeHtml(k)}.</b> ${escapeHtml(v)}${isKey ? " &#10003;" : ""}</li>`;
+    }).join("");
+    const avgSec = it.avg_response_time_ms ? `${Math.round(it.avg_response_time_ms / 1000)} dtk` : "—";
+    return `
+      <article class="lt-card ${lvl.card} acc-item" data-open="false">
+        <button type="button" class="acc-trigger relative w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer overflow-hidden" aria-expanded="false">
+          <span class="wm-num-light lt-tabular" style="font-size:66px;bottom:-18px" aria-hidden="true">${idx + 1}</span>
+          <div class="relative z-10 min-w-0 flex-1 space-y-1.5">
+            <p class="text-xs sm:text-sm font-extrabold text-eel truncate">${escapeHtml(it.prompt_text)}</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="lt-progress-track max-w-xs flex-1" style="height:8px;min-width:90px">
+                <div class="lt-progress-fill spring-bar" style="width:${Math.max(3, Math.round(it.success_rate * 100))}%;background:${lvl.hex}"></div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-snow border border-swan text-[10px] font-extrabold text-wolf">${escapeHtml(diffLabel)}</span>
+            </div>
+          </div>
+          <div class="relative z-10 flex items-center gap-2 shrink-0 lt-tabular">
+            <span class="text-[11px] font-extrabold text-wolf">${it.correct_count}/${it.attempts}</span>
+            <span class="font-num font-bold text-sm sm:text-base ${lvl.text}">${ratePct}</span>
+            <span class="acc-chev text-wolf">&#9662;</span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-neutral space-y-2.5">
+              <p class="text-xs sm:text-sm font-bold text-eel leading-snug">${escapeHtml(it.prompt_text)}</p>
+              <ul class="space-y-1 text-xs">${opts}</ul>
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold lt-tabular">
+                <span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-eel">${escapeHtml(it.primary_kc_name)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-wolf">${escapeHtml(bloomText(it.bloom_level))}</span>
+                <span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-wolf">${escapeHtml(diffLabel)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-wolf">Rerata ${avgSec}</span>
+                ${it.hint_count > 0 ? `<span class="px-2 py-0.5 rounded-full bg-macaw-soft text-macaw-shade">${it.hint_count} pakai petunjuk</span>` : ""}
+                ${it.rapid_guess_count > 0 ? `<span class="px-2 py-0.5 rounded-full bg-bee-soft text-fox">${it.rapid_guess_count} terlalu cepat</span>` : ""}
+                ${it.is_calibration ? `<span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-wolf">Kalibrasi</span>` : ""}
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+// ---------- Shared helpers ----------
 const BLOOM_LABELS = {
   C1: "Mengingat", C2: "Memahami", C3: "Menerapkan",
   C4: "Menganalisis", C5: "Mengevaluasi", C6: "Mencipta"
@@ -302,17 +377,17 @@ function currentSessionLabel() {
   return dup ? `${s.title} (${formatSessionDate(s.created_at)})` : s.title;
 }
 
-// ---------- Tab: Sesi ----------
-function toggleCreateForm(show) {
-  const form = document.getElementById("form-create-session");
-  const btn = document.getElementById("btn-show-create");
-  if (!form || !btn) return;
-  form.classList.toggle("hidden", !show);
-  btn.classList.toggle("hidden", show);
-  if (show) {
+// ---------- Home: Daftar Sesi ----------
+function toggleCreateForm(forceState) {
+  const wrap = document.getElementById("create-session-wrap");
+  if (!wrap) return;
+  const open = typeof forceState === "boolean" ? forceState : wrap.dataset.open !== "true";
+  if (typeof ltSetAccOpen === "function") ltSetAccOpen(wrap, open);
+  else wrap.dataset.open = open ? "true" : "false";
+  if (open) {
     const nextNum = sessionsList.reduce((mx, s) => Math.max(mx, s.session_number || 0), 0) + 1;
     document.getElementById("create-session-num").value = Math.min(10, nextNum || 1);
-    document.getElementById("create-title").focus();
+    setTimeout(() => document.getElementById("create-title").focus(), 140);
   }
 }
 
@@ -321,76 +396,82 @@ function renderSessionCardsInModal() {
   if (!container) return;
 
   if (sessionsList.length === 0) {
-    container.innerHTML = `<p class="text-sm font-bold text-wolf">Belum ada sesi. Buat sesi pertama di bawah.</p>`;
+    container.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">Belum ada sesi.</div>`;
     return;
   }
 
   const sorted = [...sessionsList].sort((a, b) =>
     (b.is_active - a.is_active) || String(b.created_at).localeCompare(String(a.created_at)));
-  const titleCount = {};
-  sessionsList.forEach(s => { titleCount[s.title] = (titleCount[s.title] || 0) + 1; });
 
   container.innerHTML = "";
   sorted.forEach(s => {
-    const isViewed = s.id === currentSessionId;
     const total = s.total_students || (s.completed_count + s.in_progress_count + s.not_started_count) || 1;
     const pDone = (s.completed_count / total) * 100;
     const pProg = (s.in_progress_count / total) * 100;
-
-    const chips = [
-      s.is_active ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-feather text-white">Aktif · dikerjakan siswa</span>` : "",
-      isViewed ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-macaw-soft text-macaw-shade">Ditampilkan di dasbor</span>` : ""
-    ].join("");
+    const tone = s.is_active ? "green" : "slate";
 
     const card = document.createElement("article");
-    card.className = `p-4 rounded-2xl border-2 ${s.is_active ? "border-feather/60 bg-feather-soft/30" : "border-swan bg-polar"} space-y-2.5`;
+    card.className = `lt-card lt-card-${tone} acc-item`;
+    card.dataset.open = "false";
     card.innerHTML = `
-      <div class="flex flex-wrap items-start justify-between gap-2">
-        <div class="min-w-0">
-          <p class="text-sm font-extrabold text-eel">${escapeHtml(s.title)}</p>
-          <p class="text-[11px] font-bold text-wolf mt-0.5">
-            Pertemuan ${s.session_number} · ${s.max_items} soal · dibuat ${escapeHtml(formatSessionDate(s.created_at))}
-            ${titleCount[s.title] > 1 ? `<span class="text-fox">· judul sama dengan sesi lain</span>` : ""}
-          </p>
+      <div class="lt-banner lt-banner-${tone} lt-banner-seamless py-4 px-5">
+        <span class="wm-num wm-num-sm lt-tabular" aria-hidden="true">${s.session_number}</span>
+        ${ltVec("network", "vec-banner vec-sz-md text-white")}
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm sm:text-base font-extrabold text-white leading-snug">${escapeHtml(s.title)}</p>
+            <p class="text-[11px] font-bold text-white/90 lt-tabular mt-0.5">
+              ${s.is_active ? "Aktif" : "Arsip"} · ${s.max_items} soal · ${s.completed_count}/${total} selesai
+            </p>
+          </div>
+          <div class="lt-session-action-row">
+            <button type="button" data-action="open" class="hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:${s.is_active ? "#2D6A00" : "#303030"}">Buka</button>
+            <button type="button" class="acc-trigger hdr-acc-btn" aria-expanded="false">
+              <span>Atur</span><span class="acc-chev">&#9662;</span>
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-1.5">${chips}</div>
       </div>
-      <div>
-        <div class="w-full h-2 bg-swan rounded-full overflow-hidden flex">
-          <div class="bg-feather h-full" style="width:${pDone}%"></div>
-          <div class="bg-bee h-full" style="width:${pProg}%"></div>
+
+      <div class="lt-progress-strip">
+        <div class="lt-progress-track flex">
+          <div class="bg-feather h-full spring-bar" style="width:${pDone}%"></div>
+          <div class="bg-bee h-full spring-bar" style="width:${pProg}%"></div>
         </div>
-        <p class="text-[11px] font-bold text-wolf mt-1">${s.completed_count} selesai · ${s.in_progress_count} mengerjakan · ${s.not_started_count} belum mulai</p>
       </div>
-      <div class="flex flex-wrap gap-2 justify-end">
-        ${!isViewed ? `<button type="button" data-action="open" class="duo-btn duo-btn-ghost px-3 py-1.5 text-[11px]">Lihat di dasbor</button>` : ""}
-        ${!s.is_active ? `<button type="button" data-action="activate" class="duo-btn duo-btn-green px-3 py-1.5 text-[11px]">Jadikan aktif</button>` : ""}
+
+      <div class="acc-panel">
+        <div class="acc-inner">
+          <div class="lt-dropdown-surface lt-dropdown-${tone === "slate" ? "neutral" : "green"} flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold lt-tabular">
+            <span class="text-wolf">${s.completed_count} selesai · ${s.in_progress_count} aktif · ${escapeHtml(formatSessionDate(s.created_at))}</span>
+            <div class="flex flex-wrap gap-2">
+              <a href="/api/teacher/items/export?session_id=${encodeURIComponent(s.id)}&format=json" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Soal JSON</a>
+              <a href="/api/teacher/items/export?session_id=${encodeURIComponent(s.id)}&format=csv" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Soal CSV</a>
+              <a href="/api/export/audit-logs?session_id=${encodeURIComponent(s.id)}" download class="duo-btn duo-btn-blue px-3 py-1.5 text-xs">Audit JSON</a>
+              ${!s.is_active ? `<button type="button" data-action="activate" class="duo-btn duo-btn-green px-3 py-1.5 text-xs">Aktifkan</button>` : ""}
+              <button type="button" data-action="reset-manage" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Reset</button>
+            </div>
+          </div>
+        </div>
       </div>
     `;
+    card.querySelector('[data-action="open"]').onclick = () => openSessionDashboard(s.id);
     const actBtn = card.querySelector('[data-action="activate"]');
     if (actBtn) actBtn.onclick = () => confirmActivateSession(s);
-    const openBtn = card.querySelector('[data-action="open"]');
-    if (openBtn) openBtn.onclick = () => selectAndCloseSession(s.id);
+    card.querySelector('[data-action="reset-manage"]').onclick = () => {
+      currentSessionId = s.id;
+      promptResetAllCurrentSession();
+    };
     container.appendChild(card);
   });
-}
-
-function selectAndCloseSession(sessionId) {
-  currentSessionId = sessionId;
-  const select = document.getElementById("teacher-session-select");
-  if (select) select.value = sessionId;
-  closeManageModal();
-  refreshAmbientState();
 }
 
 function confirmActivateSession(s) {
   const current = sessionsList.find(x => x.is_active);
   openConfirmModal({
     title: "Ganti sesi aktif?",
-    body:
-      `Siswa akan mengerjakan "${s.title}".` +
-      (current ? `\n\nSesi "${current.title}" berhenti menjadi sesi aktif. Jawaban yang sudah masuk tetap tersimpan.` : ""),
-    okLabel: "Ya, jadikan aktif",
+    body: `Siswa mengerjakan "${s.title}".` + (current ? `\n"${current.title}" menjadi arsip.` : ""),
+    okLabel: "Aktifkan",
     onConfirm: () => activateSession(s.id)
   });
 }
@@ -399,13 +480,12 @@ async function activateSession(sessionId) {
   try {
     const res = await fetch(`${API_BASE}/api/sessions/${sessionId}/activate`, { method: "POST" });
     if (!res.ok) throw new Error("Gagal mengaktifkan sesi");
-    showToast("Sesi aktif diganti. Siswa sekarang mengerjakan sesi ini.", "success");
+    showToast("Sesi aktif diganti.", "success");
     currentSessionId = sessionId;
     await loadSessions();
     await refreshAmbientState();
-    renderSessionCardsInModal();
   } catch (err) {
-    showToast("Gagal mengaktifkan sesi: " + err.message, "error");
+    showToast("Gagal: " + err.message, "error");
   }
 }
 
@@ -424,155 +504,341 @@ async function handleCreateSession(e) {
     });
     if (!res.ok) throw new Error("Gagal membuat sesi baru");
     const data = await res.json();
-    showToast("Sesi baru dibuat dan sudah aktif untuk siswa.", "success");
+    showToast("Sesi dibuat & aktif.", "success");
     currentSessionId = data.session_id;
     document.getElementById("create-title").value = "";
     toggleCreateForm(false);
     await loadSessions();
     await refreshAmbientState();
-    renderSessionCardsInModal();
   } catch (err) {
-    showToast("Gagal membuat sesi: " + err.message, "error");
+    showToast("Gagal: " + err.message, "error");
   }
 }
 
-// ---------- Tab: Ulangi pengerjaan ----------
-function prepareResetTab() {
-  document.getElementById("reset-session-name").textContent = currentSessionLabel();
+// ---------- Kelola Sub-Tab: Materi ----------
+const MATERI_VECS = ["book", "network", "chip", "signal", "route", "trend"];
 
-  const sel = document.getElementById("modal-select-student");
-  const prev = sel.value;
-  let codes = [];
-  if (typeof lastState !== "undefined" && lastState && Array.isArray(lastState.heatmap)) {
-    codes = [...new Set(lastState.heatmap.map(c => c.student_code))].sort();
-  }
-  if (codes.length === 0) {
-    const n = (lastState && lastState.active_students_count) || 39;
-    codes = Array.from({ length: n }, (_, i) => `std_${String(i + 1).padStart(2, "0")}`);
-  }
-  sel.innerHTML = `<option value="">Pilih siswa...</option>` +
-    codes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-  if (codes.includes(prev)) sel.value = prev;
-}
+function renderMateriTab() {
+  const list = document.getElementById("materi-kc-list");
+  const tag = document.getElementById("materi-bank-tag");
+  const label = document.getElementById("materi-bank-label");
+  if (!list) return;
 
-function resetSelectedStudent() {
-  const studentCode = document.getElementById("modal-select-student").value;
-  if (!studentCode) {
-    showToast("Pilih siswa terlebih dahulu.", "error");
+  if (tag) tag.textContent = ACTIVE_BANK_INFO.bank ? `Bank · ${ACTIVE_BANK_INFO.bank}` : "Bank aktif";
+  if (label) label.textContent = ACTIVE_BANK_INFO.label || "Materi Kelas";
+
+  if (!KC_META.length) {
+    list.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">Materi belum termuat.</div>`;
     return;
   }
-  quickResetStudent(studentCode); // confirms first, then resets and refreshes
+
+  const cells = (typeof lastState !== "undefined" && lastState && lastState.heatmap) ? lastState.heatmap : [];
+  const agg = {};
+  cells.forEach(c => {
+    if (c.confidence === "low") return;
+    (agg[c.kc_id] ||= { n: 0, sum: 0 });
+    agg[c.kc_id].n++;
+    agg[c.kc_id].sum += c.mastery;
+  });
+
+  list.innerHTML = KC_META.map((k, idx) => {
+    const a = agg[k.id];
+    const avg = a && a.n > 0 ? a.sum / a.n : null;
+    const lvl = avg !== null ? masteryLevel(avg) : null;
+    const vecKind = MATERI_VECS[idx % MATERI_VECS.length];
+    return `
+      <div class="lt-card ${lvl ? lvl.card : "lt-card-blue"} acc-item" data-open="false">
+        <button type="button" class="acc-trigger relative w-full px-5 py-4 flex items-center justify-between gap-4 cursor-pointer overflow-hidden" aria-expanded="false">
+          <span class="wm-num-light lt-tabular" aria-hidden="true">${idx + 1}</span>
+          ${ltVec(vecKind, `vec-bar vec-sz-md ${lvl ? lvl.text : "text-macaw"}`)}
+          <div class="relative z-10 min-w-0 flex-1 text-left">
+            <span class="inline-block px-2 py-0.5 rounded-lg bg-snow border border-swan text-[11px] font-num font-bold text-wolf mb-1">${escapeHtml(k.code)}</span>
+            <p class="text-sm font-extrabold text-eel truncate" title="${escapeHtml(k.name)}">${escapeHtml(k.name)}</p>
+          </div>
+          <div class="relative z-10 flex items-center gap-2.5 shrink-0 lt-tabular">
+            <span class="font-num font-bold text-sm ${lvl ? lvl.text : "text-wolf"}">${avg !== null ? pct(avg) : "—"}</span>
+            <span class="acc-chev text-wolf">&#9662;</span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-neutral flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-extrabold">
+              <span class="text-wolf font-num">${escapeHtml(k.id)}</span>
+              <span class="text-eel">Label: ${escapeHtml(k.short)}</span>
+              ${lvl ? `<span class="${lvl.text}">${lvl.label} (${a.n} siswa)</span>` : `<span class="text-wolf">Belum ada jawaban</span>`}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
 }
 
-// ---------- Tab: Cek soal ----------
-async function handleTestItemLabel(e) {
-  e.preventDefault();
-  const promptText = document.getElementById("label-test-prompt").value.trim();
-  if (!promptText) return;
-  const opt = id => document.getElementById(id).value.trim();
+// ---------- Tinjau Soal (/teacher/review & /teacher/review/{scope_id}) ----------
+function openReviewDetail(scopeId) {
+  if (!scopeId) return;
+  navigateTeacher("review-detail", { reviewScopeId: scopeId });
+}
 
-  const btn = document.getElementById("btn-submit-label");
-  btn.disabled = true;
-  btn.textContent = "Mendeteksi...";
-  try {
-    const res = await fetch(`${API_BASE}/api/teacher/items/label`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        prompt_text: promptText,
-        options: { A: opt("label-opt-a"), B: opt("label-opt-b"), C: opt("label-opt-c"), D: opt("label-opt-d") }
-      })
+function buildReviewSessionCardsData(queue, summary) {
+  const flaggedBySession = new Map();
+  const unassignedFlagged = [];
+
+  queue.forEach(item => {
+    const sids = Array.isArray(item.session_ids) ? item.session_ids : [];
+    const snums = Array.isArray(item.session_numbers) ? item.session_numbers : [];
+    if (sids.length === 0) {
+      unassignedFlagged.push({ item, otherNumbers: [] });
+      return;
+    }
+    sids.forEach(sid => {
+      const ses = (typeof sessionsList !== "undefined" ? sessionsList : []).find(x => x.id === sid);
+      const num = ses ? Number(ses.session_number) : (snums[0] || 0);
+      const otherNumbers = snums.filter(n => n !== num);
+      if (!flaggedBySession.has(sid)) flaggedBySession.set(sid, []);
+      flaggedBySession.get(sid).push({ item, otherNumbers });
     });
-    if (!res.ok) throw new Error("Gagal mendeteksi topik soal");
-    renderLabelResult(await res.json());
-  } catch (err) {
-    showToast(err.message, "error");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Deteksi topik";
+  });
+
+  const sortedSessions = [...(typeof sessionsList !== "undefined" ? sessionsList : [])].sort((a, b) =>
+    (b.is_active - a.is_active) || String(b.created_at).localeCompare(String(a.created_at)));
+
+  const perSesMap = (summary && summary.sessions) ? summary.sessions : {};
+  const cards = sortedSessions.map(s => {
+    const stats = perSesMap[s.id] || { total_items: 0, reviewed_items: 0, flagged_items: 0 };
+    const items = flaggedBySession.get(s.id) || [];
+    return {
+      key: s.id,
+      sessionId: s.id,
+      isUnassigned: false,
+      isActive: Boolean(s.is_active),
+      sessionNumber: Number(s.session_number) || 0,
+      wm: String(s.session_number || ""),
+      title: s.title,
+      totalItems: stats.total_items || 0,
+      reviewedItems: stats.reviewed_items || 0,
+      flaggedItems: items.length,
+      items
+    };
+  });
+
+  const uStats = (summary && summary.unassigned) ? summary.unassigned : { total_items: 0, reviewed_items: 0, flagged_items: 0 };
+  if (uStats.total_items > 0 || unassignedFlagged.length > 0) {
+    cards.push({
+      key: "unassigned",
+      sessionId: "unassigned",
+      isUnassigned: true,
+      isActive: false,
+      sessionNumber: -1,
+      wm: "—",
+      title: "Bank umum · Belum muncul di sesi",
+      totalItems: uStats.total_items || unassignedFlagged.length,
+      reviewedItems: uStats.reviewed_items || 0,
+      flaggedItems: unassignedFlagged.length,
+      items: unassignedFlagged
+    });
   }
+  return cards;
 }
 
-function renderLabelResult(data) {
-  const card = document.getElementById("label-result-card");
-  card.classList.remove("hidden");
-  const sure = data.confidence >= 0.60;
-  const row = (label, value) => `
-    <div class="flex justify-between gap-3 py-1.5 border-b border-swan last:border-0">
-      <span class="text-xs font-bold text-wolf">${label}</span>
-      <span class="text-sm font-extrabold text-eel text-right">${value}</span>
-    </div>`;
-
-  card.innerHTML = `
-    <div class="flex items-center justify-between gap-2">
-      <span class="text-sm font-extrabold text-eel">Hasil deteksi</span>
-      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${sure ? "bg-feather-soft text-feather-shade" : "bg-bee-soft text-fox"}"
-            title="Sumber: ${escapeHtml(data.source)} · ${data.latency_ms} ms">
-        ${sure ? "Cukup yakin" : "Kurang yakin, mohon dicek"} · ${pct(data.confidence)}
+function createReviewItemCard(item, idx, scopeKey, otherNumbers, kcOptions) {
+  const el = document.createElement("article");
+  el.className = "lt-card acc-item";
+  el.dataset.open = idx === 0 ? "true" : "false";
+  const opts = Object.entries(item.options || {})
+    .map(([k, v]) => `<li><b class="text-wolf">${escapeHtml(k)}.</b> ${escapeHtml(v)}</li>`).join("");
+  const sharedChip = otherNumbers && otherNumbers.length > 0
+    ? `<span class="lt-review-shared-chip">Juga Sesi ${escapeHtml(otherNumbers.join(", "))}</span>`
+    : "";
+  const selectId = `kc-${scopeKey}-${item.item_id}-${idx}`;
+  el.innerHTML = `
+    <button type="button" class="acc-trigger relative w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer overflow-hidden" aria-expanded="${idx === 0 ? "true" : "false"}">
+      <span class="wm-num-light" style="font-size:74px;bottom:-18px" aria-hidden="true">${idx + 1}</span>
+      <span class="relative z-10 text-xs sm:text-sm font-extrabold text-eel truncate flex-1">${escapeHtml(item.prompt_text)}</span>
+      <span class="relative z-10 flex items-center gap-2 shrink-0">
+        ${sharedChip}
+        <span class="px-2 py-0.5 rounded-full bg-bee-soft text-fox text-[11px] font-extrabold lt-tabular">${pct(item.confidence)}</span>
+        <span class="acc-chev text-wolf">&#9662;</span>
       </span>
+    </button>
+    <div class="acc-panel">
+      <div class="acc-inner">
+        <div class="lt-dropdown-surface lt-dropdown-neutral space-y-2.5">
+          <p class="text-xs sm:text-sm font-bold text-eel leading-snug">${escapeHtml(item.prompt_text)}</p>
+          <ul class="space-y-0.5 text-xs font-bold text-eel">${opts}</ul>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
+            <span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-wolf">${escapeHtml(bloomText(item.current_bloom_level))}</span>
+            <span class="px-2 py-0.5 rounded-full bg-polar border border-swan text-wolf">${escapeHtml(DIFFICULTY_LABELS[item.current_difficulty] || "—")}</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="sr-only" for="${escapeHtml(selectId)}">Topik soal</label>
+            <select id="${escapeHtml(selectId)}" class="flex-1 min-w-0 bg-polar border-2 border-swan rounded-xl px-2.5 py-2 text-xs font-extrabold text-eel focus:border-macaw focus:outline-none">
+              ${kcOptions(item.current_primary_kc_id)}
+            </select>
+            <button type="button" class="duo-btn duo-btn-green px-4 py-2 text-xs whitespace-nowrap">Setujui</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <div>
-      ${row("Topik", escapeHtml(kcName(data.primary_kc_id, data.primary_kc_name)))}
-      ${row("Tingkat berpikir", escapeHtml(bloomText(data.bloom_level)))}
-      ${row("Kesulitan", escapeHtml(DIFFICULTY_LABELS[data.nominal_difficulty] || "—"))}
-    </div>
-    <p class="text-xs font-bold text-wolf leading-relaxed"><b class="text-eel">Alasan:</b> ${escapeHtml(data.rationale)}</p>
   `;
+  const select = el.querySelector("select");
+  el.querySelector(".duo-btn-green").onclick = () => approveReviewItem(
+    item.item_id, select.value, item.current_bloom_level || "C2", item.current_difficulty);
+  return el;
+}
+
+function renderReviewDetail(group, kcOptions) {
+  const card = document.getElementById("review-detail-card");
+  const banner = document.getElementById("review-detail-banner");
+  const wm = document.getElementById("review-detail-wm");
+  const statusTag = document.getElementById("review-detail-status-tag");
+  const metaLbl = document.getElementById("review-detail-meta-label");
+  const titleEl = document.getElementById("review-detail-title");
+  const progressText = document.getElementById("review-detail-progress-text");
+  const jsonLink = document.getElementById("review-detail-json-link");
+  const csvLink = document.getElementById("review-detail-csv-link");
+  const auditLink = document.getElementById("review-detail-audit-link");
+  const barDone = document.getElementById("review-detail-bar-done");
+  const barFlag = document.getElementById("review-detail-bar-flag");
+  const itemsWrap = document.getElementById("review-detail-items");
+  if (!card || !itemsWrap) return;
+
+  if (!group) {
+    itemsWrap.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">Pertemuan tidak ditemukan. <button type="button" onclick="navigateTeacher('review')" class="text-macaw-shade hover:underline">Kembali</button></div>`;
+    return;
+  }
+
+  const tone = group.isUnassigned ? "blue" : (group.isActive ? "green" : "slate");
+  card.className = `lt-card lt-card-${tone}`;
+  if (banner) banner.className = `lt-banner lt-banner-${tone} lt-banner-seamless py-5 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-4`;
+  if (wm) wm.textContent = group.wm;
+  if (statusTag) {
+    statusTag.textContent = group.isUnassigned ? "Bank umum" : (group.isActive ? "Aktif" : "Arsip");
+    statusTag.className = group.isActive || group.isUnassigned
+      ? "px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase bg-white/25 text-white border border-white/40"
+      : "px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase bg-black/20 text-white border border-white/25";
+  }
+  if (metaLbl) metaLbl.textContent = group.isUnassigned ? "Belum muncul di sesi" : `Sesi ${group.sessionNumber}`;
+  if (titleEl) titleEl.textContent = group.title;
+
+  const total = group.totalItems;
+  const pDone = total > 0 ? Math.min(100, (group.reviewedItems / total) * 100) : 0;
+  const remaining = Math.max(0, total - group.reviewedItems);
+  const pFlag = total > 0 ? Math.min(100 - pDone, (Math.min(group.flaggedItems, remaining) / total) * 100) : 0;
+  if (progressText) {
+    progressText.textContent = `${group.reviewedItems}/${total} ditinjau · ${group.flaggedItems} perlu tinjau`;
+  }
+  if (barDone) barDone.style.width = `${pDone}%`;
+  if (barFlag) barFlag.style.width = `${pFlag}%`;
+
+  const encId = encodeURIComponent(group.sessionId);
+  if (jsonLink) jsonLink.href = `/api/teacher/items/export?session_id=${encId}&format=json`;
+  if (csvLink) csvLink.href = `/api/teacher/items/export?session_id=${encId}&format=csv`;
+  if (auditLink) {
+    auditLink.classList.toggle("hidden", group.isUnassigned);
+    if (!group.isUnassigned) auditLink.href = `/api/export/audit-logs?session_id=${encId}`;
+  }
+
+  itemsWrap.innerHTML = "";
+  if (group.items.length === 0) {
+    itemsWrap.innerHTML = `<div class="lt-card lt-card-green p-4 text-xs font-extrabold text-feather-shade">Tidak ada soal yang perlu ditinjau di pertemuan ini.</div>`;
+  } else {
+    group.items.forEach(({ item, otherNumbers }, idx) => {
+      itemsWrap.appendChild(createReviewItemCard(item, idx, group.key, otherNumbers, kcOptions));
+    });
+  }
 }
 
 async function loadReviewQueue() {
   const container = document.getElementById("review-queue-container");
+  const detailWrap = document.getElementById("review-detail-items");
   const badge = document.getElementById("review-count-badge");
-  container.innerHTML = `<p class="text-xs font-bold text-wolf">Memuat...</p>`;
+  if (!container && !detailWrap) return;
+
+  if (typeof activeTeacherView !== "undefined" && activeTeacherView === "review-detail" && detailWrap) {
+    detailWrap.innerHTML = `<p class="text-xs font-bold text-wolf">Memuat...</p>`;
+  } else if (container) {
+    container.innerHTML = `<p class="text-xs font-bold text-wolf">Memuat...</p>`;
+  }
 
   try {
-    const res = await fetch(`${API_BASE}/api/teacher/items/review-queue`);
-    if (!res.ok) throw new Error("Gagal mengambil daftar soal");
-    const queue = await res.json();
+    const [qRes, sRes] = await Promise.all([
+      fetch(`${API_BASE}/api/teacher/items/review-queue?limit=500`),
+      fetch(`${API_BASE}/api/teacher/items/review-summary`)
+    ]);
+    if (!qRes.ok) throw new Error("Gagal mengambil daftar soal");
+    const queue = await qRes.json();
+    const summary = sRes.ok ? await sRes.json() : null;
 
-    badge.textContent = queue.length;
-    badge.classList.toggle("hidden", queue.length === 0);
+    const totalFlagged = summary ? summary.total_unique_flagged : queue.length;
+    if (badge) {
+      badge.textContent = totalFlagged;
+      badge.classList.toggle("hidden", totalFlagged === 0);
+    }
 
-    if (queue.length === 0) {
-      container.innerHTML = `<p class="p-3 rounded-2xl bg-feather-soft/50 text-sm font-bold text-feather-shade">Semua soal sudah diperiksa.</p>`;
+    const cards = buildReviewSessionCardsData(queue, summary);
+    const kcOptions = (selectedId) => KC_META.map(k =>
+      `<option value="${escapeHtml(k.id)}" ${k.id === selectedId ? "selected" : ""}>${escapeHtml(k.name)}</option>`).join("");
+
+    if (typeof activeTeacherView !== "undefined" && activeTeacherView === "review-detail") {
+      const target = cards.find(c => c.key === currentReviewScopeId) || null;
+      renderReviewDetail(target, kcOptions);
+      if (typeof updateNavbarChrome === "function") updateNavbarChrome("review-detail");
+      return;
+    }
+
+    if (!container) return;
+    if (cards.length === 0) {
+      container.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">Belum ada pertemuan atau soal.</div>`;
       return;
     }
 
     container.innerHTML = "";
-    const kcOptions = (selectedId) => KC_META.map(k =>
-      `<option value="${k.id}" ${k.id === selectedId ? "selected" : ""}>${escapeHtml(k.name)}</option>`).join("");
+    cards.forEach(group => {
+      const tone = group.isUnassigned ? "neutral" : (group.isActive ? "green" : "slate");
+      const cardToneClass = tone === "neutral" ? "lt-review-card-neutral" : `lt-card-${tone}`;
+      const bannerToneClass = tone === "neutral" ? "bg-snow text-eel" : `lt-banner-${tone} lt-banner-seamless`;
+      const wmClass = tone === "neutral" ? "wm-num-light" : "wm-num wm-num-sm";
+      const total = group.totalItems;
+      const pDone = total > 0 ? Math.min(100, (group.reviewedItems / total) * 100) : 0;
+      const remaining = Math.max(0, total - group.reviewedItems);
+      const pFlag = total > 0 ? Math.min(100 - pDone, (Math.min(group.flaggedItems, remaining) / total) * 100) : 0;
 
-    queue.forEach(item => {
-      const el = document.createElement("article");
-      el.className = "p-3.5 rounded-2xl border-2 border-swan space-y-2.5";
-      const opts = Object.entries(item.options || {})
-        .map(([k, v]) => `<li><b class="text-wolf">${escapeHtml(k)}.</b> ${escapeHtml(v)}</li>`).join("");
-      el.innerHTML = `
-        <p class="text-sm font-bold text-eel leading-snug">${escapeHtml(item.prompt_text)}</p>
-        <details class="text-xs">
-          <summary class="cursor-pointer font-extrabold text-macaw-shade">Lihat pilihan jawaban</summary>
-          <ul class="mt-1.5 space-y-0.5 font-bold text-eel">${opts}</ul>
-        </details>
-        <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
-          <span class="px-2 py-0.5 rounded-full bg-snow border border-swan text-wolf">${escapeHtml(bloomText(item.current_bloom_level))}</span>
-          <span class="px-2 py-0.5 rounded-full bg-snow border border-swan text-wolf">${escapeHtml(DIFFICULTY_LABELS[item.current_difficulty] || "—")}</span>
-          <span class="px-2 py-0.5 rounded-full bg-bee-soft text-fox" title="Seberapa yakin sistem pada topik soal ini">Keyakinan sistem ${pct(item.confidence)}</span>
+      const subtitle = group.isUnassigned
+        ? `${group.flaggedItems} perlu tinjau · ${group.totalItems} belum keluar`
+        : `${group.isActive ? "Aktif" : "Arsip"} · ${group.flaggedItems} perlu tinjau · ${group.totalItems} keluar`;
+
+      const bukaTextColor = group.isActive ? "#2D6A00" : "#303030";
+      const bukaBtnStyle = tone === "neutral" ? "" : `style="background:#FFFFFF;border-color:#FFFFFF;color:${bukaTextColor}"`;
+
+      const card = document.createElement("article");
+      card.className = `lt-card ${cardToneClass}`;
+      card.innerHTML = `
+        <div class="lt-banner ${bannerToneClass} py-4 px-5">
+          <span class="${wmClass} lt-tabular" aria-hidden="true">${escapeHtml(group.wm)}</span>
+          ${tone === "neutral" ? "" : ltVec("network", "vec-banner vec-sz-md text-white")}
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm sm:text-base font-extrabold ${tone === "neutral" ? "text-eel" : "text-white"} leading-snug">${escapeHtml(group.title)}</p>
+              <p class="text-[11px] font-bold ${tone === "neutral" ? "text-wolf" : "text-white/90"} lt-tabular mt-0.5">${escapeHtml(subtitle)}</p>
+            </div>
+            <button type="button" data-action="review-buka" class="hdr-acc-btn lt-review-btn-buka shrink-0" ${bukaBtnStyle}>Buka</button>
+          </div>
         </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <label class="sr-only" for="kc-${escapeHtml(item.item_id)}">Topik soal</label>
-          <select id="kc-${escapeHtml(item.item_id)}" class="flex-1 min-w-0 bg-polar border-2 border-swan rounded-xl px-2.5 py-2 text-xs font-extrabold text-eel focus:border-macaw focus:outline-none">
-            ${kcOptions(item.current_primary_kc_id)}
-          </select>
-          <button type="button" class="duo-btn duo-btn-green px-4 py-2 text-[11px] whitespace-nowrap">Setujui topik</button>
+
+        <div class="lt-progress-strip">
+          <div class="lt-progress-track flex" role="img" aria-label="Progres validasi soal">
+            <div class="bg-feather h-full spring-bar" style="width:${pDone}%"></div>
+            <div class="bg-bee h-full spring-bar" style="width:${pFlag}%"></div>
+          </div>
         </div>
       `;
-      const select = el.querySelector("select");
-      el.querySelector("button").onclick = () => approveReviewItem(
-        item.item_id, select.value, item.current_bloom_level || "C2", item.current_difficulty);
-      container.appendChild(el);
+
+      card.querySelector('[data-action="review-buka"]').onclick = () => openReviewDetail(group.key);
+      container.appendChild(card);
     });
   } catch (err) {
-    container.innerHTML = `<p class="text-xs font-bold text-cardinal-shade">Gagal memuat: ${escapeHtml(err.message)}</p>`;
+    const targetBox = (typeof activeTeacherView !== "undefined" && activeTeacherView === "review-detail" && detailWrap) ? detailWrap : container;
+    if (targetBox) targetBox.innerHTML = `<p class="text-xs font-bold text-cardinal-shade">Gagal: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -589,17 +855,9 @@ async function approveReviewItem(itemId, kcId, bloom, diff) {
       })
     });
     if (!res.ok) throw new Error("Gagal menyimpan persetujuan");
-    showToast("Topik soal disetujui.", "success");
+    showToast("Disetujui.", "success");
     loadReviewQueue();
   } catch (err) {
     showToast("Gagal: " + err.message, "error");
   }
 }
-
-// Modal Backdrop Dismiss
-document.getElementById("modal-manage").onclick = (e) => {
-  if (e.target.id === "modal-manage") closeManageModal();
-};
-document.getElementById("modal-summary").onclick = (e) => {
-  if (e.target.id === "modal-summary") closeSummaryModal();
-};

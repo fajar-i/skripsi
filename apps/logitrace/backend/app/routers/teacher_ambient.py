@@ -3,10 +3,13 @@ LogiTrace: Teacher Ambient Dashboard Router & WebSocket (US-04).
 Presents Top-3 Stuck Students priority cards and the student x KC mastery heatmap.
 """
 
+import csv
+import io
 from datetime import datetime, timezone
 from typing import Dict, List, Set, Optional
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
-from sqlalchemy import desc, func, select
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse, PlainTextResponse
+from sqlalchemy import case, desc, func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -330,8 +333,184 @@ async def label_new_item(
     return await labeling_service.label_item(req=req, db=db)
 
 
+async def _load_item_session_map(db: AsyncSession):
+    sessions_res = await db.execute(select(QuizSession.id, QuizSession.session_number, QuizSession.title, QuizSession.is_active))
+    session_meta = {
+        sid: {"id": sid, "session_number": snum, "title": title, "is_active": is_active}
+        for sid, snum, title, is_active in sessions_res.all()
+    }
+    inter_res = await db.execute(
+        select(Interaction.item_id, Interaction.session_id)
+        .where(Interaction.session_id.is_not(None))
+        .distinct()
+    )
+    item_sessions: Dict[str, Set[str]] = {}
+    for item_id, sid in inter_res.all():
+        if sid in session_meta:
+            item_sessions.setdefault(item_id, set()).add(sid)
+    return session_meta, item_sessions
+
+
+def _csv_safe(val):
+    if val is None:
+        return ""
+    s = str(val)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+@router.get("/items/review-summary")
+async def get_item_review_summary(db: AsyncSession = Depends(get_db)):
+    """Per-meeting item counts and validation progress for the Tinjau Soal overview."""
+    session_meta, item_sessions = await _load_item_session_map(db)
+    items = (await db.execute(select(Item).where(Item.is_active == True))).scalars().all()
+
+    per_session = {
+        sid: {"total_items": 0, "reviewed_items": 0, "flagged_items": 0}
+        for sid in session_meta
+    }
+    unassigned = {"total_items": 0, "reviewed_items": 0, "flagged_items": 0}
+    total_unique_flagged = 0
+
+    for item in items:
+        label = await labeling_service.label_item(
+            ItemLabelRequest(prompt_text=item.prompt_text, options=item.options, explanation=item.explanation)
+        )
+        is_flagged = label.needs_teacher_review or (label.primary_kc_id != item.primary_kc_id)
+        is_reviewed = item.label_status == "ditinjau_guru"
+        if is_flagged:
+            total_unique_flagged += 1
+
+        sids = item_sessions.get(item.id, set())
+        if not sids:
+            unassigned["total_items"] += 1
+            if is_reviewed:
+                unassigned["reviewed_items"] += 1
+            if is_flagged:
+                unassigned["flagged_items"] += 1
+        else:
+            for sid in sids:
+                bucket = per_session[sid]
+                bucket["total_items"] += 1
+                if is_reviewed:
+                    bucket["reviewed_items"] += 1
+                if is_flagged:
+                    bucket["flagged_items"] += 1
+
+    return {
+        "total_unique_flagged": total_unique_flagged,
+        "sessions": per_session,
+        "unassigned": unassigned,
+    }
+
+
+@router.get("/items/export")
+async def export_meeting_items(
+    session_id: Optional[str] = None,
+    format: str = Query("json", pattern=r"^(json|csv)$"),
+    db: AsyncSession = Depends(get_db),
+):
+    """Exports active curriculum items served in a specific meeting (or unassigned bank items)."""
+    session_meta, item_sessions = await _load_item_session_map(db)
+    scope_label = "semua"
+    filename_stem = "logitrace_soal_semua"
+
+    if session_id == "unassigned":
+        scope_label = "bank_umum"
+        filename_stem = "logitrace_soal_bank_umum"
+    elif session_id:
+        ses = session_meta.get(session_id)
+        if not ses:
+            raise HTTPException(status_code=404, detail=f"Sesi '{session_id}' tidak ditemukan.")
+        scope_label = ses["title"]
+        filename_stem = f"logitrace_soal_sesi_{ses['session_number']}_{session_id[:8]}"
+
+    kc_rows = (await db.execute(select(KnowledgeComponent.id, KnowledgeComponent.name))).all()
+    kc_names = {kid: name for kid, name in kc_rows}
+
+    items = (await db.execute(select(Item).where(Item.is_active == True).order_by(Item.id))).scalars().all()
+    records = []
+    for item in items:
+        sids = item_sessions.get(item.id, set())
+        if session_id == "unassigned" and sids:
+            continue
+        if session_id and session_id != "unassigned" and session_id not in sids:
+            continue
+        sids_sorted = sorted(sids, key=lambda sid: (session_meta[sid]["session_number"], sid), reverse=True)
+        snums_sorted = sorted({session_meta[sid]["session_number"] for sid in sids_sorted})
+        opts = item.options or {}
+        records.append({
+            "item_id": item.id,
+            "primary_kc_id": item.primary_kc_id,
+            "primary_kc_name": kc_names.get(item.primary_kc_id, item.primary_kc_id),
+            "indikator_id": item.indikator_id,
+            "bloom_level": item.bloom_level,
+            "jonassen_phase": item.jonassen_phase,
+            "difficulty_nominal": item.difficulty_nominal,
+            "is_calibration": item.is_calibration,
+            "label_status": item.label_status,
+            "prompt_text": item.prompt_text,
+            "options": opts,
+            "correct_answer": item.correct_answer,
+            "explanation": item.explanation,
+            "hint_item": item.hint_item,
+            "session_ids": sids_sorted,
+            "session_numbers": snums_sorted,
+        })
+
+    if format == "csv":
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow([
+            "item_id", "primary_kc_id", "primary_kc_name", "indikator_id",
+            "bloom_level", "jonassen_phase", "difficulty_nominal", "is_calibration",
+            "label_status", "prompt_text", "option_a", "option_b", "option_c", "option_d",
+            "correct_answer", "explanation", "hint_item", "session_numbers"
+        ])
+        for rec in records:
+            opts = rec["options"]
+            w.writerow([
+                _csv_safe(rec["item_id"]),
+                _csv_safe(rec["primary_kc_id"]),
+                _csv_safe(rec["primary_kc_name"]),
+                _csv_safe(rec["indikator_id"]),
+                _csv_safe(rec["bloom_level"]),
+                _csv_safe(rec["jonassen_phase"]),
+                rec["difficulty_nominal"],
+                rec["is_calibration"],
+                _csv_safe(rec["label_status"]),
+                _csv_safe(rec["prompt_text"]),
+                _csv_safe(opts.get("A", "")),
+                _csv_safe(opts.get("B", "")),
+                _csv_safe(opts.get("C", "")),
+                _csv_safe(opts.get("D", "")),
+                _csv_safe(rec["correct_answer"]),
+                _csv_safe(rec["explanation"]),
+                _csv_safe(rec["hint_item"]),
+                ",".join(str(n) for n in rec["session_numbers"]),
+            ])
+        return PlainTextResponse(
+            content="\ufeff" + buf.getvalue(),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename_stem}.csv"'},
+        )
+
+    return JSONResponse(
+        content={
+            "scope": scope_label,
+            "session_id": session_id,
+            "record_count": len(records),
+            "items": records,
+        },
+        headers={"Content-Disposition": f'attachment; filename="{filename_stem}.json"'},
+    )
+
+
 @router.get("/items/review-queue", response_model=List[ReviewQueueItem])
 async def get_item_review_queue(
+    session_id: Optional[str] = None,
+    limit: int = Query(20, ge=1, le=500),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -339,38 +518,51 @@ async def get_item_review_queue(
 
     Items are re-labelled by the rule-based T1 classifier. An item enters the queue when
     the classifier confidence is < 0.60 or its suggested KC disagrees with the stored KC.
-    Lowest confidence first, max 20.
+    Each item includes the meeting sessions where it has appeared in student interactions.
+    Lowest confidence first.
     """
+    session_meta, item_sessions = await _load_item_session_map(db)
+    session_num_map = {sid: m["session_number"] for sid, m in session_meta.items()}
+
     stmt = select(Item).where(Item.is_active == True)
     res = await db.execute(stmt)
     items = res.scalars().all()
 
     flagged = []
     for item in items:
+        sids = item_sessions.get(item.id, set())
+        if session_id and session_id not in sids:
+            continue
         label = await labeling_service.label_item(
             ItemLabelRequest(prompt_text=item.prompt_text, options=item.options, explanation=item.explanation)
         )
         disagrees = label.primary_kc_id != item.primary_kc_id
         if label.needs_teacher_review or disagrees:
             status = "pending_review" if label.needs_teacher_review else "kc_mismatch"
-            flagged.append((label.confidence, item, status))
+            flagged.append((label.confidence, item, status, sids))
 
     flagged.sort(key=lambda x: x[0])
-    return [
-        ReviewQueueItem(
-            item_id=item.id,
-            prompt_text=item.prompt_text,
-            options=item.options,
-            current_primary_kc_id=item.primary_kc_id,
-            current_indikator_id=item.indikator_id,
-            current_bloom_level=item.bloom_level,
-            current_jonassen_phase=item.jonassen_phase,
-            current_difficulty=item.difficulty_nominal,
-            confidence=conf,
-            status=status,
+    result = []
+    for conf, item, status, sids in flagged[:limit]:
+        sids_sorted = sorted(sids, key=lambda sid: (session_num_map[sid], sid), reverse=True)
+        snums_sorted = sorted({session_num_map[sid] for sid in sids_sorted})
+        result.append(
+            ReviewQueueItem(
+                item_id=item.id,
+                prompt_text=item.prompt_text,
+                options=item.options,
+                current_primary_kc_id=item.primary_kc_id,
+                current_indikator_id=item.indikator_id,
+                current_bloom_level=item.bloom_level,
+                current_jonassen_phase=item.jonassen_phase,
+                current_difficulty=item.difficulty_nominal,
+                confidence=conf,
+                status=status,
+                session_ids=sids_sorted,
+                session_numbers=snums_sorted,
+            )
         )
-        for conf, item, status in flagged[:20]
-    ]
+    return result
 
 
 @router.post("/items/{item_id}/approve-label")
@@ -422,4 +614,69 @@ async def approve_item_label(
         "jonassen_phase": item.jonassen_phase,
         "label_status": item.label_status,
         "difficulty_nominal": item.difficulty_nominal
+    }
+
+
+@router.get("/sessions/{session_id}/items-stats")
+async def get_session_items_stats(session_id: str, db: AsyncSession = Depends(get_db)):
+    """Lists every item answered in a session along with its success rate and response stats."""
+    ses = await db.get(QuizSession, session_id)
+    if not ses:
+        raise HTTPException(status_code=404, detail=f"Sesi '{session_id}' tidak ditemukan.")
+
+    stmt = (
+        select(
+            Interaction.item_id,
+            func.count(Interaction.id).label("attempts"),
+            func.sum(case((Interaction.response_result == 1, 1), else_=0)).label("correct_count"),
+            func.sum(case((Interaction.is_rapid_guess == True, 1), else_=0)).label("rapid_guess_count"),
+            func.sum(case((Interaction.hint_level_used > 0, 1), else_=0)).label("hint_count"),
+            func.avg(Interaction.response_time_ms).label("avg_rt"),
+        )
+        .where(Interaction.session_id == session_id)
+        .group_by(Interaction.item_id)
+    )
+    stat_rows = (await db.execute(stmt)).all()
+    if not stat_rows:
+        return {"session_id": session_id, "total_items": 0, "total_attempts": 0, "items": []}
+
+    item_ids = [r.item_id for r in stat_rows]
+    items_res = await db.execute(select(Item).where(Item.id.in_(item_ids)))
+    item_map = {it.id: it for it in items_res.scalars().all()}
+    kc_res = await db.execute(select(KnowledgeComponent.id, KnowledgeComponent.name))
+    kc_names = {kid: name for kid, name in kc_res.all()}
+
+    items_out = []
+    total_attempts = 0
+    for r in stat_rows:
+        it = item_map.get(r.item_id)
+        if not it:
+            continue
+        attempts = int(r.attempts or 0)
+        correct = int(r.correct_count or 0)
+        total_attempts += attempts
+        items_out.append({
+            "item_id": it.id,
+            "prompt_text": it.prompt_text,
+            "options": it.options or {},
+            "correct_answer": it.correct_answer,
+            "primary_kc_id": it.primary_kc_id,
+            "primary_kc_name": kc_names.get(it.primary_kc_id, it.primary_kc_id),
+            "bloom_level": it.bloom_level,
+            "difficulty_nominal": it.difficulty_nominal,
+            "is_calibration": bool(it.is_calibration),
+            "attempts": attempts,
+            "correct_count": correct,
+            "success_rate": round(correct / attempts, 3) if attempts > 0 else 0.0,
+            "rapid_guess_count": int(r.rapid_guess_count or 0),
+            "hint_count": int(r.hint_count or 0),
+            "avg_response_time_ms": int(round(r.avg_rt or 0)),
+        })
+
+    items_out.sort(key=lambda x: (x["success_rate"], -x["attempts"], x["item_id"]))
+    return {
+        "session_id": session_id,
+        "total_items": len(items_out),
+        "total_attempts": total_attempts,
+        "items": items_out,
     }

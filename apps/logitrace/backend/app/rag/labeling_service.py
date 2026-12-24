@@ -135,7 +135,7 @@ class LabelingService:
         else:
             confidence = 0.20
             rationale = (
-                "Tidak terdeteksi kata kunci spesifik untuk 12 KC kejuruan (Skor kecocokan: 0.0). "
+                f"Tidak terdeteksi kata kunci spesifik untuk {len(KC_KEYWORDS)} KC kejuruan (Skor kecocokan: 0.0). "
                 "Butir otomatis dialihkan ke antrean tinjauan guru."
             )
 

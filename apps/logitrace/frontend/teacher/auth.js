@@ -62,8 +62,23 @@ async function teacherLogout() {
 async function startDashboard() {
   teacherAuthed = true;
   await loadKcMeta();
-  loadSessions();
+  const initialRoute = typeof parseTeacherRoute === "function"
+    ? parseTeacherRoute(window.location.pathname)
+    : { view: "home", sessionId: null };
+  await loadSessions();
+  if (initialRoute.sessionId) currentSessionId = initialRoute.sessionId;
+  if (initialRoute.reviewScopeId && typeof currentReviewScopeId !== "undefined") {
+    currentReviewScopeId = initialRoute.reviewScopeId;
+  }
+  navigateTeacher(initialRoute.view, {
+    sessionId: currentSessionId,
+    reviewScopeId: initialRoute.reviewScopeId || null,
+    replace: true
+  });
   refreshAmbientState();
+  if (initialRoute.view !== "review" && initialRoute.view !== "review-detail" && typeof loadReviewQueue === "function") {
+    loadReviewQueue();
+  }
   if (!dashboardStarted) {
     dashboardStarted = true;
     connectWebSocket();
@@ -89,9 +104,13 @@ async function loadClassCode() {
     const data = await res.json();
     classCodeState.code = data.class_code;
     const chip = document.getElementById("class-code-chip");
-    chip.classList.toggle("hidden", !data.class_code);
-    document.getElementById("class-code-value").textContent = data.class_code || "----";
-    document.getElementById("class-code-big").textContent = data.class_code || "----";
+    if (chip) chip.classList.toggle("hidden", !data.class_code);
+    const valEl = document.getElementById("class-code-value");
+    if (valEl) valEl.textContent = data.class_code || "----";
+    const streamEl = document.getElementById("stream-class-code");
+    if (streamEl) streamEl.textContent = data.class_code || "----";
+    const bigEl = document.getElementById("class-code-big");
+    if (bigEl) bigEl.textContent = data.class_code || "----";
   } catch (e) {
     console.error("class code:", e);
   }
@@ -108,7 +127,15 @@ async function studentUrls() {
 async function openClassCodeView() {
   await loadClassCode();
   const info = await studentUrls();
-  document.getElementById("class-code-url").textContent = info.student_urls[0] || `${window.location.origin}/student/`;
+  const urlEl = document.getElementById("class-code-url");
+  if (urlEl) {
+    urlEl.textContent = classCodeState.code
+      ? (info.student_urls[0] || `${window.location.origin}/student/`)
+      : "Sesi belum aktif — aktifkan sesi untuk kode kelas";
+  }
+  if (typeof renderRotationCards === "function") renderRotationCards();
+  if (typeof updateTimerDisplay === "function") updateTimerDisplay();
+  if (typeof syncTimerButtons === "function") syncTimerButtons();
   document.getElementById("class-code-view").classList.remove("hidden");
 }
 
@@ -156,9 +183,11 @@ async function loadCardsTab() {
           : `<span class="text-wolf">—</span>`}</td>
         <td class="p-2 text-right whitespace-nowrap">
           <button type="button" data-act="pin" class="px-2 py-1 rounded-lg text-[11px] font-extrabold text-macaw-shade hover:bg-macaw-soft">PIN baru</button>
+          <button type="button" data-act="reset" class="px-2 py-1 rounded-lg text-[11px] font-extrabold text-wolf hover:text-cardinal-shade hover:bg-cardinal-soft">Reset</button>
           ${s.device_active ? `<button type="button" data-act="out" class="px-2 py-1 rounded-lg text-[11px] font-extrabold text-wolf hover:text-cardinal-shade hover:bg-cardinal-soft">Keluarkan</button>` : ""}
         </td>`;
       tr.querySelector('[data-act="pin"]').onclick = () => promptPrintOneCard(s.student_code, s.has_pin);
+      tr.querySelector('[data-act="reset"]').onclick = () => quickResetStudent(s.student_code);
       const out = tr.querySelector('[data-act="out"]');
       if (out) out.onclick = () => promptLogoutDevice(s.student_code);
       rows.appendChild(tr);

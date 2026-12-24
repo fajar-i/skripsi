@@ -6,16 +6,18 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <title>LogiTrace — Dasbor Guru</title>
+  <link rel="icon" type="image/png" href="/assets/maskot.png?v=2">
 
   <link rel="stylesheet" href="/assets/fonts.css?v=1">
   <link rel="stylesheet" href="/assets/tailwind.css?v=1">
+  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=16">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       background-color: #F7F7F7;
-      color: #4B4B4B;
+      color: #3C3C3C;
       font-family: Nunito, system-ui, -apple-system, sans-serif;
       font-weight: 700;
       -webkit-font-smoothing: antialiased;
@@ -25,678 +27,1279 @@
       font-family: "Baloo 2", Nunito, system-ui, sans-serif;
     }
 
-    /* Tactile 3D Buttons */
     .duo-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.55px;
       text-transform: uppercase;
       border-radius: 14px;
       border: 0;
       cursor: pointer;
-      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
     }
-    .duo-btn-green {
-      background: #58CC02;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #46A302;
-    }
+    .duo-btn-green { background: #58CC02; color: #FFFFFF; box-shadow: 0 4px 0 #46A302; }
     .duo-btn-green:hover:not(:disabled) { filter: brightness(1.05); }
-    .duo-btn-green:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #46A302;
-    }
+    .duo-btn-green:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #46A302; }
 
-    .duo-btn-blue {
-      background: #1CB0F6;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #1899D6;
-    }
+    .duo-btn-blue { background: #1CB0F6; color: #FFFFFF; box-shadow: 0 4px 0 #1899D6; }
     .duo-btn-blue:hover:not(:disabled) { filter: brightness(1.05); }
-    .duo-btn-blue:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #1899D6;
-    }
+    .duo-btn-blue:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #1899D6; }
 
-    .duo-btn-red {
-      background: #FF4B4B;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #D33131;
-    }
+    .duo-btn-red { background: #FF4B4B; color: #FFFFFF; box-shadow: 0 4px 0 #D33131; }
     .duo-btn-red:hover:not(:disabled) { filter: brightness(1.05); }
-    .duo-btn-red:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #D33131;
-    }
+    .duo-btn-red:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #D33131; }
 
     .duo-btn-ghost {
       background: #FFFFFF;
       color: #4B4B4B;
-      border: 2px solid #E5E5E5;
-      border-bottom-width: 5px;
-      box-shadow: none;
+      border: 0;
+      box-shadow: inset 0 0 0 2px #E5E5E5, 0 4px 0 #CFCFCF;
     }
     .duo-btn-ghost:hover:not(:disabled) { background: #F7F7F7; }
-    .duo-btn-ghost:active:not(:disabled) {
-      transform: translateY(3px);
-      border-bottom-width: 2px;
-    }
+    .duo-btn-ghost:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 0 0 2px #E5E5E5, 0 0 0 #CFCFCF; }
 
-    /* Low-confidence estimated KC visual indicator (light tactile) */
-    .striped-low-conf {
-      border: 2px dashed rgba(75, 75, 75, 0.45);
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.22),
-        rgba(255, 255, 255, 0.22) 4px,
-        transparent 4px,
-        transparent 8px
-      );
-      opacity: 0.88;
-    }
-
-    .modal-backdrop {
-      background-color: rgba(30, 40, 50, 0.48);
-    }
-
-    .spring-bar {
-      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* Quiet secondary icon buttons */
     .icon-btn {
       width: 36px; height: 36px; border-radius: 12px;
       display: inline-flex; align-items: center; justify-content: center;
-      color: #737373; border: 2px solid transparent; transition: all .12s ease;
+      color: #777777; border: 2px solid transparent;
+      transition: background 180ms var(--lt-ease-out), color 180ms var(--lt-ease-out), border-color 180ms var(--lt-ease-out);
     }
-    .icon-btn:hover { background: #F7F7F7; border-color: #E5E5E5; color: #4B4B4B; }
-
-    .kpi {
-      min-width: 132px; padding: 10px 14px; border-radius: 18px;
-      background: #F7F7F7; border: 2px solid #E5E5E5;
-      display: flex; flex-direction: column; gap: 2px;
-    }
-    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #737373; }
-    .kpi-value { font-family: Fredoka, Nunito, sans-serif; font-size: 26px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    .step-head { display: flex; align-items: flex-start; gap: 12px; }
-    .step-num {
-      flex-shrink: 0; width: 28px; height: 28px; border-radius: 999px;
-      background: #DFF4FF; color: #1899D6; font-family: Fredoka, sans-serif; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 14px; margin-top: 2px;
-    }
-    .step-title { font-family: "Baloo 2", Nunito, sans-serif; font-size: 20px; font-weight: 800; color: #4B4B4B; line-height: 1.2; }
-    .step-sub { font-size: 12px; font-weight: 700; color: #737373; margin-top: 2px; }
+    .icon-btn:hover { background: #F7F7F7; border-color: #E5E5E5; color: #3C3C3C; }
 
     .legend-sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
-    .cell-untested {
-      background: #F7F7F7;
-      border: 1.5px dashed #CFCFCF;
-    }
-    details > summary::-webkit-details-marker { display: none; }
-
-    .tab-btn {
-      padding: 10px 14px; border-bottom: 4px solid transparent; margin-bottom: -2px;
-      transition: color .12s ease, border-color .12s ease;
-    }
-    .tab-btn:hover { color: #4B4B4B; }
-    .tab-btn[aria-selected="true"] { color: #1899D6; border-bottom-color: #1CB0F6; }
+    .cell-untested { background: #F7F7F7; border: 1.5px dashed #CFCFCF; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-snow text-eel font-sans selection:bg-feather-soft selection:text-eel">
 
-  <!-- TOP HEADER: identity left; one session entry point right (switch + manage live in the same dialog) -->
-  <header class="bg-polar border-b-2 border-swan sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- GOOGLE CLASSROOM TOP NAVBAR: ≡ | Logo LogiTrace > Kelas > Sesi | 3 utility icons -->
+  <header class="lt-topbar">
+    <div class="lt-topbar-left">
+      <button type="button" id="btn-sidebar-toggle" onclick="toggleSidebar()" aria-label="Buka atau tutup menu samping" aria-expanded="true" class="icon-btn shrink-0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </button>
 
-      <a href="/" class="flex items-center gap-3">
-        <img src="/assets/maskot.png" alt="Logo LogiTrace" width="40" height="40" draggable="false"
-          class="w-10 h-10 object-contain flex-shrink-0 select-none">
-        <div>
-          <h1 class="font-display font-extrabold text-lg leading-none text-eel">LogiTrace <span class="text-wolf font-sans text-sm font-bold">· Guru</span></h1>
-          <p class="text-xs text-wolf font-num font-semibold mt-0.5 flex items-center gap-1.5">
-            <span id="ws-indicator" class="w-2 h-2 rounded-full bg-feather inline-block" aria-hidden="true"></span>
-            <span id="class-subtitle">XI TKJ 1</span>
-            <span class="sr-only" id="ws-status-text">Tersambung</span>
-          </p>
-        </div>
-      </a>
-
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="openManageModal()" class="duo-btn duo-btn-green px-4 py-2 text-xs" title="Pindah sesi, buat sesi baru, ulangi pengerjaan, cek soal">
-          Kelola Sesi
+      <nav class="lt-breadcrumbs" aria-label="Breadcrumb">
+        <button type="button" onclick="navigateTeacher('home')" class="flex items-center gap-2 text-left cursor-pointer shrink-0 pr-1" title="LogiTrace — Daftar Kelas">
+          <div class="lt-brand-badge" style="width:36px;height:36px;border-radius:11px">
+            <img src="/assets/maskot.png?v=2" alt="Logo LogiTrace" width="26" height="26" draggable="false"
+              class="w-7 h-7 object-contain select-none">
+          </div>
+          <span class="font-display font-extrabold text-lg leading-none text-eel flex items-center gap-1.5">
+            LogiTrace
+            <span id="ws-indicator" class="lt-status-dot-live bg-feather" aria-hidden="true"></span>
+          </span>
+          <span class="sr-only" id="ws-status-text">Tersambung</span>
         </button>
-        <div class="flex items-center gap-1">
-          <a href="/api/export/audit-logs" download="logitrace_audit_interactions.json" class="icon-btn" title="Unduh riwayat jawaban (audit)" aria-label="Unduh riwayat jawaban">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <button type="button" onclick="refreshAmbientState()" class="icon-btn" title="Segarkan data" aria-label="Segarkan data">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button type="button" onclick="teacherLogout()" class="icon-btn" title="Keluar dari dasbor guru" aria-label="Keluar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-      </div>
+
+        <span id="crumb-sep-class" class="hidden lt-crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <button type="button" id="crumb-btn-class" onclick="navigateTeacher('beranda')" class="hidden lt-crumb-btn">
+          <span id="crumb-class-title" class="lt-crumb-title">XI TKJ 1</span>
+          <span id="class-subtitle" class="lt-crumb-sub lt-tabular">XI TKJ 1</span>
+        </button>
+
+        <span id="crumb-sep-session" class="hidden lt-crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <button type="button" id="crumb-btn-session" onclick="navigateTeacher('session', { sessionId: currentSessionId })" class="hidden lt-crumb-btn">
+          <span id="crumb-session-title" class="lt-crumb-title">Sesi</span>
+          <span id="crumb-session-sub" class="lt-crumb-sub">Pertemuan</span>
+        </button>
+
+        <span id="crumb-sep-review" class="hidden lt-crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <button type="button" id="crumb-btn-review" onclick="navigateTeacher('review')" class="hidden lt-crumb-btn">
+          <span class="lt-crumb-title">Tinjau Soal</span>
+          <span class="lt-crumb-sub">Validasi</span>
+        </button>
+
+        <span id="crumb-sep-sub" class="hidden lt-crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <span id="crumb-sub-label" class="hidden text-sm font-extrabold text-macaw-shade px-1 truncate">Praktik</span>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-0.5 shrink-0">
+      <button type="button" onclick="refreshAllTeacherData()" class="icon-btn" title="Segarkan" aria-label="Segarkan data">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" onclick="teacherLogout()" class="icon-btn" title="Keluar" aria-label="Keluar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+  <!-- APP SHELL: Collapsible Left Sidebar + Main Content Wrap -->
+  <div id="lt-shell" class="lt-shell" data-sidebar="open">
+    <div id="lt-sidebar-backdrop" class="lt-sidebar-backdrop" data-open="false" onclick="toggleSidebar(false)"></div>
 
-    <!-- 0. SESSION HEADER: which session, its tools (timer, summary), then how the class is doing -->
-    <section class="bg-polar rounded-3xl p-5 sm:p-6 border-2 border-swan border-b-[5px]">
+    <aside id="lt-sidebar" class="lt-sidebar" data-open="true" aria-label="Menu navigasi guru">
+      <!-- Primary Shortcuts -->
+      <div class="space-y-1">
+        <button type="button" id="sb-home" onclick="navigateTeacher('home'); closeSidebarOnMobile()" class="lt-sb-item" data-active="true">
+          <span class="lt-sb-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="lt-sb-title">Home</span>
+        </button>
+
+        <button type="button" id="sb-review" onclick="openSidebarReview()" class="lt-sb-item" data-active="false">
+          <span class="lt-sb-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M8 9h8M8 13h5M8 17h3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="lt-sb-title">Tinjau Soal</span>
+        </button>
+
+        <button type="button" id="sb-riset" onclick="navigateTeacher('riset'); closeSidebarOnMobile()" class="lt-sb-item" data-active="false">
+          <span class="lt-sb-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 19V10M12 19V5M19 19v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="lt-sb-title">Data Riset</span>
+        </button>
+
+        <button type="button" id="sb-projector" onclick="openClassCodeView(); closeSidebarOnMobile()" class="lt-sb-item" data-active="false">
+          <span class="lt-sb-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="lt-sb-title">Proyektor</span>
+        </button>
+      </div>
+
+      <div class="lt-sb-divider"></div>
+
+      <!-- Collapsible Group: Kelas (≈ Teaching) -->
+      <div class="lt-sb-group" data-open="true">
+        <button type="button" onclick="toggleSidebarGroup(this)" class="lt-sb-section-btn" aria-expanded="true">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M2.5 19c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5M16 11.5a3 3 0 1 0 0-6M18 14.5c2 .5 3.3 1.9 3.6 4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+            <span>Mengajar</span>
+          </span>
+          <svg class="lt-sb-group-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="lt-sb-group-panel">
+          <div id="sb-class-list" class="lt-sb-group-inner pt-1"></div>
+        </div>
+      </div>
+
+      <div class="lt-sb-divider"></div>
+
+      <!-- Collapsible Group: Pertemuan (Active class sessions) -->
+      <div class="lt-sb-group" data-open="true">
+        <button type="button" onclick="toggleSidebarGroup(this)" class="lt-sb-section-btn" aria-expanded="true">
+          <span class="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span>Pertemuan</span>
+          </span>
+          <svg class="lt-sb-group-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 15l6-6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="lt-sb-group-panel">
+          <div id="sb-session-list" class="lt-sb-group-inner pt-1"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT PANE (shifts cleanly when sidebar is open on desktop) -->
+    <div class="lt-main-wrap">
+      <!-- Classroom 4-Tab Bar directly below topbar on the right of sidebar (exact Classroom feel!) -->
+      <div id="class-tabbar-wrap" class="hidden lt-content-tabbar">
+        <div class="lt-content-tabbar-inner">
+          <nav id="class-navbar-tabs" class="lt-tabs lt-nav-tabs" data-indicator-tone="blue" role="tablist" aria-label="Navigasi kelas">
+            <button type="button" id="ctab-beranda" role="tab" aria-selected="true" onclick="navigateTeacher('beranda')" class="lt-tab lt-tab-blue">Beranda</button>
+            <button type="button" id="ctab-pertemuan" role="tab" aria-selected="false" onclick="navigateTeacher('pertemuan')" class="lt-tab lt-tab-blue">Pertemuan</button>
+            <button type="button" id="ctab-siswa" role="tab" aria-selected="false" onclick="navigateTeacher('siswa')" class="lt-tab lt-tab-blue">Siswa</button>
+            <button type="button" id="ctab-nilai" role="tab" aria-selected="false" onclick="navigateTeacher('nilai')" class="lt-tab lt-tab-blue">
+              Nilai <span id="ctab-nilai-dot" class="hidden lt-tab-badge lt-tab-badge-red">!</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-5">
+
+    <!-- ==================== /teacher/home : DAFTAR KELAS ==================== -->
+    <section id="teacher-view-home" class="space-y-4 lt-enter">
+      <div class="lt-card lt-card-blue">
+        <div class="lt-banner lt-banner-blue lt-banner-seamless py-5 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+          <span class="wm-num-hero" style="font-size:164px;right:-8px;bottom:-48px" aria-hidden="true">K</span>
+          <svg class="vec-bg lt-hero-vec vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <rect x="14" y="18" width="44" height="36" rx="8" stroke="currentColor" stroke-width="5"/>
+            <rect x="64" y="14" width="38" height="44" rx="8" stroke="currentColor" stroke-width="5"/>
+          </svg>
+          <div class="relative z-10">
+            <h2 class="lt-hero-title text-2xl sm:text-3xl text-white">Daftar Kelas</h2>
+            <p class="text-xs font-extrabold text-white/90 mt-0.5">Pilih kelas untuk masuk</p>
+          </div>
+          <div class="relative z-10 flex items-center gap-2">
+            <div class="lt-kpi-tile">
+              <div id="home-class-count" class="lt-kpi-num text-eel">0</div>
+              <div class="lt-kpi-lbl">Kelas</div>
+            </div>
+            <div class="lt-kpi-tile">
+              <div id="home-student-count" class="lt-kpi-num text-eel">0</div>
+              <div class="lt-kpi-lbl">Siswa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="teacher-class-cards" class="lt-class-grid lt-stagger"></div>
+    </section>
+
+    <!-- ==================== /teacher/class (beranda ≈ Stream) ==================== -->
+    <section id="teacher-view-beranda" class="hidden space-y-5 lt-enter">
+      <!-- Classroom Hero Banner -->
+      <div class="lt-card lt-card-green">
+        <div class="lt-banner lt-banner-green lt-banner-seamless py-6 px-6 flex flex-wrap items-end justify-between gap-4" style="min-height:132px">
+          <span class="wm-num-hero" style="font-size:184px;right:-8px;bottom:-56px" aria-hidden="true">1</span>
+          <svg class="vec-bg lt-hero-vec vec-sz-hero text-white" viewBox="0 0 200 112" fill="none" aria-hidden="true">
+            <rect x="20" y="24" width="66" height="44" rx="10" stroke="currentColor" stroke-width="5" transform="rotate(-10 53 46)"/>
+            <circle cx="132" cy="48" r="22" stroke="currentColor" stroke-width="5"/>
+            <path d="M84 58 L112 52" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 5"/>
+          </svg>
+          <div class="relative z-10 space-y-1">
+            <p id="stream-bank-label" class="text-xs font-extrabold uppercase text-white/90">XI TKJ 1</p>
+            <h2 id="stream-class-title" class="lt-hero-title text-3xl sm:text-4xl text-white">XI TKJ 1</h2>
+          </div>
+          <div class="relative z-10 flex items-center gap-2">
+            <button type="button" onclick="navigateTeacher('pertemuan')" class="hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:#2D6A00">
+              Pertemuan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-Column Google Classroom Stream Layout -->
+      <div class="lt-stream-grid">
+        <!-- Left Compact Card (≈ Meet card): Kode Kelas + Proyektor + Timer -->
+        <aside class="space-y-4">
+          <div class="lt-card lt-card-blue p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-macaw-shade">Kode Kelas</span>
+              <span id="stream-class-code" class="font-num font-bold text-lg tracking-[0.18em] text-eel lt-tabular">----</span>
+            </div>
+            <button type="button" onclick="openClassCodeView()" class="w-full duo-btn duo-btn-blue py-2.5 px-4 text-xs">
+              Proyektor
+            </button>
+            <div class="pt-3 border-t-2 border-swan flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-wolf lt-tabular flex items-center gap-1.5">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="13" r="8" stroke="#58CC02" stroke-width="2.4"/>
+                  <path d="M12 9v4l2.5 1.5M9.5 3h5" stroke="#58CC02" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span id="stream-timer-readout">35:00</span>
+              </span>
+              <div class="flex gap-1">
+                <button type="button" onclick="toggleRotationTimer('stream')" id="stream-timer-btn" class="duo-btn duo-btn-green px-2.5 py-1 text-xs" aria-label="Mulai atau jeda timer">&#9654;</button>
+                <button type="button" onclick="resetRotationTimer()" class="duo-btn duo-btn-ghost px-2 py-1 text-xs" aria-label="Reset timer">&#8634;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lt-card p-4 flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-wolf">Siswa</span>
+            <button type="button" onclick="navigateTeacher('siswa')" class="text-xs font-extrabold text-macaw-shade hover:underline lt-tabular">
+              <span id="stream-student-count">0</span> siswa &rarr;
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right Stream Feed -->
+        <div id="stream-feed-container" class="space-y-3 lt-stagger"></div>
+      </div>
+    </section>
+
+    <!-- ==================== /teacher/class/pertemuan (≈ Classwork) ==================== -->
+    <section id="teacher-view-pertemuan" class="hidden space-y-4 lt-enter">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <span id="banner-active-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase bg-feather-soft text-feather-shade border border-feather/30">Sesi aktif</span>
-          <span id="banner-session-code" class="text-xs font-num font-semibold text-wolf">Sesi 1</span>
-          <button type="button" id="class-code-chip" onclick="openClassCodeView()" class="hidden ml-1 flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-macaw-soft border-2 border-macaw/30 text-xs font-extrabold text-macaw-shade hover:border-macaw transition" title="Tampilkan besar untuk proyektor">
-            Kode kelas <span id="class-code-value" class="font-num text-sm tracking-[0.2em] text-eel">----</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="lt-hero-title text-2xl text-eel">Pertemuan</h2>
+        <button type="button" onclick="toggleCreateForm(true)" class="duo-btn duo-btn-green px-4 py-2 text-xs">
+          + Pertemuan baru
+        </button>
+      </div>
+
+      <div id="home-session-list-wrap" class="space-y-3" data-acc-group="kelola-sesi">
+        <div id="create-session-wrap" class="lt-card acc-item" data-open="false">
+          <button type="button" id="btn-show-create" onclick="toggleCreateForm()" data-acc-manual="true"
+            class="acc-trigger w-full px-5 py-3.5 flex items-center justify-between text-xs font-extrabold uppercase text-macaw-shade cursor-pointer">
+            <span>+ Tambah pertemuan</span>
+            <span class="acc-chev">&#9662;</span>
+          </button>
+          <div class="acc-panel">
+            <div class="acc-inner">
+              <form id="form-create-session" onsubmit="handleCreateSession(event)" class="lt-dropdown-surface lt-dropdown-blue space-y-3">
+                <div>
+                  <label for="create-title" class="block text-xs font-extrabold text-wolf mb-1">Judul</label>
+                  <input type="text" id="create-title" required placeholder="Contoh: Softswitch &amp; DHCP VoIP" class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-bold text-eel focus:border-macaw focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="create-session-num" class="block text-xs font-extrabold text-wolf mb-1">Sesi ke-</label>
+                    <input type="number" id="create-session-num" min="1" max="10" value="1" required class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
+                  </div>
+                  <div>
+                    <label for="create-max-items" class="block text-xs font-extrabold text-wolf mb-1">Jumlah soal</label>
+                    <input type="number" id="create-max-items" min="6" max="50" value="20" required class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
+                  </div>
+                </div>
+                <button type="submit" class="w-full duo-btn duo-btn-green py-3 px-4 text-xs">Buat &amp; Aktifkan</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="modal-session-cards" class="space-y-3 lt-stagger"></div>
+      </div>
+    </section>
+
+    <!-- ==================== /teacher/class/siswa (≈ People) ==================== -->
+    <section id="teacher-view-siswa" class="hidden space-y-4 lt-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="lt-hero-title text-2xl text-eel">Siswa</h2>
+          <p id="cards-summary" class="text-xs font-bold text-wolf">Memuat...</p>
+        </div>
+        <button type="button" onclick="promptPrintAllCards()" class="duo-btn duo-btn-green px-4 py-2 text-xs">Cetak Semua Kartu</button>
+      </div>
+      <div class="lt-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[540px] text-left text-xs">
+            <thead class="bg-snow text-[11px] font-extrabold uppercase text-wolf border-b-2 border-swan">
+              <tr><th class="p-3">Siswa</th><th class="p-3">PIN</th><th class="p-3">Perangkat</th><th class="p-3 text-right">Aksi</th></tr>
+            </thead>
+            <tbody id="cards-student-rows" class="divide-y divide-swan font-bold text-eel"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== /teacher/class/nilai (≈ Grades) ==================== -->
+    <section id="teacher-view-nilai" class="hidden space-y-4 lt-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="lt-hero-title text-2xl text-eel">Nilai &amp; Tes</h2>
+        <button type="button" onclick="refreshTestsPanel()" class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Muat ulang</button>
+      </div>
+
+      <!-- Heatmap Siswa × Topik -->
+      <div class="lt-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 text-xs font-extrabold text-eel">
+            <span class="flex items-center gap-1.5"><span class="legend-sw bg-cardinal"></span>&lt;35%</span>
+            <span class="flex items-center gap-1.5"><span class="legend-sw bg-bee"></span>35–54%</span>
+            <span class="flex items-center gap-1.5"><span class="legend-sw bg-mask"></span>55–74%</span>
+            <span class="flex items-center gap-1.5"><span class="legend-sw bg-feather"></span>&ge;75%</span>
+            <span class="flex items-center gap-1.5 text-wolf"><span class="legend-sw cell-untested"></span>—</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-wolf">
+            <span id="heatmap-subtitle" class="sr-only">Peta penguasaan siswa</span>
+            <div class="lt-seg-toggle" role="group" aria-label="Urutkan siswa">
+              <button type="button" data-hm-sort="need" aria-pressed="true" onclick="setHeatmapSort('need')" class="lt-seg-btn">Terlemah</button>
+              <button type="button" data-hm-sort="code" aria-pressed="false" onclick="setHeatmapSort('code')" class="lt-seg-btn">Kode</button>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer text-eel font-extrabold">
+              <input type="checkbox" id="heatmap-show-num" onchange="setHeatmapShowNum(this.checked)" class="accent-[#58CC02]"> %
+            </label>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border-2 border-swan">
+          <table class="w-full min-w-[860px] table-fixed text-center border-collapse">
+            <thead id="heatmap-head"></thead>
+            <tbody id="heatmap-body" class="divide-y divide-swan text-xs font-num lt-tabular"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pre/Post Test Cards -->
+      <div class="lt-grid-2">
+        <div class="lt-card lt-card-blue">
+          <div class="lt-banner lt-banner-blue py-4 px-5 flex items-center justify-between gap-2">
+            <span class="wm-num wm-num-sm" aria-hidden="true">A</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="20" y="10" width="46" height="58" rx="8" stroke="currentColor" stroke-width="5"/>
+              <path d="M32 28 h22 M32 42 h16" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="relative z-10">
+              <div class="font-display text-xl font-extrabold">Tes Awal</div>
+              <div class="text-xs font-extrabold text-white/90 lt-tabular">Bentuk A · 40 mnt</div>
+            </div>
+            <button type="button" onclick="openTest('pre')" class="relative z-10 hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:#0B6EA1">Buka</button>
+          </div>
+        </div>
+
+        <div class="lt-card lt-card-green">
+          <div class="lt-banner lt-banner-green py-4 px-5 flex items-center justify-between gap-2">
+            <span class="wm-num wm-num-sm" aria-hidden="true">B</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <path d="M22 44 l14 14 34 -34" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="relative z-10">
+              <div class="font-display text-xl font-extrabold">Tes Akhir</div>
+              <div class="text-xs font-extrabold text-white/90 lt-tabular">Bentuk B · 40 mnt</div>
+            </div>
+            <button type="button" onclick="openTest('post')" class="relative z-10 hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:#2D6A00">Buka</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tests-list" class="space-y-3 text-sm font-bold text-wolf" data-acc-group="tests-sittings">Belum ada tes.</div>
+      <div id="test-results" class="hidden overflow-x-auto lt-card"></div>
+    </section>
+
+    <!-- ==================== /teacher/class/session/{id} : RUANG PERTEMUAN (2 KARTU STASIUN + KONTROL!) ==================== -->
+    <section id="teacher-view-session" class="hidden space-y-5 lt-enter">
+      <div id="session-overview-card" class="lt-card lt-card-green">
+        <div id="session-overview-banner" class="lt-banner lt-banner-green lt-banner-seamless py-5 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+          <span id="overview-wm-num" class="wm-num-hero lt-tabular" aria-hidden="true">1</span>
+          <svg class="vec-bg lt-hero-vec vec-sz-hero text-white" viewBox="0 0 200 112" fill="none" aria-hidden="true">
+            <circle cx="34" cy="70" r="16" stroke="currentColor" stroke-width="5"/>
+            <circle cx="102" cy="30" r="18" stroke="currentColor" stroke-width="5"/>
+            <circle cx="166" cy="68" r="13" stroke="currentColor" stroke-width="5"/>
+            <path d="M48 61 L86 39 M118 38 L154 60" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 5"/>
+          </svg>
+          <div class="relative z-10 min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="overview-active-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase bg-white/25 text-white border border-white/40">Aktif</span>
+              <span id="overview-session-code" class="text-xs font-num font-bold text-white/90">Sesi 1</span>
+            </div>
+            <h2 id="overview-session-title" class="lt-hero-title text-2xl sm:text-3xl text-white leading-snug">Memuat sesi...</h2>
+          </div>
+
+          <button type="button" id="btn-session-status-toggle" onclick="toggleCurrentSessionStatus()" class="relative z-10 lt-ses-start-btn" title="Ubah status aktif atau tidak aktif">
+            <span id="session-status-toggle-dot" class="lt-status-dot-live bg-feather" aria-hidden="true"></span>
+            <span id="session-status-toggle-label">Set Tidak Aktif</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1.5 bg-snow px-2.5 py-1.5 rounded-2xl border-2 border-swan text-xs font-num" title="Timer rotasi 35 menit">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <!-- Session Control Strip: Timer + Mulai Sesi + Proyektor -->
+        <div class="lt-session-controls">
+          <div class="flex items-center gap-2 bg-snow border-2 border-swan rounded-2xl px-3 py-1.5" title="Timer rotasi 35 menit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="13" r="8" stroke="#58CC02" stroke-width="2.4"/>
               <path d="M12 9v4l2.5 1.5M9.5 3h5" stroke="#58CC02" stroke-width="2.4" stroke-linecap="round"/>
             </svg>
-            <span id="rotation-timer" class="font-bold text-eel min-w-[40px] text-center tabular-nums">35:00</span>
-            <button type="button" onclick="toggleRotationTimer()" id="btn-timer-toggle" class="w-6 h-6 rounded-lg bg-polar border border-swan text-eel hover:border-feather transition text-[10px]" title="Mulai / Jeda" aria-label="Mulai atau jeda timer">&#9654;</button>
-            <button type="button" onclick="resetRotationTimer()" class="w-6 h-6 rounded-lg bg-polar border border-swan text-wolf hover:text-cardinal transition text-[11px]" title="Reset 35 menit" aria-label="Reset timer">&#8634;</button>
+            <span id="overview-timer-readout" class="font-num font-bold text-lg text-eel min-w-[52px] text-center lt-tabular">35:00</span>
+            <button type="button" onclick="toggleRotationTimer('session')" id="overview-timer-btn" class="duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs" title="Mulai / Jeda" aria-label="Mulai atau jeda timer">&#9654;</button>
+            <button type="button" onclick="resetRotationTimer()" class="duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs" title="Reset 35 menit" aria-label="Reset timer">&#8634;</button>
           </div>
-          <button type="button" onclick="openSummaryModal()" class="duo-btn duo-btn-blue px-4 py-2 text-xs">
-            Ringkasan Kelas
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-overview-mulai" onclick="startSessionNow()" class="duo-btn duo-btn-green px-4 py-2.5 text-xs">
+              &#9654; Mulai Sesi
+            </button>
+            <button type="button" onclick="openClassCodeView()" class="duo-btn duo-btn-blue px-4 py-2.5 text-xs">
+              Proyektor
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exactly 2 Station Cards (projector safe — no student codes exposed!) -->
+      <div class="lt-grid-2">
+        <button type="button" onclick="openSessionSubpage('praktik')" class="lt-station-btn lt-station-amber" style="min-height:132px;align-items:flex-start;flex-direction:column;justify-content:space-between">
+          <span class="wm-num" style="color:#6E5100;opacity:0.14" aria-hidden="true">1</span>
+          <svg class="vec-bg vec-banner-right vec-sz-lg text-[#6E5100]" style="right:42px;opacity:0.16" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <rect x="18" y="14" width="54" height="48" rx="8" stroke="currentColor" stroke-width="5"/>
+            <path d="M45 14 v48 M28 30 h10 M54 30 h10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="relative z-10 flex items-center gap-2">
+            <span class="font-display text-2xl font-extrabold leading-tight">Stasiun Praktik</span>
+            <span class="lt-todo-chip">TODO</span>
+          </div>
+          <div class="relative z-10 w-full flex items-center justify-between text-xs font-extrabold opacity-90">
+            <span id="overview-praktik-group">Kelompok A · LKPD · PPT · Materi</span>
+            <span class="text-base">&rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openSessionSubpage('formatif')" class="lt-station-btn lt-station-green" style="min-height:132px;align-items:flex-start;flex-direction:column;justify-content:space-between">
+          <span class="wm-num" aria-hidden="true">2</span>
+          <svg class="vec-bg vec-banner-right vec-sz-lg text-white" style="right:42px;opacity:0.16" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <rect x="16" y="38" width="16" height="28" rx="4" fill="currentColor"/>
+            <rect x="42" y="24" width="16" height="42" rx="4" fill="currentColor"/>
+            <rect x="68" y="14" width="16" height="52" rx="4" fill="currentColor"/>
+          </svg>
+          <div class="relative z-10 w-full flex items-center justify-between gap-2">
+            <span class="font-display text-2xl font-extrabold leading-tight">Stasiun Formatif</span>
+            <span class="text-base font-extrabold">&rarr;</span>
+          </div>
+          <div class="relative z-10 w-full">
+            <div class="lt-station-preview-stats">
+              <span id="overview-formatif-group" class="lt-stat-chip">Kelompok B</span>
+              <span id="prev-stuck-chip" class="lt-stat-chip">0 bantu</span>
+              <span id="prev-mastery-chip" class="lt-stat-chip">—</span>
+              <span id="prev-done-chip" class="lt-stat-chip">0/0</span>
+            </div>
+            <div class="lt-station-preview-bar">
+              <div id="prev-bar-done" style="background:#FFFFFF;width:0%"></div>
+              <div id="prev-bar-prog" style="background:#FFC800;width:0%"></div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== /teacher/class/session/{id}/praktik : STASIUN PRAKTIK ==================== -->
+    <section id="teacher-view-praktik" class="hidden space-y-4 lt-enter">
+      <div class="lt-card lt-card-amber">
+        <div class="lt-banner lt-banner-amber lt-banner-seamless py-5 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+          <span class="wm-num-hero" style="color:#6E5100;opacity:0.13;font-size:164px;right:-8px;bottom:-48px" aria-hidden="true">1</span>
+          <svg class="vec-bg lt-hero-vec vec-sz-lg text-[#6E5100]" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <rect x="18" y="14" width="54" height="48" rx="8" stroke="currentColor" stroke-width="5"/>
+            <path d="M45 14 v48 M28 30 h10 M54 30 h10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div class="relative z-10">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="lt-todo-chip">TODO</span>
+              <span id="praktik-session-label" class="text-xs font-extrabold opacity-85">Sesi aktif</span>
+            </div>
+            <h2 class="lt-hero-title text-2xl sm:text-3xl">Stasiun Praktik</h2>
+          </div>
+        </div>
+      </div>
+
+      <nav id="praktik-tablist" class="lt-tabs" role="tablist" aria-label="Tab stasiun praktik">
+        <button type="button" id="ptab-lkpd" role="tab" aria-selected="true" onclick="switchPraktikTab('lkpd')" class="lt-tab">LKPD &amp; PPT</button>
+        <button type="button" id="ptab-materi" role="tab" aria-selected="false" onclick="switchPraktikTab('materi')" class="lt-tab">
+          Materi <span id="materi-count-badge" class="lt-tab-badge">0</span>
+        </button>
+      </nav>
+
+      <div id="ppanel-lkpd" class="lt-grid-2 lt-stagger lt-panel-enter">
+        <article class="lt-card lt-card-amber">
+          <div class="lt-banner lt-banner-amber py-5 px-5">
+            <span class="wm-num wm-num-sm" aria-hidden="true">1</span>
+            <h3 class="relative z-10 font-display text-2xl font-extrabold">LKPD</h3>
+            <span class="relative z-10 lt-todo-chip mt-1">TODO</span>
+          </div>
+          <div class="p-4 text-xs font-bold text-wolf">Lampiran LKPD per pertemuan belum terhubung.</div>
+        </article>
+
+        <article class="lt-card lt-card-blue">
+          <div class="lt-banner lt-banner-blue py-5 px-5">
+            <span class="wm-num wm-num-sm" aria-hidden="true">2</span>
+            <h3 class="relative z-10 font-display text-2xl font-extrabold text-white">PPT</h3>
+            <span class="relative z-10 inline-block px-2 py-0.5 rounded-full bg-white/25 text-white text-[11px] font-extrabold uppercase mt-1">TODO</span>
+          </div>
+          <div class="p-4 text-xs font-bold text-wolf">Lampiran slide PPT per pertemuan belum terhubung.</div>
+        </article>
+      </div>
+
+      <div id="ppanel-materi" class="hidden space-y-3">
+        <div class="lt-card lt-card-blue">
+          <div class="lt-banner lt-banner-blue py-4 px-5 flex flex-wrap items-center justify-between gap-2">
+            <svg class="vec-bg vec-banner-right vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="18" y="14" width="54" height="48" rx="8" stroke="currentColor" stroke-width="5"/>
+              <path d="M45 14 v48 M28 30 h10 M54 30 h10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="relative z-10 min-w-0">
+              <p class="text-[11px] font-extrabold uppercase text-white/90" id="materi-bank-tag">Bank aktif</p>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-white leading-tight" id="materi-bank-label">Memuat materi...</h3>
+            </div>
+          </div>
+        </div>
+        <div id="materi-kc-list" class="space-y-3 lt-stagger" data-acc-group="materi-kc"></div>
+      </div>
+    </section>
+
+    <!-- ==================== /teacher/class/session/{id}/formatif : STASIUN FORMATIF ==================== -->
+    <section id="teacher-view-formatif" class="hidden space-y-5 lt-enter">
+
+      <!-- HERO HEADER: KPI tiles + blue PLAY button right next to SELESAI! -->
+      <div id="session-hero-card" class="lt-card lt-card-green">
+        <div id="session-hero-banner" class="lt-banner lt-banner-green lt-banner-seamless flex flex-wrap items-center justify-between gap-4 py-5 px-5 sm:px-6">
+          <span id="banner-wm-num" class="wm-num-hero lt-tabular" aria-hidden="true">1</span>
+          <svg class="vec-bg lt-hero-vec vec-sz-hero text-white" viewBox="0 0 200 112" fill="none" aria-hidden="true">
+            <circle cx="34" cy="70" r="16" stroke="currentColor" stroke-width="5"/>
+            <circle cx="102" cy="30" r="18" stroke="currentColor" stroke-width="5"/>
+            <circle cx="166" cy="68" r="13" stroke="currentColor" stroke-width="5"/>
+            <path d="M48 61 L86 39 M118 38 L154 60" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 5"/>
+          </svg>
+
+          <div class="relative z-10 min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="banner-active-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase bg-white/25 text-white border border-white/40">Aktif</span>
+              <span id="banner-session-code" class="text-xs font-num font-bold text-white/90">Sesi 1</span>
+              <button type="button" id="btn-hero-status" onclick="toggleHeroPanel('status')" aria-expanded="false" class="lt-info-pill">
+                <span>Status</span>
+                <span id="hero-status-chev" class="acc-chev">&#9662;</span>
+              </button>
+            </div>
+            <h2 id="banner-session-title" class="lt-hero-title text-2xl sm:text-3xl text-white leading-snug">Memuat sesi...</h2>
+          </div>
+
+          <div class="relative z-10 flex flex-wrap items-center gap-2.5">
+            <div class="lt-kpi-tile">
+              <div id="stat-stuck-count" class="lt-kpi-num text-eel">0</div>
+              <div class="lt-kpi-lbl">Bantu</div>
+            </div>
+            <div class="lt-kpi-tile">
+              <div id="stat-avg-mastery" class="lt-kpi-num text-wolf">—</div>
+              <div id="stat-avg-mastery-sub" class="lt-kpi-lbl">Kelas</div>
+            </div>
+            <div class="lt-kpi-tile">
+              <div class="lt-kpi-num text-eel"><span id="badge-completed">0</span>/<span id="badge-total-students">0</span></div>
+              <div class="lt-kpi-lbl">Selesai</div>
+            </div>
+            <!-- Blue Play Button directly to the right of SELESAI -->
+            <button type="button" id="btn-mulai-sesi" onclick="toggleHeroPanel('start')" aria-expanded="false" aria-label="Mulai sesi: timer dan kode kelas" title="Mulai Sesi (Timer &amp; Kode Kelas)" class="lt-play-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 4v16l13-8L7 4Z"/>
+              </svg>
+              <span id="mulai-sesi-timer-chip" class="hidden lt-play-chip">35:00</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Exclusive Header Drawer 1: Status sentence -->
+        <div id="hero-status-drawer" class="lt-header-drawer is-inline" data-open="false">
+          <div class="lt-header-drawer-inner">
+            <div id="hero-info-drawer" class="lt-hero-info-drawer flex flex-wrap items-center justify-between gap-2">
+              <p id="status-headline" class="font-bold">Menunggu data kelas...</p>
+              <div class="flex flex-wrap gap-3 text-xs font-num font-bold lt-tabular">
+                <span><span id="badge-in-progress">0</span> aktif</span>
+                <span><span id="badge-not-started">0</span> belum</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exclusive Header Drawer 2: Timer + Kode Kelas + Proyektor -->
+        <div id="mulai-sesi-drawer" class="lt-header-drawer is-inline" data-open="false">
+          <div class="lt-header-drawer-inner">
+            <div class="lt-ses-drawer-panel flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2" title="Timer rotasi 35 menit">
+                <div class="lt-ctl-pill">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8" stroke="#58CC02" stroke-width="2.4"/>
+                    <path d="M12 9v4l2.5 1.5M9.5 3h5" stroke="#58CC02" stroke-width="2.4" stroke-linecap="round"/>
+                  </svg>
+                  <span class="text-[11px] font-extrabold uppercase text-wolf">Timer</span>
+                  <span id="rotation-timer" class="font-num font-bold text-base text-eel min-w-[46px] text-center lt-tabular leading-none">35:00</span>
+                </div>
+                <button type="button" onclick="toggleRotationTimer('session')" id="btn-timer-toggle" class="duo-btn duo-btn-green lt-ctl-btn" title="Mulai / Jeda" aria-label="Mulai atau jeda timer">&#9654;</button>
+                <button type="button" onclick="resetRotationTimer()" class="duo-btn duo-btn-ghost lt-ctl-btn" title="Reset 35 menit" aria-label="Reset timer">&#8634;</button>
+              </div>
+
+              <div id="class-code-chip" class="hidden flex items-center gap-2">
+                <div class="lt-ctl-pill is-blue">
+                  <span class="text-[11px] font-extrabold uppercase text-macaw-shade">Kode</span>
+                  <span id="class-code-value" class="font-num font-bold text-base tracking-[0.16em] text-eel lt-tabular leading-none">----</span>
+                </div>
+                <button type="button" onclick="openClassCodeView()" class="duo-btn duo-btn-blue lt-ctl-btn">
+                  Proyektor
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crisp neutral white progress bar strip -->
+        <div class="lt-progress-strip">
+          <div class="lt-progress-track flex" role="img" aria-label="Progres pengerjaan kelas">
+            <div id="progbar-completed" class="bg-feather h-full spring-bar" style="width: 0%"></div>
+            <div id="progbar-in-progress" class="bg-bee h-full spring-bar" style="width: 0%"></div>
+            <div id="progbar-not-started" class="bg-swan h-full spring-bar" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORMATIF TABS (DEFAULT: TOPIK — safe for projector!) -->
+      <nav id="session-tablist" class="lt-tabs" role="tablist" aria-label="Bagian stasiun formatif">
+        <button type="button" id="ttab-topik" role="tab" aria-selected="true" aria-controls="tpanel-topik"
+          onclick="switchTeacherTab('topik')" class="lt-tab">
+          Topik <span id="tab-badge-topik" class="lt-tab-badge">0</span>
+        </button>
+        <button type="button" id="ttab-bantu" role="tab" aria-selected="false" aria-controls="tpanel-bantu"
+          onclick="switchTeacherTab('bantu')" class="lt-tab">
+          Bantu <span id="tab-badge-bantu" class="lt-tab-badge">0</span>
+        </button>
+        <button type="button" id="ttab-siswa" role="tab" aria-selected="false" aria-controls="tpanel-siswa"
+          onclick="switchTeacherTab('siswa')" class="lt-tab">
+          Siswa <span id="tab-badge-siswa" class="lt-tab-badge">0</span>
+        </button>
+        <button type="button" id="ttab-ringkasan" role="tab" aria-selected="false" aria-controls="tpanel-ringkasan"
+          onclick="switchTeacherTab('ringkasan')" class="lt-tab">
+          Ringkasan
+        </button>
+        <button type="button" id="ttab-soal" role="tab" aria-selected="false" aria-controls="tpanel-soal"
+          onclick="switchTeacherTab('soal')" class="lt-tab">
+          Soal <span id="tab-badge-ses-soal" class="lt-tab-badge">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB: TOPIK -->
+      <div id="tpanel-topik" role="tabpanel" aria-labelledby="ttab-topik" class="space-y-3 lt-panel-enter">
+        <div id="kc-summary-list" class="space-y-3 lt-stagger" data-acc-group="kc"></div>
+        <div class="flex justify-center">
+          <button type="button" id="kc-toggle-btn" onclick="toggleAllKc()" class="hidden duo-btn duo-btn-ghost px-4 py-2 text-xs">Tampilkan semua</button>
+        </div>
+      </div>
+
+      <!-- TAB: BANTU -->
+      <div id="tpanel-bantu" role="tabpanel" aria-labelledby="ttab-bantu" class="hidden space-y-4">
+        <div id="top-stuck-container" class="lt-grid-stuck lt-stagger" data-acc-group="stuck"></div>
+
+        <div class="lt-grid-2" data-acc-group="alerts">
+          <div id="rapid-guess-container" class="hidden lt-card lt-card-amber acc-item" data-open="false">
+            <button type="button" class="acc-trigger relative w-full px-4 py-3 flex items-center justify-between gap-2 cursor-pointer overflow-hidden" aria-expanded="false">
+              <svg class="vec-bg vec-banner-right vec-sz-md text-fox" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+                <path d="M12 52 L32 16 L48 38 L66 12 L88 52" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="relative z-10 flex items-center gap-2 text-xs font-extrabold text-eel">
+                <span id="rapid-guess-rte" class="px-2 py-0.5 rounded-full bg-bee text-eel font-num lt-tabular">RTE</span>
+                <span>Terlalu cepat</span>
+              </div>
+              <div class="relative z-10 flex items-center gap-2 text-xs font-extrabold text-wolf">
+                <span id="rapid-guess-count" class="font-num lt-tabular">0</span>
+                <span class="acc-chev">&#9662;</span>
+              </div>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-inner">
+                <div class="lt-dropdown-surface lt-dropdown-amber space-y-2">
+                  <p class="text-xs font-bold text-wolf">Tidak dihitung ke penguasaan. Minta siswa membaca soal dulu.</p>
+                  <div id="rapid-guess-list" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="app-leave-container" class="hidden lt-card lt-card-blue acc-item" data-open="false">
+            <button type="button" class="acc-trigger relative w-full px-4 py-3 flex items-center justify-between gap-2 cursor-pointer overflow-hidden" aria-expanded="false">
+              <svg class="vec-bg vec-banner-right vec-sz-md text-macaw" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+                <rect x="14" y="14" width="58" height="40" rx="8" stroke="currentColor" stroke-width="4.5"/>
+                <path d="M28 34 h30 M48 26 l10 8 -10 8" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="relative z-10 flex items-center gap-2 text-xs font-extrabold text-eel">
+                <span id="app-leave-count" class="px-2 py-0.5 rounded-full bg-macaw text-white font-num lt-tabular">0</span>
+                <span>Keluar tab</span>
+              </div>
+              <span class="relative z-10 text-xs font-extrabold text-wolf acc-chev">&#9662;</span>
+            </button>
+            <div class="acc-panel">
+              <div class="acc-inner">
+                <div class="lt-dropdown-surface lt-dropdown-blue space-y-2">
+                  <p class="text-xs font-bold text-wolf">Berpindah tab/aplikasi &gt; 3 detik saat soal tampil.</p>
+                  <div id="app-leave-list" class="flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SISWA (Heatmap Siswa × Topik) -->
+      <div id="tpanel-siswa" role="tabpanel" aria-labelledby="ttab-siswa" class="hidden space-y-3">
+        <div class="lt-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-extrabold text-eel">
+              <span class="flex items-center gap-1.5"><span class="legend-sw bg-cardinal"></span>&lt;35%</span>
+              <span class="flex items-center gap-1.5"><span class="legend-sw bg-bee"></span>35–54%</span>
+              <span class="flex items-center gap-1.5"><span class="legend-sw bg-mask"></span>55–74%</span>
+              <span class="flex items-center gap-1.5"><span class="legend-sw bg-feather"></span>&ge;75%</span>
+              <span class="flex items-center gap-1.5 text-wolf"><span class="legend-sw cell-untested"></span>—</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-wolf">
+              <div class="lt-seg-toggle" role="group" aria-label="Urutkan siswa">
+                <button type="button" data-hm-sort="need" aria-pressed="true" onclick="setHeatmapSort('need')" class="lt-seg-btn">Terlemah</button>
+                <button type="button" data-hm-sort="code" aria-pressed="false" onclick="setHeatmapSort('code')" class="lt-seg-btn">Kode</button>
+              </div>
+              <label class="flex items-center gap-1.5 cursor-pointer text-eel font-extrabold">
+                <input type="checkbox" id="ses-heatmap-show-num" onchange="setHeatmapShowNum(this.checked)" class="accent-[#58CC02]"> %
+              </label>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border-2 border-swan">
+            <table class="w-full min-w-[860px] table-fixed text-center border-collapse">
+              <thead id="ses-heatmap-head"></thead>
+              <tbody id="ses-heatmap-body" class="divide-y divide-swan text-xs font-num lt-tabular"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: RINGKASAN -->
+      <div id="tpanel-ringkasan" role="tabpanel" aria-labelledby="ttab-ringkasan" class="hidden space-y-4">
+        <div id="summary-loading" class="lt-card py-12 flex flex-col items-center justify-center gap-3">
+          <div class="w-9 h-9 border-4 border-swan border-t-feather rounded-full animate-spin"></div>
+          <p class="text-xs font-bold text-wolf">Memuat ringkasan...</p>
+        </div>
+
+        <div id="summary-content" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="sum-session-line" class="text-xs font-extrabold text-wolf truncate">—</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="overview-audit-link" href="/api/export/audit-logs" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" title="Unduh audit JSON sesi ini">Audit</a>
+              <button type="button" onclick="loadSummaryInline()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Muat ulang</button>
+              <button type="button" onclick="downloadSummaryFile()" class="duo-btn duo-btn-blue px-3 py-1.5 text-xs" title="Unduh ringkasan (.txt)" aria-label="Unduh ringkasan (.txt)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="sum-coverage-warning" class="hidden flex items-start gap-2 p-3 rounded-2xl bg-bee-soft border-2 border-bee/60 text-xs font-extrabold text-eel"></div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="lt-kpi-tile">
+              <div id="sum-completion" class="lt-kpi-num text-eel">0/0</div>
+              <div id="sum-completion-sub" class="lt-kpi-lbl">Selesai</div>
+            </div>
+            <div class="lt-kpi-tile">
+              <div id="sum-accuracy" class="lt-kpi-num text-macaw-shade">0%</div>
+              <div id="sum-total-resp" class="lt-kpi-lbl">Benar</div>
+            </div>
+            <div class="lt-kpi-tile">
+              <div id="sum-avg-mastery" class="lt-kpi-num text-eel">0%</div>
+              <div id="sum-avg-level" class="lt-kpi-lbl">Kelas</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5" data-acc-group="summary-sections">
+            <div class="lt-card lt-card-red acc-item" data-open="true">
+              <button type="button" class="acc-trigger relative w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold uppercase text-cardinal-shade cursor-pointer overflow-hidden" aria-expanded="true">
+                <svg class="vec-bg vec-banner-right vec-sz-sm text-cardinal" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+                  <path d="M18 52 L42 26 L62 42 L88 18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+                <span class="relative z-10">Topik lemah</span>
+                <span class="relative z-10 acc-chev">&#9662;</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-inner">
+                  <div class="lt-dropdown-surface lt-dropdown-red space-y-2">
+                    <div id="sum-bottlenecks-list" class="space-y-2"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lt-card lt-card-green acc-item" data-open="false">
+              <button type="button" class="acc-trigger relative w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold uppercase text-feather-shade cursor-pointer overflow-hidden" aria-expanded="false">
+                <svg class="vec-bg vec-banner-right vec-sz-sm text-feather" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+                  <path d="M22 44 l14 14 34 -34" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="relative z-10">Sudah dikuasai</span>
+                <span class="relative z-10 acc-chev">&#9662;</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-inner">
+                  <div class="lt-dropdown-surface lt-dropdown-green">
+                    <div id="sum-strengths-list" class="flex flex-wrap gap-2"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lt-card lt-card-blue acc-item" data-open="false">
+              <button type="button" class="acc-trigger relative w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold uppercase text-macaw-shade cursor-pointer overflow-hidden" aria-expanded="false">
+                <svg class="vec-bg vec-banner-right vec-sz-sm text-macaw" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+                  <circle cx="24" cy="38" r="10" stroke="currentColor" stroke-width="5"/>
+                  <circle cx="84" cy="38" r="10" stroke="currentColor" stroke-width="5"/>
+                  <path d="M34 38 h40" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 4"/>
+                </svg>
+                <span class="relative z-10">Kelompok belajar &amp; aturan</span>
+                <span class="relative z-10 acc-chev">&#9662;</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-inner">
+                  <div class="lt-dropdown-surface lt-dropdown-blue space-y-2.5">
+                    <div id="sum-peer-tutoring-cards" class="space-y-1.5"></div>
+                    <div class="pt-2.5 border-t-2 border-swan space-y-2">
+                      <p class="text-[11px] font-extrabold uppercase text-macaw-shade">Cara bagi kelompok</p>
+                      <div class="lt-grid-3" style="gap:8px">
+                        <div class="p-2.5 rounded-xl bg-polar border-2 border-swan space-y-1">
+                          <p class="text-xs font-extrabold text-eel">1. Pilih 3 topik terlemah</p>
+                          <p class="text-[11px] font-bold text-wolf leading-snug">Dilihat dari nilai siswa yang sudah menjawab.</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-polar border-2 border-swan space-y-1">
+                          <p class="text-xs font-extrabold text-eel">2. Pasangkan teman</p>
+                          <p class="text-[11px] font-bold text-wolf leading-snug flex flex-wrap items-center gap-1">
+                            <span class="px-1.5 py-0.5 rounded-md bg-feather-soft text-feather-shade border border-feather/40 font-num font-bold">&ge;70%</span>
+                            <span>&rarr; maks 2</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-bee-soft text-eel border border-bee/60 font-num font-bold">&le;45%</span>
+                          </p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-polar border-2 border-swan space-y-1">
+                          <p class="text-xs font-extrabold text-eel">3. Kalau belum ada</p>
+                          <p class="text-[11px] font-bold text-wolf leading-snug">
+                            <span class="px-1.5 py-0.5 rounded-md bg-cardinal-soft text-cardinal-shade border border-cardinal/30 font-extrabold">Guru</span>
+                            bimbing langsung maks 2 siswa.
+                          </p>
+                        </div>
+                      </div>
+                      <p class="text-[11px] font-bold text-wolf">Tiap siswa hanya masuk 1 kelompok. Nilai awal/perkiraan tidak dihitung.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lt-card acc-item" data-open="false">
+              <button type="button" class="acc-trigger w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold uppercase text-eel cursor-pointer" aria-expanded="false">
+                <span>Catatan lengkap</span>
+                <span class="acc-chev">&#9662;</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-inner">
+                  <div id="sum-narrative-text" class="lt-dropdown-surface lt-dropdown-neutral text-xs sm:text-sm font-bold text-eel leading-relaxed space-y-2.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SOAL (Daftar soal yang dipakai di sesi ini + success rate) -->
+      <div id="tpanel-soal" role="tabpanel" aria-labelledby="ttab-soal" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p id="session-items-summary" class="text-xs font-extrabold text-wolf lt-tabular">Memuat soal sesi...</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="sr-only" for="session-items-kc-filter">Filter topik</label>
+            <select id="session-items-kc-filter" onchange="setSessionItemsKcFilter(this.value)" style="max-width:220px" class="bg-polar border-2 border-swan rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-eel focus:border-macaw focus:outline-none">
+              <option value="all">Semua topik</option>
+            </select>
+            <div class="lt-seg-toggle" role="group" aria-label="Urutkan soal">
+              <button type="button" data-ses-item-sort="rate" aria-pressed="true" onclick="setSessionItemsSort('rate')" class="lt-seg-btn">Terendah</button>
+              <button type="button" data-ses-item-sort="attempts" aria-pressed="false" onclick="setSessionItemsSort('attempts')" class="lt-seg-btn">Terbanyak</button>
+              <button type="button" data-ses-item-sort="difficulty" aria-pressed="false" onclick="setSessionItemsSort('difficulty')" class="lt-seg-btn">Kesulitan</button>
+            </div>
+            <button type="button" onclick="loadSessionItemStats()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Muat ulang</button>
+          </div>
+        </div>
+        <div id="session-items-stats-list" class="space-y-2.5" data-acc-group="session-items-stats"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== /teacher/review : TINJAU SOAL (TANPA HEADER SESI, GAYA PERTEMUAN) ==================== -->
+    <section id="teacher-view-review" class="hidden space-y-4 lt-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="lt-hero-title text-2xl text-eel">Tinjau Soal</h2>
+          <span id="review-count-badge" class="hidden lt-tab-badge" style="background:#FF9600;color:#fff">0</span>
+        </div>
+        <button type="button" onclick="loadReviewQueue()" class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Muat ulang</button>
+      </div>
+
+      <div id="review-queue-container" class="space-y-3 lt-stagger"></div>
+    </section>
+
+    <!-- ==================== /teacher/review/{scope_id} : DETAIL TINJAU SOAL ==================== -->
+    <section id="teacher-view-review-detail" class="hidden space-y-4 lt-enter">
+      <div id="review-detail-card" class="lt-card lt-card-green">
+        <div id="review-detail-banner" class="lt-banner lt-banner-green lt-banner-seamless py-5 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+          <span id="review-detail-wm" class="wm-num-hero lt-tabular" aria-hidden="true">1</span>
+          <svg class="vec-bg lt-hero-vec vec-sz-hero text-white" viewBox="0 0 200 112" fill="none" aria-hidden="true">
+            <circle cx="34" cy="70" r="16" stroke="currentColor" stroke-width="5"/>
+            <circle cx="102" cy="30" r="18" stroke="currentColor" stroke-width="5"/>
+            <circle cx="166" cy="68" r="13" stroke="currentColor" stroke-width="5"/>
+            <path d="M48 61 L86 39 M118 38 L154 60" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 5"/>
+          </svg>
+          <div class="relative z-10 min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="review-detail-status-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase bg-white/25 text-white border border-white/40">Aktif</span>
+              <span id="review-detail-meta-label" class="text-xs font-num font-bold text-white/90">Sesi 1</span>
+            </div>
+            <h2 id="review-detail-title" class="lt-hero-title text-2xl sm:text-3xl text-white leading-snug">Memuat soal...</h2>
+          </div>
+        </div>
+
+        <!-- Isi tombol Atur dipindahkan ke header halaman detail -->
+        <div class="lt-session-controls">
+          <span id="review-detail-progress-text" class="text-xs font-extrabold text-wolf lt-tabular">0/0 ditinjau · 0 perlu tinjau</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="review-detail-json-link" href="/api/teacher/items/export?format=json" download class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Soal JSON</a>
+            <a id="review-detail-csv-link" href="/api/teacher/items/export?format=csv" download class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Soal CSV</a>
+            <a id="review-detail-audit-link" href="/api/export/audit-logs" download class="duo-btn duo-btn-blue px-3.5 py-2 text-xs">Audit JSON</a>
+            <button type="button" onclick="loadReviewQueue()" class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Muat ulang</button>
+          </div>
+        </div>
+
+        <div class="lt-progress-strip">
+          <div class="lt-progress-track flex" role="img" aria-label="Progres validasi soal">
+            <div id="review-detail-bar-done" class="bg-feather h-full spring-bar" style="width:0%"></div>
+            <div id="review-detail-bar-flag" class="bg-bee h-full spring-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="review-detail-items" class="space-y-2.5" data-acc-group="review-detail-items"></div>
+    </section>
+
+    <!-- ==================== /teacher/riset : DATA RISET (GAYA PERTEMUAN, WARNA BERBEDA) ==================== -->
+    <section id="teacher-view-riset" class="hidden space-y-4 lt-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="lt-hero-title text-2xl text-eel">Data Riset</h2>
+        <button type="button" onclick="refreshRisetPanel()" class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Muat ulang</button>
+      </div>
+
+      <div class="space-y-3 lt-stagger" data-acc-group="riset-cards">
+        <!-- 1. SUS (Amber) -->
+        <article class="lt-card lt-card-amber acc-item" data-open="false">
+          <div class="lt-banner lt-banner-amber lt-banner-seamless py-4 px-5">
+            <span class="wm-num wm-num-sm" style="color:#6E5100;opacity:0.14" aria-hidden="true">1</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-[#6E5100]" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="16" y="38" width="16" height="28" rx="4" fill="currentColor"/>
+              <rect x="42" y="24" width="16" height="42" rx="4" fill="currentColor"/>
+              <rect x="68" y="14" width="16" height="52" rx="4" fill="currentColor"/>
+            </svg>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm sm:text-base font-extrabold leading-snug">Angket SUS</p>
+                <p class="text-[11px] font-bold opacity-85 lt-tabular mt-0.5">
+                  Sesudah tes akhir · <span id="sus-badge-count">—</span>
+                </p>
+              </div>
+              <button type="button" class="acc-trigger hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:#6E5100" aria-expanded="false">
+                <span>Buka</span><span class="acc-chev">&#9662;</span>
+              </button>
+            </div>
+          </div>
+          <div class="lt-progress-strip">
+            <div class="lt-progress-track flex" role="img" aria-label="Progres pengisian SUS">
+              <div id="sus-progbar" class="bg-bee h-full spring-bar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="acc-panel">
+            <div class="acc-inner">
+              <div class="lt-dropdown-surface lt-dropdown-amber flex flex-wrap items-center justify-between gap-3">
+                <p id="sus-summary" class="text-xs font-bold text-eel flex-1 min-w-0">Belum ada jawaban.</p>
+                <div class="flex gap-2">
+                  <button type="button" onclick="loadSusResults()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Muat</button>
+                  <a href="/api/sus/export.csv" class="duo-btn duo-btn-blue px-3 py-1.5 text-xs" download>CSV</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Angket Singkat (Purple) -->
+        <article class="lt-card lt-card-purple acc-item" data-open="false">
+          <div class="lt-banner lt-banner-purple lt-banner-seamless py-4 px-5">
+            <span class="wm-num wm-num-sm" aria-hidden="true">2</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="20" y="12" width="52" height="52" rx="8" stroke="currentColor" stroke-width="5"/>
+              <path d="M34 38 h24 M34 26 h14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm sm:text-base font-extrabold text-white leading-snug">Angket Singkat</p>
+                <p class="text-[11px] font-bold text-white/90 lt-tabular mt-0.5">
+                  Sesudah tes awal &amp; akhir · <span id="angket-badge-count">—</span>
+                </p>
+              </div>
+              <button type="button" class="acc-trigger hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:#6A30A6" aria-expanded="false">
+                <span>Buka</span><span class="acc-chev">&#9662;</span>
+              </button>
+            </div>
+          </div>
+          <div class="lt-progress-strip">
+            <div class="lt-progress-track flex" role="img" aria-label="Progres pengisian angket singkat">
+              <div id="angket-progbar" class="h-full spring-bar" style="width:0%;background:#A560E8"></div>
+            </div>
+          </div>
+          <div class="acc-panel">
+            <div class="acc-inner">
+              <div class="lt-dropdown-surface lt-dropdown-purple flex flex-wrap items-center justify-between gap-3">
+                <p id="angket-summary" class="text-xs font-bold text-eel flex-1 min-w-0">Belum ada jawaban.</p>
+                <a href="/api/angket/export.csv" class="duo-btn duo-btn-blue px-3 py-1.5 text-xs" download>CSV</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Metakognisi (Orange / Fox) -->
+        <article id="metakognisi-box" class="lt-card lt-card-fox acc-item" data-open="false">
+          <div class="lt-banner lt-banner-fox lt-banner-seamless py-4 px-5">
+            <span class="wm-num wm-num-sm" aria-hidden="true">3</span>
+            <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <circle cx="32" cy="38" r="14" stroke="currentColor" stroke-width="5"/>
+              <circle cx="80" cy="38" r="14" stroke="currentColor" stroke-width="5"/>
+              <path d="M46 38 h20" stroke="currentColor" stroke-width="4.5" stroke-dasharray="5 4"/>
+            </svg>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm sm:text-base font-extrabold text-white leading-snug">Metakognisi</p>
+                <p class="text-[11px] font-bold text-white/90 lt-tabular mt-0.5">
+                  Sesudah tes awal &amp; akhir · <span id="metakognisi-badge-count">—</span>
+                </p>
+              </div>
+              <button type="button" class="acc-trigger hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:#9A5800" aria-expanded="false">
+                <span>Buka</span><span class="acc-chev">&#9662;</span>
+              </button>
+            </div>
+          </div>
+          <div class="lt-progress-strip">
+            <div class="lt-progress-track flex" role="img" aria-label="Progres pengisian metakognisi">
+              <div id="meta-progbar" class="h-full spring-bar" style="width:0%;background:#FF9600"></div>
+            </div>
+          </div>
+          <div class="acc-panel">
+            <div class="acc-inner">
+              <div class="lt-dropdown-surface lt-dropdown-fox space-y-2.5">
+                <p id="metakognisi-summary" class="text-xs font-bold text-eel">Belum ada jawaban.</p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="/api/metakognisi/self/export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>Diri CSV</a>
+                  <a href="/api/metakognisi/kt-export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>KT CSV</a>
+                  <a href="/api/metakognisi/logs-export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>Log CSV</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM MODAL -->
+  <div id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="hidden fixed inset-0 z-[60] lt-modal-backdrop flex items-center justify-center p-4">
+    <div class="lt-card lt-card-red lt-modal-box max-w-md w-full">
+      <div class="lt-banner lt-banner-red py-4 px-5">
+        <svg class="vec-bg vec-banner-right vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+          <path d="M58 14 L92 64 H24 Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+        <h3 id="confirm-title" class="relative z-10 font-display text-xl font-extrabold text-white">Konfirmasi</h3>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="confirm-body" class="text-sm font-bold text-wolf whitespace-pre-line leading-relaxed"></p>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="confirm-cancel-btn" type="button" class="flex-1 duo-btn duo-btn-ghost py-3 px-4 text-xs">Batal</button>
+          <button id="confirm-ok-btn" type="button" class="flex-1 duo-btn duo-btn-red py-3 px-4 text-xs">Ya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER LOGIN -->
+  <div id="teacher-login" class="hidden fixed inset-0 z-[70] bg-snow flex items-center justify-center p-4">
+    <form onsubmit="submitTeacherLogin(event)" class="lt-card lt-card-green lt-modal-box w-full max-w-sm">
+      <div class="lt-banner lt-banner-green flex items-center gap-3 py-5 px-5">
+        <svg class="vec-bg vec-banner-right vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+          <path d="M56 10 L86 22 v20 c0 18 -14 28 -30 32 C40 70 26 60 26 42 V22 L56 10 Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+        <div class="lt-brand-badge bg-white border-white">
+          <img src="/assets/maskot.png?v=2" alt="" width="30" height="30" class="w-7 h-7 object-contain">
+        </div>
+        <div class="relative z-10">
+          <h2 class="font-display font-extrabold text-xl text-white leading-tight">Dasbor Guru</h2>
+          <p class="text-xs font-bold text-white/90">LogiTrace</p>
+        </div>
+      </div>
+      <div class="p-5 space-y-3.5 acc-item" data-open="false" data-acc-group="login-help">
+        <div>
+          <label for="teacher-password" class="block text-xs font-extrabold uppercase text-wolf mb-1">Kata sandi</label>
+          <input id="teacher-password" type="password" autocomplete="current-password" required class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-sm font-bold text-eel focus:border-macaw focus:bg-polar focus:outline-none">
+        </div>
+        <p id="teacher-login-error" class="hidden text-xs font-extrabold text-cardinal-shade"></p>
+        <button type="submit" id="btn-teacher-login" class="w-full duo-btn duo-btn-green py-3 px-4 text-xs">Masuk</button>
+        <button type="button" class="acc-trigger text-xs font-extrabold text-macaw-shade flex items-center gap-1" aria-expanded="false">
+          <span>Lupa sandi?</span><span class="acc-chev">&#9662;</span>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <p class="text-xs font-bold text-wolf leading-relaxed pt-1">Atur di <code>.env</code> (<code>LOGITRACE_TEACHER_PASSWORD</code>) atau cek <code>teacher_password.txt</code>.</p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- FULLSCREEN PROJECTOR VIEW: Timer + Kelompok A/B Station Rotation + Kode Kelas -->
+  <div id="class-code-view" class="hidden lt-projector-overlay" onclick="closeClassCodeView()">
+    <button type="button" onclick="event.stopPropagation(); closeClassCodeView()" aria-label="Tutup proyektor"
+      class="lt-code-close-btn duo-btn duo-btn-red text-xs">
+      &#10005; Tutup
+    </button>
+
+    <div class="lt-projector-shell lt-enter" onclick="event.stopPropagation()">
+      <!-- Top Timer Block -->
+      <div class="lt-card p-5 sm:p-6 text-center space-y-3">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span id="proj-round-badge" class="lt-proj-round-badge">Putaran 1</span>
+          <span id="proj-session-title" class="text-xs font-extrabold uppercase text-wolf">Station Rotation</span>
+        </div>
+        <div id="proj-timer-readout" class="lt-proj-timer">35:00</div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" onclick="toggleRotationTimer('projector')" id="proj-timer-btn" class="duo-btn duo-btn-green px-5 py-2.5 text-xs">
+            &#9654; Mulai
+          </button>
+          <button type="button" onclick="resetRotationTimer()" class="duo-btn duo-btn-ghost px-4 py-2.5 text-xs">
+            &#8634; Reset
+          </button>
+          <button type="button" onclick="toggleRotationRound()" class="duo-btn duo-btn-blue px-4 py-2.5 text-xs">
+            &#8644; Tukar A / B
           </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-start justify-between gap-5 mt-3">
-        <div class="min-w-0 flex-1">
-          <h2 id="banner-session-title" class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">Memuat sesi...</h2>
-          <p id="status-headline" class="text-sm font-bold text-wolf mt-1">Menunggu data kelas...</p>
-        </div>
-
-        <div class="flex gap-3">
-          <div class="kpi">
-            <span class="kpi-label">Perlu dibantu</span>
-            <span id="stat-stuck-count" class="kpi-value text-eel">0</span>
-          </div>
-          <div class="kpi">
-            <span class="kpi-label">Penguasaan kelas</span>
-            <span id="stat-avg-mastery" class="kpi-value text-wolf">—</span>
-            <span id="stat-avg-mastery-sub" class="text-[11px] font-bold text-wolf">belum ada jawaban</span>
+      <!-- Center: Kelompok A / B -> Stasiun Praktik / Formatif -->
+      <div class="lt-proj-zone-grid">
+        <div class="lt-card lt-card-amber">
+          <div class="lt-banner lt-banner-amber lt-banner-seamless py-6 px-6 space-y-2" style="min-height:152px">
+            <span id="proj-praktik-wm" class="wm-num-hero" style="color:#6E5100;opacity:0.14;font-size:168px;right:-8px;bottom:-48px" aria-hidden="true">A</span>
+            <svg class="vec-bg vec-banner vec-sz-lg text-[#6E5100]" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="18" y="14" width="54" height="48" rx="8" stroke="currentColor" stroke-width="5"/>
+              <path d="M45 14 v48 M28 30 h10 M54 30 h10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <span class="relative z-10 inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase" style="background:rgba(255,255,255,0.65);color:#6E5100">Zona A · PC 1:1</span>
+            <div id="proj-praktik-group" class="relative z-10 lt-proj-group">Kelompok A</div>
+            <p class="relative z-10 text-sm font-extrabold opacity-90">Masuk Stasiun Praktik</p>
           </div>
         </div>
-      </div>
 
-      <div class="mt-5">
-        <div class="w-full bg-swan h-3 rounded-full overflow-hidden flex" role="img" aria-label="Progres pengerjaan kelas">
-          <div id="progbar-completed" class="bg-feather h-full spring-bar" style="width: 0%"></div>
-          <div id="progbar-in-progress" class="bg-bee h-full spring-bar" style="width: 0%"></div>
-          <div id="progbar-not-started" class="bg-swan h-full spring-bar" style="width: 100%"></div>
-        </div>
-        <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-xs font-num font-bold tabular-nums">
-          <span class="flex items-center gap-1.5 text-feather-shade"><span class="w-2.5 h-2.5 rounded-full bg-feather"></span><span id="badge-completed">0</span> selesai</span>
-          <span class="flex items-center gap-1.5 text-eel"><span class="w-2.5 h-2.5 rounded-full bg-bee"></span><span id="badge-in-progress">0</span> mengerjakan</span>
-          <span class="flex items-center gap-1.5 text-wolf"><span class="w-2.5 h-2.5 rounded-full bg-hare"></span><span id="badge-not-started">0</span> belum mulai</span>
+        <div class="lt-card lt-card-green">
+          <div class="lt-banner lt-banner-green lt-banner-seamless py-6 px-6 space-y-2" style="min-height:152px">
+            <span id="proj-formatif-wm" class="wm-num-hero" style="font-size:168px;right:-8px;bottom:-48px" aria-hidden="true">B</span>
+            <svg class="vec-bg vec-banner vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+              <rect x="16" y="38" width="16" height="28" rx="4" fill="currentColor"/>
+              <rect x="42" y="24" width="16" height="42" rx="4" fill="currentColor"/>
+              <rect x="68" y="14" width="16" height="52" rx="4" fill="currentColor"/>
+            </svg>
+            <span class="relative z-10 inline-block px-2.5 py-0.5 rounded-full bg-white/25 text-white text-xs font-extrabold uppercase">Zona B · LogiTrace</span>
+            <div id="proj-formatif-group" class="relative z-10 lt-proj-group text-white">Kelompok B</div>
+            <p class="relative z-10 text-sm font-extrabold text-white/95">Masuk Stasiun Formatif</p>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- 1. BANTU SEKARANG -->
-    <section class="space-y-3" aria-labelledby="h-step1">
-      <div class="step-head">
-        <span class="step-num">1</span>
-        <div>
-          <h2 id="h-step1" class="step-title">Bantu sekarang</h2>
-          <p class="step-sub">Siswa yang salah beruntun pada topik yang sama. Datangi sesuai urutan.</p>
+      <!-- Bottom: Kode Kelas & Link -->
+      <div class="lt-proj-code-bar">
+        <div class="space-y-1">
+          <p class="text-xs font-extrabold uppercase text-wolf">Kode kelas</p>
+          <p id="class-code-url" class="text-sm font-extrabold text-macaw-shade">/student/</p>
         </div>
-      </div>
-      <div id="top-stuck-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      <div id="rapid-guess-container" class="hidden bg-polar border-2 border-bee/60 rounded-2xl px-4 py-3">
-        <p class="text-sm font-extrabold text-eel">Menjawab terlalu cepat <span id="rapid-guess-rte" class="font-bold text-wolf"></span></p>
-        <p class="text-xs font-bold text-wolf mt-0.5">Jawaban yang lebih cepat dari waktu membaca soal tidak dihitung ke penguasaan. Datangi dan minta siswa membaca soal dulu.</p>
-        <div id="rapid-guess-list" class="flex flex-wrap gap-2 mt-2"></div>
-      </div>
-      <div id="app-leave-container" class="hidden bg-polar border-2 border-macaw/40 rounded-2xl px-4 py-3">
-        <p class="text-sm font-extrabold text-eel">Keluar dari LogiTrace</p>
-        <p class="text-xs font-bold text-wolf mt-0.5">Siswa yang berpindah tab atau aplikasi saat soal tampil (lebih dari 3 detik). Bisa juga karena layar terkunci, jadi pastikan dengan melihat langsung.</p>
-        <div id="app-leave-list" class="flex flex-wrap gap-2 mt-2"></div>
-      </div>
-    </section>
-
-    <!-- 2. TOPIK YANG BELUM DIKUASAI KELAS -->
-    <section class="space-y-3" aria-labelledby="h-step2">
-      <div class="step-head">
-        <span class="step-num">2</span>
-        <div>
-          <h2 id="h-step2" class="step-title">Topik yang perlu dibahas ulang</h2>
-          <p class="step-sub">Rata-rata kelas per topik, dari yang paling lemah. Hanya dihitung dari soal yang sudah dijawab.</p>
-        </div>
-      </div>
-      <div class="bg-polar rounded-3xl border-2 border-swan border-b-[5px] p-5">
-        <div id="kc-summary-list" class="space-y-2.5"></div>
-        <button type="button" id="kc-toggle-btn" onclick="toggleAllKc()" class="hidden mt-3 text-xs font-extrabold text-macaw-shade hover:underline">Tampilkan semua 12 topik</button>
-      </div>
-    </section>
-
-    <!-- 3. DETAIL PER SISWA (progressive disclosure) -->
-    <section aria-labelledby="h-step3">
-      <details id="heatmap-details" class="group bg-polar rounded-3xl border-2 border-swan border-b-[5px]">
-        <summary class="list-none cursor-pointer p-5 flex items-center justify-between gap-3">
-          <div class="step-head">
-            <span class="step-num">3</span>
-            <div>
-              <h2 id="h-step3" class="step-title">Detail per siswa</h2>
-              <p class="step-sub" id="heatmap-subtitle">Peta penguasaan tiap siswa × 12 topik. Buka bila perlu menelusuri siswa tertentu.</p>
-            </div>
-          </div>
-          <span class="text-wolf text-lg transition group-open:rotate-180" aria-hidden="true">&#9662;</span>
-        </summary>
-
-        <div class="px-5 pb-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-eel">
-              <span class="flex items-center gap-1.5"><span class="legend-sw bg-cardinal"></span>Belum paham</span>
-              <span class="flex items-center gap-1.5"><span class="legend-sw bg-bee"></span>Berkembang</span>
-              <span class="flex items-center gap-1.5"><span class="legend-sw bg-mask"></span>Cakap</span>
-              <span class="flex items-center gap-1.5"><span class="legend-sw bg-feather"></span>Mahir</span>
-              <span class="flex items-center gap-1.5 text-wolf"><span class="legend-sw cell-untested"></span>Belum dijawab</span>
-            </div>
-            <div class="flex items-center gap-3 text-xs font-bold text-wolf">
-              <label class="flex items-center gap-1.5">Urutkan
-                <select id="heatmap-sort" onchange="rerenderHeatmap()" class="bg-snow border-2 border-swan rounded-xl px-2 py-1 text-eel font-extrabold focus:outline-none">
-                  <option value="need">Paling perlu bantuan</option>
-                  <option value="code">Kode siswa</option>
-                </select>
-              </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="heatmap-show-num" onchange="rerenderHeatmap()" class="accent-[#1CB0F6]"> Tampilkan angka
-              </label>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border-2 border-swan">
-            <table class="w-full min-w-[860px] table-fixed text-center border-collapse">
-              <thead id="heatmap-head"></thead>
-              <tbody id="heatmap-body" class="divide-y divide-swan text-xs font-num tabular-nums"></tbody>
-            </table>
-          </div>
-        </div>
-      </details>
-    </section>
-
-    <!-- 4. TES AWAL & TES AKHIR (pre-test Bentuk A, post-test Bentuk B; KM-01) -->
-    <section aria-labelledby="h-tests">
-      <details id="tests-details" class="bg-polar rounded-3xl border-2 border-swan border-b-[5px] p-5 sm:p-6 group">
-        <summary class="flex flex-wrap items-center justify-between gap-3 cursor-pointer list-none">
-          <div>
-            <h2 id="h-tests" class="step-title">Tes awal &amp; tes akhir</h2>
-            <p class="text-xs font-bold text-wolf mt-0.5">Tes awal memakai Bentuk A, tes akhir Bentuk B. 40 menit, tanpa petunjuk dan tanpa umpan balik.</p>
-          </div>
-          <span class="text-xs font-extrabold text-macaw-shade group-open:hidden">Buka</span>
-        </summary>
-        <div class="mt-4 space-y-4">
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="openTest('pre')" class="duo-btn duo-btn-blue px-4 py-2 text-xs">Buka tes awal (Bentuk A)</button>
-            <button type="button" onclick="openTest('post')" class="duo-btn duo-btn-green px-4 py-2 text-xs">Buka tes akhir (Bentuk B)</button>
-            <button type="button" onclick="loadTests()" class="duo-btn duo-btn-ghost px-4 py-2 text-xs">Muat ulang</button>
-          </div>
-          <div id="tests-list" class="space-y-3 text-sm font-bold text-wolf">Belum ada tes.</div>
-          <div id="test-results" class="hidden overflow-x-auto rounded-2xl border-2 border-swan"></div>
-          <div class="pt-2 border-t-2 border-swan">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-eel">Angket SUS (muncul otomatis setelah siswa selesai tes akhir)</h3>
-              <div class="flex gap-2">
-                <button type="button" onclick="loadSusResults()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Muat ulang</button>
-                <a href="/api/sus/export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>CSV</a>
-              </div>
-            </div>
-            <p id="sus-summary" class="text-xs font-bold text-wolf mt-1">Belum ada jawaban.</p>
-          </div>
-          <div class="pt-2 border-t-2 border-swan">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-eel">Angket singkat (setelah tes awal; butir 3 diulang setelah tes akhir)</h3>
-              <a href="/api/angket/export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>CSV</a>
-            </div>
-            <p id="angket-summary" class="text-xs font-bold text-wolf mt-1">Belum ada jawaban.</p>
-          </div>
-          <div id="metakognisi-box" class="pt-2 border-t-2 border-swan">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-eel">Data metakognisi (KM-08, tesis — hanya keterisian)</h3>
-              <div class="flex flex-wrap gap-2">
-                <a href="/api/metakognisi/self/export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>Penilaian diri CSV</a>
-                <a href="/api/metakognisi/kt-export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>Snapshot KT CSV</a>
-                <a href="/api/metakognisi/logs-export.csv" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs" download>Log perilaku CSV</a>
-              </div>
-            </div>
-            <p id="metakognisi-summary" class="text-xs font-bold text-wolf mt-1">Belum ada jawaban.</p>
-          </div>
-        </div>
-      </details>
-    </section>
-
-  </main>
-
-  <!-- MODAL: KELOLA (tabs ordered by frequency of use; destructive actions last) -->
-  <div id="modal-manage" role="dialog" aria-modal="true" aria-labelledby="modal-manage-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-
-      <div class="px-6 pt-4 flex items-start justify-between gap-3">
-        <div>
-          <h3 id="modal-manage-title" class="font-display font-extrabold text-xl text-eel leading-tight">Kelola</h3>
-          <p class="text-xs text-wolf font-bold mt-0.5">Atur sesi kuis, ulangi pengerjaan siswa, dan periksa label soal.</p>
-        </div>
-        <button type="button" onclick="closeManageModal()" aria-label="Tutup kelola" class="w-9 h-9 flex-shrink-0 rounded-xl border-2 border-swan text-wolf hover:text-eel flex items-center justify-center transition">&#10005;</button>
-      </div>
-
-      <div class="flex border-b-2 border-swan text-sm font-extrabold text-wolf px-4 mt-3 gap-1" role="tablist">
-        <button id="tab-btn-list" type="button" role="tab" onclick="switchModalTab('list')" class="tab-btn">Sesi</button>
-        <button id="tab-btn-reset" type="button" role="tab" onclick="switchModalTab('reset')" class="tab-btn">Ulangi pengerjaan</button>
-        <button id="tab-btn-cards" type="button" role="tab" onclick="switchModalTab('cards')" class="tab-btn">Kartu siswa</button>
-        <button id="tab-btn-labeler" type="button" role="tab" onclick="switchModalTab('labeler')" class="tab-btn">Cek soal <span id="review-count-badge" class="hidden ml-1 px-1.5 rounded-full bg-fox text-white text-[10px] align-middle"></span></button>
-      </div>
-
-      <div class="p-6 overflow-y-auto flex-1 bg-polar">
-
-        <!-- TAB: SESI -->
-        <div id="tab-content-list" class="space-y-4">
-          <p class="text-xs font-bold text-wolf leading-relaxed">
-            <b class="text-feather-shade">Sesi aktif</b> adalah kuis yang sedang dikerjakan siswa. Hanya satu sesi yang aktif.
-            Anda tetap bisa <b class="text-eel">melihat</b> hasil sesi lain di dasbor tanpa mengubah apa yang dikerjakan siswa.
-          </p>
-
-          <div id="modal-session-cards" class="space-y-2.5"></div>
-
-          <!-- Create session (collapsed until needed) -->
-          <div id="create-session-wrap">
-            <button type="button" id="btn-show-create" onclick="toggleCreateForm(true)" class="w-full py-3 rounded-2xl border-2 border-dashed border-hare text-sm font-extrabold text-macaw-shade hover:bg-macaw-soft/40 transition">
-              + Buat sesi baru
-            </button>
-            <form id="form-create-session" onsubmit="handleCreateSession(event)" class="hidden p-4 rounded-2xl bg-snow border-2 border-swan space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-display font-extrabold text-base text-eel">Sesi baru</h4>
-                <button type="button" onclick="toggleCreateForm(false)" class="text-xs font-extrabold text-wolf hover:text-eel">Batal</button>
-              </div>
-              <div>
-                <label for="create-title" class="block text-xs font-extrabold text-wolf mb-1">Judul sesi</label>
-                <input type="text" id="create-title" required placeholder="Contoh: Server Softswitch &amp; DHCP VoIP" class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-bold text-eel focus:border-macaw focus:outline-none">
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="create-session-num" class="block text-xs font-extrabold text-wolf mb-1">Pertemuan ke-</label>
-                  <input type="number" id="create-session-num" min="1" max="10" value="1" required class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
-                </div>
-                <div>
-                  <label for="create-max-items" class="block text-xs font-extrabold text-wolf mb-1">Jumlah soal per siswa</label>
-                  <input type="number" id="create-max-items" min="6" max="50" value="20" required class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
-                </div>
-              </div>
-              <p class="text-xs font-bold text-fox bg-fox-soft rounded-xl px-3 py-2">
-                Sesi baru langsung menjadi <b>sesi aktif</b>: siswa akan mengerjakan sesi ini, bukan sesi sebelumnya.
-              </p>
-              <button type="submit" class="w-full duo-btn duo-btn-green py-3 px-4 text-xs">Buat &amp; aktifkan</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- TAB: ULANGI PENGERJAAN -->
-        <div id="tab-content-reset" class="hidden space-y-5">
-          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-snow border-2 border-swan text-xs font-bold text-wolf">
-            Berlaku untuk sesi: <span id="reset-session-name" class="text-eel font-extrabold truncate">—</span>
-          </div>
-
-          <section class="space-y-2">
-            <h4 class="font-display font-extrabold text-base text-eel">Satu siswa</h4>
-            <p class="text-xs font-bold text-wolf">Untuk siswa yang salah perangkat, terputus, atau diizinkan mencoba ulang dari Soal 1.</p>
-            <div class="flex gap-2">
-              <select id="modal-select-student" aria-label="Pilih siswa" class="flex-1 bg-polar border-2 border-swan rounded-2xl px-3 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
-                <option value="">Pilih siswa...</option>
-              </select>
-              <button type="button" onclick="resetSelectedStudent()" class="duo-btn duo-btn-ghost px-5 py-2 text-xs">Ulangi</button>
-            </div>
-          </section>
-
-          <section class="p-4 rounded-2xl border-2 border-cardinal/40 bg-cardinal-soft/30 space-y-2">
-            <h4 class="font-display font-extrabold text-base text-cardinal-shade">Seluruh kelas</h4>
-            <p class="text-xs font-bold text-eel leading-relaxed">
-              Semua siswa kembali ke Soal 1 dan progres di dasbor kosong lagi.
-              Riwayat jawaban lama tetap tersimpan untuk audit.
-            </p>
-            <button type="button" onclick="promptResetAllCurrentSession()" class="duo-btn duo-btn-red py-2.5 px-4 text-xs">Ulangi seluruh kelas</button>
-          </section>
-        </div>
-
-        <!-- TAB: KARTU SISWA -->
-        <div id="tab-content-cards" class="hidden space-y-4">
-          <div class="p-4 rounded-2xl bg-snow border-2 border-swan space-y-1.5 text-xs font-bold text-eel leading-relaxed">
-            <p>Siswa masuk dengan <b>kode siswa + PIN</b> dari kartunya, ditambah <b>kode kelas</b> yang tampil di dasbor Anda.</p>
-            <p class="text-wolf">PIN hanya muncul saat kartu dicetak; sistem menyimpan versi terenkripsi. Kartu hilang? Buat PIN baru untuk siswa itu saja.</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p id="cards-summary" class="text-xs font-bold text-wolf">Memuat...</p>
-            <button type="button" onclick="promptPrintAllCards()" class="duo-btn duo-btn-green px-4 py-2 text-xs">Cetak kartu semua siswa</button>
-          </div>
-          <div class="rounded-2xl border-2 border-swan overflow-hidden">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-snow text-[11px] font-extrabold uppercase text-wolf">
-                <tr><th class="p-2.5">Siswa</th><th class="p-2.5">Kartu</th><th class="p-2.5">Perangkat</th><th class="p-2.5 text-right"><span class="sr-only">Aksi</span></th></tr>
-              </thead>
-              <tbody id="cards-student-rows" class="divide-y divide-swan font-bold text-eel"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- TAB: CEK SOAL -->
-        <div id="tab-content-labeler" class="hidden space-y-5">
-          <details class="group rounded-2xl border-2 border-swan">
-            <summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between text-sm font-extrabold text-eel">
-              Uji soal baru: topik apa yang terdeteksi?
-              <span class="text-wolf transition group-open:rotate-180" aria-hidden="true">&#9662;</span>
-            </summary>
-            <div class="px-4 pb-4 space-y-3">
-              <form id="form-test-label" onsubmit="handleTestItemLabel(event)" class="space-y-3">
-                <div>
-                  <label for="label-test-prompt" class="block text-xs font-extrabold text-wolf mb-1">Teks soal</label>
-                  <textarea id="label-test-prompt" rows="3" required minlength="10" placeholder="Tempel teks soal di sini..." class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-bold text-eel focus:border-macaw focus:outline-none"></textarea>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input type="text" id="label-opt-a" aria-label="Pilihan A" placeholder="Pilihan A" class="bg-polar border-2 border-swan rounded-xl px-3 py-2 text-sm text-eel font-bold focus:border-macaw focus:outline-none">
-                  <input type="text" id="label-opt-b" aria-label="Pilihan B" placeholder="Pilihan B" class="bg-polar border-2 border-swan rounded-xl px-3 py-2 text-sm text-eel font-bold focus:border-macaw focus:outline-none">
-                  <input type="text" id="label-opt-c" aria-label="Pilihan C" placeholder="Pilihan C" class="bg-polar border-2 border-swan rounded-xl px-3 py-2 text-sm text-eel font-bold focus:border-macaw focus:outline-none">
-                  <input type="text" id="label-opt-d" aria-label="Pilihan D" placeholder="Pilihan D" class="bg-polar border-2 border-swan rounded-xl px-3 py-2 text-sm text-eel font-bold focus:border-macaw focus:outline-none">
-                </div>
-                <button type="submit" id="btn-submit-label" class="w-full duo-btn duo-btn-blue py-3 px-4 text-xs">Deteksi topik</button>
-              </form>
-              <div id="label-result-card" class="hidden p-4 bg-snow rounded-2xl border-2 border-swan space-y-3"></div>
-            </div>
-          </details>
-
-
-          <section class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <h4 class="font-display font-extrabold text-base text-eel">Soal yang perlu Anda periksa</h4>
-              <button type="button" onclick="loadReviewQueue()" class="text-xs font-extrabold text-macaw-shade hover:underline">Muat ulang</button>
-            </div>
-            <p class="text-xs font-bold text-wolf">Sistem ragu soal ini masuk topik yang tepat. Pastikan topiknya benar, lalu setujui.</p>
-            <div id="review-queue-container" class="space-y-2.5"></div>
-          </section>
-
-        </div>
-
+        <p id="class-code-big" class="lt-proj-code">----</p>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: RINGKASAN KELAS (read order: kondisi -> topik -> kelompok belajar -> catatan lengkap) -->
-  <div id="modal-summary" role="dialog" aria-modal="true" aria-labelledby="modal-summary-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
-    <div class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
-
-      <div class="px-6 py-4 flex items-start justify-between gap-3 border-b-2 border-swan">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h3 id="modal-summary-title" class="font-display font-extrabold text-xl text-eel leading-tight">Ringkasan Kelas</h3>
-          </div>
-          <p id="sum-session-line" class="text-xs text-wolf font-bold mt-0.5 truncate">Memuat sesi...</p>
-        </div>
-        <button type="button" onclick="closeSummaryModal()" aria-label="Tutup ringkasan" class="w-9 h-9 flex-shrink-0 rounded-xl border-2 border-swan text-wolf hover:text-eel flex items-center justify-center transition">&#10005;</button>
-      </div>
-
-      <div class="p-6 overflow-y-auto flex-1 bg-polar">
-
-        <div id="summary-loading" class="py-12 flex flex-col items-center justify-center gap-3">
-          <div class="w-9 h-9 border-4 border-swan border-t-feather rounded-full animate-spin"></div>
-          <p class="text-xs font-bold text-wolf">Menyusun ringkasan kelas...</p>
-        </div>
-
-        <div id="summary-content" class="hidden space-y-7">
-
-          <!-- A. Kondisi kelas -->
-          <section class="space-y-3">
-            <div id="sum-coverage-warning" class="hidden flex items-start gap-2.5 p-3 rounded-2xl bg-bee-soft border-2 border-bee/60 text-sm font-bold text-eel"></div>
-            <div class="grid grid-cols-3 gap-3">
-              <div class="kpi">
-                <span class="kpi-label">Selesai</span>
-                <span id="sum-completion" class="kpi-value text-eel">0/0</span>
-                <span id="sum-completion-sub" class="text-[11px] font-bold text-wolf">siswa</span>
-              </div>
-              <div class="kpi">
-                <span class="kpi-label">Jawaban benar</span>
-                <span id="sum-accuracy" class="kpi-value text-macaw-shade">0%</span>
-                <span id="sum-total-resp" class="text-[11px] font-bold text-wolf">dari 0 soal</span>
-              </div>
-              <div class="kpi">
-                <span class="kpi-label">Penguasaan</span>
-                <span id="sum-avg-mastery" class="kpi-value text-eel">0%</span>
-                <span id="sum-avg-level" class="text-[11px] font-bold text-wolf">—</span>
-              </div>
-            </div>
-          </section>
-
-          <!-- B. Topik -->
-          <section class="space-y-3">
-            <div class="step-head">
-              <span class="step-num">1</span>
-              <div>
-                <h4 class="step-title text-lg">Apa yang perlu diulang?</h4>
-                <p class="step-sub">Topik dengan rata-rata di bawah 55% layak dibahas lagi di awal pertemuan berikutnya.</p>
-              </div>
-            </div>
-            <div id="sum-bottlenecks-list" class="space-y-2"></div>
-            <div class="pt-1">
-              <p class="text-[11px] font-extrabold uppercase text-wolf mb-1.5">Sudah dikuasai kelas</p>
-              <div id="sum-strengths-list" class="flex flex-wrap gap-2"></div>
-            </div>
-          </section>
-
-          <!-- C. Kelompok belajar -->
-          <section class="space-y-3">
-            <div class="step-head">
-              <span class="step-num">2</span>
-              <div>
-                <h4 class="step-title text-lg">Kelompok belajar pertemuan berikutnya</h4>
-                <p class="step-sub">Siswa yang sudah paham mengajari 1–2 teman yang belum, pada topik yang sama.</p>
-              </div>
-            </div>
-
-            <details class="group rounded-2xl bg-snow border-2 border-swan">
-              <summary class="list-none cursor-pointer px-4 py-2.5 text-xs font-extrabold text-macaw-shade flex items-center gap-1.5">
-                <span class="transition group-open:rotate-90">&#9656;</span> Bagaimana kelompok ini disusun?
-              </summary>
-              <ul class="px-4 pb-3 text-xs font-bold text-eel space-y-1.5 list-disc pl-8">
-                <li><b>Teman pengajar</b> = siswa dengan penguasaan topik <b>&ge; 70%</b>.</li>
-                <li><b>Yang dibantu</b> = siswa dengan penguasaan topik <b>&le; 45%</b>, maksimal 2 orang per pengajar.</li>
-                <li>Hanya untuk topik terlemah; tiap siswa masuk ke satu kelompok saja.</li>
-                <li>Bila belum ada siswa yang paham suatu topik, kelompok itu <b>dibimbing langsung oleh Anda</b>.</li>
-                <li>Ini saran sistem. Silakan ubah sesuai pengenalan Anda terhadap siswa.</li>
-              </ul>
-            </details>
-
-            <div id="sum-peer-tutoring-cards" class="space-y-3"></div>
-          </section>
-
-          <!-- D. Catatan lengkap -->
-          <details class="group rounded-2xl border-2 border-swan">
-            <summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between text-sm font-extrabold text-eel">
-              Catatan lengkap (untuk laporan / jurnal mengajar)
-              <span class="text-wolf transition group-open:rotate-180" aria-hidden="true">&#9662;</span>
-            </summary>
-            <div id="sum-narrative-text" class="px-4 pb-4 text-sm font-bold text-eel leading-relaxed space-y-3"></div>
-          </details>
-
-        </div>
-      </div>
-
-      <div class="px-6 py-3.5 bg-snow border-t-2 border-swan flex flex-wrap items-center justify-end gap-2">
-        <button type="button" onclick="copySummaryText()" class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Salin teks</button>
-        <button type="button" onclick="downloadSummaryFile()" class="duo-btn duo-btn-ghost px-3.5 py-2 text-xs">Unduh .txt</button>
-        <button type="button" onclick="closeSummaryModal()" class="duo-btn duo-btn-green px-5 py-2 text-xs">Tutup</button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- CUSTOM TACTILE CONFIRM MODAL (Replaces native confirm()) -->
-  <div id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] max-w-md w-full p-6 space-y-4">
-      <div class="space-y-1.5">
-        <h3 id="confirm-title" class="font-display text-2xl font-extrabold text-eel">Konfirmasi Reset</h3>
-        <p id="confirm-body" class="text-sm font-bold text-wolf whitespace-pre-line leading-relaxed"></p>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-        <button id="confirm-cancel-btn" type="button" class="flex-1 duo-btn duo-btn-ghost py-3 px-4 text-xs">
-          Batal
-        </button>
-        <button id="confirm-ok-btn" type="button" class="flex-1 duo-btn duo-btn-red py-3 px-4 text-xs">
-          Ya, Lanjutkan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TEACHER LOGIN (shown until the teacher cookie is valid) -->
-  <div id="teacher-login" class="hidden fixed inset-0 z-[70] bg-snow flex items-center justify-center p-4">
-    <form onsubmit="submitTeacherLogin(event)" class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] w-full max-w-sm p-6 space-y-4">
-      <div class="flex items-center gap-3">
-        <img src="/assets/maskot.png" alt="" width="44" height="44" class="w-11 h-11 object-contain">
-        <div>
-          <h2 class="font-display font-extrabold text-xl text-eel leading-tight">Dasbor Guru</h2>
-          <p class="text-xs font-bold text-wolf">Masuk untuk memantau kelas.</p>
-        </div>
-      </div>
-      <div>
-        <label for="teacher-password" class="block text-xs font-extrabold text-wolf mb-1">Kata sandi guru</label>
-        <input id="teacher-password" type="password" autocomplete="current-password" required class="w-full bg-snow border-2 border-swan rounded-2xl px-3.5 py-3 text-sm font-bold text-eel focus:border-macaw focus:bg-polar focus:outline-none">
-      </div>
-      <p id="teacher-login-error" class="hidden text-xs font-extrabold text-cardinal-shade"></p>
-      <button type="submit" id="btn-teacher-login" class="w-full duo-btn duo-btn-green py-3 px-4 text-xs">Masuk</button>
-      <p class="text-[11px] font-bold text-wolf leading-relaxed">Kata sandi diatur di file <code>.env</code> (LOGITRACE_TEACHER_PASSWORD), atau lihat <code>teacher_password.txt</code> di folder aplikasi.</p>
-    </form>
-  </div>
-
-  <!-- CLASS CODE, PROJECTOR VIEW -->
-  <div id="class-code-view" class="hidden fixed inset-0 z-[65] bg-polar flex flex-col items-center justify-center gap-6 p-6 text-center" onclick="closeClassCodeView()">
-    <p class="font-display text-2xl sm:text-3xl font-extrabold text-wolf">Kode kelas</p>
-    <p id="class-code-big" class="font-num font-bold text-eel tracking-[0.25em] leading-none" style="font-size:min(28vw,220px)">----</p>
-    <p class="text-lg sm:text-xl font-bold text-eel">Buka <span id="class-code-url" class="text-macaw-shade font-extrabold">/student/</span>, lalu masukkan kode siswa, PIN, dan kode ini.</p>
-    <p class="text-sm font-bold text-wolf">Klik di mana saja untuk menutup.</p>
-  </div>
-
-  <!-- TOAST NOTIFICATION CONTAINER -->
+  <!-- TOAST -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
-  <!-- FOOTER -->
-  <footer class="py-4 text-center text-xs font-sans font-bold text-wolf border-t-2 border-swan bg-polar">
-    LogiTrace &bull; Dasbor Guru &bull; SMK Negeri 4 Bandung
-  </footer>
-
-  <script src="/teacher/auth.js?v=10"></script>
-  <script src="/teacher/app.js?v=9"></script>
-  <script src="/teacher/modals.js?v=10"></script>
-  <script src="/teacher/tests.js?v=4"></script>
+  <script src="/assets/ui-overhaul.js?v=2"></script>
+  <script src="/teacher/auth.js?v=17"></script>
+  <script src="/teacher/app.js?v=25"></script>
+  <script src="/teacher/modals.js?v=22"></script>
+  <script src="/teacher/tests.js?v=9"></script>
 </body>
 </html>

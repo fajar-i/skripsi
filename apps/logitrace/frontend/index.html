@@ -5,36 +5,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LogiTrace</title>
+  <link rel="icon" type="image/png" href="/assets/maskot.png?v=2">
 
   <link rel="stylesheet" href="/assets/fonts.css?v=1">
   <link rel="stylesheet" href="/assets/tailwind.css?v=1">
+  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=9">
 
   <style>
-    :root {
-      --green: #58CC02;
-      --green-shade: #46A302;
-      --blue: #1CB0F6;
-      --blue-shade: #1899D6;
-      --swan: #E5E5E5;
-      --eel: #4B4B4B;
-    }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
-      background-color: #FFFFFF;
-      color: #4B4B4B;
+      background-color: #F7F7F7;
+      color: #3C3C3C;
       font-family: Nunito, system-ui, -apple-system, sans-serif;
       font-weight: 700;
       -webkit-font-smoothing: antialiased;
     }
 
-    h1,
-    h2,
-    h3,
-    .font-display {
+    h1, h2, h3, .font-display {
       font-family: "Baloo 2", Nunito, system-ui, sans-serif;
     }
 
@@ -44,442 +32,253 @@
       justify-content: center;
       gap: 8px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       border-radius: 16px;
-      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+      border: 0;
       cursor: pointer;
     }
+    .duo-btn-green { background: #58CC02; color: #FFFFFF; box-shadow: 0 4px 0 #46A302; }
+    .duo-btn-green:hover { filter: brightness(1.05); }
+    .duo-btn-green:active { transform: translateY(4px); box-shadow: 0 0 0 #46A302; }
 
-    /* Tambahkan border transparan pada tombol berwarna agar tingginya sama dengan tombol ghost */
-    .duo-btn-green {
-      background: #58CC02;
-      color: #FFFFFF;
-      border: 2px solid transparent;
-      box-shadow: 0 4px 0 #46A302;
-    }
+    .duo-btn-blue { background: #1CB0F6; color: #FFFFFF; box-shadow: 0 4px 0 #1899D6; }
+    .duo-btn-blue:hover { filter: brightness(1.05); }
+    .duo-btn-blue:active { transform: translateY(4px); box-shadow: 0 0 0 #1899D6; }
 
-    .duo-btn-green:hover {
-      filter: brightness(1.05);
-    }
-
-    .duo-btn-green:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #46A302;
-    }
-
-    .duo-btn-blue {
-      background: #1CB0F6;
-      color: #FFFFFF;
-      border: 2px solid transparent;
-      box-shadow: 0 4px 0 #1899D6;
-    }
-
-    .duo-btn-blue:hover {
-      filter: brightness(1.05);
-    }
-
-    .duo-btn-blue:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #1899D6;
-    }
-
-    /* Samakan dengan box-shadow agar tinggi fisiknya tidak membengkak 8px */
     .duo-btn-ghost {
       background: #FFFFFF;
       color: #4B4B4B;
-      border: 2px solid #E5E5E5;
-      box-shadow: 0 4px 0 #E5E5E5;
+      border: 0;
+      box-shadow: inset 0 0 0 2px #E5E5E5, 0 4px 0 #CFCFCF;
     }
+    .duo-btn-ghost:hover { background: #F7F7F7; }
+    .duo-btn-ghost:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px #E5E5E5, 0 0 0 #CFCFCF; }
 
-    .duo-btn-ghost:hover {
-      background: #F7F7F7;
-    }
-
-    .duo-btn-ghost:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #E5E5E5;
-    }
-
-    .duo-btn-white {
-      background: #FFFFFF;
-      color: #58CC02;
-      box-shadow: 0 4px 0 #46A302;
-    }
-
-    .duo-btn-white:hover {
-      filter: brightness(0.98);
-    }
-
-    .duo-btn-white:active {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 #46A302;
-    }
+    .duo-btn-white { background: #FFFFFF; color: #46A302; box-shadow: 0 4px 0 #3E9102; }
+    .duo-btn-white:hover { filter: brightness(0.98); }
+    .duo-btn-white:active { transform: translateY(4px); box-shadow: 0 0 0 #3E9102; }
 
     .preview-opt {
       background: #FFFFFF;
       border: 2px solid #E5E5E5;
       border-bottom-width: 4px;
-      border-radius: 16px;
-      transition: transform 0.06s ease, border-bottom-width 0.06s ease, background-color 0.15s ease, border-color 0.15s ease;
+      border-radius: 14px;
       cursor: pointer;
     }
+    .preview-opt:hover { background: #F7F7F7; }
+    .preview-opt:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .preview-opt.is-correct { border-color: #58CC02; background: #EAFBD6; }
+    .preview-opt.is-wrong { border-color: #FF4B4B; background: #FFDFDF; }
 
-    .preview-opt:hover {
-      background: #F7F7F7;
+    .lt-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
     }
-
-    .preview-opt:active {
-      transform: translateY(2px);
-      border-bottom-width: 2px;
-    }
-
-    .preview-opt.is-correct {
-      border-color: #58CC02;
-      background: #EAFBD6;
-    }
-
-    .preview-opt.is-wrong {
-      border-color: #FF4B4B;
-      background: #FFDFDF;
-    }
-
-    .spring-bar {
-      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    @media (min-width: 900px) {
+      .lt-hero-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
     }
   </style>
 </head>
 
-<body class="min-h-screen flex flex-col bg-polar text-eel selection:bg-feather-soft selection:text-eel">
+<body class="min-h-screen flex flex-col bg-snow text-eel selection:bg-feather-soft selection:text-eel">
 
   <!-- TOP NAVIGATION -->
-  <header class="sticky top-0 z-40 bg-polar/95 backdrop-blur-sm border-b-2 border-swan">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-      <!-- Kiri: Logo & Brand -->
-      <a href="/" class="flex items-center gap-3 group">
-        <img src="/assets/maskot.png" alt="Logo LogiTrace" width="44" height="44" draggable="false"
-          class="w-11 h-11 object-contain transition-transform group-active:translate-y-0.5 shrink-0 select-none">
-          <div class="flex flex-col justify-center">
-          <span class="font-display font-extrabold text-xl tracking-tight text-eel leading-none">LogiTrace</span>
-          <span class="text-[11px] font-bold text-wolf hidden sm:block leading-none mt-1">Evaluasi Formatif dan
-            Adaptif</span>
+  <header class="sticky top-0 z-40 bg-polar border-b-2 border-swan">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="lt-brand-badge">
+          <img src="/assets/maskot.png?v=2" alt="Logo LogiTrace" width="32" height="32" draggable="false"
+            class="w-8 h-8 object-contain select-none">
         </div>
+        <span class="font-display font-extrabold text-xl tracking-tight text-eel leading-none">LogiTrace</span>
       </a>
 
-      <!-- Kanan: Navigasi -->
-      <nav class="flex items-center gap-2 sm:gap-3">
-        <a href="#cara-kerja"
-          class="hidden md:inline-flex items-center justify-center border-2 border-transparent text-sm font-extrabold text-wolf hover:text-eel px-3 py-2.5 rounded-xl transition">
-          Cara Kerja
-        </a>
-        <a href="/teacher/"
-          class="duo-btn duo-btn-ghost -mt-1 inline-flex items-center justify-center text-xs sm:text-sm px-3.5 sm:px-4 py-2.5">
-          Panel Guru
-        </a>
-        <a href="/student/"
-          class="duo-btn duo-btn-green -mt-1 inline-flex items-center justify-center text-xs sm:text-sm px-4 sm:px-5 py-2.5">
-          Mulai Latihan
-        </a>
+      <nav class="flex items-center gap-2">
+        <a href="/documentation/" class="duo-btn duo-btn-ghost text-xs px-4 py-2.5">Docs</a>
+        <a href="/teacher/" class="duo-btn duo-btn-blue text-xs px-4 py-2.5">Guru</a>
+        <a href="/student/" class="duo-btn duo-btn-green text-xs px-4 py-2.5">Siswa</a>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
 
-    <!-- HERO SECTION -->
-    <section class="py-4 sm:py-4 border-b-2 border-swan bg-polar">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <!-- HERO BANNER CARD: Gaya C Bold Feather Green + zoomed-in "01" watermark + VoIP vector art + interactive mini demo -->
+    <section class="lt-card lt-card-green lt-enter">
+      <div class="lt-banner lt-banner-green p-6 sm:p-8">
+        <span class="wm-num-hero" style="font-size:240px;right:-16px;bottom:-72px" aria-hidden="true">01</span>
+        <svg class="vec-bg vec-banner vec-sz-hero text-white" style="width:280px;height:156px;opacity:0.15" viewBox="0 0 260 150" fill="none" aria-hidden="true">
+          <rect x="18" y="34" width="76" height="50" rx="12" stroke="currentColor" stroke-width="6" transform="rotate(-12 56 59)"/>
+          <circle cx="156" cy="54" r="26" stroke="currentColor" stroke-width="6"/>
+          <path d="M90 74 L132 62 M180 68 L226 94" stroke="currentColor" stroke-width="5" stroke-dasharray="8 6"/>
+          <rect x="196" y="92" width="46" height="32" rx="8" stroke="currentColor" stroke-width="5"/>
+        </svg>
 
-          <!-- Left Column: Student Pitch -->
-          <div class="lg:col-span-6 space-y-6">
-
-            <div>
-              <!-- Maskot: rata di atas heading, tanpa menimpa teks -->
-              <img src="/assets/maskot.png" alt="" aria-hidden="true" draggable="false"
-                class="block mx-auto -mb-2 w-36 sm:w-52 h-auto pointer-events-none select-none">
-              <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-eel leading-[1.12] tracking-tight">
-                Belajar pas di levelmu, <span class="text-feather">selangkah demi selangkah.</span>
-              </h1>
-            </div>
-
-            <p class="text-base sm:text-lg text-wolf font-bold leading-relaxed">
-              Gak perlu bosan dengan soal yang terlalu gampang atau mentok di soal yang bikin pusing. Tingkat kesulitan
-              soal otomatis menyesuaikan pemahamanmu, ditemani petunjuk bertahap saat kamu butuh bantuan.
-            </p>
-
+        <div class="relative z-10 lt-hero-grid">
+          <!-- Left Pitch (minimal, bold!) -->
+          <div class="space-y-4">
+            <img src="/assets/maskot.png?v=2" alt="" aria-hidden="true" draggable="false"
+              class="w-24 sm:w-32 h-auto pointer-events-none select-none">
+            <h1 class="lt-hero-title text-3xl sm:text-5xl text-white">
+              Belajar adaptif,<br>pas di levelmu.
+            </h1>
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="/student/" class="duo-btn duo-btn-green text-sm sm:text-[15px] px-6 py-3.5">
-                <span>Masuk Sebagai Siswa</span>
+              <a href="/student/" class="duo-btn duo-btn-white text-sm px-6 py-3.5">
+                <span>Mulai Siswa</span>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"
-                    stroke-linejoin="round" />
+                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </a>
-              <a href="/teacher/" class="duo-btn duo-btn-ghost text-sm sm:text-[15px] px-5 py-3">
-                Buka Panel Guru
-              </a>
-            </div>
-
-            <!-- 3 Compact Benefit Tiles -->
-            <!-- <div class="grid grid-cols-3 gap-3 pt-4">
-              <div class="p-3 rounded-2xl bg-snow border-2 border-swan">
-                <span class="font-num font-bold text-base text-feather-shade block leading-tight">12 Materi</span>
-                <span class="text-xs text-wolf font-bold">Soal mengikuti level</span>
-              </div>
-              <div class="p-3 rounded-2xl bg-snow border-2 border-swan">
-                <span class="font-num font-bold text-base text-macaw-shade block leading-tight">3 Petunjuk</span>
-                <span class="text-xs text-wolf font-bold">Panduan tanpa bocoran</span>
-              </div>
-              <div class="p-3 rounded-2xl bg-snow border-2 border-swan">
-                <span class="font-num font-bold text-base text-fox block leading-tight">1:1 PC Lab</span>
-                <span class="text-xs text-wolf font-bold">Giliran praktik utuh</span>
-              </div>
-            </div> -->
-          </div>
-
-          <!-- Right Column: Interactive Duolingo-style Mini Lesson Card -->
-          <div class="lg:col-span-6">
-            <div class="bg-polar rounded-3xl border-2 border-swan border-b-[6px] p-5 sm:p-6 space-y-5">
-
-              <!-- Mini HUD -->
-              <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-xl bg-macaw-soft text-macaw-shade font-num text-[11px] font-bold">
-                  SOAL 7/20
-                </span>
-                <div class="flex-1 h-4 rounded-full bg-swan overflow-hidden">
-                  <div id="demo-progress"
-                    class="h-full bg-feather rounded-full shadow-[inset_0_-3px_0_rgba(0,0,0,0.08)] spring-bar"
-                    style="width: 35%"></div>
-                </div>
-                <!-- <span class="text-xs font-extrabold text-fox uppercase tracking-wide">
-                  Adaptif
-                </span> -->
-              </div>
-
-              <!-- Topic Pill & Question -->
-              <div class="space-y-2">
-                <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-wolf">
-                  Materi Layanan VoIP (TP 2.3) &bull; Coba klik jawaban di bawah!
-                </span>
-                <h2 class="font-display text-xl sm:text-2xl font-extrabold text-eel leading-snug">
-                  Klien VoIP sudah berstatus Registered di server Asterisk, namun panggilan ke nomor 102 dibalas 404 Not
-                  Found. Apa penyebab paling tepat?
-                </h2>
-              </div>
-
-              <!-- Clickable Preview Options -->
-              <div id="demo-options" class="space-y-2.5">
-                <button type="button" onclick="selectHeroDemo('A', this)"
-                  class="preview-opt w-full p-2 flex items-center gap-3 text-left">
-                  <span
-                    class="w-8 h-8 rounded-xl border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf flex-shrink-0">A</span>
-                  <span class="text-sm font-bold text-eel">Port SIP 5060 belum dibuka di klien</span>
-                </button>
-                <button type="button" onclick="selectHeroDemo('B', this)"
-                  class="preview-opt is-correct w-full p-2 flex items-center justify-between gap-3 text-left">
-                  <div class="flex items-center gap-3">
-                    <span
-                      class="w-8 h-8 rounded-xl border-2 border-feather bg-feather text-white flex items-center justify-center font-num font-bold text-xs flex-shrink-0">B</span>
-                    <span class="text-sm font-extrabold text-eel">Aturan dial plan atau context di extensions.conf belum sesuai</span>
-                  </div>
-                  <span
-                    class="demo-tick w-6 h-6 rounded-full bg-feather text-white flex items-center justify-center flex-shrink-0">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round"
-                        stroke-linejoin="round" />
-                    </svg>
-                  </span>
-                </button>
-                <button type="button" onclick="selectHeroDemo('C', this)"
-                  class="preview-opt w-full p-2 flex items-center gap-3 text-left">
-                  <span
-                    class="w-8 h-8 rounded-xl border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf flex-shrink-0">C</span>
-                  <span class="text-sm font-bold text-eel">Layanan DHCP server Debian belum aktif</span>
-                </button>
-              </div>
-
-              <!-- Demo Feedback + Hint Callout -->
-              <div id="demo-feedback" class="p-4 rounded-2xl bg-feather-soft border-2 border-feather/40 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span id="demo-fb-title" class="font-display font-extrabold text-base text-feather-shade">
-                    Mantap! Tepat sekali
-                  </span>
-                  <span id="demo-mastery"
-                    class="font-num text-xs font-bold px-2.5 py-0.5 rounded-full bg-polar text-feather-shade border border-feather/30">
-                    48% &rarr; 63%
-                  </span>
-                </div>
-                <p id="demo-fb-body" class="text-xs sm:text-sm font-bold text-eel leading-relaxed">
-                  Status Registered menandakan akun sip.conf sudah cocok, sedangkan 404 Not Found berarti aturan
-                  pemanggilan (context/dial plan) di extensions.conf belum mengarah ke 102.
-                </p>
-              </div>
-
-              <!-- Toggle Hint Preview -->
-              <div class="flex items-center justify-between pt-1">
-                <button type="button" onclick="toggleHeroHint()"
-                  class="text-xs font-extrabold uppercase tracking-wider text-macaw-shade hover:underline flex items-center gap-1.5">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2Z"
-                      stroke="#ffa72a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                  <span class="text-fox">Intip Petunjuk Level 1</span>
-                </button>
-              </div>
-
-              <div id="demo-hint-box"
-                class="hidden p-3.5 rounded-2xl bg-macaw-soft border-2 border-macaw/40 text-xs font-bold text-eel leading-relaxed">
-                <span class="text-macaw-shade font-extrabold uppercase tracking-wide block mb-0.5">Petunjuk Sokratik
-                  Level 1:</span>
-                Bedakan lapisan registrasi dan lapisan panggilan: jika status sudah Registered, periksa berkas yang
-                mengatur pengalihan nomor tujuan (dial plan).
-              </div>
-
+              <a href="/teacher/" class="duo-btn duo-btn-blue text-sm px-5 py-3.5">Panel Guru</a>
             </div>
           </div>
 
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 2: CARA KERJA -->
-    <section id="cara-kerja" class="py-12 sm:py-16 bg-snow border-b-2 border-swan">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
-        <div class="max-w-2xl">
-          <span
-            class="inline-block px-3 py-1 rounded-full bg-polar border-2 border-swan font-num text-[11px] font-semibold uppercase tracking-wider text-wolf mb-2">
-            Kenapa LogiTrace?
-          </span>
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-eel leading-tight">
-            Bukan kuis biasa — sistem ini ikut belajar cara kamu berpikir.
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="bg-polar p-6 sm:p-7 rounded-3xl border-2 border-swan border-b-[6px] space-y-3">
-            <div
-              class="w-12 h-12 rounded-2xl bg-feather shadow-[0_4px_0_#46A302] text-white font-num font-bold text-xl flex items-center justify-center">
-              01
+          <!-- Right Interactive Mini Lesson Card -->
+          <div class="lt-card p-4 sm:p-5 text-eel space-y-3 bg-polar">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-xl bg-macaw-soft text-macaw-shade font-num text-xs font-bold">7/20</span>
+              <div class="lt-progress-track flex-1">
+                <div id="demo-progress" class="lt-progress-fill bg-feather spring-bar" style="width: 35%"></div>
+              </div>
             </div>
-            <h3 class="font-display text-xl font-extrabold text-eel">
-              Soal Mengikuti Levelmu (Knowledge Tracing)
-            </h3>
-            <p class="text-sm font-bold text-wolf leading-relaxed">
-              Setiap jawaban langsung memperbarui estimasi penguasaanmu pada 9 topik layanan VoIP. Jika kamu sudah kuat
-              di konsep dasar VoIP, tantangan naik ke studi kasus. Jika masih ragu, kamu diberi latihan penguatan lebih
-              dulu.
-            </p>
-          </div>
 
-          <div class="bg-polar p-6 sm:p-7 rounded-3xl border-2 border-swan border-b-[6px] space-y-3">
-            <div
-              class="w-12 h-12 rounded-2xl bg-macaw shadow-[0_4px_0_#1899D6] text-white font-num font-bold text-xl flex items-center justify-center">
-              02
-            </div>
-            <h3 class="font-display text-xl font-extrabold text-eel">
-              Petunjuk Bertahap Saat Buntu (Bantuan RAG)
-            </h3>
-            <p class="text-sm font-bold text-wolf leading-relaxed">
-              Lupa aturan <span class="font-num font-semibold text-eel">context</span> di <span
-                class="font-num font-semibold text-eel">sip.conf</span> atau penyebab <span
-                class="font-num font-semibold text-eel">404 Not Found</span>? Buka 3 tingkat petunjuk singkat dari
-              materi VoIP kelasmu. Kamu dipandu menemukan jawabannya sendiri tanpa langsung diberi kunci!
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3: ALUR STATION ROTATION -->
-    <section class="py-12 sm:py-16 bg-polar">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span class="font-num text-xs font-semibold uppercase tracking-wider text-macaw-shade block mb-1">
-              Alur Praktikum di Lab
-            </span>
-            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-eel">
-              Tiga langkah selama jam praktik.
+            <h2 class="font-display text-lg font-extrabold text-eel leading-snug">
+              Registered, tapi panggilan ke 102 dibalas 404 Not Found. Penyebabnya?
             </h2>
-          </div>
-          <a href="/student/"
-            class="text-sm font-extrabold uppercase tracking-wide text-feather-shade hover:underline inline-flex items-center gap-1.5">
-            <span>Langsung ke kuis</span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-          </a>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="bg-snow p-6 rounded-3xl border-2 border-swan space-y-2.5">
-            <span class="inline-block px-3 py-1 rounded-full bg-macaw-soft text-macaw-shade font-num text-xs font-bold">
-              Langkah 1
-            </span>
-            <h3 class="font-display text-lg font-extrabold text-eel">6 Soal Pemetaan Awal</h3>
-            <p class="text-sm font-bold text-wolf leading-relaxed">
-              Kerjakan 6 soal awal agar sistem mengenali materi mana yang sudah lancar dan mana yang perlu diasah.
-            </p>
-          </div>
+            <div id="demo-options" class="space-y-2">
+              <button type="button" onclick="selectHeroDemo('A', this)" class="preview-opt w-full p-2.5 flex items-center gap-2.5 text-left">
+                <span class="w-7 h-7 rounded-lg border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf shrink-0">A</span>
+                <span class="text-xs sm:text-sm font-bold text-eel">Port SIP 5060 tertutup</span>
+              </button>
+              <button type="button" onclick="selectHeroDemo('B', this)" class="preview-opt is-correct w-full p-2.5 flex items-center justify-between gap-2.5 text-left">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg border-2 border-feather bg-feather text-white flex items-center justify-center font-num font-bold text-xs shrink-0">B</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-eel">Dial plan extensions.conf belum sesuai</span>
+                </div>
+                <span class="demo-tick w-5 h-5 rounded-full bg-feather text-white flex items-center justify-center shrink-0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </button>
+              <button type="button" onclick="selectHeroDemo('C', this)" class="preview-opt w-full p-2.5 flex items-center gap-2.5 text-left">
+                <span class="w-7 h-7 rounded-lg border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf shrink-0">C</span>
+                <span class="text-xs sm:text-sm font-bold text-eel">DHCP server belum aktif</span>
+              </button>
+            </div>
 
-          <div class="bg-snow p-6 rounded-3xl border-2 border-swan space-y-2.5">
-            <span
-              class="inline-block px-3 py-1 rounded-full bg-feather-soft text-feather-shade font-num text-xs font-bold">
-              Langkah 2
-            </span>
-            <h3 class="font-display text-lg font-extrabold text-eel">14 Soal Adaptif + Petunjuk</h3>
-            <p class="text-sm font-bold text-wolf leading-relaxed">
-              Lanjutkan lewat smartphone di Zona B. Pakai petunjuk bertahap kapan pun butuh bantuan, atau diskusi dengan
-              guru.
-            </p>
-          </div>
+            <!-- Exclusive single-open mini feedback & hint row -->
+            <div class="space-y-2" data-acc-group="hero-demo-info">
+              <div class="lt-card acc-item" style="border-radius:14px;border-bottom-width:3px" data-open="false">
+                <button type="button" class="acc-trigger w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-feather-shade cursor-pointer" aria-expanded="false">
+                  <span id="demo-fb-title">Mantap · 48% &rarr; 63%</span>
+                  <span class="acc-chev">&#9662;</span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-inner">
+                    <p id="demo-fb-body" class="lt-dropdown-surface lt-dropdown-green text-xs font-bold text-eel leading-relaxed">
+                      Status Registered menandakan akun sip.conf cocok; 404 mengarah ke dial plan extensions.conf.
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-          <div class="bg-snow p-6 rounded-3xl border-2 border-swan space-y-2.5">
-            <span class="inline-block px-3 py-1 rounded-full bg-bee/25 text-fox font-num text-xs font-bold">
-              Langkah 3
-            </span>
-            <h3 class="font-display text-lg font-extrabold text-eel">Giliran Praktik PC 1:1</h3>
-            <p class="text-sm font-bold text-wolf leading-relaxed">
-              Setelah sesi selesai, rotasi ke Zona A untuk praktik konfigurasi jaringan langsung dengan 1 siswa 1
-              komputer utuh.
-            </p>
-          </div>
-        </div>
-
-        <!-- Full-bleed Duolingo-style green callout banner -->
-        <div class="bg-feather rounded-3xl p-7 sm:p-10 text-center text-white space-y-5 mt-6">
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold leading-tight">
-            Siap menguji kemampuan jaringanmu hari ini?
-          </h2>
-          <p class="text-base sm:text-lg font-bold text-white/95 max-w-xl mx-auto">
-            Login, selesaikan tantangan, belajar lewat percobaan dan kuasai berbagai konsep materi tanpa rasa takut
-            salah.
-          </p>
-          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <a href="/student/" class="duo-btn duo-btn-white text-sm sm:text-base px-7 py-4">
-              Mulai Latihan Sekarang
-            </a>
+              <div class="lt-card acc-item" style="border-radius:14px;border-bottom-width:3px" data-open="false">
+                <button type="button" class="acc-trigger w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-macaw-shade cursor-pointer" aria-expanded="false">
+                  <span>Petunjuk Lv 1</span>
+                  <span class="acc-chev">&#9662;</span>
+                </button>
+                <div class="acc-panel">
+                  <div class="acc-inner">
+                    <p class="lt-dropdown-surface lt-dropdown-blue text-xs font-bold text-eel leading-relaxed">
+                      Bedakan lapisan registrasi dan lapisan panggilan (dial plan).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- 3 COMPACT NUMBERED WATERMARK CARDS (Exclusive single-open dropdowns hide explanatory text) -->
+    <section class="lt-grid-3 lt-stagger" data-acc-group="landing-features">
+
+      <article class="lt-card lt-card-green acc-item" data-open="false">
+        <button type="button" class="acc-trigger relative w-full lt-banner lt-banner-green text-left cursor-pointer" aria-expanded="false">
+          <span class="wm-num" aria-hidden="true">1</span>
+          <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <path d="M16 52 L38 24 L56 38 L86 14" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="font-display text-xl font-extrabold text-white">Adaptif</span>
+            <span class="hdr-acc-btn px-2.5"><span class="acc-chev">&#9662;</span></span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-green text-xs font-bold text-eel leading-relaxed">
+              Soal otomatis menyesuaikan tingkat penguasaan tiap topik (Knowledge Tracing).
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="lt-card lt-card-blue acc-item" data-open="false">
+        <button type="button" class="acc-trigger relative w-full lt-banner lt-banner-blue text-left cursor-pointer" aria-expanded="false">
+          <span class="wm-num" aria-hidden="true">2</span>
+          <svg class="vec-bg vec-banner vec-sz-md text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <circle cx="52" cy="30" r="14" stroke="currentColor" stroke-width="5"/>
+            <path d="M44 52 h16 M47 60 h10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="font-display text-xl font-extrabold text-white">Petunjuk RAG</span>
+            <span class="hdr-acc-btn px-2.5"><span class="acc-chev">&#9662;</span></span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-blue text-xs font-bold text-eel leading-relaxed">
+              3 tingkat arahan Sokratik dari materi kelas tanpa membocorkan kunci jawaban.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="lt-card lt-card-amber acc-item" data-open="false">
+        <button type="button" class="acc-trigger relative w-full lt-banner lt-banner-amber text-left cursor-pointer" aria-expanded="false">
+          <span class="wm-num" aria-hidden="true">3</span>
+          <svg class="vec-bg vec-banner vec-sz-md text-[#6E5100]" viewBox="0 0 116 76" fill="none" aria-hidden="true">
+            <circle cx="26" cy="40" r="12" stroke="currentColor" stroke-width="5"/>
+            <circle cx="82" cy="40" r="12" stroke="currentColor" stroke-width="5"/>
+            <path d="M38 40 h32" stroke="currentColor" stroke-width="4.5" stroke-dasharray="6 4"/>
+          </svg>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="font-display text-xl font-extrabold">Rotasi Lab</span>
+            <span class="hdr-acc-btn px-2.5"><span class="acc-chev">&#9662;</span></span>
+          </div>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-amber text-xs font-bold text-eel leading-relaxed">
+              6 pemetaan awal &rarr; 14 soal adaptif &rarr; praktik konfigurasi PC 1:1.
+            </div>
+          </div>
+        </div>
+      </article>
+
     </section>
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t-2 border-swan py-6 bg-snow text-xs font-bold text-wolf">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
-      <span>LogiTrace</span>
-      <div class="flex items-center gap-5 font-sans text-xs font-extrabold">
-        <a href="/student/" class="hover:text-eel transition">Latihan Siswa</a>
-        <a href="/teacher/" class="hover:text-eel transition">Panel Guru</a>
-        <a href="/documentation/" class="hover:text-eel transition">Dokumentasi</a>
-      </div>
-    </div>
-  </footer>
-
+  <script src="/assets/ui-overhaul.js?v=2"></script>
   <script>
     const DEMO_AUDIO = typeof Audio !== 'undefined'
       ? {
@@ -489,25 +288,19 @@
       : null;
 
     function isDemoAudioMuted() {
-      try {
-        return localStorage.getItem('logitrace_sound_muted') === '1';
-      } catch (e) {
-        return false;
-      }
+      try { return localStorage.getItem('logitrace_sound_muted') === '1'; } catch (e) { return false; }
     }
 
     function playHeroDemoSound(isCorrect) {
       if (!DEMO_AUDIO || isDemoAudioMuted()) return;
-      Object.values(DEMO_AUDIO).forEach(a => {
-        try { a.pause(); a.currentTime = 0; } catch (e) { }
-      });
+      Object.values(DEMO_AUDIO).forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e) {} });
       const target = isCorrect ? DEMO_AUDIO.correct : DEMO_AUDIO.wrong;
       if (!target) return;
       try {
         target.currentTime = 0;
         const p = target.play();
-        if (p && typeof p.catch === 'function') p.catch(() => { });
-      } catch (e) { }
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
     }
 
     function selectHeroDemo(choice, btnEl) {
@@ -515,45 +308,37 @@
       buttons.forEach(btn => {
         btn.classList.remove('is-correct', 'is-wrong');
         const keyBadge = btn.querySelector('span');
-        keyBadge.className = 'w-8 h-8 rounded-xl border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf flex-shrink-0';
+        keyBadge.className = 'w-7 h-7 rounded-lg border-2 border-swan flex items-center justify-center font-num font-bold text-xs text-wolf shrink-0';
         const existingTick = btn.querySelector('.demo-tick');
         if (existingTick) existingTick.remove();
       });
 
-      const fbBox = document.getElementById('demo-feedback');
       const fbTitle = document.getElementById('demo-fb-title');
       const fbBody = document.getElementById('demo-fb-body');
-      const mastery = document.getElementById('demo-mastery');
       const prog = document.getElementById('demo-progress');
       const keyBadge = btnEl.querySelector('span');
+      const fbItem = fbTitle.closest('.acc-item');
 
       if (choice === 'B') {
         playHeroDemoSound(true);
         btnEl.classList.add('is-correct');
-        keyBadge.className = 'w-8 h-8 rounded-xl border-2 border-feather bg-feather text-white flex items-center justify-center font-num font-bold text-xs flex-shrink-0';
-        fbBox.className = 'p-4 rounded-2xl bg-feather-soft border-2 border-feather/40 space-y-2';
-        fbTitle.className = 'font-display font-extrabold text-base text-feather-shade';
-        fbTitle.textContent = 'Mantap! Tepat sekali';
-        fbBody.textContent = 'Status Registered menandakan akun sip.conf sudah cocok, sedangkan 404 Not Found berarti aturan pemanggilan (context/dial plan) di extensions.conf belum mengarah ke 102.';
-        mastery.className = 'font-num text-xs font-bold px-2.5 py-0.5 rounded-full bg-polar text-feather-shade border border-feather/30';
-        mastery.textContent = '48% → 63%';
+        keyBadge.className = 'w-7 h-7 rounded-lg border-2 border-feather bg-feather text-white flex items-center justify-center font-num font-bold text-xs shrink-0';
+        fbTitle.className = 'text-xs font-extrabold text-feather-shade';
+        fbTitle.textContent = 'Mantap · 48% → 63%';
+        fbBody.className = 'lt-dropdown-surface lt-dropdown-green text-xs font-bold text-eel leading-relaxed';
+        fbBody.textContent = 'Status Registered menandakan akun sip.conf cocok; 404 mengarah ke dial plan extensions.conf.';
         prog.style.width = '55%';
       } else {
         playHeroDemoSound(false);
         btnEl.classList.add('is-wrong');
-        keyBadge.className = 'w-8 h-8 rounded-xl border-2 border-cardinal bg-cardinal text-white flex items-center justify-center font-num font-bold text-xs flex-shrink-0';
-        fbBox.className = 'p-4 rounded-2xl bg-cardinal-soft border-2 border-cardinal/40 space-y-2';
-        fbTitle.className = 'font-display font-extrabold text-base text-cardinal-shade';
-        fbTitle.textContent = 'Hampir! Cek lapisan VoIP-nya';
-        fbBody.textContent = 'Klien sudah berstatus Registered, artinya jaringan dan autentikasi akun sudah terhubung. Masalahnya ada di pengarah panggilan (dial plan) pada extensions.conf — coba B!';
-        mastery.className = 'font-num text-xs font-bold px-2.5 py-0.5 rounded-full bg-polar text-cardinal-shade border border-cardinal/30';
-        mastery.textContent = 'Coba B!';
+        keyBadge.className = 'w-7 h-7 rounded-lg border-2 border-cardinal bg-cardinal text-white flex items-center justify-center font-num font-bold text-xs shrink-0';
+        fbTitle.className = 'text-xs font-extrabold text-cardinal-shade';
+        fbTitle.textContent = 'Hampir · coba B';
+        fbBody.className = 'lt-dropdown-surface lt-dropdown-red text-xs font-bold text-eel leading-relaxed';
+        fbBody.textContent = 'Akun sudah Registered — cek pengarah panggilan di extensions.conf.';
         prog.style.width = '35%';
       }
-    }
-
-    function toggleHeroHint() {
-      document.getElementById('demo-hint-box').classList.toggle('hidden');
+      if (fbItem && typeof ltSetAccOpen === 'function') ltSetAccOpen(fbItem, true);
     }
   </script>
 </body>

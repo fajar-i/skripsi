@@ -1,6 +1,6 @@
 // LogiTrace — research participation consent (KM-06).
-// Shown once after login, before any quiz or test. The text comes from the server (/api/auth/consent)
-// so the version stored with the consent matches what the student read.
+// Shown once after login, before any quiz or test. Text comes verbatim from /api/auth/consent
+// and is organized into an exclusive single-open accordion so every clause stays readable without clutter.
 // Depends on app.js globals: API_BASE, currentStudentCode, escapeHtml, showScreen, loadClassroomSessions.
 
 let consentLoaded = false;
@@ -14,10 +14,20 @@ async function showConsent() {
     const resp = await fetch(`${API_BASE}/api/auth/consent`);
     const doc = await resp.json();
     document.getElementById("consent-title").textContent = doc.title;
-    document.getElementById("consent-sections").innerHTML = doc.sections.map(s => `
-      <div>
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-eel mb-0.5">${escapeHtml(s.heading)}</h3>
-        <p>${escapeHtml(s.body)}</p>
+    document.getElementById("consent-sections").innerHTML = doc.sections.map((s, idx) => `
+      <div class="lt-hint-row acc-item" data-open="${idx === 0 ? "true" : "false"}">
+        <button type="button" class="acc-trigger relative w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left text-xs font-extrabold uppercase tracking-wider text-eel cursor-pointer overflow-hidden" aria-expanded="${idx === 0 ? "true" : "false"}">
+          <span class="wm-num-light" style="font-size:52px;bottom:-14px;right:34px;opacity:0.09" aria-hidden="true">${idx + 1}</span>
+          <span class="relative z-10">${escapeHtml(s.heading)}</span>
+          <span class="relative z-10 acc-chev text-wolf">&#9662;</span>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-neutral text-xs sm:text-sm font-bold text-wolf leading-relaxed">
+              ${escapeHtml(s.body)}
+            </div>
+          </div>
+        </div>
       </div>`).join("");
     document.getElementById("consent-checkbox-label").textContent = doc.checkbox;
     document.getElementById("consent-contact").textContent = doc.contact;

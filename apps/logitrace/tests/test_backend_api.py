@@ -186,7 +186,7 @@ async def test_teacher_ambient_dashboard():
 
 @pytest.mark.asyncio
 async def test_export_audit_logs():
-    """Audit logs export contains anonymous codes and strictly append-only policy."""
+    """Audit logs export contains anonymous codes, strictly append-only policy, and optional session filtering."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         res = await client.get("/api/export/audit-logs")
@@ -194,6 +194,17 @@ async def test_export_audit_logs():
         data = res.json()
         assert "records" in data
         assert "Strictly Append-Only" in data["audit_policy"]
+
+        sessions = (await client.get("/api/sessions")).json()
+        assert len(sessions) >= 1
+        sid = sessions[0]["id"]
+        res_ses = await client.get(f"/api/export/audit-logs?session_id={sid}")
+        assert res_ses.status_code == 200
+        assert res_ses.json()["session_id"] == sid
+        assert "attachment;" in res_ses.headers.get("content-disposition", "")
+
+        res_404 = await client.get("/api/export/audit-logs?session_id=nonexistent-session")
+        assert res_404.status_code == 404
 
 
 @pytest.mark.asyncio
@@ -365,12 +376,52 @@ async def test_agent_t1_semantic_labeling_and_review():
         assert label_data["nominal_difficulty"] in (1, 2, 3)
         assert label_data["bloom_level"] in ("C1", "C2", "C3", "C4", "C5")
 
-        # 2. Check Teacher Review Queue
+        # 2. Check Teacher Review Queue (including per-meeting fields and query params)
         res_queue = await client.get("/api/teacher/items/review-queue")
         assert res_queue.status_code == 200
         queue = res_queue.json()
         assert len(queue) > 0
         first_item = queue[0]
+        assert isinstance(first_item["session_ids"], list)
+        assert isinstance(first_item["session_numbers"], list)
+
+        res_queue_limited = await client.get("/api/teacher/items/review-queue?limit=5")
+        assert res_queue_limited.status_code == 200
+        assert len(res_queue_limited.json()) <= 5
+
+        res_queue_missing_sid = await client.get("/api/teacher/items/review-queue?session_id=nonexistent-session")
+        assert res_queue_missing_sid.status_code == 200
+        assert res_queue_missing_sid.json() == []
+
+        # 2b. Check per-meeting review summary & item exports
+        res_sum = await client.get("/api/teacher/items/review-summary")
+        assert res_sum.status_code == 200
+        sum_data = res_sum.json()
+        assert "sessions" in sum_data and "unassigned" in sum_data
+        assert "total_unique_flagged" in sum_data
+
+        res_exp_json = await client.get("/api/teacher/items/export?format=json")
+        assert res_exp_json.status_code == 200
+        assert "attachment;" in res_exp_json.headers.get("content-disposition", "")
+        assert "items" in res_exp_json.json() and len(res_exp_json.json()["items"]) > 0
+
+        res_exp_csv = await client.get("/api/teacher/items/export?session_id=unassigned&format=csv")
+        assert res_exp_csv.status_code == 200
+        assert "text/csv" in res_exp_csv.headers.get("content-type", "")
+        assert "prompt_text" in res_exp_csv.text
+
+        res_exp_404 = await client.get("/api/teacher/items/export?session_id=nonexistent-session")
+        assert res_exp_404.status_code == 404
+
+        # 2c. Check per-session used items success-rate endpoint
+        sessions_list = (await client.get("/api/sessions")).json()
+        assert len(sessions_list) >= 1
+        res_ses_stats = await client.get(f"/api/teacher/sessions/{sessions_list[0]['id']}/items-stats")
+        assert res_ses_stats.status_code == 200
+        ses_stats = res_ses_stats.json()
+        assert "total_items" in ses_stats and "items" in ses_stats
+        res_ses_stats_404 = await client.get("/api/teacher/sessions/nonexistent-session/items-stats")
+        assert res_ses_stats_404.status_code == 404
 
         # 3. Approve / edit label for item in review queue
         approve_payload = {

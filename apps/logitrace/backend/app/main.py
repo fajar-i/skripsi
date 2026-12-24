@@ -6,19 +6,19 @@ Provides REST and WebSocket interfaces for adaptive evaluation in Station Rotati
 from contextlib import asynccontextmanager
 import logging
 import os
-from typing import List
+from typing import List, Optional
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 
 load_dotenv()
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db.database import init_db, get_db, AsyncSessionLocal
-from .db.models import Interaction, Student
+from .db.models import Interaction, QuizSession, Student
 from .db.seeder import seed_database
 from .auth import Principal, describe_teacher_password_source, require_teacher
 from .routers import auth_routes, student_quiz, teacher_ambient, session_management, prepost_tests, sus, angket, metakognisi as metakognisi_router
@@ -81,6 +81,38 @@ if os.path.exists(ASSETS_DIR):
 if os.path.exists(STUDENT_DIR):
     app.mount("/student", StaticFiles(directory=STUDENT_DIR, html=True), name="student")
 
+def _teacher_spa_response() -> HTMLResponse:
+    index_path = os.path.join(TEACHER_DIR, "index.html")
+    if os.path.exists(index_path):
+        with open(index_path, "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    return HTMLResponse("<h1>LogiTrace Dasbor Guru</h1>", status_code=404)
+
+
+# Explicit SPA routes for teacher hierarchy (registered before static mount so /teacher/*.js and cards.html stay static)
+@app.get("/teacher/home", response_class=HTMLResponse)
+@app.get("/teacher/home/", response_class=HTMLResponse)
+@app.get("/teacher/review", response_class=HTMLResponse)
+@app.get("/teacher/review/", response_class=HTMLResponse)
+@app.get("/teacher/review/{scope_id}", response_class=HTMLResponse)
+@app.get("/teacher/riset", response_class=HTMLResponse)
+@app.get("/teacher/riset/", response_class=HTMLResponse)
+@app.get("/teacher/class", response_class=HTMLResponse)
+@app.get("/teacher/class/", response_class=HTMLResponse)
+@app.get("/teacher/class/beranda", response_class=HTMLResponse)
+@app.get("/teacher/class/pertemuan", response_class=HTMLResponse)
+@app.get("/teacher/class/siswa", response_class=HTMLResponse)
+@app.get("/teacher/class/nilai", response_class=HTMLResponse)
+@app.get("/teacher/class/manage", response_class=HTMLResponse)
+@app.get("/teacher/class/manage/", response_class=HTMLResponse)
+@app.get("/teacher/class/session", response_class=HTMLResponse)
+@app.get("/teacher/class/session/", response_class=HTMLResponse)
+@app.get("/teacher/class/session/{session_id}", response_class=HTMLResponse)
+@app.get("/teacher/class/session/{session_id}/{subpage}", response_class=HTMLResponse)
+async def teacher_spa_routes(session_id: str = "", subpage: str = ""):
+    return _teacher_spa_response()
+
+
 if os.path.exists(TEACHER_DIR):
     app.mount("/teacher", StaticFiles(directory=TEACHER_DIR, html=True), name="teacher")
 
@@ -110,11 +142,17 @@ async def health_check():
 
 
 @app.get("/api/export/audit-logs")
-async def export_audit_logs(db: AsyncSession = Depends(get_db), _: Principal = Depends(require_teacher)):
+async def export_audit_logs(
+    session_id: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+    _: Principal = Depends(require_teacher)
+):
     """
     US-07: Integritas Audit Trail & Ekspor Data Analisis Dosis-Respons.
     Exports anonymous append-only interaction logs for scientific evaluation (E1 - E6).
+    Optionally scoped to a single session_id.
     """
+    filename = "logitrace_audit_interactions.json"
     stmt = (
         select(
             Interaction.id,
@@ -133,8 +171,15 @@ async def export_audit_logs(db: AsyncSession = Depends(get_db), _: Principal = D
             Interaction.created_at
         )
         .join(Student, Interaction.student_id == Student.id)
-        .order_by(Interaction.created_at)
     )
+    if session_id:
+        ses = await db.get(QuizSession, session_id)
+        if not ses:
+            raise HTTPException(status_code=404, detail=f"Sesi '{session_id}' tidak ditemukan.")
+        stmt = stmt.where(Interaction.session_id == session_id)
+        filename = f"logitrace_audit_sesi_{ses.session_number}_{session_id[:8]}.json"
+
+    stmt = stmt.order_by(Interaction.created_at)
     res = await db.execute(stmt)
     rows = res.all()
 
@@ -157,8 +202,14 @@ async def export_audit_logs(db: AsyncSession = Depends(get_db), _: Principal = D
             "created_at": r[13].isoformat()
         })
 
-    return {
+    payload = {
         "record_count": len(export_records),
         "audit_policy": "Strictly Append-Only (SQL UPDATE/DELETE Prohibited)",
         "records": export_records
     }
+    if session_id:
+        payload["session_id"] = session_id
+    return JSONResponse(
+        content=payload,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

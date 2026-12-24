@@ -70,7 +70,10 @@ async def issue_pins(rombel: str) -> dict:
 async def test_teacher_routes_require_login():
     async with client() as c:
         for method, url in [("get", "/api/teacher/ambient"), ("get", "/api/export/audit-logs"),
-                            ("post", "/api/sessions/x/activate"), ("get", "/api/auth/students")]:
+                            ("get", "/api/teacher/items/export"), ("get", "/api/teacher/items/review-summary"),
+                            ("get", "/api/teacher/sessions/x/items-stats"),
+                            ("post", "/api/sessions/x/activate"), ("post", "/api/sessions/x/deactivate"),
+                            ("get", "/api/auth/students")]:
             res = await getattr(c, method)(url)
             assert res.status_code == 401, url
 

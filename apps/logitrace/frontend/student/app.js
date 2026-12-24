@@ -208,7 +208,6 @@ function showScreen(screenId) {
 
   const showChrome = ["screen-login", "screen-classroom", "screen-consent"].includes(screenId);
   document.getElementById("app-topbar").classList.toggle("hidden", !showChrome);
-  document.getElementById("app-footer").classList.toggle("hidden", !showChrome);
 
   document.getElementById(screenId).classList.remove("hidden");
 
@@ -350,35 +349,90 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+let hintCache = {};
+
+let activeStudentTab = "latihan";
+
+function switchStudentTab(tab) {
+  const valid = ["latihan", "tes", "angket"];
+  if (!valid.includes(tab)) return;
+  const prevIdx = valid.indexOf(activeStudentTab);
+  const nextIdx = valid.indexOf(tab);
+  const direction = nextIdx > prevIdx ? "right" : (nextIdx < prevIdx ? "left" : "enter");
+  activeStudentTab = tab;
+  valid.forEach(k => {
+    const btn = document.getElementById(`stab-${k}`);
+    const panel = document.getElementById(`spanel-${k}`);
+    if (btn) btn.setAttribute("aria-selected", k === tab ? "true" : "false");
+    if (panel) {
+      panel.classList.toggle("hidden", k !== tab);
+      if (k === tab && typeof ltReplayPanel === "function") ltReplayPanel(panel, direction);
+    }
+  });
+  const tablist = document.getElementById("student-tablist");
+  if (tablist && typeof ltUpdateTabIndicator === "function") {
+    window.requestAnimationFrame(() => ltUpdateTabIndicator(tablist));
+  }
+  if (tab === "angket") updateAngketTabBadge();
+}
+
+function updateAngketTabBadge() {
+  const anyPending = ["sus-card", "self-card", "angket-card"].some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains("hidden");
+  });
+  const tabBtn = document.getElementById("stab-angket");
+  if (tabBtn) tabBtn.classList.toggle("hidden", !anyPending);
+  const badge = document.getElementById("stab-badge-angket");
+  if (badge) badge.classList.toggle("hidden", !anyPending);
+  const empty = document.getElementById("angket-empty-state");
+  if (empty) empty.classList.toggle("hidden", anyPending);
+  if (!anyPending && activeStudentTab === "angket") {
+    switchStudentTab("latihan");
+    return;
+  }
+  const tablist = document.getElementById("student-tablist");
+  if (tablist && typeof ltUpdateTabIndicator === "function") {
+    window.requestAnimationFrame(() => ltUpdateTabIndicator(tablist));
+  }
+}
+
 async function loadClassroomSessions() {
   showScreen("screen-classroom");
-  if (typeof checkSusCard === "function") checkSusCard();
-  if (typeof checkAngketCard === "function") checkAngketCard();
-  if (typeof checkSelfCard === "function") checkSelfCard();
+  const tabBtn = document.getElementById("stab-angket");
+  if (tabBtn) tabBtn.classList.add("hidden");
+  switchStudentTab("latihan");
+  const checks = [];
+  if (typeof checkSusCard === "function") checks.push(checkSusCard());
+  if (typeof checkAngketCard === "function") checks.push(checkAngketCard());
+  if (typeof checkSelfCard === "function") checks.push(checkSelfCard());
+  Promise.allSettled(checks).then(updateAngketTabBadge);
+
   const container = document.getElementById("classroom-sessions-list");
-  container.innerHTML = `<div class="p-6 text-center text-sm font-bold text-wolf bg-snow rounded-3xl border-2 border-swan">Memuat daftar sesi...</div>`;
+  container.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">Memuat sesi...</div>`;
 
   try {
     const resp = await fetch(`${API_BASE}/api/sessions?class_rombel=XI%20TKJ%201`);
     if (!resp.ok) throw new Error("Gagal mengambil sesi");
-    // Active session first; inactive ones stay listed only so students can review finished results
     const sessions = (await resp.json()).sort((a, b) =>
       (b.is_active - a.is_active) || String(b.created_at).localeCompare(String(a.created_at)));
 
     container.innerHTML = "";
     if (sessionClosedNotice) {
       const note = document.createElement("div");
-      note.className = "p-4 text-sm font-bold text-eel bg-bee-soft rounded-3xl border-2 border-bee/60";
+      note.className = "lt-card lt-card-amber p-3.5 text-xs font-extrabold text-eel";
       note.textContent = sessionClosedNotice;
       container.appendChild(note);
       sessionClosedNotice = "";
     }
     if (!sessions.length) {
-      container.innerHTML = `<div class="p-6 text-center text-sm font-bold text-wolf bg-snow rounded-3xl border-2 border-swan">Belum ada sesi latihan aktif untuk XI TKJ 1.</div>`;
+      container.innerHTML = `<div class="lt-card p-5 text-center text-xs font-bold text-wolf">Belum ada sesi aktif.</div>`;
       return;
     }
 
-    for (const sess of sessions) {
+    const vecs = ["network", "headset", "signal"];
+    for (let i = 0; i < sessions.length; i++) {
+      const sess = sessions[i];
       let statusData = { status: "NOT_STARTED", current_sequence: 0, max_items: sess.max_items, final_mastery: null };
       try {
         const stResp = await fetch(`${API_BASE}/api/sessions/${sess.id}/student/${currentStudentCode}/status`);
@@ -386,77 +440,60 @@ async function loadClassroomSessions() {
       } catch (e) {}
 
       sessionStatusCache[sess.id] = statusData;
-
-      const card = document.createElement("div");
-      card.className = "bg-polar rounded-3xl p-5 border-2 border-swan border-b-[5px] space-y-4";
-
-      let statusBadge = "";
-      let actionBtn = "";
       const maxItems = statusData.max_items || sess.max_items || 20;
+      const hasReset = sess.is_active && (statusData.status === "COMPLETED" || statusData.status === "IN_PROGRESS");
+
+      let tone = "green";
+      let metaText = `${maxItems} soal`;
+      let progressHtml = "";
+      let primaryBtn = `<button type="button" data-action="start" class="w-full duo-btn duo-btn-green text-xs py-3 px-4 tap-target">Mulai (${maxItems})</button>`;
 
       if (!sess.is_active) {
-        card.className += " opacity-80";
-        if (statusData.status === "COMPLETED") {
-          statusBadge = `<span class="px-3 py-1 rounded-full text-[11px] font-num font-bold bg-feather-soft text-feather-shade border border-feather/30">Selesai</span>`;
-          actionBtn = `
-            <button type="button" data-action="start" class="w-full duo-btn duo-btn-ghost text-xs py-3 px-4">Lihat Hasil</button>
-          `;
-        } else {
-          statusBadge = `<span class="px-3 py-1 rounded-full text-[11px] font-num font-bold bg-snow text-wolf border-2 border-swan">Ditutup</span>`;
-          actionBtn = `<p class="text-xs font-bold text-wolf">Sesi ini sudah ditutup guru dan tidak bisa dikerjakan lagi.</p>`;
-        }
+        tone = "slate";
+        metaText = statusData.status === "COMPLETED" ? "Selesai" : "Ditutup";
+        primaryBtn = statusData.status === "COMPLETED"
+          ? `<button type="button" data-action="start" class="w-full duo-btn duo-btn-ghost text-xs py-3 px-4 tap-target">Lihat Hasil</button>`
+          : `<p class="text-xs font-bold text-wolf text-center py-1">Ditutup guru.</p>`;
       } else if (statusData.status === "COMPLETED") {
-        const masteryLabel = statusData.final_mastery !== null && statusData.final_mastery !== undefined
-          ? `Selesai &bull; m=${Number(statusData.final_mastery).toFixed(2)}`
+        tone = "green";
+        metaText = statusData.final_mastery !== null && statusData.final_mastery !== undefined
+          ? `Selesai · ${Math.round(Number(statusData.final_mastery) * 100)}%`
           : "Selesai";
-        statusBadge = `<span class="px-3 py-1 rounded-full text-[11px] font-num font-bold bg-feather-soft text-feather-shade border border-feather/30">${masteryLabel}</span>`;
-        actionBtn = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-action="start" class="duo-btn duo-btn-blue text-xs py-3 px-3">
-              Lihat Hasil
-            </button>
-            <button type="button" data-action="reset" class="duo-btn duo-btn-ghost text-xs py-3 px-3">
-              Ulangi
-            </button>
-          </div>
-        `;
+        primaryBtn = `<button type="button" data-action="start" class="w-full duo-btn duo-btn-blue text-xs py-3 px-4 tap-target">Lihat Hasil</button>`;
       } else if (statusData.status === "IN_PROGRESS") {
+        tone = "blue";
         const pct = Math.min(100, Math.round(((statusData.current_sequence || 0) / maxItems) * 100));
-        statusBadge = `<span class="px-3 py-1 rounded-full text-[11px] font-num font-bold tabular-nums bg-macaw-soft text-macaw-shade border border-macaw/30">Soal ${statusData.current_sequence}/${maxItems}</span>`;
-        actionBtn = `
-          <div class="space-y-3">
-            <div class="w-full h-3 rounded-full bg-swan overflow-hidden">
-              <div class="h-full bg-macaw rounded-full spring-bar" style="width: ${pct}%"></div>
-            </div>
-            <div class="flex gap-2.5">
-              <button type="button" data-action="start" class="flex-1 duo-btn duo-btn-green text-xs py-3 px-4">
-                Lanjutkan
-              </button>
-              <button type="button" data-action="reset" class="duo-btn duo-btn-ghost text-xs py-3 px-4" title="Ulangi dari Soal 1">
-                Ulangi
-              </button>
-            </div>
-          </div>
-        `;
-      } else {
-        statusBadge = `<span class="px-3 py-1 rounded-full text-[11px] font-num font-semibold bg-snow text-wolf border-2 border-swan">Belum Mulai</span>`;
-        actionBtn = `
-          <button type="button" data-action="start" class="w-full duo-btn duo-btn-green text-xs py-3.5 px-4">
-            <span>Mulai Latihan (${maxItems} Soal)</span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        `;
+        metaText = `Soal ${statusData.current_sequence}/${maxItems}`;
+        progressHtml = `<div class="lt-progress-track"><div class="lt-progress-fill bg-macaw spring-bar" style="width:${pct}%"></div></div>`;
+        primaryBtn = `<button type="button" data-action="start" class="w-full duo-btn duo-btn-green text-xs py-3 px-4 tap-target">Lanjutkan</button>`;
       }
 
+      const card = document.createElement("article");
+      card.className = `lt-card lt-card-${tone} acc-item`;
+      card.dataset.open = "false";
       card.innerHTML = `
-        <div class="flex justify-between items-start gap-3">
-          <div>
-            <span class="text-[11px] font-num font-bold text-wolf uppercase tracking-wider">Sesi ${sess.session_number}</span>
-            <h4 class="font-display font-extrabold text-lg text-eel leading-snug mt-0.5">${escapeHtml(sess.title)}</h4>
+        <div class="lt-banner lt-banner-${tone} py-4 px-5">
+          <span class="wm-num wm-num-sm lt-tabular" aria-hidden="true">${sess.session_number}</span>
+          ${typeof ltVec === "function" ? ltVec(vecs[i % vecs.length], "vec-banner vec-sz-md text-white") : ""}
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <h4 class="font-display font-extrabold text-lg sm:text-xl text-white leading-snug">${escapeHtml(sess.title)}</h4>
+            ${hasReset ? `<button type="button" class="acc-trigger hdr-acc-btn" aria-expanded="false"><span>Opsi</span><span class="acc-chev">&#9662;</span></button>` : ""}
           </div>
-          <div class="flex-shrink-0">${statusBadge}</div>
+          <p class="relative z-10 text-xs font-extrabold text-white/90 mt-1 lt-tabular">${escapeHtml(metaText)}</p>
         </div>
-        ${actionBtn}
+        ${hasReset ? `
+        <div class="acc-panel">
+          <div class="acc-inner">
+            <div class="lt-dropdown-surface lt-dropdown-${tone} flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-wolf">Mulai ulang?</span>
+              <button type="button" data-action="reset" class="duo-btn duo-btn-red text-xs py-1.5 px-3">&#8634; Ulangi</button>
+            </div>
+          </div>
+        </div>` : ""}
+        <div class="lt-p-card space-y-3 bg-polar">
+          ${progressHtml}
+          ${primaryBtn}
+        </div>
       `;
       card.querySelectorAll('[data-action="start"]').forEach(btn => {
         btn.onclick = () => startSessionQuiz(sess.id);
@@ -468,7 +505,7 @@ async function loadClassroomSessions() {
     }
   } catch (err) {
     console.error(err);
-    container.innerHTML = `<div class="p-5 text-center text-sm font-extrabold text-cardinal-shade bg-cardinal-soft rounded-3xl border-2 border-cardinal/40">Gagal memuat daftar sesi. Periksa koneksi ke server LogiTrace.</div>`;
+    container.innerHTML = `<div class="lt-card lt-card-red p-5 text-center text-xs font-extrabold text-cardinal-shade">Gagal memuat sesi. Periksa koneksi.</div>`;
   }
 }
 
@@ -592,8 +629,12 @@ async function fetchNextQuestion() {
 
   document.getElementById("hint-panel").classList.add("hidden");
   document.getElementById("hint-status-pill").classList.add("hidden");
-  document.getElementById("hint-body").textContent = "Pilih Level 1 untuk arahan ringan, atau Level 2–3 untuk langkah berpikir yang lebih rinci tanpa membocorkan kunci jawaban.";
+  hintCache = {};
   resetHintLevelButtons();
+  [1, 2, 3].forEach(lvl => {
+    const bodyEl = document.getElementById(`hint-body-${lvl}`);
+    if (bodyEl) bodyEl.textContent = `Ketuk untuk membuka petunjuk Lv ${lvl}.`;
+  });
 
   try {
     const url = `${API_BASE}/api/quiz/${currentStudentCode}/next?session_id=${encodeURIComponent(activeSessionId)}`;
@@ -621,7 +662,7 @@ async function fetchNextQuestion() {
     renderQuestion(data);
     if ((consecutiveKcErrors[data.primary_kc] || 0) >= 2) {
       document.getElementById("hint-panel").classList.remove("hidden");
-      loadHint(1);
+      toggleHintLevel(1, true);
     }
     questionStartTime = Date.now();
   } catch (err) {
@@ -703,21 +744,29 @@ function selectOption(key, element) {
 }
 
 function resetHintLevelButtons() {
-  document.querySelectorAll(".btn-hint-lvl").forEach(btn => {
-    btn.className = "btn-hint-lvl px-3 py-1.5 rounded-xl text-xs font-extrabold bg-polar hover:bg-macaw-soft text-eel border-2 border-swan transition";
+  if (typeof ltCloseAccGroup === "function") ltCloseAccGroup("stu-hints");
+  document.querySelectorAll(".lt-hint-row").forEach(row => {
+    row.dataset.open = "false";
+    const btn = row.querySelector(".btn-hint-lvl");
+    if (btn) btn.setAttribute("aria-expanded", "false");
   });
+}
+
+function toggleHintLevel(level, forceOpen) {
+  const row = document.querySelector(`.lt-hint-row[data-hint-level="${level}"]`);
+  if (!row) return;
+  const open = typeof forceOpen === "boolean" ? forceOpen : row.dataset.open !== "true";
+  if (typeof ltSetAccOpen === "function") ltSetAccOpen(row, open);
+  else row.dataset.open = open ? "true" : "false";
+  if (open && !hintCache[level]) {
+    loadHint(level);
+  }
 }
 
 async function loadHint(level) {
   if (!currentItem || isAnswerLocked) return;
-  const hintBody = document.getElementById("hint-body");
-  hintBody.textContent = `Menyiapkan petunjuk Level ${level}...`;
-
-  resetHintLevelButtons();
-  const activeBtn = document.querySelector(`.btn-hint-lvl[data-level="${level}"]`);
-  if (activeBtn) {
-    activeBtn.className = "btn-hint-lvl px-3 py-1.5 rounded-xl text-xs font-extrabold bg-macaw text-white border-2 border-macaw-shade transition";
-  }
+  const hintBody = document.getElementById(`hint-body-${level}`) || document.getElementById("hint-body");
+  hintBody.textContent = `Memuat petunjuk Lv ${level}...`;
 
   try {
     const resp = await fetch(`${API_BASE}/api/quiz/hint`, {
@@ -734,7 +783,8 @@ async function loadHint(level) {
     if (!resp.ok) throw new Error("Gagal mengambil petunjuk");
     const data = await resp.json();
 
-    hintBody.innerHTML = `<span class="text-macaw-shade font-extrabold">Level ${data.hint_level}:</span> ${escapeHtml(data.hint_text)}`;
+    hintCache[level] = data.hint_text;
+    hintBody.textContent = data.hint_text;
     if (!hintUsed) {
       totalHintsUsed++;
       savePersistedSessionStats();
@@ -744,7 +794,7 @@ async function loadHint(level) {
     document.getElementById("hint-status-pill").classList.remove("hidden");
   } catch (err) {
     console.error(err);
-    hintBody.textContent = "Petunjuk sedang tidak bisa dimuat. Coba klik sekali lagi ya.";
+    hintBody.textContent = "Petunjuk belum termuat. Ketuk sekali lagi.";
   }
 }
 

@@ -131,7 +131,11 @@ async def create_new_session(req: CreateSessionRequest, db: AsyncSession = Depen
     for old_s in old_res.scalars().all():
         old_s.is_active = False
 
+    cls_res = await db.execute(select(ClassRoom).where(ClassRoom.name == req.class_rombel))
+    classroom = cls_res.scalar_one_or_none()
+
     new_session = QuizSession(
+        classroom_id=classroom.id if classroom else None,
         class_rombel=req.class_rombel,
         title=req.title,
         session_number=req.session_number,
@@ -188,6 +192,27 @@ async def activate_session(session_id: str, db: AsyncSession = Depends(get_db),
         "message": f"Sesi '{session.title}' sekarang aktif sebagai tugas utama kelas.",
         "active_session_id": session_id,
         "class_code": session.join_code
+    }
+
+
+@router.post("/{session_id}/deactivate")
+async def deactivate_session(session_id: str, db: AsyncSession = Depends(get_db),
+                             _: Principal = Depends(require_teacher)):
+    """
+    Sets this session inactive (archived/closed) without modifying any attempts or audit logs.
+    """
+    session = await db.get(QuizSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    session.is_active = False
+    await db.commit()
+
+    return {
+        "status": "success",
+        "message": f"Sesi '{session.title}' disetel tidak aktif.",
+        "session_id": session_id,
+        "is_active": False
     }
 
 
