@@ -238,6 +238,33 @@ Setiap keputusan ditulis dengan format: masalah, pilihan yang dipertimbangkan, k
 
 ---
 
+## KM-10. Gerbang Cakupan Topik Kumulatif per Pertemuan (`allowed_kc_ids`) & Pengamanan Reset Lintas-Sesi
+
+**Masalah.** Implementasi awal `student_quiz.py` mengambil kandidat soal dari seluruh bank aktif (`V01`–`V09`) sejak Pertemuan 1 tanpa batasan topik pertemuan, sehingga siswa yang cepat lolos prasyarat di Pertemuan 1 berisiko memperoleh soal materi Pertemuan 2–4 (`V05`–`V09`) yang belum diajarkan. Sebaliknya, pembatasan ketat hanya pada KC hari itu (mis. P3 hanya `V06–V07`) dapat melumpuhkan remediasi prasyarat DAG dan peluruhan Ebbinghaus antarpertemuan. Selain itu, ditemukan ketidaksinkronan `V03` (`VOIP_NETWORK`) pada Modul Ajar v2 (dipindah ke P2) terhadap `dag_voip.json` (`V03 → V04`) dan 2 butir kalibrasi yang berada di `V03`, nilai bawaan `max_items = 20` melebihi alokasi Zona B (8–12 butir), serta aksi `reset-all`/`reset-student` yang sebelumnya turut mereset seluruh `MasterySnapshot` lintas sesi.
+
+**Pilihan yang dipertimbangkan.**
+1. Membuka seluruh bank 9 KC sejak Pertemuan 1 (rancangan kode awal; ditolak karena melanggar *constructive alignment* dan berisiko memicu tebakan cepat/RTE pada materi yang belum diajarkan).
+2. Filter ketat hanya KC baru hari itu per pertemuan (ditolak karena memutus fungsi remediasi prasyarat DAG & peluruhan Ebbinghaus serta menyempitkan kolam ZPD).
+3. **Gerbang Kumulatif Tertutup-Prasyarat (*Cumulative Prerequisite-Closed KC Gate*)** melalui kolom opsional `quiz_sessions.allowed_kc_ids` (JSON, `NULL` = seluruh bank) dengan bawaan `max_items = 12` per pertemuan dan pengamanan reset lintas-sesi.
+
+**Keputusan (peneliti, 24 Des 2026).** Pilihan 3, dengan pemetaan tetap 4 pertemuan (plus P5 opsional):
+- **Pertemuan 1 (`session_01`):** `allowed_kc_ids = [V01, V02, V03, V04]` (`max_items = 12`: 6 butir kalibrasi sekali lintas sesi yang seluruhnya berada di `V01–V04`, ditambah 6 butir adaptif). Pengantar `V03` (IPv4 & DHCP dasar, jembatan TP 2.1–2.2) dibuka sejak P1 agar subgraf `V01 → {V02, V03} → V04` tertutup dan selaras dengan 6 butir kalibrasi, sementara praktik VM *Bridged* (`IND-V03.3`) diperdalam di P2.
+- **Pertemuan 2 (`session_02`):** `allowed_kc_ids = [V01, V02, V03, V04, V05]` (`max_items = 12`, fokus `V03, V05`, tetap mengizinkan remediasi prasyarat `V01–V04`).
+- **Pertemuan 3 (`session_03`):** `allowed_kc_ids = [V01..V07]` (`max_items = 12`, fokus `V06, V07`, tetap mengizinkan remediasi `V02/V03/V05`).
+- **Pertemuan 4 (`session_04`):** `allowed_kc_ids = [V01..V09]` (`max_items = 12`, fokus `V08, V09` & *troubleshooting* berlapis).
+- **Dasbor & ringkasan guru:** `compute_ambient_state` (`class_avg`, *Top-3 Stuck Students*, heatmap) dan `SummaryService` (topik lemah/kuat & tutor sebaya) menghitung metrik hanya pada KC dalam `allowed_kc_ids` sesi aktif sehingga KC yang belum diajarkan tidak memicu peringatan semu.
+- **Pengamanan reset lintas-sesi:** `reset-all` dan `reset-student` hanya mereset `MasterySnapshot` ke `0,25` pada sesi 1 saat belum ada interaksi lintas sesi (kecuali diminta eksplisit via `reset_mastery=true`), sehingga riwayat penguasaan P1–P(k−1) tetap utuh dan selaras dengan log `interactions` untuk E3 dan RM3 tesis.
+
+**Alasan dan rujukan.**
+- Mempertahankan *constructive alignment* (Biggs) tanpa mengubah satu pun rumus deterministik L3 (`cognitive.py`, `zpd_selector.py`), aturan analisis butir beku (`tools/analisis_butir_prepost.py`), maupun 5 skrip analisis tesis (KM-08/KM-09).
+- Total 4 pertemuan × 12 butir = 48 butir per siswa (6 kalibrasi + 42 adaptif) tetap melampaui irisan 14 butir adaptif pertama (`butir 7–20`) pada E3 dan memberi ruang pilih ZPD `[0,60–0,85]` yang lapang.
+
+**Dampak ke instrumen.**
+- Aplikasi: kolom aditif `quiz_sessions.allowed_kc_ids`, preset 4 pertemuan di `content_bank.py` & `seeder.py`, filter cakupan di `student_quiz.py`, `teacher_ambient.py`, `summary_service.py`, endpoint `PATCH /api/sessions/{id}/scope`, pemilih KC + preset di UI guru (`frontend/teacher/`), pengamanan reset di `session_management.py`, serta 4 pertemuan terfiksasi pada `tools/prepare_demo_validator.py`.
+- Modul ajar v2: pemetaan P1 menyertakan pengantar `V03` (`IND-V03.1`–`IND-V03.2`) dengan pendalaman VM *Bridged* (`IND-V03.3`) di P2.
+
+---
+
 ## Keputusan terkait yang tercatat di tempat lain
 
 | Hal | Status | Tempat |
