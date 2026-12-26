@@ -378,6 +378,62 @@ function currentSessionLabel() {
 }
 
 // ---------- Home: Daftar Sesi ----------
+function renderCreateSessionKcPicker(selectedIds = null) {
+  const pillsEl = document.getElementById("create-preset-pills");
+  const gridEl = document.getElementById("create-kc-checkboxes");
+  if (!gridEl) return;
+
+  if (pillsEl) {
+    const presets = Array.isArray(MEETING_PRESETS) ? MEETING_PRESETS : [];
+    pillsEl.innerHTML = presets.map((p, idx) => `
+      <button type="button" data-preset-idx="${idx}" class="px-2.5 py-1 rounded-full bg-polar border-2 border-swan hover:border-macaw text-[11px] font-extrabold text-eel cursor-pointer">
+        ${escapeHtml(p.short_label || `P${p.session_number}`)}
+      </button>`).join("") + `
+      <button type="button" data-preset-all="1" class="px-2.5 py-1 rounded-full bg-polar border-2 border-swan hover:border-feather text-[11px] font-extrabold text-wolf cursor-pointer">
+        Semua topik
+      </button>`;
+
+    pillsEl.querySelectorAll("[data-preset-idx]").forEach(btn => {
+      btn.onclick = () => {
+        const p = presets[Number(btn.dataset.presetIdx)];
+        if (!p) return;
+        const titleEl = document.getElementById("create-title");
+        const numEl = document.getElementById("create-session-num");
+        const maxEl = document.getElementById("create-max-items");
+        if (titleEl) titleEl.value = p.title;
+        if (numEl) numEl.value = p.session_number;
+        if (maxEl) maxEl.value = p.max_items || 12;
+        setCreateKcSelection(p.allowed_kc_ids || []);
+      };
+    });
+    const allBtn = pillsEl.querySelector("[data-preset-all]");
+    if (allBtn) allBtn.onclick = () => setCreateKcSelection(KC_KEYS);
+  }
+
+  const chosen = new Set(Array.isArray(selectedIds) && selectedIds.length ? selectedIds : KC_KEYS);
+  gridEl.innerHTML = KC_META.map(k => `
+    <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-polar border-2 border-swan text-xs font-bold text-eel cursor-pointer select-none">
+      <input type="checkbox" name="create-kc" value="${escapeHtml(k.id)}" ${chosen.has(k.id) ? "checked" : ""} class="accent-macaw w-4 h-4 rounded">
+      <span class="font-num text-[11px] text-wolf shrink-0">${escapeHtml(k.code)}</span>
+      <span class="truncate" title="${escapeHtml(k.name)}">${escapeHtml(k.short || k.name)}</span>
+    </label>`).join("");
+}
+
+function setCreateKcSelection(kcIds) {
+  const set = new Set(kcIds || []);
+  document.querySelectorAll('#create-kc-checkboxes input[name="create-kc"]').forEach(cb => {
+    cb.checked = set.size === 0 || set.has(cb.value);
+  });
+}
+
+function getCreateKcSelection() {
+  const boxes = [...document.querySelectorAll('#create-kc-checkboxes input[name="create-kc"]')];
+  if (!boxes.length) return null;
+  const checked = boxes.filter(cb => cb.checked).map(cb => cb.value);
+  if (checked.length === 0 || checked.length === boxes.length) return null;
+  return checked;
+}
+
 function toggleCreateForm(forceState) {
   const wrap = document.getElementById("create-session-wrap");
   if (!wrap) return;
@@ -386,7 +442,14 @@ function toggleCreateForm(forceState) {
   else wrap.dataset.open = open ? "true" : "false";
   if (open) {
     const nextNum = sessionsList.reduce((mx, s) => Math.max(mx, s.session_number || 0), 0) + 1;
-    document.getElementById("create-session-num").value = Math.min(10, nextNum || 1);
+    const boundedNum = Math.min(10, nextNum || 1);
+    document.getElementById("create-session-num").value = boundedNum;
+    const preset = (Array.isArray(MEETING_PRESETS) ? MEETING_PRESETS : []).find(p => p.session_number === boundedNum);
+    renderCreateSessionKcPicker(preset ? preset.allowed_kc_ids : KC_KEYS);
+    if (preset && !document.getElementById("create-title").value.trim()) {
+      document.getElementById("create-title").value = preset.title;
+      document.getElementById("create-max-items").value = preset.max_items || 12;
+    }
     setTimeout(() => document.getElementById("create-title").focus(), 140);
   }
 }
@@ -401,7 +464,7 @@ function renderSessionCardsInModal() {
   }
 
   const sorted = [...sessionsList].sort((a, b) =>
-    (b.is_active - a.is_active) || String(b.created_at).localeCompare(String(a.created_at)));
+    (b.is_active - a.is_active) || (a.session_number - b.session_number) || String(a.created_at).localeCompare(String(b.created_at)));
 
   container.innerHTML = "";
   sorted.forEach(s => {
@@ -409,6 +472,8 @@ function renderSessionCardsInModal() {
     const pDone = (s.completed_count / total) * 100;
     const pProg = (s.in_progress_count / total) * 100;
     const tone = s.is_active ? "green" : "slate";
+    const scopeLabel = typeof formatKcScopeLabel === "function" ? formatKcScopeLabel(s.allowed_kc_ids) : "Semua topik";
+    const scopedSet = new Set(Array.isArray(s.allowed_kc_ids) && s.allowed_kc_ids.length ? s.allowed_kc_ids : KC_KEYS);
 
     const card = document.createElement("article");
     card.className = `lt-card lt-card-${tone} acc-item`;
@@ -421,7 +486,7 @@ function renderSessionCardsInModal() {
           <div class="min-w-0 flex-1">
             <p class="text-sm sm:text-base font-extrabold text-white leading-snug">${escapeHtml(s.title)}</p>
             <p class="text-[11px] font-bold text-white/90 lt-tabular mt-0.5">
-              ${s.is_active ? "Aktif" : "Arsip"} · ${s.max_items} soal · ${s.completed_count}/${total} selesai
+              ${s.is_active ? "Aktif" : "Arsip"} · Topik ${escapeHtml(scopeLabel)} · ${s.max_items} soal · ${s.completed_count}/${total} selesai
             </p>
           </div>
           <div class="lt-session-action-row">
@@ -442,15 +507,37 @@ function renderSessionCardsInModal() {
 
       <div class="acc-panel">
         <div class="acc-inner">
-          <div class="lt-dropdown-surface lt-dropdown-${tone === "slate" ? "neutral" : "green"} flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold lt-tabular">
-            <span class="text-wolf">${s.completed_count} selesai · ${s.in_progress_count} aktif · ${escapeHtml(formatSessionDate(s.created_at))}</span>
-            <div class="flex flex-wrap gap-2">
-              <a href="/api/teacher/items/export?session_id=${encodeURIComponent(s.id)}&format=json" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Soal JSON</a>
-              <a href="/api/teacher/items/export?session_id=${encodeURIComponent(s.id)}&format=csv" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Soal CSV</a>
-              <a href="/api/export/audit-logs?session_id=${encodeURIComponent(s.id)}" download class="duo-btn duo-btn-blue px-3 py-1.5 text-xs">Audit JSON</a>
-              ${!s.is_active ? `<button type="button" data-action="activate" class="duo-btn duo-btn-green px-3 py-1.5 text-xs">Aktifkan</button>` : ""}
-              <button type="button" data-action="reset-manage" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Reset</button>
+          <div class="lt-dropdown-surface lt-dropdown-${tone === "slate" ? "neutral" : "green"} space-y-3 text-xs font-extrabold lt-tabular">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-wolf">${s.completed_count} selesai · ${s.in_progress_count} aktif · ${escapeHtml(formatSessionDate(s.created_at))}</span>
+              <div class="flex flex-wrap gap-2">
+                <a href="/api/teacher/items/export?session_id=${encodeURIComponent(s.id)}&format=json" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Soal JSON</a>
+                <a href="/api/teacher/items/export?session_id=${encodeURIComponent(s.id)}&format=csv" download class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Soal CSV</a>
+                <a href="/api/export/audit-logs?session_id=${encodeURIComponent(s.id)}" download class="duo-btn duo-btn-blue px-3 py-1.5 text-xs">Audit JSON</a>
+                ${!s.is_active ? `<button type="button" data-action="activate" class="duo-btn duo-btn-green px-3 py-1.5 text-xs">Aktifkan</button>` : ""}
+                <button type="button" data-action="reset-manage" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Reset</button>
+              </div>
             </div>
+            ${KC_META.length ? `
+            <div class="pt-2.5 border-t border-swan/80 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] uppercase text-wolf">Cakupan Topik (KC) &amp; Batas Soal</span>
+                <div class="flex items-center gap-2">
+                  <label class="text-[11px] text-wolf">Maks soal:
+                    <input type="number" data-scope-max min="6" max="50" value="${s.max_items}" class="w-16 ml-1 bg-polar border-2 border-swan rounded-xl px-2 py-0.5 text-xs font-num text-eel">
+                  </label>
+                  <button type="button" data-action="save-scope" class="duo-btn duo-btn-blue px-3 py-1 text-[11px]">Simpan cakupan</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5" data-scope-kcs>
+                ${KC_META.map(k => `
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-polar border-2 border-swan text-[11px] font-bold text-eel cursor-pointer">
+                    <input type="checkbox" value="${escapeHtml(k.id)}" ${scopedSet.has(k.id) ? "checked" : ""} class="accent-macaw w-3.5 h-3.5">
+                    <span class="font-num text-wolf">${escapeHtml(k.code)}</span>
+                    <span>${escapeHtml(k.short || k.name)}</span>
+                  </label>`).join("")}
+              </div>
+            </div>` : ""}
           </div>
         </div>
       </div>
@@ -458,6 +545,34 @@ function renderSessionCardsInModal() {
     card.querySelector('[data-action="open"]').onclick = () => openSessionDashboard(s.id);
     const actBtn = card.querySelector('[data-action="activate"]');
     if (actBtn) actBtn.onclick = () => confirmActivateSession(s);
+    const saveScopeBtn = card.querySelector('[data-action="save-scope"]');
+    if (saveScopeBtn) {
+      saveScopeBtn.onclick = async () => {
+        const checked = [...card.querySelectorAll('[data-scope-kcs] input[type="checkbox"]:checked')].map(cb => cb.value);
+        if (checked.length === 0) {
+          showToast("Pilih minimal 1 topik KC.", "error");
+          return;
+        }
+        const maxVal = parseInt(card.querySelector('[data-scope-max]').value, 10) || s.max_items;
+        const payload = {
+          max_items: Math.min(50, Math.max(6, maxVal)),
+          allowed_kc_ids: checked,
+        };
+        try {
+          const res = await fetch(`${API_BASE}/api/sessions/${encodeURIComponent(s.id)}/scope`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error("Gagal menyimpan cakupan sesi");
+          showToast("Cakupan topik sesi disimpan.", "success");
+          await loadSessions();
+          if (currentSessionId === s.id) await refreshAmbientState();
+        } catch (err) {
+          showToast("Gagal: " + err.message, "error");
+        }
+      };
+    }
     card.querySelector('[data-action="reset-manage"]').onclick = () => {
       currentSessionId = s.id;
       promptResetAllCurrentSession();
@@ -493,14 +608,15 @@ async function handleCreateSession(e) {
   e.preventDefault();
   const title = document.getElementById("create-title").value.trim();
   const session_number = parseInt(document.getElementById("create-session-num").value, 10) || 1;
-  const max_items = parseInt(document.getElementById("create-max-items").value, 10) || 20;
+  const max_items = parseInt(document.getElementById("create-max-items").value, 10) || 12;
+  const allowed_kc_ids = getCreateKcSelection();
   if (!title) return;
 
   try {
     const res = await fetch(`${API_BASE}/api/sessions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, session_number, max_items, class_rombel: "XI TKJ 1" })
+      body: JSON.stringify({ title, session_number, max_items, allowed_kc_ids, class_rombel: "XI TKJ 1" })
     });
     if (!res.ok) throw new Error("Gagal membuat sesi baru");
     const data = await res.json();

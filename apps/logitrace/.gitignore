@@ -30,3 +30,6 @@ gladi/
 
 # Filled expert sheets for media/materi validation (validators' names)
 docs/instrumen_nontes/validasi_terisi/
+
+# Uploaded or injected Stasiun Praktik attachments (keep local, never commit binaries)
+uploads/

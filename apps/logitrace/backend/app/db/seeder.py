@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .database import AsyncSessionLocal, init_db
 from .models import Student, KnowledgeComponent, Item, MasterySnapshot, ClassRoom, QuizSession, StudentAttempt
-from ..content_bank import active_bank_name, bank_setting, load_items, load_kcs
+from ..content_bank import active_bank_name, bank_setting, load_items, load_kcs, meeting_presets
 
 logger = logging.getLogger("seeder")
 
@@ -142,42 +142,76 @@ async def seed_database(session: AsyncSession) -> Dict[str, int]:
         session.add(classroom)
         await session.flush()
 
-    sess_stmt = select(QuizSession).where(QuizSession.id == "session_01")
-    sess_res = await session.execute(sess_stmt)
-    default_session = sess_res.scalar_one_or_none()
-    if not default_session:
-        default_session = QuizSession(
-            id="session_01",
-            classroom_id=classroom.id,
-            class_rombel="XI TKJ 1",
-            title=bank_setting("session_title", bank),
-            session_number=1,
-            max_items=20,
-            is_active=True
-        )
-        session.add(default_session)
-        await session.flush()
+    presets = meeting_presets(bank)
+    seeded_sessions: List[QuizSession] = []
+    if presets:
+        # Seed fixed canonical meetings for the VoIP bank (P1 active by default, P2-P4 scheduled; KM-10)
+        any_existing = (
+            await session.execute(select(QuizSession).where(QuizSession.class_rombel == "XI TKJ 1"))
+        ).scalars().all()
+        has_active = any(s.is_active for s in any_existing)
+        for idx, preset in enumerate(presets):
+            sess_obj = await session.get(QuizSession, preset["id"])
+            if not sess_obj:
+                sess_obj = QuizSession(
+                    id=preset["id"],
+                    classroom_id=classroom.id,
+                    class_rombel="XI TKJ 1",
+                    title=preset["title"],
+                    session_number=preset["session_number"],
+                    max_items=preset["max_items"],
+                    allowed_kc_ids=list(preset["allowed_kc_ids"]),
+                    is_active=(idx == 0 and not has_active),
+                )
+                session.add(sess_obj)
+                await session.flush()
+            elif sess_obj.allowed_kc_ids is None and preset["id"] == "session_01" and not any_existing:
+                sess_obj.allowed_kc_ids = list(preset["allowed_kc_ids"])
+            seeded_sessions.append(sess_obj)
+    else:
+        sess_stmt = select(QuizSession).where(QuizSession.id == "session_01")
+        sess_res = await session.execute(sess_stmt)
+        default_session = sess_res.scalar_one_or_none()
+        if not default_session:
+            default_session = QuizSession(
+                id="session_01",
+                classroom_id=classroom.id,
+                class_rombel="XI TKJ 1",
+                title=bank_setting("session_title", bank),
+                session_number=1,
+                max_items=20,
+                allowed_kc_ids=None,
+                is_active=True
+            )
+            session.add(default_session)
+            await session.flush()
+        seeded_sessions.append(default_session)
 
-    # Seed student attempts for default session if not existing
+    # Seed student attempts for all seeded sessions if not existing
     all_stds_stmt = select(Student).where(Student.class_rombel == "XI TKJ 1")
     all_stds_res = await session.execute(all_stds_stmt)
     all_class_stds = all_stds_res.scalars().all()
 
-    for st in all_class_stds:
-        att_stmt = select(StudentAttempt).where(
-            StudentAttempt.session_id == default_session.id,
-            StudentAttempt.student_id == st.id
-        )
-        att_res = await session.execute(att_stmt)
-        if not att_res.scalar_one_or_none():
-            attempt = StudentAttempt(
-                student_id=st.id,
-                session_id=default_session.id,
-                status="NOT_STARTED",
-                current_sequence=0,
-                answered_item_ids=[]
-            )
-            session.add(attempt)
+    for target_sess in seeded_sessions:
+        existing_att_ids = {
+            row[0]
+            for row in (
+                await session.execute(
+                    select(StudentAttempt.student_id).where(StudentAttempt.session_id == target_sess.id)
+                )
+            ).all()
+        }
+        for st in all_class_stds:
+            if st.id not in existing_att_ids:
+                session.add(
+                    StudentAttempt(
+                        student_id=st.id,
+                        session_id=target_sess.id,
+                        status="NOT_STARTED",
+                        current_sequence=0,
+                        answered_item_ids=[]
+                    )
+                )
 
     await session.commit()
     return counts

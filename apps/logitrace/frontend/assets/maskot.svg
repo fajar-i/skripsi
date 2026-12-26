@@ -1,0 +1,643 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" class="lt-mascot" role="img" aria-label="Maskot LogiTrace">
+  <title>Maskot LogiTrace</title>
+  <defs>
+    <!-- Clip path solely for the animated diagonal lens shimmer -->
+    <clipPath id="ltm-lens-clip">
+      <ellipse cx="0" cy="0" rx="43" ry="29.5"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    /* =========================================================================
+     * LogiTrace Mascot Rig — Animation-Ready Vector System
+     * Static default (img / favicon): calm cutout pose, zero motion.
+     * Built-in states via class or data-anim attribute:
+     *   Ambient pool : idle | inspect | peek | wave | bounce
+     *   Reactions    : happy (correct) | thinking (wrong) | oops
+     * Direct interactive controls via CSS custom properties on root svg:
+     *   --ltm-gaze-x (-5px..5px), --ltm-gaze-y (-4px..4px)
+     * ========================================================================= */
+    .lt-mascot {
+      --ltm-gaze-x: 0px;
+      --ltm-gaze-y: 0px;
+      --ltm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: visible;
+    }
+
+    /* Rig pivots (in 240x240 viewBox coordinates) */
+    .lt-mascot .ltm-shadow {
+      transform-origin: 94px 221px;
+      opacity: 0;
+      transition: opacity 240ms var(--ltm-ease), transform 240ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-root {
+      transform-origin: 94px 212px;
+      transition: transform 280ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-body {
+      transform-origin: 94px 212px;
+    }
+    .lt-mascot .ltm-arm-glass {
+      transform-origin: 138px 149px;
+      transition: transform 320ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-glass {
+      transform-origin: 169px 145px;
+      transition: transform 320ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-face {
+      transform-origin: 86px 136px;
+      transform: translate(calc(var(--ltm-gaze-x) * 0.45), calc(var(--ltm-gaze-y) * 0.45));
+      transition: transform 180ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-eyes-normal {
+      transform-origin: 86px 134px;
+      transition: opacity 120ms ease;
+    }
+    .lt-mascot .ltm-eye-left {
+      transform-origin: 70px 135px;
+    }
+    .lt-mascot .ltm-eye-right {
+      transform-origin: 102px 133px;
+    }
+    .lt-mascot .ltm-pupil {
+      transform: translate(var(--ltm-gaze-x), var(--ltm-gaze-y));
+      transition: transform 140ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-glint {
+      opacity: 0;
+    }
+
+    /* Optional expression and FX layers (hidden in static default) */
+    .lt-mascot .ltm-eyes-happy,
+    .lt-mascot .ltm-mouth-happy,
+    .lt-mascot .ltm-mouth-oops,
+    .lt-mascot .ltm-mouth-think,
+    .lt-mascot .ltm-brows-think,
+    .lt-mascot .ltm-brows-oops,
+    .lt-mascot .ltm-cheeks,
+    .lt-mascot .ltm-sparkles {
+      opacity: 0;
+      transition: opacity 180ms var(--ltm-ease);
+    }
+    .lt-mascot .ltm-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Show subtle ground shadow when animated or explicitly requested */
+    .lt-mascot.has-shadow .ltm-shadow,
+    .lt-mascot.anim-idle .ltm-shadow,
+    .lt-mascot[data-anim="idle"] .ltm-shadow,
+    .lt-mascot.anim-inspect .ltm-shadow,
+    .lt-mascot[data-anim="inspect"] .ltm-shadow,
+    .lt-mascot.anim-peek .ltm-shadow,
+    .lt-mascot[data-anim="peek"] .ltm-shadow,
+    .lt-mascot.anim-wave .ltm-shadow,
+    .lt-mascot[data-anim="wave"] .ltm-shadow,
+    .lt-mascot.anim-bounce .ltm-shadow,
+    .lt-mascot[data-anim="bounce"] .ltm-shadow,
+    .lt-mascot.anim-happy .ltm-shadow,
+    .lt-mascot[data-anim="happy"] .ltm-shadow,
+    .lt-mascot.anim-thinking .ltm-shadow,
+    .lt-mascot[data-anim="thinking"] .ltm-shadow,
+    .lt-mascot.anim-oops .ltm-shadow,
+    .lt-mascot[data-anim="oops"] .ltm-shadow {
+      opacity: 0.14;
+    }
+
+    /* ---------------- STATE: IDLE ---------------- */
+    .lt-mascot.anim-idle .ltm-root,
+    .lt-mascot[data-anim="idle"] .ltm-root {
+      animation: ltm-breathe 3.2s ease-in-out infinite;
+    }
+    .lt-mascot.anim-idle .ltm-arm-glass,
+    .lt-mascot[data-anim="idle"] .ltm-arm-glass {
+      animation: ltm-arm-idle 3.2s ease-in-out infinite;
+    }
+    .lt-mascot.anim-idle .ltm-eye-left,
+    .lt-mascot.anim-idle .ltm-eye-right,
+    .lt-mascot[data-anim="idle"] .ltm-eye-left,
+    .lt-mascot[data-anim="idle"] .ltm-eye-right {
+      animation: ltm-blink 4.6s ease-in-out infinite;
+    }
+    .lt-mascot.anim-idle .ltm-glint,
+    .lt-mascot[data-anim="idle"] .ltm-glint {
+      animation: ltm-glint-sweep 4.6s ease-in-out infinite;
+    }
+
+    /* ---------------- STATE: PEEK (Curious Look-Around) ---------------- */
+    .lt-mascot.anim-peek .ltm-root,
+    .lt-mascot[data-anim="peek"] .ltm-root {
+      animation: ltm-peek-body 3.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-peek .ltm-arm-glass,
+    .lt-mascot[data-anim="peek"] .ltm-arm-glass {
+      animation: ltm-peek-arm 3.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-peek .ltm-face,
+    .lt-mascot[data-anim="peek"] .ltm-face {
+      animation: ltm-peek-face 3.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-peek .ltm-eye-left,
+    .lt-mascot.anim-peek .ltm-eye-right,
+    .lt-mascot[data-anim="peek"] .ltm-eye-left,
+    .lt-mascot[data-anim="peek"] .ltm-eye-right {
+      animation: ltm-blink 3.4s ease-in-out infinite;
+    }
+
+    /* ---------------- STATE: WAVE (Friendly Glass Wave) ---------------- */
+    .lt-mascot.anim-wave .ltm-root,
+    .lt-mascot[data-anim="wave"] .ltm-root {
+      animation: ltm-wave-body 2.2s ease-in-out infinite;
+    }
+    .lt-mascot.anim-wave .ltm-arm-glass,
+    .lt-mascot[data-anim="wave"] .ltm-arm-glass {
+      animation: ltm-wave-arm 2.2s ease-in-out infinite;
+    }
+    .lt-mascot.anim-wave .ltm-glass,
+    .lt-mascot[data-anim="wave"] .ltm-glass {
+      animation: ltm-wave-wrist 2.2s ease-in-out infinite;
+    }
+    .lt-mascot.anim-wave .ltm-mouth-happy,
+    .lt-mascot[data-anim="wave"] .ltm-mouth-happy,
+    .lt-mascot.anim-wave .ltm-cheeks,
+    .lt-mascot[data-anim="wave"] .ltm-cheeks {
+      opacity: 0.85;
+    }
+    .lt-mascot.anim-wave .ltm-glint,
+    .lt-mascot[data-anim="wave"] .ltm-glint {
+      animation: ltm-glint-sweep 2.2s ease-in-out infinite;
+    }
+
+    /* ---------------- STATE: BOUNCE (Playful Rhythmic Double-Bob) ---------------- */
+    .lt-mascot.anim-bounce .ltm-root,
+    .lt-mascot[data-anim="bounce"] .ltm-root {
+      animation: ltm-bob 1.8s cubic-bezier(0.34, 1.35, 0.64, 1) infinite;
+    }
+    .lt-mascot.anim-bounce .ltm-shadow,
+    .lt-mascot[data-anim="bounce"] .ltm-shadow {
+      animation: ltm-shadow-bob 1.8s ease-in-out infinite;
+    }
+    .lt-mascot.anim-bounce .ltm-arm-glass,
+    .lt-mascot[data-anim="bounce"] .ltm-arm-glass {
+      animation: ltm-bob-arm 1.8s ease-in-out infinite;
+    }
+    .lt-mascot.anim-bounce .ltm-glint,
+    .lt-mascot[data-anim="bounce"] .ltm-glint {
+      animation: ltm-glint-sweep 2.4s ease-in-out infinite;
+    }
+
+    /* ---------------- STATE: INSPECT (LogiTrace Detective Scan) ---------------- */
+    .lt-mascot.anim-inspect .ltm-root,
+    .lt-mascot[data-anim="inspect"] .ltm-root {
+      animation: ltm-inspect-body 2.6s ease-in-out infinite;
+    }
+    .lt-mascot.anim-inspect .ltm-arm-glass,
+    .lt-mascot[data-anim="inspect"] .ltm-arm-glass {
+      animation: ltm-inspect-arm 2.6s ease-in-out infinite;
+    }
+    .lt-mascot.anim-inspect .ltm-glass,
+    .lt-mascot[data-anim="inspect"] .ltm-glass {
+      animation: ltm-inspect-wrist 2.6s ease-in-out infinite;
+    }
+    .lt-mascot.anim-inspect .ltm-face,
+    .lt-mascot[data-anim="inspect"] .ltm-face {
+      animation: ltm-inspect-face 2.6s ease-in-out infinite;
+    }
+    .lt-mascot.anim-inspect .ltm-glint,
+    .lt-mascot[data-anim="inspect"] .ltm-glint {
+      animation: ltm-glint-sweep 1.8s ease-in-out infinite;
+    }
+    .lt-mascot.anim-inspect .ltm-brows-think,
+    .lt-mascot[data-anim="inspect"] .ltm-brows-think {
+      opacity: 1;
+    }
+    .lt-mascot.anim-inspect .ltm-sparkles,
+    .lt-mascot[data-anim="inspect"] .ltm-sparkles {
+      opacity: 0.95;
+    }
+    .lt-mascot.anim-inspect .ltm-sparkle,
+    .lt-mascot[data-anim="inspect"] .ltm-sparkle {
+      animation: ltm-twinkle 1.6s ease-in-out infinite;
+    }
+    .lt-mascot.anim-inspect .ltm-sparkle-2,
+    .lt-mascot[data-anim="inspect"] .ltm-sparkle-2 {
+      animation-delay: 0.5s;
+    }
+    .lt-mascot.anim-inspect .ltm-sparkle-3,
+    .lt-mascot[data-anim="inspect"] .ltm-sparkle-3 {
+      animation-delay: 1s;
+    }
+
+    /* ---------------- STATE: HAPPY (Correct / Celebration) ---------------- */
+    .lt-mascot.anim-happy .ltm-root,
+    .lt-mascot[data-anim="happy"] .ltm-root {
+      animation: ltm-hop 0.95s cubic-bezier(0.34, 1.45, 0.64, 1) infinite;
+    }
+    .lt-mascot.anim-happy .ltm-shadow,
+    .lt-mascot[data-anim="happy"] .ltm-shadow {
+      animation: ltm-shadow-hop 0.95s ease-in-out infinite;
+    }
+    .lt-mascot.anim-happy .ltm-arm-glass,
+    .lt-mascot[data-anim="happy"] .ltm-arm-glass {
+      animation: ltm-arm-cheer 0.95s ease-in-out infinite;
+    }
+    .lt-mascot.anim-happy .ltm-eyes-normal,
+    .lt-mascot[data-anim="happy"] .ltm-eyes-normal {
+      opacity: 0;
+    }
+    .lt-mascot.anim-happy .ltm-eyes-happy,
+    .lt-mascot[data-anim="happy"] .ltm-eyes-happy,
+    .lt-mascot.anim-happy .ltm-mouth-happy,
+    .lt-mascot[data-anim="happy"] .ltm-mouth-happy,
+    .lt-mascot.anim-happy .ltm-cheeks,
+    .lt-mascot[data-anim="happy"] .ltm-cheeks,
+    .lt-mascot.anim-happy .ltm-sparkles,
+    .lt-mascot[data-anim="happy"] .ltm-sparkles {
+      opacity: 1;
+    }
+    .lt-mascot.anim-happy .ltm-sparkle,
+    .lt-mascot[data-anim="happy"] .ltm-sparkle {
+      animation: ltm-pop-star 0.95s ease-in-out infinite;
+    }
+    .lt-mascot.anim-happy .ltm-sparkle-2,
+    .lt-mascot[data-anim="happy"] .ltm-sparkle-2 {
+      animation-delay: 0.22s;
+    }
+    .lt-mascot.anim-happy .ltm-sparkle-3,
+    .lt-mascot[data-anim="happy"] .ltm-sparkle-3 {
+      animation-delay: 0.44s;
+    }
+    .lt-mascot.anim-happy .ltm-glint,
+    .lt-mascot[data-anim="happy"] .ltm-glint {
+      animation: ltm-glint-sweep 1.4s ease-in-out infinite;
+    }
+
+    /* ---------------- STATE: THINKING (Wrong / Pondering Clue) ---------------- */
+    .lt-mascot.anim-thinking .ltm-root,
+    .lt-mascot[data-anim="thinking"] .ltm-root {
+      animation: ltm-think-rock 2.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-thinking .ltm-arm-glass,
+    .lt-mascot[data-anim="thinking"] .ltm-arm-glass {
+      animation: ltm-think-arm 2.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-thinking .ltm-glass,
+    .lt-mascot[data-anim="thinking"] .ltm-glass {
+      animation: ltm-think-wrist 2.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-thinking .ltm-face,
+    .lt-mascot[data-anim="thinking"] .ltm-face {
+      animation: ltm-think-gaze 2.4s ease-in-out infinite;
+    }
+    .lt-mascot.anim-thinking .ltm-brows-think,
+    .lt-mascot[data-anim="thinking"] .ltm-brows-think,
+    .lt-mascot.anim-thinking .ltm-mouth-think,
+    .lt-mascot[data-anim="thinking"] .ltm-mouth-think {
+      opacity: 1;
+    }
+
+    /* ---------------- STATE: OOPS (Wrong / Try Again) ---------------- */
+    .lt-mascot.anim-oops .ltm-root,
+    .lt-mascot[data-anim="oops"] .ltm-root {
+      animation: ltm-oops-wobble 1.15s ease-in-out infinite;
+    }
+    .lt-mascot.anim-oops .ltm-arm-glass,
+    .lt-mascot[data-anim="oops"] .ltm-arm-glass {
+      animation: ltm-oops-arm 1.15s ease-in-out infinite;
+    }
+    .lt-mascot.anim-oops .ltm-brows-oops,
+    .lt-mascot[data-anim="oops"] .ltm-brows-oops,
+    .lt-mascot.anim-oops .ltm-mouth-oops,
+    .lt-mascot[data-anim="oops"] .ltm-mouth-oops {
+      opacity: 1;
+    }
+
+    /* ---------------- KEYFRAMES ---------------- */
+    @keyframes ltm-breathe {
+      0%, 100% { transform: translateY(0) scaleX(1) scaleY(1); }
+      50%      { transform: translateY(-2.5px) scaleX(0.985) scaleY(1.022); }
+    }
+    @keyframes ltm-arm-idle {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(-4.5deg); }
+    }
+    @keyframes ltm-blink {
+      0%, 44%, 50%, 100% { transform: scaleY(1); }
+      47%                { transform: scaleY(0.1); }
+    }
+    @keyframes ltm-glint-sweep {
+      0%, 58%  { opacity: 0; transform: translateX(-76px); }
+      72%      { opacity: 0.45; }
+      92%      { opacity: 0.45; transform: translateX(76px); }
+      100%     { opacity: 0; transform: translateX(90px); }
+    }
+
+    @keyframes ltm-inspect-body {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      30%      { transform: rotate(3.2deg) translate(2px, -2px); }
+      70%      { transform: rotate(-1.8deg) translate(-1px, -3px); }
+    }
+    @keyframes ltm-inspect-arm {
+      0%, 100% { transform: rotate(-3deg); }
+      35%      { transform: rotate(-13deg); }
+      70%      { transform: rotate(-6deg); }
+    }
+    @keyframes ltm-inspect-wrist {
+      0%, 100% { transform: rotate(0deg); }
+      35%      { transform: rotate(-5deg); }
+      70%      { transform: rotate(5deg); }
+    }
+    @keyframes ltm-inspect-face {
+      0%, 100% { transform: translate(2px, -1px); }
+      35%      { transform: translate(5px, -3.5px); }
+      70%      { transform: translate(3px, -2px); }
+    }
+
+    @keyframes ltm-hop {
+      0%, 100% { transform: translateY(0) scaleX(1.04) scaleY(0.95); }
+      18%      { transform: translateY(1px) scaleX(1.07) scaleY(0.92); }
+      48%      { transform: translateY(-15px) scaleX(0.95) scaleY(1.06); }
+      78%      { transform: translateY(1px) scaleX(1.06) scaleY(0.93); }
+    }
+    @keyframes ltm-shadow-hop {
+      0%, 100% { transform: scaleX(1.05); opacity: 0.16; }
+      48%      { transform: scaleX(0.72); opacity: 0.08; }
+    }
+    @keyframes ltm-arm-cheer {
+      0%, 100% { transform: rotate(2deg); }
+      48%      { transform: rotate(-14deg); }
+    }
+    @keyframes ltm-pop-star {
+      0%, 100% { transform: scale(0.55) rotate(0deg); opacity: 0.45; }
+      50%      { transform: scale(1.18) rotate(22deg); opacity: 1; }
+    }
+    @keyframes ltm-twinkle {
+      0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0.28; }
+      50%      { transform: scale(1.1) rotate(18deg); opacity: 1; }
+    }
+
+    @keyframes ltm-peek-body {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25%      { transform: rotate(-3deg) translateY(-1.5px); }
+      70%      { transform: rotate(2.8deg) translateY(-1.5px); }
+    }
+    @keyframes ltm-peek-arm {
+      0%, 100% { transform: rotate(0deg); }
+      25%      { transform: rotate(3.5deg); }
+      70%      { transform: rotate(-8.5deg); }
+    }
+    @keyframes ltm-peek-face {
+      0%, 100% { transform: translate(0, 0); }
+      22%, 38% { transform: translate(-4.5px, -1px); }
+      65%, 80% { transform: translate(4.5px, -1.8px); }
+    }
+
+    @keyframes ltm-wave-body {
+      0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+      50%      { transform: rotate(-3.2deg) translateY(-3px); }
+    }
+    @keyframes ltm-wave-arm {
+      0%, 100% { transform: rotate(-4deg); }
+      22%      { transform: rotate(-14deg); }
+      42%      { transform: rotate(-7deg); }
+      62%      { transform: rotate(-14.5deg); }
+      82%      { transform: rotate(-6deg); }
+    }
+    @keyframes ltm-wave-wrist {
+      0%, 100% { transform: rotate(0deg); }
+      22%, 62% { transform: rotate(-5.5deg); }
+      42%, 82% { transform: rotate(5deg); }
+    }
+
+    @keyframes ltm-bob {
+      0%, 100% { transform: translateY(0) scaleX(1.03) scaleY(0.96); }
+      18%      { transform: translateY(-7.5px) scaleX(0.97) scaleY(1.04); }
+      36%      { transform: translateY(0) scaleX(1.04) scaleY(0.95); }
+      54%      { transform: translateY(-5.5px) scaleX(0.98) scaleY(1.03); }
+      72%      { transform: translateY(0) scaleX(1.02) scaleY(0.98); }
+    }
+    @keyframes ltm-shadow-bob {
+      0%, 36%, 72%, 100% { transform: scaleX(1.03); opacity: 0.15; }
+      18%, 54%           { transform: scaleX(0.84); opacity: 0.1; }
+    }
+    @keyframes ltm-bob-arm {
+      0%, 36%, 72%, 100% { transform: rotate(0deg); }
+      18%, 54%           { transform: rotate(-9deg); }
+    }
+
+    @keyframes ltm-think-rock {
+      0%, 100% { transform: rotate(-4deg) translateY(0); }
+      50%      { transform: rotate(2.2deg) translateY(-1.5px); }
+    }
+    @keyframes ltm-think-arm {
+      0%, 100% { transform: rotate(3deg); }
+      50%      { transform: rotate(-7.5deg); }
+    }
+    @keyframes ltm-think-wrist {
+      0%, 100% { transform: rotate(2.5deg); }
+      50%      { transform: rotate(-4.5deg); }
+    }
+    @keyframes ltm-think-gaze {
+      0%, 100% { transform: translate(-4px, -2.5px); }
+      50%      { transform: translate(4.2px, -2.8px); }
+    }
+
+    @keyframes ltm-oops-wobble {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      20%      { transform: rotate(-4deg) translateX(-3.5px); }
+      45%      { transform: rotate(3.5deg) translateX(3.5px); }
+      70%      { transform: rotate(-2deg) translateX(-1.5px); }
+    }
+    @keyframes ltm-oops-arm {
+      0%, 100% { transform: rotate(4deg); }
+      50%      { transform: rotate(9deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lt-mascot *,
+      .lt-mascot *::before,
+      .lt-mascot *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+
+  <!-- 1. GROUND SHADOW (subtle, active in animated or shadow states) -->
+  <ellipse id="ltm-shadow" class="ltm-shadow" cx="94" cy="221" rx="60" ry="8.5" fill="#262322"/>
+
+  <!-- 2. CHARACTER ROOT (jump, breathe, tilt, squash-and-stretch) -->
+  <g id="ltm-root" class="ltm-root">
+
+    <!-- 2A. PUZZLE TORSO (Body Base, Clip-Free Cel Shading, Open-Shoulder Outline) -->
+    <g id="ltm-body" class="ltm-body">
+      <!-- Solid golden-yellow base fill -->
+      <path id="ltm-body-fill" fill="#FFD233"
+        d="M 136 144 C 136 128, 137 108, 137 101 Q 137 94.5, 130.5 95 L 106 97.5 C 115 88.5, 114 63.5, 81 62.5 C 48 61.5, 47 89.5, 57 100 L 22 102 Q 14.5 102.5, 15 110 L 16.5 133 Q 17 139.5, 23.5 139 C 34 138.5, 47 138.5, 47.5 157 C 48 175.5, 34 176.5, 26.5 175.5 Q 20 175, 20.5 182 L 22.5 205 Q 23 212.5, 30.5 212 L 76 209.5 Q 83 209, 81 202.5 C 75 189, 80.5 170.5, 100 170 C 119.5 169.5, 123.5 188, 117.5 200 Q 115 205.5, 122 205 L 144 203.5 Q 151.5 203, 151 195.5 C 150.5 184, 148.5 168, 146 154 Z"/>
+
+      <!-- Clip-free tactile cel-shading (stays strictly inside torso bounds) -->
+      <!-- Left foot lower warm amber lip -->
+      <path fill="#F0B200" opacity="0.72"
+        d="M 24.5 201.5 Q 50 203.5, 79 200 L 80 207 Q 79.5 209.2, 75 209.5 L 30.5 212 Q 24 212, 23 206 Z"/>
+      <!-- Right foot lower warm amber lip -->
+      <path fill="#F0B200" opacity="0.72"
+        d="M 118 197.5 Q 134 198, 149.5 194.5 L 150.5 197.5 Q 150 202.8, 144 203.3 L 122 204.8 Q 116.5 205, 117.5 200 Z"/>
+      <!-- Subtle warm inner curve shade around left puzzle indent -->
+      <path fill="#F0B200" opacity="0.34"
+        d="M 23.5 139 C 34 138.5, 47 138.5, 47.5 157 C 48 170, 39 175, 30 175.5 C 40 174, 52 169, 52 156 C 52 141, 41 134, 24 134 Z"/>
+      <!-- Soft buttery specular highlights on top knob dome and upper-left edge -->
+      <path fill="#FFE985" opacity="0.8"
+        d="M 62 79.5 C 67 69.5, 86 67.5, 97 73.5 C 100 75.5, 98 80, 93.5 78.8 C 84 75.5, 71 76.5, 67 83 C 64.5 85.5, 60 83, 62 79.5 Z"/>
+      <path fill="#FFE985" opacity="0.58"
+        d="M 24 107.5 L 48.5 106 C 51.5 105.8, 52 110.8, 49 111 L 25 112.5 C 22 112.7, 21.5 107.7, 24 107.5 Z"/>
+
+      <!-- Crisp torso outline: intentionally extends slightly inside shoulder pocket so rotating arm never leaves gaps! -->
+      <path id="ltm-body-stroke" fill="none" stroke="#262322" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"
+        d="M 136 144 C 136 128, 137 108, 137 101 Q 137 94.5, 130.5 95 L 106 97.5 C 115 88.5, 114 63.5, 81 62.5 C 48 61.5, 47 89.5, 57 100 L 22 102 Q 14.5 102.5, 15 110 L 16.5 133 Q 17 139.5, 23.5 139 C 34 138.5, 47 138.5, 47.5 157 C 48 175.5, 34 176.5, 26.5 175.5 Q 20 175, 20.5 182 L 22.5 205 Q 23 212.5, 30.5 212 L 76 209.5 Q 83 209, 81 202.5 C 75 189, 80.5 170.5, 100 170 C 119.5 169.5, 123.5 188, 117.5 200 Q 115 205.5, 122 205 L 144 203.5 Q 151.5 203, 151 195.5 C 150.5 184, 148.5 168, 146 154"/>
+    </g>
+
+    <!-- 2B. ARM AND MAGNIFYING GLASS RIG (rotates seamlessly from shoulder pivot 138, 149) -->
+    <g id="ltm-arm-glass" class="ltm-arm-glass">
+
+      <!-- MAGNIFYING GLASS (behind gripping puzzle hand; wrist pivot 169, 145) -->
+      <g id="ltm-glass" class="ltm-glass">
+        <g transform="translate(169 145) rotate(-7)">
+
+          <!-- Wooden Handle (drawn upright in local grip coords, clip-free shading) -->
+          <g id="ltm-handle" class="ltm-handle">
+            <rect x="-9" y="-33" width="18" height="90" rx="5.5" fill="#B87A56"/>
+            <!-- Right warm wood shadow strip -->
+            <path d="M 1.5 -32 L 4 -32 Q 8.5 -32, 8.5 -27.5 L 8.5 51.5 Q 8.5 56, 4 56 L 1.5 56 Z" fill="#935B3C"/>
+            <!-- Left warm wood highlight pill -->
+            <rect x="-5.8" y="-23" width="3.2" height="69" rx="1.6" fill="#D89F7B" opacity="0.85"/>
+            <!-- Lighter wood end tip accent -->
+            <path d="M -8 49.5 L 8 49.5 L 8 52 Q 8 56, 3.5 56 L -3.5 56 Q -8 56, -8 52 Z" fill="#D4A180" opacity="0.62"/>
+            <!-- Subtle collar shadow at top of wood -->
+            <rect x="-8.5" y="-32" width="17" height="5.5" fill="#6E442C" opacity="0.4"/>
+            <!-- Bold handle outline -->
+            <rect x="-9" y="-33" width="18" height="90" rx="5.5" fill="none" stroke="#262322" stroke-width="6.4" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Unified White Neck and Oversized Rim Assembly (2-layer silhouette for zero-seam neck join!) -->
+          <g id="ltm-glass-head" class="ltm-glass-head">
+            <!-- Layer 1: Unified bold dark outer silhouette (outer rim + flared neck stem) -->
+            <g fill="#262322" stroke="#262322" stroke-linejoin="round" stroke-linecap="round">
+              <ellipse transform="translate(4.5 -84) rotate(9)" cx="0" cy="0" rx="52.1" ry="37.1" stroke-width="13.6"/>
+              <path d="M -12 -49 C -7 -46, -5.8 -41.5, -5.8 -32 L 5.8 -32 C 5.8 -41.5, 7 -46, 12 -49 Z" stroke-width="12.8"/>
+            </g>
+
+            <!-- Layer 2: Unified pure white molded frame interior (covers inner seam cleanly!) -->
+            <g fill="#FFFFFF" stroke="none">
+              <ellipse transform="translate(4.5 -84) rotate(9)" cx="0" cy="0" rx="52.1" ry="37.1"/>
+              <path d="M -13.5 -51 C -7.5 -46.5, -5.8 -41.5, -5.8 -32 L 5.8 -32 C 5.8 -41.5, 7.5 -46.5, 13.5 -51 Z"/>
+            </g>
+
+            <!-- Crisp collar divider where white neck meets wooden handle -->
+            <line x1="-9" y1="-32" x2="9" y2="-32" stroke="#262322" stroke-width="6.2" stroke-linecap="round"/>
+
+            <!-- Lens Interior and Inner Bezel -->
+            <g transform="translate(4.5 -84) rotate(9)">
+              <!-- Subtle cool-gray inner rim bevel along lower crescent -->
+              <path d="M -46.5 9 C -35 31.5, 35 31.5, 46.5 9 C 38 22.5, -38 22.5, -46.5 9 Z" fill="#DCE9F2" opacity="0.82"/>
+
+              <!-- Sky-blue Lens base (clip-free static shading!) -->
+              <ellipse cx="0" cy="0" rx="43" ry="29.5" fill="#1CB0F6"/>
+              <!-- Upper soft bright sky sheen -->
+              <ellipse cx="-6" cy="-12" rx="31" ry="12.5" fill="#4EC9FF" opacity="0.52"/>
+              <!-- Lower rich azure depth crescent (strictly inside ellipse) -->
+              <path d="M -39.5 11 C -24 27.5, 24 27.5, 39.5 11 C 25 22, -25 22, -39.5 11 Z" fill="#1294D8" opacity="0.72"/>
+
+              <!-- Iconic curved specular highlights (faithful to maskot.png!) -->
+              <path d="M 10 -20.5 C 23 -19, 32.5 -12.5, 35.5 -4.5" fill="none" stroke="#FFFFFF" stroke-width="7.6" stroke-linecap="round" opacity="0.93"/>
+              <circle cx="36.8" cy="4.5" r="2.9" fill="#FFFFFF" opacity="0.88"/>
+              <path d="M -32.5 -3 C -30 10, -20.5 17.5, -7.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" opacity="0.72"/>
+
+              <!-- Animated diagonal shimmer glint (only element using clipPath) -->
+              <g id="ltm-lens" class="ltm-lens" clip-path="url(#ltm-lens-clip)">
+                <g id="ltm-glint" class="ltm-glint">
+                  <polygon points="-22,-38 -4,-38 -20,38 -38,38" fill="#FFFFFF"/>
+                  <polygon points="2,-38 9,-38 -7,38 -14,38" fill="#FFFFFF" opacity="0.65"/>
+                </g>
+              </g>
+
+              <!-- Crisp inner lens bezel stroke -->
+              <ellipse cx="0" cy="0" rx="43" ry="29.5" fill="none" stroke="#262322" stroke-width="5.8"/>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- RIGHT PUZZLE TAB / HAND (Foreground, gripping handle and blending seamlessly into torso!) -->
+      <g id="ltm-hand-right" class="ltm-hand-right">
+        <!-- Generous circular shoulder bridge fill + plump gripping puzzle tab -->
+        <path id="ltm-hand-fill" fill="#FFD233"
+          d="M 122 132 L 136 131 C 146 117.5, 173 116.5, 185 134 C 194 147, 187.5 166.5, 170 170 C 158 172.5, 151 166, 146 163.5 L 122 164 Z"/>
+        <!-- Clip-free warm cel-shading on underside and specular top highlight -->
+        <path fill="#F0B200" opacity="0.66"
+          d="M 149 161.5 C 159 165.5, 176 164, 184 150.5 C 186 159.5, 179 168.2, 170 170 C 159 172, 152 166.5, 147 163.5 Z"/>
+        <path fill="#FFE985" opacity="0.65"
+          d="M 150 126.5 C 157.5 123.5, 169.5 125.5, 175 132 C 177 134.5, 173.5 137.5, 170.5 135 C 165 130, 157.5 129, 152 131 C 148.5 132, 146.5 128, 150 126.5 Z"/>
+        <!-- Crisp outer tab outline ONLY (ends softly into torso crease for seamless +-16deg rotation) -->
+        <path id="ltm-hand-stroke" fill="none" stroke="#262322" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"
+          d="M 136 131 C 146 117.5, 173 116.5, 185 134 C 194 147, 187.5 166.5, 170 170 C 159 172.2, 151.5 166, 145.5 162.5"/>
+      </g>
+
+    </g>
+
+    <!-- 2C. FACE AND EXPRESSIONS (independent parallax, blinking, gaze tracking, mood swaps) -->
+    <g id="ltm-face" class="ltm-face">
+      <!-- Rosy cheeks (shown in happy state) -->
+      <g id="ltm-cheeks" class="ltm-cheeks">
+        <ellipse cx="57" cy="145" rx="7" ry="4" fill="#FF8B60" opacity="0.72"/>
+        <ellipse cx="115" cy="143" rx="7" ry="4" fill="#FF8B60" opacity="0.72"/>
+      </g>
+
+      <!-- Default adorable oval eyes (faithful to maskot.png!) -->
+      <g id="ltm-eyes-normal" class="ltm-eyes-normal">
+        <g id="ltm-eye-left" class="ltm-eye-left">
+          <g class="ltm-pupil">
+            <ellipse cx="70" cy="135" rx="5.1" ry="8.3" fill="#262322"/>
+            <circle cx="71.6" cy="132" r="1.75" fill="#FFFFFF" opacity="0.92"/>
+          </g>
+        </g>
+        <g id="ltm-eye-right" class="ltm-eye-right">
+          <g class="ltm-pupil">
+            <ellipse cx="102" cy="133" rx="5.1" ry="8.3" fill="#262322"/>
+            <circle cx="103.6" cy="130" r="1.75" fill="#FFFFFF" opacity="0.92"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Happy curved eyes (shown in happy state) -->
+      <g id="ltm-eyes-happy" class="ltm-eyes-happy" fill="none" stroke="#262322" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 63 136 Q 70 125 77 136"/>
+        <path d="M 95 134 Q 102 123 109 134"/>
+      </g>
+
+      <!-- Expressive Eyebrows (cleanly spaced above eyes, hidden in default) -->
+      <g id="ltm-brows-think" class="ltm-brows-think" fill="none" stroke="#262322" stroke-width="3.4" stroke-linecap="round">
+        <path d="M 63.5 119.5 Q 70 117.5 76.5 120"/>
+        <path d="M 95.5 116 Q 102 112 108.5 115.5"/>
+      </g>
+      <g id="ltm-brows-oops" class="ltm-brows-oops" fill="none" stroke="#262322" stroke-width="3.4" stroke-linecap="round">
+        <path d="M 63.5 121.5 L 75 117.5"/>
+        <path d="M 108.5 119.5 L 97 116"/>
+      </g>
+
+      <!-- Expressive Mouths (hidden in static default to stay 100% faithful to maskot.png) -->
+      <path id="ltm-mouth-happy" class="ltm-mouth-happy" d="M 79 145.5 Q 86 153.5 93 145" fill="none" stroke="#262322" stroke-width="4.2" stroke-linecap="round"/>
+      <ellipse id="ltm-mouth-oops" class="ltm-mouth-oops" cx="86" cy="149.5" rx="4" ry="4.8" fill="#262322"/>
+      <path id="ltm-mouth-think" class="ltm-mouth-think" d="M 81.5 148.5 Q 86.5 147 91 149" fill="none" stroke="#262322" stroke-width="3.6" stroke-linecap="round"/>
+    </g>
+
+  </g>
+
+  <!-- 3. CELEBRATION / DISCOVERY SPARKLES (clearly placed in open air around lens) -->
+  <g id="ltm-sparkles" class="ltm-sparkles" stroke="#262322" stroke-width="2" stroke-linejoin="round">
+    <path class="ltm-sparkle ltm-sparkle-1" fill="#FFD233" d="M 225 18 L 227.6 24.4 L 234 27 L 227.6 29.6 L 225 36 L 222.4 29.6 L 216 27 L 222.4 24.4 Z"/>
+    <path class="ltm-sparkle ltm-sparkle-2" fill="#FFFFFF" d="M 35 66 L 37.2 71.2 L 42.4 73.4 L 37.2 75.6 L 35 80.8 L 32.8 75.6 L 27.6 73.4 L 32.8 71.2 Z"/>
+    <path class="ltm-sparkle ltm-sparkle-3" fill="#58CC02" d="M 224 94 L 225.8 98.4 L 230.2 100.2 L 225.8 102 L 224 106.4 L 222.2 102 L 217.8 100.2 L 222.2 98.4 Z"/>
+  </g>
+</svg>

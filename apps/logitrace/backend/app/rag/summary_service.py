@@ -113,10 +113,15 @@ class SummaryService:
             if a.status in ("IN_PROGRESS", "COMPLETED") and a.answered_item_ids
         }
 
-        # 4. Fetch KCs
+        # 4. Fetch KCs (filtered to this session's allowed KC scope when configured, KM-10)
         kc_stmt = select(KnowledgeComponent).where(KnowledgeComponent.is_active == True)
         kc_res = await db.execute(kc_stmt)
         kcs = {kc.id: kc.name for kc in kc_res.scalars().all()}
+        if target_session and target_session.allowed_kc_ids:
+            allowed_set = set(target_session.allowed_kc_ids)
+            scoped = {kid: name for kid, name in kcs.items() if kid in allowed_set}
+            if scoped:
+                kcs = scoped
 
         # 5. Directly measured mastery only (confidence == 'high'), for students who
         #    actually answered items in this session. Prior values (0.25) and values

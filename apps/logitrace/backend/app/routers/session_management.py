@@ -13,16 +13,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth import Principal, new_class_code, require_teacher, require_teacher_or_student
 from ..db.database import get_db
-from ..db.models import ClassRoom, QuizSession, StudentAttempt, Student, MasterySnapshot, KnowledgeComponent
+from ..db.models import ClassRoom, Interaction, QuizSession, StudentAttempt, Student, MasterySnapshot, KnowledgeComponent
 
 router = APIRouter(prefix="/api/sessions", tags=["LMS Session Management"])
 
 
 class CreateSessionRequest(BaseModel):
-    title: str = Field(..., examples=["Sesi 2: Server Softswitch & DHCP VoIP"])
+    title: str = Field(..., examples=["Pertemuan 2: Jaringan VoIP & Server Softswitch DHCP"])
     class_rombel: str = Field(default="XI TKJ 1", examples=["XI TKJ 1"])
     session_number: int = Field(default=2, ge=1)
-    max_items: int = Field(default=20, ge=6, le=50)
+    max_items: int = Field(default=12, ge=6, le=50)
+    allowed_kc_ids: Optional[List[str]] = Field(
+        default=None,
+        description="Optional list of KC IDs allowed in this meeting (KM-10). None/empty = all active KCs.",
+    )
+
+
+class UpdateSessionScopeRequest(BaseModel):
+    title: Optional[str] = None
+    max_items: Optional[int] = Field(default=None, ge=6, le=50)
+    allowed_kc_ids: Optional[List[str]] = None
 
 
 class SessionSummary(BaseModel):
@@ -31,12 +41,40 @@ class SessionSummary(BaseModel):
     title: str
     session_number: int
     max_items: int
+    allowed_kc_ids: Optional[List[str]] = None
     is_active: bool
     created_at: str
     total_students: int
     not_started_count: int
     in_progress_count: int
     completed_count: int
+
+
+async def _validate_allowed_kcs(db: AsyncSession, kc_ids: Optional[List[str]]) -> Optional[List[str]]:
+    """Normalize and validate optional session KC scope against active KCs."""
+    if not kc_ids:
+        return None
+    seen = set()
+    cleaned: List[str] = []
+    for k in kc_ids:
+        kid = str(k).strip()
+        if kid and kid not in seen:
+            seen.add(kid)
+            cleaned.append(kid)
+    if not cleaned:
+        return None
+
+    active_rows = (
+        await db.execute(select(KnowledgeComponent.id).where(KnowledgeComponent.is_active == True))
+    ).all()
+    active_ids = {r[0] for r in active_rows}
+    unknown = [kid for kid in cleaned if kid not in active_ids]
+    if unknown:
+        raise HTTPException(
+            status_code=400,
+            detail=f"KC tidak dikenal pada bank aktif: {', '.join(unknown)}",
+        )
+    return cleaned
 
 
 @router.get("", response_model=List[SessionSummary])
@@ -79,6 +117,7 @@ async def list_sessions(class_rombel: Optional[str] = None, db: AsyncSession = D
                 title=s.title,
                 session_number=s.session_number,
                 max_items=s.max_items,
+                allowed_kc_ids=list(s.allowed_kc_ids) if s.allowed_kc_ids else None,
                 is_active=s.is_active,
                 created_at=s.created_at.isoformat(),
                 total_students=total,
@@ -113,6 +152,7 @@ async def get_active_session(class_rombel: str = "XI TKJ 1", db: AsyncSession = 
         "title": active.title,
         "session_number": active.session_number,
         "max_items": active.max_items,
+        "allowed_kc_ids": list(active.allowed_kc_ids) if active.allowed_kc_ids else None,
         "class_rombel": active.class_rombel,
         "is_active": active.is_active
     }
@@ -125,6 +165,8 @@ async def create_new_session(req: CreateSessionRequest, db: AsyncSession = Depen
     Teacher creates a new evaluation assignment/session (like in Google Classroom).
     Automatically enrolls class students with fresh NOT_STARTED attempts.
     """
+    validated_kcs = await _validate_allowed_kcs(db, req.allowed_kc_ids)
+
     # Deactivate older sessions in this class so new session becomes active
     old_stmt = select(QuizSession).where(QuizSession.class_rombel == req.class_rombel)
     old_res = await db.execute(old_stmt)
@@ -140,6 +182,7 @@ async def create_new_session(req: CreateSessionRequest, db: AsyncSession = Depen
         title=req.title,
         session_number=req.session_number,
         max_items=req.max_items,
+        allowed_kc_ids=validated_kcs,
         is_active=True,
         join_code=new_class_code(),
     )
@@ -166,7 +209,38 @@ async def create_new_session(req: CreateSessionRequest, db: AsyncSession = Depen
     return {
         "status": "success",
         "message": f"Session '{new_session.title}' created with {len(students)} enrolled students.",
-        "session_id": new_session.id
+        "session_id": new_session.id,
+        "allowed_kc_ids": validated_kcs,
+    }
+
+
+@router.patch("/{session_id}/scope")
+async def update_session_scope(
+    session_id: str,
+    req: UpdateSessionScopeRequest,
+    db: AsyncSession = Depends(get_db),
+    _: Principal = Depends(require_teacher),
+):
+    """Updates allowed_kc_ids, max_items, and/or title for an existing meeting session (KM-10)."""
+    session = await db.get(QuizSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    fields_set = req.model_fields_set
+    if "allowed_kc_ids" in fields_set:
+        session.allowed_kc_ids = await _validate_allowed_kcs(db, req.allowed_kc_ids)
+    if req.max_items is not None:
+        session.max_items = req.max_items
+    if req.title is not None and req.title.strip():
+        session.title = req.title.strip()
+
+    await db.commit()
+    return {
+        "status": "success",
+        "session_id": session.id,
+        "title": session.title,
+        "max_items": session.max_items,
+        "allowed_kc_ids": list(session.allowed_kc_ids) if session.allowed_kc_ids else None,
     }
 
 
@@ -217,12 +291,16 @@ async def deactivate_session(session_id: str, db: AsyncSession = Depends(get_db)
 
 
 @router.post("/{session_id}/reset-all")
-async def reset_session_for_all(session_id: str, db: AsyncSession = Depends(get_db),
-                                _: Principal = Depends(require_teacher)):
+async def reset_session_for_all(
+    session_id: str,
+    reset_mastery: Optional[bool] = None,
+    db: AsyncSession = Depends(get_db),
+    _: Principal = Depends(require_teacher),
+):
     """
-    RESTART FROM SCRATCH (ULANG PROSES DARI AWAL).
     Resets all student attempts in this session to Question 1 (NOT_STARTED).
-    Resets baseline mastery snapshots for all enrolled students back to prior 0.25.
+    By default, baseline mastery snapshots (0.25) are only reset on session 1 when no prior
+    cross-session interactions exist, protecting accumulated P1..P(k-1) mastery (KM-10).
     """
     session = await db.get(QuizSession, session_id)
     if not session:
@@ -237,37 +315,64 @@ async def reset_session_for_all(session_id: str, db: AsyncSession = Depends(get_
         att.status = "NOT_STARTED"
         att.current_sequence = 0
         att.answered_item_ids = []
+        att.current_item_id = None
+        att.current_item_served_at = None
         att.final_mastery = None
         att.started_at = None
         att.completed_at = None
 
-    # Reset mastery snapshots to prior baseline (0.25, confidence: low)
     std_stmt = select(Student.id).where(Student.class_rombel == session.class_rombel)
     std_res = await db.execute(std_stmt)
     student_ids = [r[0] for r in std_res.all()]
 
-    snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id.in_(student_ids))
-    snap_res = await db.execute(snap_stmt)
-    for snap in snap_res.scalars().all():
-        snap.current_mastery = 0.25
-        snap.confidence = "low"
+    should_reset_mastery = reset_mastery
+    if should_reset_mastery is None:
+        other_int_cnt = 0
+        if student_ids:
+            other_int_cnt = (
+                await db.execute(
+                    select(func.count(Interaction.id)).where(
+                        Interaction.student_id.in_(student_ids),
+                        Interaction.session_id != session_id,
+                    )
+                )
+            ).scalar() or 0
+        should_reset_mastery = (session.session_number == 1 and other_int_cnt == 0)
+
+    if should_reset_mastery and student_ids:
+        snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id.in_(student_ids))
+        snap_res = await db.execute(snap_stmt)
+        for snap in snap_res.scalars().all():
+            snap.current_mastery = 0.25
+            snap.confidence = "low"
 
     await db.commit()
 
     return {
         "status": "success",
-        "message": f"Sesi '{session.title}' berhasil di-reset total dari awal! Seluruh {len(attempts)} siswa dapat memulai kembali dari Soal 1.",
+        "message": (
+            f"Sesi '{session.title}' berhasil di-reset dari awal! Seluruh {len(attempts)} siswa dapat memulai kembali dari Soal 1."
+            if should_reset_mastery
+            else f"Percobaan pada sesi '{session.title}' di-reset ke Soal 1 untuk {len(attempts)} siswa (penguasaan dari pertemuan sebelumnya tetap dijaga)."
+        ),
         "session_id": session_id,
-        "reset_students_count": len(attempts)
+        "reset_students_count": len(attempts),
+        "mastery_reset": bool(should_reset_mastery),
     }
 
 
 @router.post("/{session_id}/reset-student/{student_code}")
-async def reset_student_attempt(session_id: str, student_code: str, db: AsyncSession = Depends(get_db),
-                                principal: Principal = Depends(require_teacher_or_student)):
+async def reset_student_attempt(
+    session_id: str,
+    student_code: str,
+    reset_mastery: Optional[bool] = None,
+    db: AsyncSession = Depends(get_db),
+    principal: Principal = Depends(require_teacher_or_student),
+):
     """
     Teacher resets an individual student's attempt to restart from Question 1.
     A logged-in student may restart only their own attempt, and only in the active session.
+    Cross-session mastery is preserved on sessions > 1 unless reset_mastery=True.
     """
     if not principal.is_teacher:
         principal.assert_is_student(student_code)
@@ -303,23 +408,38 @@ async def reset_student_attempt(session_id: str, student_code: str, db: AsyncSes
         attempt.status = "NOT_STARTED"
         attempt.current_sequence = 0
         attempt.answered_item_ids = []
+        attempt.current_item_id = None
+        attempt.current_item_served_at = None
         attempt.final_mastery = None
         attempt.started_at = None
         attempt.completed_at = None
 
-    # Reset student's mastery snapshots to baseline
-    snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id == student.id)
-    snap_res = await db.execute(snap_stmt)
-    for snap in snap_res.scalars().all():
-        snap.current_mastery = 0.25
-        snap.confidence = "low"
+    should_reset_mastery = reset_mastery
+    if should_reset_mastery is None:
+        other_int_cnt = (
+            await db.execute(
+                select(func.count(Interaction.id)).where(
+                    Interaction.student_id == student.id,
+                    Interaction.session_id != session_id,
+                )
+            )
+        ).scalar() or 0
+        should_reset_mastery = (session.session_number == 1 and other_int_cnt == 0)
+
+    if should_reset_mastery:
+        snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id == student.id)
+        snap_res = await db.execute(snap_stmt)
+        for snap in snap_res.scalars().all():
+            snap.current_mastery = 0.25
+            snap.confidence = "low"
 
     await db.commit()
 
     return {
         "status": "success",
         "message": f"Siswa {student_code} berhasil di-reset ke Soal 1 untuk sesi ini.",
-        "student_code": student_code
+        "student_code": student_code,
+        "mastery_reset": bool(should_reset_mastery),
     }
 
 

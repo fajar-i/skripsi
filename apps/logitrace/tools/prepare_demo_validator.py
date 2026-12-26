@@ -37,6 +37,7 @@ def _configure_env(db_path: str) -> str:
     os.environ["LOGITRACE_HINT_MODE"] = "pregenerated"
     os.environ["LOGITRACE_RTE"] = "on"
     os.environ["LOGITRACE_CONSENT"] = "on"
+    os.environ["LOGITRACE_METAKOGNISI"] = "on"
     os.environ["LOGITRACE_CLASS_SIZE"] = "39"
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
@@ -61,7 +62,7 @@ async def _populate_async(
     """Seed VoIP demo state idempotently into the configured demo database."""
     from sqlalchemy import func, select
 
-    from backend.app import auth, content_bank, sus
+    from backend.app import auth, content_bank, metakognisi, sus
     from backend.app.consent import CONSENT_VERSION
     from backend.app.db.database import AsyncSessionLocal, init_db
     from backend.app.db.models import (
@@ -73,6 +74,7 @@ async def _populate_async(
         KnowledgeComponent,
         MasterySnapshot,
         QuizSession,
+        SelfAssessment,
         Student,
         StudentAttempt,
         SusResponse,
@@ -92,17 +94,35 @@ async def _populate_async(
         await seed_database(db)
 
         existing_ints = (await db.execute(select(func.count(Interaction.id)))).scalar_one()
-        session_01 = await db.get(QuizSession, "session_01")
-        if session_01 and session_01.join_code and existing_ints > 0:
+        active_existing = (
+            await db.execute(
+                select(QuizSession).where(
+                    QuizSession.class_rombel == "XI TKJ 1",
+                    QuizSession.is_active == True,
+                )
+            )
+        ).scalars().first()
+        if active_existing and active_existing.join_code and existing_ints > 0:
             return {
                 "already_prepared": True,
-                "class_code": session_01.join_code,
+                "class_code": active_existing.join_code,
                 "interactions": existing_ints,
             }
 
-        if session_01:
-            session_01.join_code = class_code
-            session_01.is_active = True
+        presets = content_bank.meeting_presets("voip")
+        sessions_by_num = {}
+        for p in presets:
+            s_obj = await db.get(QuizSession, p["id"])
+            if s_obj:
+                s_obj.title = p["title"]
+                s_obj.session_number = p["session_number"]
+                s_obj.max_items = p["max_items"]
+                s_obj.allowed_kc_ids = list(p["allowed_kc_ids"])
+                s_obj.is_active = (p["session_number"] == 4)
+                s_obj.join_code = class_code if p["session_number"] == 4 else f"P{p['session_number']}VOIP"
+                s_obj.created_at = now - timedelta(days=(4 - p["session_number"]) * 7)
+                sessions_by_num[p["session_number"]] = s_obj
+        await db.flush()
 
         students = (
             await db.execute(
@@ -115,146 +135,193 @@ async def _populate_async(
         ).scalars().all()
         kc_ids = [kc.id for kc in kcs]
 
-        items_by_kc = {}
+        cal_items = sorted([it for it in items if it.is_calibration], key=lambda x: (x.difficulty_nominal, x.id))
+        non_cal_by_kc = {}
         for it in items:
-            items_by_kc.setdefault(it.primary_kc_id, []).append(it)
+            if not it.is_calibration:
+                non_cal_by_kc.setdefault(it.primary_kc_id, []).append(it)
 
         pin_hash = auth.hash_pin(student_pin)
         for idx, st in enumerate(students, start=1):
             st.pin_hash = pin_hash
-            st.pin_set_at = now - timedelta(hours=2)
+            st.pin_set_at = now - timedelta(days=21, hours=2)
             # Keep std_01..std_03 completely fresh so validators can test Login -> Consent -> Quiz/Test.
             if idx >= 4 and not st.consent_at:
-                st.consent_at = now - timedelta(hours=1, minutes=30)
+                st.consent_at = now - timedelta(days=21, hours=1)
                 st.consent_version = CONSENT_VERSION
 
         snaps = (await db.execute(select(MasterySnapshot))).scalars().all()
         snap_map = {(s.student_id, s.kc_id): s for s in snaps}
-        attempts = (
-            await db.execute(select(StudentAttempt).where(StudentAttempt.session_id == "session_01"))
-        ).scalars().all()
-        attempt_map = {a.student_id: a for a in attempts}
 
-        stuck_targets = {
+        all_attempts = (
+            await db.execute(
+                select(StudentAttempt).where(
+                    StudentAttempt.session_id.in_([s.id for s in sessions_by_num.values()])
+                )
+            )
+        ).scalars().all()
+        attempt_map = {(a.student_id, a.session_id): a for a in all_attempts}
+
+        stuck_targets_p4 = {
             "std_08": "VOIP_SERVER_SETUP",
             "std_14": "VOIP_DIALPLAN",
-            "std_21": "VOIP_CLIENT_REG",
+            "std_21": "VOIP_TROUBLESHOOT",
         }
         rapid_students = {"std_09", "std_17"}
         hint_students = {"std_08", "std_12"}
 
-        # Seed realistic VoIP activity for std_05..std_35 (31 students).
-        counts = {"interactions": 0, "hints": 0, "tests": 0, "sus": 0, "angket": 0}
-        base_time = now - timedelta(minutes=55)
+        # Seed realistic progressive 4-meeting VoIP activity (KM-10) for std_05..std_35 (31 students).
+        # P1 (V01-V04, completed), P2 (V01-V05, completed), P3 (V01-V07, completed), P4 (V01-V09, active).
+        counts = {
+            "interactions": 0, "hints": 0, "tests": 0, "sus": 0, "angket": 0,
+            "self_assessments": 0, "praktik_materials": 0, "sessions": len(sessions_by_num),
+        }
+        final_mastery_by_student = {}
         for idx, st in enumerate(students, start=1):
             if idx < 5 or idx > 35:
                 continue
-            att = attempt_map.get(st.id)
-            if not att:
-                continue
 
-            is_completed = idx >= 26
-            n_items = 20 if is_completed else rng.randint(6, 13)
-            answered_ids = []
-            seq = 0
-
-            # Track local mastery per KC
             m_state = {kid: 0.25 for kid in kc_ids}
-            stuck_kc = stuck_targets.get(st.anonymous_code)
+            used_item_ids = set()
+            is_high_group = idx >= 26
+            base_ability = 0.78 if is_high_group else 0.58
 
-            # Start with foundational KCs, plus stuck KC errors for Top-3 dashboard priority cards.
-            chosen_kcs = list(kc_ids)
-            rng.shuffle(chosen_kcs)
-            for s_step in range(n_items):
-                seq += 1
-                if stuck_kc and s_step >= n_items - 3:
-                    kid = stuck_kc
-                    force_correct = False
-                else:
-                    kid = chosen_kcs[s_step % len(chosen_kcs)]
-                    ability = 0.78 if is_completed else 0.56
-                    force_correct = rng.random() < ability
+            for p in presets:
+                snum = p["session_number"]
+                sess = sessions_by_num[snum]
+                att = attempt_map.get((st.id, sess.id))
+                if not att:
+                    continue
 
-                pool = items_by_kc[kid]
-                kc_round = s_step // len(chosen_kcs)
-                it = pool[(idx + kc_round) % len(pool)]
-                m_before = m_state[kid]
-                p_pred = calculate_predicted_p(m_before, it.difficulty_nominal)
-
-                used_hint = st.anonymous_code in hint_students and s_step % 3 == 1
-                is_rapid = st.anonymous_code in rapid_students and s_step >= n_items - 2
-                result = 1 if force_correct else 0
-                if is_rapid:
-                    result = 1 if rng.random() < 0.25 else 0
-                    m_after = m_before
-                    elapsed = rng.randint(950, 1900)
-                else:
-                    m_after = update_mastery(m_before, result, it.difficulty_nominal, used_hint=used_hint)
-                    elapsed = rng.randint(9000, 28000)
-
-                m_state[kid] = m_after
-                if result == 1:
-                    choice = it.correct_answer
-                else:
-                    wrong = [opt for opt in ("A", "B", "C", "D") if opt != it.correct_answer]
-                    choice = rng.choice(wrong)
-
-                t_item = base_time + timedelta(seconds=seq * 42 + idx * 5)
-                hint_lvl = rng.choice([1, 2, 3]) if used_hint else 0
-                left_cnt = 1 if (st.anonymous_code == "std_15" and seq == 2) else 0
-                away_ms = 18500 if left_cnt else 0
-
-                db.add(
-                    Interaction(
-                        student_id=st.id,
-                        item_id=it.id,
-                        session_id="session_01",
-                        session_number=1,
-                        sequence_number=seq,
-                        response_result=result,
-                        student_choice=choice,
-                        predicted_p=round(p_pred, 4),
-                        mastery_before=round(m_before, 4),
-                        mastery_after=round(m_after, 4),
-                        response_time_ms=elapsed,
-                        hint_level_used=hint_lvl,
-                        is_calibration=(seq <= 4),
-                        is_rapid_guess=is_rapid,
-                        rte_threshold_ms=5000 if is_rapid else 4500,
-                        server_elapsed_ms=elapsed,
-                        left_app_count=left_cnt,
-                        away_ms_total=away_ms,
-                        created_at=t_item,
-                    )
+                is_p4 = (snum == 4)
+                is_completed = (not is_p4) or is_high_group
+                n_items = sess.max_items if is_completed else rng.randint(6, 10)
+                base_time = (
+                    now - timedelta(minutes=45)
+                    if is_p4
+                    else now - timedelta(days=(4 - snum) * 7, minutes=50)
                 )
-                counts["interactions"] += 1
-                answered_ids.append(it.id)
 
-                if used_hint:
+                focus_kcs = list(p["focus_kc_ids"])
+                allowed_kcs = list(p["allowed_kc_ids"])
+                stuck_kc = stuck_targets_p4.get(st.anonymous_code) if is_p4 else None
+
+                answered_ids = []
+                seq = 0
+                for s_step in range(n_items):
+                    seq += 1
+                    # P1 serves the 6 real calibration items (all in V01-V04) once per student.
+                    if snum == 1 and s_step < len(cal_items):
+                        it = cal_items[s_step]
+                        kid = it.primary_kc_id
+                    else:
+                        if stuck_kc and s_step >= n_items - 3:
+                            kid = stuck_kc
+                        elif s_step < int(n_items * 0.75):
+                            kid = focus_kcs[(idx + s_step) % len(focus_kcs)]
+                        else:
+                            kid = allowed_kcs[(idx + s_step) % len(allowed_kcs)]
+
+                        pool = [cand for cand in non_cal_by_kc.get(kid, []) if cand.id not in used_item_ids]
+                        if not pool:
+                            for alt_kc in allowed_kcs:
+                                pool = [cand for cand in non_cal_by_kc.get(alt_kc, []) if cand.id not in used_item_ids]
+                                if pool:
+                                    kid = alt_kc
+                                    break
+                        if not pool:
+                            break
+                        it = pool[(idx + s_step) % len(pool)]
+
+                    used_item_ids.add(it.id)
+                    m_before = m_state[kid]
+                    p_pred = calculate_predicted_p(m_before, it.difficulty_nominal)
+
+                    force_correct = (False if (stuck_kc and kid == stuck_kc and s_step >= n_items - 3)
+                                     else (rng.random() < base_ability))
+                    used_hint = st.anonymous_code in hint_students and s_step % 3 == 1
+                    is_rapid = is_p4 and st.anonymous_code in rapid_students and s_step >= n_items - 2
+                    result = 1 if force_correct else 0
+                    if is_rapid:
+                        result = 1 if rng.random() < 0.25 else 0
+                        m_after = m_before
+                        elapsed = rng.randint(950, 1900)
+                    else:
+                        m_after = update_mastery(m_before, result, it.difficulty_nominal, used_hint=used_hint)
+                        elapsed = rng.randint(9000, 28000)
+
+                    m_state[kid] = m_after
+                    if result == 1:
+                        choice = it.correct_answer
+                    else:
+                        wrong = [opt for opt in ("A", "B", "C", "D") if opt != it.correct_answer]
+                        choice = rng.choice(wrong)
+
+                    t_item = base_time + timedelta(seconds=seq * 42 + idx * 5)
+                    hint_lvl = rng.choice([1, 2, 3]) if used_hint else 0
+                    left_cnt = 1 if (is_p4 and st.anonymous_code == "std_15" and seq == 2) else 0
+                    away_ms = 18500 if left_cnt else 0
+
                     db.add(
-                        HintEvent(
+                        Interaction(
                             student_id=st.id,
                             item_id=it.id,
-                            session_id="session_01",
-                            hint_level=hint_lvl,
-                            source="llm_deepseek",
-                            created_at=t_item - timedelta(seconds=8),
+                            session_id=sess.id,
+                            session_number=snum,
+                            sequence_number=seq,
+                            response_result=result,
+                            student_choice=choice,
+                            predicted_p=round(p_pred, 4),
+                            mastery_before=round(m_before, 4),
+                            mastery_after=round(m_after, 4),
+                            response_time_ms=elapsed,
+                            hint_level_used=hint_lvl,
+                            is_calibration=bool(it.is_calibration),
+                            is_rapid_guess=is_rapid,
+                            rte_threshold_ms=5000 if is_rapid else 4500,
+                            server_elapsed_ms=elapsed,
+                            left_app_count=left_cnt,
+                            away_ms_total=away_ms,
+                            created_at=t_item,
                         )
                     )
-                    counts["hints"] += 1
+                    counts["interactions"] += 1
+                    answered_ids.append(it.id)
 
-                if left_cnt:
-                    db.add(
-                        FocusEvent(
-                            student_id=st.id,
-                            session_id="session_01",
-                            item_id=it.id,
-                            left_at=t_item - timedelta(seconds=24),
-                            returned_at=t_item - timedelta(seconds=6),
-                            away_ms=18500,
-                            client_away_ms=18400,
+                    if used_hint:
+                        db.add(
+                            HintEvent(
+                                student_id=st.id,
+                                item_id=it.id,
+                                session_id=sess.id,
+                                hint_level=hint_lvl,
+                                source="llm_deepseek",
+                                created_at=t_item - timedelta(seconds=8),
+                            )
                         )
-                    )
+                        counts["hints"] += 1
+
+                    if left_cnt:
+                        db.add(
+                            FocusEvent(
+                                student_id=st.id,
+                                session_id=sess.id,
+                                item_id=it.id,
+                                left_at=t_item - timedelta(seconds=24),
+                                returned_at=t_item - timedelta(seconds=6),
+                                away_ms=18500,
+                                client_away_ms=18400,
+                            )
+                        )
+
+                att.status = "COMPLETED" if is_completed else "IN_PROGRESS"
+                att.current_sequence = len(answered_ids)
+                att.answered_item_ids = answered_ids
+                att.started_at = base_time
+                if is_completed:
+                    att.completed_at = base_time + timedelta(minutes=19)
+                    scoped_vals = [m_state[k] for k in allowed_kcs]
+                    att.final_mastery = round(sum(scoped_vals) / len(scoped_vals), 3)
 
             for kid, val in m_state.items():
                 snap = snap_map.get((st.id, kid))
@@ -262,14 +329,7 @@ async def _populate_async(
                     snap.current_mastery = round(val, 4)
                     snap.confidence = "high" if val != 0.25 else "low"
                     snap.last_updated_at = now - timedelta(minutes=10)
-
-            att.status = "COMPLETED" if is_completed else "IN_PROGRESS"
-            att.current_sequence = seq
-            att.answered_item_ids = answered_ids
-            att.started_at = base_time
-            if is_completed:
-                att.completed_at = base_time + timedelta(minutes=28)
-                att.final_mastery = round(sum(m_state.values()) / len(m_state), 3)
+            final_mastery_by_student[st.id] = dict(m_state)
 
         # Open 1 Pre-Test (Form A) and 1 Post-Test (Form B) sitting so validators can test immediately.
         pre_session = TestSession(
@@ -277,7 +337,7 @@ async def _populate_async(
             kind="pre",
             form="A",
             code=pretest_code,
-            duration_minutes=40,
+            duration_minutes=45,
             is_open=True,
             opened_at=now - timedelta(hours=1),
         )
@@ -286,7 +346,7 @@ async def _populate_async(
             kind="post",
             form="B",
             code=posttest_code,
-            duration_minutes=40,
+            duration_minutes=45,
             is_open=True,
             opened_at=now - timedelta(minutes=45),
         )
@@ -297,17 +357,43 @@ async def _populate_async(
         form_a = prepost.get("form_a", [])
         form_b = prepost.get("form_b", [])
 
-        # Seed finished pre-test & angket on std_10..std_29; finished post-test + SUS on std_26..std_35
+        def _confidence_rating(score: int, is_post: bool, bias_profile: int) -> int:
+            """Synthesize realistic 1-4 CRI confidence ratings (KM-08) across profiles."""
+            if is_post:
+                base = 4 if score == 2 else (2 if score == 1 else 1)
+                if bias_profile > 0:
+                    val = base + rng.choice([0, 1])
+                elif bias_profile < 0:
+                    val = base - rng.choice([0, 1])
+                else:
+                    val = base + rng.choice([-1, 0, 0, 1])
+            else:
+                # Pre-test tends to be noisier / slightly overconfident on unfamiliar items
+                base = 3 if score == 2 else (2 if score == 1 else rng.choice([1, 2, 3]))
+                val = base + (1 if bias_profile > 0 and rng.random() < 0.4 else 0)
+            return max(1, min(4, val))
+
+        def _self_rating_from_mastery(m_val: float, bias_profile: int) -> int:
+            raw = 1 + int(round(max(0.0, min(1.0, m_val)) * 3))
+            if bias_profile > 0 and rng.random() < 0.35:
+                raw += 1
+            elif bias_profile < 0 and rng.random() < 0.35:
+                raw -= 1
+            return max(1, min(4, raw))
+
+        # Seed finished pre-test + confidence + pre self-assessment + angket on std_10..std_35 (26 students),
+        # and finished post-test + confidence + post self-assessment + angket + SUS on std_26..std_35 (10 paired).
         for idx, st in enumerate(students, start=1):
-            if 10 <= idx <= 29 and form_a:
+            bias_profile = 1 if idx % 3 == 0 else (-1 if idx % 3 == 1 else 0)
+            if 10 <= idx <= 35 and form_a:
                 att_pre = TestAttempt(
                     test_session_id=pre_session.id,
                     student_id=st.id,
                     form="A",
                     status="FINISHED",
-                    started_at=now - timedelta(minutes=50),
-                    deadline_at=now - timedelta(minutes=10),
-                    finished_at=now - timedelta(minutes=22),
+                    started_at=now - timedelta(days=21, minutes=50),
+                    deadline_at=now - timedelta(days=21, minutes=5),
+                    finished_at=now - timedelta(days=21, minutes=18),
                 )
                 db.add(att_pre)
                 await db.flush()
@@ -315,6 +401,7 @@ async def _populate_async(
                 for item in form_a:
                     t1_ok = rng.random() < (0.35 if item.get("phase") == "NEDV_CONTROL" else 0.45)
                     t2_ok = rng.random() < (0.30 if item.get("phase") == "NEDV_CONTROL" else 0.40)
+                    sc = int(t1_ok) + int(t2_ok)
                     db.add(
                         TestResponse(
                             attempt_id=att_pre.id,
@@ -327,11 +414,22 @@ async def _populate_async(
                             reason=str(item["correct_reasoning"]) if t2_ok else rng.choice([r for r in ("1", "2", "3") if r != str(item["correct_reasoning"])]),
                             tier1_correct=t1_ok,
                             tier2_correct=t2_ok,
-                            score=int(t1_ok) + int(t2_ok),
+                            score=sc,
+                            confidence=_confidence_rating(sc, is_post=False, bias_profile=bias_profile),
                             response_time_ms=rng.randint(15000, 45000),
                             server_elapsed_ms=rng.randint(15500, 45500),
                         )
                     )
+                db.add(
+                    SelfAssessment(
+                        student_id=st.id,
+                        kind="pre",
+                        version=metakognisi.VERSION,
+                        duration_ms=rng.randint(45000, 110000),
+                        **{it["id"]: rng.randint(1, 3) for it in metakognisi.SELF_ITEMS},
+                    )
+                )
+                counts["self_assessments"] += 1
                 db.add(
                     AngketResponse(
                         student_id=st.id,
@@ -350,8 +448,8 @@ async def _populate_async(
                     student_id=st.id,
                     form="B",
                     status="FINISHED",
-                    started_at=now - timedelta(minutes=40),
-                    deadline_at=now,
+                    started_at=now - timedelta(minutes=42),
+                    deadline_at=now + timedelta(minutes=3),
                     finished_at=now - timedelta(minutes=12),
                 )
                 db.add(att_post)
@@ -361,6 +459,7 @@ async def _populate_async(
                     nedv = item.get("phase") == "NEDV_CONTROL"
                     t1_ok = rng.random() < (0.35 if nedv else 0.78)
                     t2_ok = rng.random() < (0.30 if nedv else 0.74)
+                    sc = int(t1_ok) + int(t2_ok)
                     db.add(
                         TestResponse(
                             attempt_id=att_post.id,
@@ -373,11 +472,26 @@ async def _populate_async(
                             reason=str(item["correct_reasoning"]) if t2_ok else rng.choice([r for r in ("1", "2", "3") if r != str(item["correct_reasoning"])]),
                             tier1_correct=t1_ok,
                             tier2_correct=t2_ok,
-                            score=int(t1_ok) + int(t2_ok),
+                            score=sc,
+                            confidence=_confidence_rating(sc, is_post=True, bias_profile=bias_profile),
                             response_time_ms=rng.randint(14000, 38000),
                             server_elapsed_ms=rng.randint(14500, 38500),
                         )
                     )
+                stu_m = final_mastery_by_student.get(st.id, {})
+                db.add(
+                    SelfAssessment(
+                        student_id=st.id,
+                        kind="post",
+                        version=metakognisi.VERSION,
+                        duration_ms=rng.randint(40000, 95000),
+                        **{
+                            it["id"]: _self_rating_from_mastery(stu_m.get(it["kc_id"], 0.65), bias_profile)
+                            for it in metakognisi.SELF_ITEMS
+                        },
+                    )
+                )
+                counts["self_assessments"] += 1
                 db.add(
                     AngketResponse(
                         student_id=st.id,
@@ -398,6 +512,23 @@ async def _populate_async(
                     )
                 )
                 counts["sus"] += 1
+
+        # Auto-import Stasiun Praktik materials (LKPD 1-4, PPT P1-P4, Bahan Ajar) when running on the local demo DB
+        if os.environ.get("LOGITRACE_DEMO_INJECT_PRAKTIK", "1") != "0":
+            try:
+                from backend.app.routers.session_materials import (
+                    MODUL_AJAR_PRESETS,
+                    get_modul_ajar_dir,
+                    inject_modul_ajar_for_session,
+                )
+
+                if get_modul_ajar_dir().exists():
+                    for snum, sess in sorted(sessions_by_num.items()):
+                        if snum in MODUL_AJAR_PRESETS:
+                            res_inj = await inject_modul_ajar_for_session(db, sess, dry_run=False)
+                            counts["praktik_materials"] += int(res_inj.get("added", 0))
+            except Exception:
+                pass
 
         await db.commit()
         return {

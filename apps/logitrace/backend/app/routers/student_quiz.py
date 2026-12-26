@@ -204,16 +204,25 @@ async def get_next_question(
 
     all_answered_ids = prior_answered_ids | session_answered_ids
 
+    # Resolve optional per-meeting KC scope (KM-10): None = all active KCs in bank.
+    allowed_kcs: Optional[Set[str]] = (
+        set(target_session.allowed_kc_ids)
+        if target_session and target_session.allowed_kc_ids
+        else None
+    )
+
     # If the student already has an unanswered item served in this session (e.g., page reload), return it directly.
     selected_item = None
     if attempt is not None and attempt.current_item_id and attempt.current_item_id not in all_answered_ids:
         existing_it = await db.get(Item, attempt.current_item_id)
-        if existing_it and existing_it.is_active:
+        if existing_it and existing_it.is_active and (allowed_kcs is None or existing_it.primary_kc_id in allowed_kcs):
             selected_item = existing_it
 
     # 4. Cold-Start Calibration Phase (once per student across sessions, up to 6 calibration items)
     if not selected_item:
         cal_stmt = select(Item).where(Item.is_calibration == True, Item.is_active == True)
+        if allowed_kcs is not None:
+            cal_stmt = cal_stmt.where(Item.primary_kc_id.in_(allowed_kcs))
         calibration_items = (await db.execute(cal_stmt)).scalars().all()
         active_cal_ids = {item.id for item in calibration_items}
         answered_cal_ids = all_answered_ids & active_cal_ids
@@ -236,7 +245,7 @@ async def get_next_question(
             if chosen_cal:
                 selected_item = next((it for it in calibration_items if it.id == chosen_cal.id), None)
 
-    # 5. Adaptive ZPD Phase (cross-session deduplication, current-session KC touch bonus)
+    # 5. Adaptive ZPD Phase (cross-session deduplication, current-session KC touch bonus, optional KC gate)
     if not selected_item:
         # Get current mastery snapshot
         snap_stmt = select(MasterySnapshot).where(MasterySnapshot.student_id == student.id)
@@ -258,6 +267,8 @@ async def get_next_question(
         last_kc_id = last_it.item.primary_kc_id if last_it and last_it.item else None
 
         item_stmt = select(Item).where(Item.is_active == True)
+        if allowed_kcs is not None:
+            item_stmt = item_stmt.where(Item.primary_kc_id.in_(allowed_kcs))
         item_res = await db.execute(item_stmt)
         all_items = item_res.scalars().all()
 
@@ -285,7 +296,7 @@ async def get_next_question(
             selected_item = next((it for it in all_items if it.id == chosen_candidate.id), None)
 
         if not selected_item:
-            # Prefer remaining non-calibration active items before falling back to any unattempted item
+            # Prefer remaining non-calibration active items (strictly inside session KC scope)
             for it in all_items:
                 if it.id not in all_answered_ids and not it.is_calibration:
                     selected_item = it
@@ -297,6 +308,24 @@ async def get_next_question(
                         break
 
     if not selected_item:
+        if allowed_kcs is not None and attempt is not None:
+            # All items within this meeting's KC scope are exhausted; finish cleanly without leaking future topics.
+            attempt.status = "COMPLETED"
+            attempt.completed_at = utc_now()
+            await db.commit()
+            return ItemPresentation(
+                item_id="COMPLETED",
+                sequence_number=current_seq,
+                is_calibration=False,
+                primary_kc="NONE",
+                kc_name="Sesi Selesai",
+                difficulty=1,
+                prompt_text="Seluruh soal pada cakupan topik pertemuan ini telah selesai Anda kerjakan.",
+                options={"A": "Selesai"},
+                session_id=sess_id,
+                max_items=max_items,
+                is_completed=True
+            )
         raise HTTPException(status_code=404, detail="No further items available in item bank")
 
     # Remember when this item was first served (server-side response time for rapid-guess detection).

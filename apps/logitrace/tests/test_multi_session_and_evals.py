@@ -306,3 +306,113 @@ def test_simulation_script_eliminates_relock_and_premature_v09():
     ab = res["ablation_and_bounds"]
     assert ab["weekly_7day_relock"]["relocked_with_hysteresis"] == 0
     assert ab["premature_capstone_v09_weak_cohort"]["v09_exposures_progressive_barrier"] == 0
+
+
+@pytest.mark.asyncio
+async def test_session_allowed_kc_ids_blocks_future_topics_and_preserves_cross_session_mastery(clean_client_db):
+    """KM-10: allowed_kc_ids restricts served items & ambient/summary metrics; P2 reset keeps P1 mastery."""
+    from backend.app.db.models import KnowledgeComponent, MasterySnapshot
+
+    tag = uuid.uuid4().hex[:6]
+    rombel = f"SCOPE_{tag}"
+    code = f"sstd_{tag}"
+
+    async with AsyncSessionLocal() as db:
+        active_kcs = (
+            await db.execute(select(KnowledgeComponent.id).where(KnowledgeComponent.is_active == True).order_by(KnowledgeComponent.id))
+        ).scalars().all()
+        assert len(active_kcs) >= 4
+        p1_kcs = active_kcs[:2]
+        p2_kcs = active_kcs[:3]
+
+        st = Student(anonymous_code=code, class_rombel=rombel)
+        db.add(st)
+        await db.flush()
+        for kid in active_kcs:
+            db.add(MasterySnapshot(student_id=st.id, kc_id=kid, current_mastery=0.25, confidence="low"))
+        await db.commit()
+        sid = st.id
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        # Create Session 1 strictly scoped to p1_kcs
+        c1 = await client.post("/api/sessions", json={
+            "title": f"Pertemuan 1 {tag}",
+            "class_rombel": rombel,
+            "session_number": 1,
+            "max_items": 8,
+            "allowed_kc_ids": p1_kcs,
+        })
+        assert c1.status_code == 200, c1.text
+        s1_id = c1.json()["session_id"]
+        assert c1.json()["allowed_kc_ids"] == p1_kcs
+
+        # Reject unknown KC IDs cleanly
+        bad = await client.post("/api/sessions", json={
+            "title": "Bad KC",
+            "class_rombel": rombel,
+            "session_number": 1,
+            "max_items": 8,
+            "allowed_kc_ids": ["NON_EXISTENT_KC"],
+        })
+        assert bad.status_code == 400
+
+        # Answer 6 items in Session 1 — EVERY served item MUST belong to p1_kcs
+        served_kcs_s1 = set()
+        for _ in range(6):
+            q_res = await client.get(f"/api/quiz/{code}/next", params={"session_id": s1_id})
+            assert q_res.status_code == 200
+            q = q_res.json()
+            assert q["primary_kc"] in p1_kcs, f"Out-of-scope KC leaked: {q['primary_kc']} not in {p1_kcs}"
+            served_kcs_s1.add(q["primary_kc"])
+            sub = await client.post("/api/quiz/submit", json={
+                "student_code": code,
+                "item_id": q["item_id"],
+                "choice": "A",
+                "session_id": s1_id,
+                "response_time_ms": 9000,
+                "used_hint": False,
+                "hint_level": 0,
+            })
+            assert sub.status_code == 200
+
+        # Update scope via PATCH
+        patch_res = await client.patch(f"/api/sessions/{s1_id}/scope", json={
+            "max_items": 10,
+            "allowed_kc_ids": p1_kcs,
+        })
+        assert patch_res.status_code == 200
+        assert patch_res.json()["max_items"] == 10
+
+        # Snapshot P1 mastery before moving to Session 2
+        async with AsyncSessionLocal() as db:
+            snaps_before = {
+                s.kc_id: s.current_mastery
+                for s in (await db.execute(select(MasterySnapshot).where(MasterySnapshot.student_id == sid))).scalars().all()
+            }
+
+        # Create Session 2 (cumulative p2_kcs) and verify reset on Session 2 does NOT wipe Session 1 mastery
+        c2 = await client.post("/api/sessions", json={
+            "title": f"Pertemuan 2 {tag}",
+            "class_rombel": rombel,
+            "session_number": 2,
+            "max_items": 12,
+            "allowed_kc_ids": p2_kcs,
+        })
+        assert c2.status_code == 200
+        s2_id = c2.json()["session_id"]
+
+        rst = await client.post(f"/api/sessions/{s2_id}/reset-student/{code}")
+        assert rst.status_code == 200
+        assert rst.json()["mastery_reset"] is False
+
+        async with AsyncSessionLocal() as db:
+            snaps_after = {
+                s.kc_id: s.current_mastery
+                for s in (await db.execute(select(MasterySnapshot).where(MasterySnapshot.student_id == sid))).scalars().all()
+            }
+        assert snaps_after == snaps_before, "Resetting Session 2 must preserve Session 1 mastery snapshots"
+
+        # Ambient endpoint reports allowed_kc_ids for scoped session
+        amb = await client.get(f"/api/teacher/ambient?session_id={s2_id}")
+        assert amb.status_code == 200
+        assert amb.json()["allowed_kc_ids"] == p2_kcs

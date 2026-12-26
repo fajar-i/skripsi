@@ -5,11 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LogiTrace</title>
-  <link rel="icon" type="image/png" href="/assets/maskot.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="/assets/maskot.svg?v=2">
 
   <link rel="stylesheet" href="/assets/fonts.css?v=1">
   <link rel="stylesheet" href="/assets/tailwind.css?v=1">
-  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=9">
+  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=19">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -92,7 +92,7 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <a href="/" class="flex items-center gap-2.5">
         <div class="lt-brand-badge">
-          <img src="/assets/maskot.png?v=2" alt="Logo LogiTrace" width="32" height="32" draggable="false"
+          <img src="/assets/maskot.svg?v=2" alt="Logo LogiTrace" width="32" height="32" draggable="false"
             class="w-8 h-8 object-contain select-none">
         </div>
         <span class="font-display font-extrabold text-xl tracking-tight text-eel leading-none">LogiTrace</span>
@@ -122,8 +122,11 @@
         <div class="relative z-10 lt-hero-grid">
           <!-- Left Pitch (minimal, bold!) -->
           <div class="space-y-4">
-            <img src="/assets/maskot.png?v=2" alt="" aria-hidden="true" draggable="false"
-              class="w-24 sm:w-32 h-auto pointer-events-none select-none">
+            <div id="hero-mascot" class="lt-mascot-slot lt-mascot-hero"
+              data-lt-mascot="auto" data-lt-gaze="true" data-lt-gaze-scope=".lt-banner-green" data-lt-click="true"
+              title="Maskot LogiTrace">
+              <img src="/assets/maskot.svg?v=2" alt="" aria-hidden="true" draggable="false">
+            </div>
             <h1 class="lt-hero-title text-3xl sm:text-5xl text-white">
               Belajar adaptif,<br>pas di levelmu.
             </h1>
@@ -190,7 +193,7 @@
               </div>
 
               <div class="lt-card acc-item" style="border-radius:14px;border-bottom-width:3px" data-open="false">
-                <button type="button" class="acc-trigger w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-macaw-shade cursor-pointer" aria-expanded="false">
+                <button type="button" id="demo-hint-btn" class="acc-trigger w-full px-3 py-2 flex items-center justify-between text-xs font-extrabold text-macaw-shade cursor-pointer" aria-expanded="false">
                   <span>Petunjuk Lv 1</span>
                   <span class="acc-chev">&#9662;</span>
                 </button>
@@ -279,6 +282,7 @@
   </main>
 
   <script src="/assets/ui-overhaul.js?v=2"></script>
+  <script src="/assets/mascot.js?v=1"></script>
   <script>
     const DEMO_AUDIO = typeof Audio !== 'undefined'
       ? {
@@ -321,6 +325,7 @@
 
       if (choice === 'B') {
         playHeroDemoSound(true);
+        if (window.LtMascot) LtMascot.react('#hero-mascot', 'happy', 4500);
         btnEl.classList.add('is-correct');
         keyBadge.className = 'w-7 h-7 rounded-lg border-2 border-feather bg-feather text-white flex items-center justify-center font-num font-bold text-xs shrink-0';
         fbTitle.className = 'text-xs font-extrabold text-feather-shade';
@@ -330,6 +335,7 @@
         prog.style.width = '55%';
       } else {
         playHeroDemoSound(false);
+        if (window.LtMascot) LtMascot.react('#hero-mascot', 'thinking', 4500);
         btnEl.classList.add('is-wrong');
         keyBadge.className = 'w-7 h-7 rounded-lg border-2 border-cardinal bg-cardinal text-white flex items-center justify-center font-num font-bold text-xs shrink-0';
         fbTitle.className = 'text-xs font-extrabold text-cardinal-shade';
@@ -339,6 +345,13 @@
         prog.style.width = '35%';
       }
       if (fbItem && typeof ltSetAccOpen === 'function') ltSetAccOpen(fbItem, true);
+    }
+
+    const demoHintBtn = document.getElementById('demo-hint-btn');
+    if (demoHintBtn) {
+      demoHintBtn.addEventListener('click', () => {
+        if (window.LtMascot) LtMascot.react('#hero-mascot', 'inspect', 3400);
+      });
     }
   </script>
 </body>

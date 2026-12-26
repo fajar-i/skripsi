@@ -40,7 +40,7 @@
 /* ---------- Cards & Bold Solid Banners ---------- */
 .lt-card {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   background: #FFFFFF;
   border: 2px solid #E0E0E0;
   border-bottom-width: 6px;
@@ -58,7 +58,7 @@
 
 .lt-banner {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   padding: 18px 20px 16px;
   min-height: 76px;
 }
@@ -1419,6 +1419,174 @@
 .lt-session-action-row.hidden,
 .duo-btn.hidden {
   display: none;
+}
+
+/* Stasiun Praktik attachments & form */
+.lt-praktik-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .lt-praktik-form-grid {
+    grid-template-columns: 180px 1fr;
+  }
+}
+.lt-praktik-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 2px solid #E0E0E0;
+  background: #FFFFFF;
+  color: #3C3C3C;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 160ms var(--lt-ease-out), box-shadow 160ms var(--lt-ease-out);
+}
+.lt-praktik-input:focus {
+  border-color: var(--lt-blue);
+  box-shadow: 0 0 0 3px var(--lt-blue-soft);
+}
+.lt-praktik-file {
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.lt-praktik-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.92);
+  color: #3C3C3C;
+}
+.lt-praktik-count-pill.is-amber { color: #6E5100; }
+.lt-praktik-count-pill.is-blue { color: #0B6EA1; }
+.lt-praktik-count-pill.is-purple { color: #632C9E; }
+.lt-praktik-item {
+  border: 2px solid #E8E8E8;
+  border-radius: 16px;
+  background: #FAFAFA;
+  overflow: hidden;
+  transition: border-color 160ms var(--lt-ease-out), background 160ms var(--lt-ease-out);
+}
+.lt-praktik-item[data-open="true"] {
+  border-color: #CFCFCF;
+  background: #FFFFFF;
+}
+.lt-praktik-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 11px 13px;
+}
+/* Narrow 2-column LKPD/PPT cards: stack title cleanly above action bar to avoid cramped wrapping */
+.lt-grid-2 .lt-praktik-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.lt-grid-2 .lt-praktik-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1.5px solid #EAEAEA;
+}
+.lt-praktik-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  background: #ECECEC;
+  color: #555555;
+}
+.lt-praktik-chip.is-modul { background: #DFF4FF; color: #0B6EA1; }
+.lt-praktik-chip.is-bahan { background: #F0E3FF; color: #632C9E; }
+.lt-praktik-chip.is-link { background: #EAFBD6; color: #2D6A00; }
+.lt-praktik-empty {
+  padding: 18px 14px;
+  border: 2px dashed #E0E0E0;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #777777;
+}
+.lt-praktik-action {
+  padding: 6px 10px;
+  font-size: 11px;
+  border-radius: 11px;
+}
+
+/* ---------- Interactive Vector Mascot Slots ---------- */
+.lt-mascot-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+  line-height: 0;
+}
+.lt-mascot-slot > img,
+.lt-mascot-slot > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.lt-mascot-hero {
+  width: 112px;
+  height: 112px;
+}
+.lt-mascot-banner {
+  width: 58px;
+  height: 58px;
+}
+.lt-mascot-quiz {
+  width: 56px;
+  height: 56px;
+}
+.lt-mascot-fb {
+  width: 64px;
+  height: 64px;
+}
+.lt-mascot-summary {
+  width: 116px;
+  height: 116px;
+  margin: 0 auto;
+}
+.lt-mascot-prompt-row {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lt-mascot-prompt-row > h2 {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .lt-mascot-hero { width: 138px; height: 138px; }
+  .lt-mascot-banner { width: 66px; height: 66px; }
+  .lt-mascot-quiz { width: 66px; height: 66px; }
+  .lt-mascot-fb { width: 72px; height: 72px; }
 }
 
 /* Native details safeguard: hide marker cleanly */

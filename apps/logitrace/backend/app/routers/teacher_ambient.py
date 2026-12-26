@@ -101,10 +101,16 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
     std_res = await db.execute(std_stmt)
     students = std_res.scalars().all()
 
-    # 2. Fetch KCs of the active content bank
+    # 2. Fetch KCs of the active content bank & resolve optional per-meeting KC scope (KM-10)
     kc_stmt = select(KnowledgeComponent).where(KnowledgeComponent.is_active == True)
     kc_res = await db.execute(kc_stmt)
     kcs = {kc.id: kc.name for kc in kc_res.scalars().all()}
+    scoped_kc_list = (
+        [kid for kid in target_session.allowed_kc_ids if kid in kcs]
+        if target_session and target_session.allowed_kc_ids
+        else None
+    )
+    scoped_kc_set = set(scoped_kc_list) if scoped_kc_list else set(kcs.keys())
 
     # 3. Fetch all snapshots
     snap_stmt = select(MasterySnapshot)
@@ -114,7 +120,7 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
     # Map (student_id, kc_id) -> snapshot
     snap_map = {(s.student_id, s.kc_id): s for s in snapshots}
 
-    # 4. Build Heatmap Cells
+    # 4. Build Heatmap Cells (all active KCs for visual matrix consistency; class_avg & alerts stay strictly in-scope)
     heatmap_cells: List[HeatmapCell] = []
     total_mastery_sum = 0.0
     total_mastery_count = 0
@@ -132,12 +138,13 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
                     confidence=conf
                 )
             )
-            total_mastery_sum += m
-            total_mastery_count += 1
+            if kc_id in scoped_kc_set:
+                total_mastery_sum += m
+                total_mastery_count += 1
 
     class_avg = total_mastery_sum / total_mastery_count if total_mastery_count > 0 else 0.25
 
-    # 5. Detect Top-3 Stuck Students
+    # 5. Detect Top-3 Stuck Students (strictly within KCs taught in this meeting's scope)
     recent_int_stmt = (
         select(Interaction)
         .options(selectinload(Interaction.item))
@@ -158,10 +165,10 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
             if not att or att.status == "NOT_STARTED" or not att.answered_item_ids:
                 continue
 
-        # Find lowest mastery KC for this student
+        # Find lowest mastery KC for this student within this meeting's allowed KCs
         lowest_kc_id = None
         min_m = 1.0
-        for kc_id in kcs.keys():
+        for kc_id in scoped_kc_set:
             snap = snap_map.get((student.id, kc_id))
             m = snap.current_mastery if snap else 0.25
             if m < min_m:
@@ -266,6 +273,7 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
         session_id=target_session.id if target_session else None,
         session_title=target_session.title if target_session else None,
         session_number=target_session.session_number if target_session else None,
+        allowed_kc_ids=scoped_kc_list,
         not_started_count=not_started_cnt,
         in_progress_count=in_progress_cnt,
         completed_count=completed_cnt
@@ -274,9 +282,13 @@ async def compute_ambient_state(db: AsyncSession, session_id: Optional[str] = No
 
 @router.get("/kcs")
 async def get_active_kcs():
-    """KC list of the active content bank (id, code, short label, name) for the dashboard heatmap."""
-    return {"bank": content_bank.active_bank_name(), "label": content_bank.bank_setting("label"),
-            "kcs": content_bank.kc_meta()}
+    """KC list and fixed meeting presets of the active content bank for the teacher dashboard."""
+    return {
+        "bank": content_bank.active_bank_name(),
+        "label": content_bank.bank_setting("label"),
+        "kcs": content_bank.kc_meta(),
+        "presets": content_bank.meeting_presets(),
+    }
 
 
 @router.get("/ambient", response_model=TeacherAmbientState)

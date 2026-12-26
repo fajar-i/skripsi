@@ -137,3 +137,62 @@ def kc_meta(bank: Optional[str] = None) -> List[dict]:
             "name": kc["name"],
         })
     return out
+
+
+# Fixed 4-meeting curriculum progression for VoIP (TP 2.3), cumulative prerequisite-closed (KM-10).
+VOIP_MEETING_PRESETS: List[dict] = [
+    {
+        "id": "session_01",
+        "session_number": 1,
+        "title": "Pertemuan 1: Konsep VoIP, SIP/SCCP, & Simulasi Cisco",
+        "short_label": "P1 (V01–V04)",
+        "focus_kc_ids": ["VOIP_CONCEPT", "VOIP_SIGNALING", "VOIP_NETWORK", "VOIP_SIM_CISCO"],
+        "allowed_kc_ids": ["VOIP_CONCEPT", "VOIP_SIGNALING", "VOIP_NETWORK", "VOIP_SIM_CISCO"],
+        "max_items": 12,
+    },
+    {
+        "id": "session_02",
+        "session_number": 2,
+        "title": "Pertemuan 2: Jaringan VoIP & Server Softswitch DHCP",
+        "short_label": "P2 (V01–V05)",
+        "focus_kc_ids": ["VOIP_NETWORK", "VOIP_SERVER_SETUP"],
+        "allowed_kc_ids": [
+            "VOIP_CONCEPT", "VOIP_SIGNALING", "VOIP_NETWORK", "VOIP_SIM_CISCO",
+            "VOIP_SERVER_SETUP",
+        ],
+        "max_items": 12,
+    },
+    {
+        "id": "session_03",
+        "session_number": 3,
+        "title": "Pertemuan 3: Extension, Dial Plan Asterisk, & Registrasi Klien",
+        "short_label": "P3 (V01–V07)",
+        "focus_kc_ids": ["VOIP_DIALPLAN", "VOIP_CLIENT_REG"],
+        "allowed_kc_ids": [
+            "VOIP_CONCEPT", "VOIP_SIGNALING", "VOIP_NETWORK", "VOIP_SIM_CISCO",
+            "VOIP_SERVER_SETUP", "VOIP_DIALPLAN", "VOIP_CLIENT_REG",
+        ],
+        "max_items": 12,
+    },
+    {
+        "id": "session_04",
+        "session_number": 4,
+        "title": "Pertemuan 4: Kualitas Suara (WinMTR) & Troubleshooting Berlapis",
+        "short_label": "P4 (V01–V09)",
+        "focus_kc_ids": ["VOIP_QOS", "VOIP_TROUBLESHOOT"],
+        "allowed_kc_ids": [
+            "VOIP_CONCEPT", "VOIP_SIGNALING", "VOIP_NETWORK", "VOIP_SIM_CISCO",
+            "VOIP_SERVER_SETUP", "VOIP_DIALPLAN", "VOIP_CLIENT_REG",
+            "VOIP_QOS", "VOIP_TROUBLESHOOT",
+        ],
+        "max_items": 12,
+    },
+]
+
+
+def meeting_presets(bank: Optional[str] = None) -> List[dict]:
+    """Fixed per-meeting KC presets for the active content bank (empty for legacy bank)."""
+    if (bank or active_bank_name()) == "voip":
+        return [dict(p, allowed_kc_ids=list(p["allowed_kc_ids"]), focus_kc_ids=list(p["focus_kc_ids"]))
+                for p in VOIP_MEETING_PRESETS]
+    return []

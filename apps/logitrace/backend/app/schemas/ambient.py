@@ -48,6 +48,7 @@ class TeacherAmbientState(BaseModel):
     session_id: Optional[str] = None
     session_title: Optional[str] = None
     session_number: Optional[int] = None
+    allowed_kc_ids: Optional[List[str]] = None
     not_started_count: Optional[int] = None
     in_progress_count: Optional[int] = None
     completed_count: Optional[int] = None

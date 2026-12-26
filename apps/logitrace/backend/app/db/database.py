@@ -89,6 +89,7 @@ _ADDED_COLUMNS = [
     ("students", "consent_at", "DATETIME"),
     ("students", "consent_version", "VARCHAR(32)"),
     ("test_responses", "confidence", "INTEGER"),  # KM-08
+    ("quiz_sessions", "allowed_kc_ids", "JSON"),  # KM-10: per-meeting cumulative KC gate
 ]
 
 # Columns removed from the model that old databases still carry. They must be dropped because

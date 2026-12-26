@@ -54,15 +54,37 @@ class QuizSession(Base):
     id = Column(String(36), primary_key=True, default=generate_uuid)
     classroom_id = Column(String(36), ForeignKey("classrooms.id"), nullable=True)
     class_rombel = Column(String(64), nullable=False, default="XI TKJ 1")
-    title = Column(String(255), nullable=False)  # e.g. "Sesi 1: Evaluasi Adaptif Instalasi Jaringan (TP 2.1 & 2.2)"
+    title = Column(String(255), nullable=False)  # e.g. "Pertemuan 1: Konsep VoIP, SIP/SCCP, & Simulasi Cisco"
     session_number = Column(Integer, nullable=False, default=1)
-    max_items = Column(Integer, nullable=False, default=20)
+    max_items = Column(Integer, nullable=False, default=12)
+    allowed_kc_ids = Column(JSON, nullable=True, default=None)  # None = all active KCs; list = cumulative session gate (KM-10)
     is_active = Column(Boolean, nullable=False, default=True)
     join_code = Column(String(8), nullable=True)  # class code shown on the teacher screen; students need it to log in
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
     classroom = relationship("ClassRoom", back_populates="sessions")
     attempts = relationship("StudentAttempt", back_populates="session", cascade="all")
+    materials = relationship("SessionMaterial", back_populates="session", cascade="all, delete-orphan")
+
+
+class SessionMaterial(Base):
+    """Per-meeting Stasiun Praktik attachment (LKPD, PPT, Bahan Ajar, Pendukung, or external/local link)."""
+    __tablename__ = "session_materials"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    session_id = Column(String(36), ForeignKey("quiz_sessions.id"), nullable=False, index=True)
+    kind = Column(String(24), nullable=False, default="pendukung")  # lkpd | ppt | bahan | pendukung | link
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    url = Column(Text, nullable=True)
+    original_filename = Column(String(255), nullable=True)
+    stored_filename = Column(String(255), nullable=True)
+    mime_type = Column(String(128), nullable=True)
+    file_size = Column(Integer, nullable=True)
+    source_tag = Column(String(32), nullable=False, default="manual")  # manual | injected
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+
+    session = relationship("QuizSession", back_populates="materials")
 
 
 class StudentAttempt(Base):

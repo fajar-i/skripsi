@@ -1,11 +1,36 @@
 const API_BASE = window.location.origin;
 const WS_URL = `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/api/teacher/ws/ambient`;
 
-// KC list of the active content bank (VoIP or nirkabel), loaded from /api/teacher/kcs at startup.
+// KC list and fixed meeting presets of the active content bank (VoIP or nirkabel), loaded from /api/teacher/kcs at startup.
 let KC_META = [];
 let KC_KEYS = [];
 let KC_BY_ID = {};
+let MEETING_PRESETS = [];
 let ACTIVE_BANK_INFO = { bank: "", label: "" };
+
+function formatKcScopeLabel(allowedKcIds) {
+  if (!Array.isArray(allowedKcIds) || allowedKcIds.length === 0) {
+    return KC_META.length ? `Semua topik (${KC_META.length} KC)` : "Semua topik";
+  }
+  const allowedSet = new Set(allowedKcIds);
+  if (KC_META.length && KC_META.every(k => allowedSet.has(k.id))) {
+    const first = KC_META[0].code;
+    const last = KC_META[KC_META.length - 1].code;
+    return `${first}–${last} (Semua)`;
+  }
+  const indices = [];
+  KC_META.forEach((k, idx) => {
+    if (allowedSet.has(k.id)) indices.push(idx);
+  });
+  if (indices.length > 0) {
+    const isContiguous = indices.every((v, i) => i === 0 || v === indices[i - 1] + 1);
+    if (isContiguous && indices.length >= 2) {
+      return `${KC_META[indices[0]].code}–${KC_META[indices[indices.length - 1]].code} (${indices.length} KC)`;
+    }
+    return indices.map(i => KC_META[i].code).join(", ");
+  }
+  return `${allowedKcIds.length} KC`;
+}
 
 async function loadKcMeta() {
   try {
@@ -16,14 +41,18 @@ async function loadKcMeta() {
     KC_META = data.kcs || [];
     KC_KEYS = KC_META.map(k => k.id);
     KC_BY_ID = Object.fromEntries(KC_META.map(k => [k.id, k]));
+    MEETING_PRESETS = data.presets || [];
     const badge = document.getElementById("tab-badge-topik");
     if (badge) badge.textContent = KC_META.length;
     const mBadge = document.getElementById("materi-count-badge");
     if (mBadge) mBadge.textContent = KC_META.length;
     const streamBank = document.getElementById("stream-bank-label");
     if (streamBank && ACTIVE_BANK_INFO.label) streamBank.textContent = ACTIVE_BANK_INFO.label;
+    if (typeof renderCreateSessionKcPicker === "function") renderCreateSessionKcPicker();
     if (typeof renderMateriTab === "function") renderMateriTab();
+    renderStreamFeed();
     renderSidebarNav();
+    if (typeof renderSessionCardsInModal === "function") renderSessionCardsInModal();
   } catch (e) {
     console.error("KC list:", e);
   }
@@ -178,7 +207,7 @@ function renderSidebarNav() {
 
   if (sesList) {
     const sorted = [...sessionsList].sort((a, b) =>
-      (b.is_active - a.is_active) || String(b.created_at).localeCompare(String(a.created_at)));
+      (a.session_number - b.session_number) || String(a.created_at).localeCompare(String(b.created_at)));
     const inSession = ["session", "praktik", "formatif"].includes(activeTeacherView);
     sesList.innerHTML = sorted.length
       ? sorted.map(s => `
@@ -186,7 +215,7 @@ function renderSidebarNav() {
           <span class="lt-sb-avatar ${s.is_active ? "is-green" : "is-slate"}">${s.session_number}</span>
           <span class="lt-sb-text">
             <span class="lt-sb-title">${escapeHtml(s.title)}</span>
-            <span class="lt-sb-sub">${s.is_active ? "Aktif" : "Arsip"} · ${s.max_items} soal</span>
+            <span class="lt-sb-sub">${s.is_active ? "Aktif" : "Arsip"} · ${escapeHtml(formatKcScopeLabel(s.allowed_kc_ids))} · ${s.max_items} soal</span>
           </span>
         </button>`).join("")
       : `<p class="px-4 py-2 text-xs font-bold text-wolf">Belum ada sesi.</p>`;
@@ -334,10 +363,12 @@ function applyTeacherView(view, direction = "enter") {
     if (typeof refreshTestsPanel === "function") refreshTestsPanel();
   } else if (view === "session") {
     refreshAmbientState();
+    if (typeof loadSessionMaterials === "function") loadSessionMaterials({ silent: true });
   } else if (view === "praktik") {
     const lbl = document.getElementById("praktik-session-label");
     if (lbl && typeof currentSessionLabel === "function") lbl.textContent = currentSessionLabel();
     switchPraktikTab("lkpd");
+    if (typeof loadSessionMaterials === "function") loadSessionMaterials();
   } else if (view === "formatif") {
     switchTeacherTab("topik");
     refreshAmbientState();
@@ -443,6 +474,7 @@ function refreshAllTeacherData() {
   if (activeTeacherView === "formatif" && activeTeacherTab === "ringkasan" && typeof loadSummaryInline === "function") loadSummaryInline();
   if (activeTeacherView === "formatif" && activeTeacherTab === "soal" && typeof loadSessionItemStats === "function") loadSessionItemStats();
   if (activeTeacherView === "riset" && typeof refreshRisetPanel === "function") refreshRisetPanel();
+  if ((activeTeacherView === "praktik" || activeTeacherView === "session") && typeof loadSessionMaterials === "function") loadSessionMaterials({ silent: true });
   if ((activeTeacherView === "review" || activeTeacherView === "review-detail") && typeof loadReviewQueue === "function") loadReviewQueue();
 }
 
@@ -528,7 +560,13 @@ function renderRotationCards() {
   if (fg) fg.textContent = `Kelompok ${fGrp}`;
   const op = document.getElementById("overview-praktik-group");
   const of = document.getElementById("overview-formatif-group");
-  if (op) op.textContent = `Kelompok ${pGrp} · LKPD · PPT · Materi`;
+  if (op) {
+    const matCount = (typeof praktikMaterialsCache === "object" && praktikMaterialsCache && praktikMaterialsCache.session_id === currentSessionId)
+      ? (praktikMaterialsCache.count || 0) : null;
+    op.textContent = matCount !== null
+      ? `Kelompok ${pGrp} · ${matCount} lampiran · Materi`
+      : `Kelompok ${pGrp} · LKPD · PPT · Materi`;
+  }
   if (of) of.textContent = `Kelompok ${fGrp}`;
   const pt = document.getElementById("proj-session-title");
   if (pt && typeof currentSessionLabel === "function") pt.textContent = currentSessionLabel();
@@ -772,20 +810,21 @@ function renderStreamFeed() {
   }
 
   const sorted = [...sessionsList].sort((a, b) =>
-    (b.is_active - a.is_active) || String(b.created_at).localeCompare(String(a.created_at)));
+    (b.is_active - a.is_active) || (a.session_number - b.session_number) || String(a.created_at).localeCompare(String(b.created_at)));
 
   box.innerHTML = sorted.map(s => {
     const tone = s.is_active ? "green" : "slate";
     const total = s.total_students || (s.completed_count + s.in_progress_count + s.not_started_count) || 1;
     const pDone = (s.completed_count / total) * 100;
     const pProg = (s.in_progress_count / total) * 100;
+    const scopeText = formatKcScopeLabel(s.allowed_kc_ids);
     return `
       <article class="lt-card lt-card-${tone}">
         <div class="lt-banner lt-banner-${tone} lt-banner-seamless py-4 px-5 flex flex-wrap items-center justify-between gap-3">
           <span class="wm-num wm-num-sm lt-tabular" aria-hidden="true">${s.session_number}</span>
           ${ltVec(s.is_active ? "network" : "clipboard", "vec-banner vec-sz-md text-white")}
           <div class="relative z-10 min-w-0 flex-1">
-            <span class="text-[11px] font-extrabold uppercase text-white/90">${s.is_active ? "Aktif" : "Arsip"} · Sesi ${s.session_number}</span>
+            <span class="text-[11px] font-extrabold uppercase text-white/90">${s.is_active ? "Aktif" : "Arsip"} · Sesi ${s.session_number} · ${escapeHtml(scopeText)} · ${s.max_items} soal</span>
             <p class="text-sm sm:text-base font-extrabold text-white leading-snug">${escapeHtml(s.title)}</p>
           </div>
           <button type="button" onclick="openSessionDashboard('${escapeHtml(s.id)}')" class="relative z-10 hdr-acc-btn" style="background:#FFFFFF;border-color:#FFFFFF;color:${s.is_active ? "#2D6A00" : "#303030"}">
@@ -1025,9 +1064,10 @@ function renderAmbientState(state) {
       const el = document.getElementById(id);
       if (el) el.textContent = state.session_title;
     });
+    const scopeCodeLabel = formatKcScopeLabel(state.allowed_kc_ids);
     ["banner-session-code", "overview-session-code"].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.textContent = `Sesi ${sesNum}`;
+      if (el) el.textContent = `Sesi ${sesNum} · ${scopeCodeLabel}`;
     });
     ["banner-wm-num", "overview-wm-num"].forEach(id => {
       const el = document.getElementById(id);
@@ -1077,7 +1117,12 @@ function renderAmbientState(state) {
   const stuck = state.top_stuck_students || [];
   const rapidList = state.rapid_guess_students || [];
   const cells = state.heatmap || [];
-  const tested = cells.filter(c => c.confidence !== "low");
+  const allowedSet = (Array.isArray(state.allowed_kc_ids) && state.allowed_kc_ids.length)
+    ? new Set(state.allowed_kc_ids)
+    : null;
+  const tested = cells.filter(c => c.confidence !== "low" && (!allowedSet || allowedSet.has(c.kc_id)));
+  const topikBadge = document.getElementById("tab-badge-topik");
+  if (topikBadge) topikBadge.textContent = allowedSet ? allowedSet.size : KC_META.length;
 
   const stuckEl = document.getElementById("stat-stuck-count");
   stuckEl.textContent = stuck.length;
@@ -1270,10 +1315,16 @@ function renderKcSummary(cells) {
   const list = document.getElementById("kc-summary-list");
   const toggle = document.getElementById("kc-toggle-btn");
 
-  const agg = KC_META.map(k => ({ ...k, n: 0, sum: 0, weak: 0 }));
+  const allowedSet = (typeof lastState !== "undefined" && lastState && Array.isArray(lastState.allowed_kc_ids) && lastState.allowed_kc_ids.length)
+    ? new Set(lastState.allowed_kc_ids)
+    : null;
+  const scopedMeta = allowedSet ? KC_META.filter(k => allowedSet.has(k.id)) : KC_META;
+
+  const agg = scopedMeta.map(k => ({ ...k, n: 0, sum: 0, weak: 0 }));
   const byId = Object.fromEntries(agg.map(a => [a.id, a]));
   cells.forEach(c => {
     if (c.confidence === "low") return;
+    if (allowedSet && !allowedSet.has(c.kc_id)) return;
     const a = byId[c.kc_id];
     if (!a) return;
     a.n++;
@@ -1380,14 +1431,21 @@ function renderHeatmapInto(prefix, heatmapCells) {
   const showNum = heatmapShowNum;
   const sortMode = heatmapSortMode;
 
+  const allowedIds = (typeof lastState !== "undefined" && lastState && Array.isArray(lastState.allowed_kc_ids) && lastState.allowed_kc_ids.length)
+    ? new Set(lastState.allowed_kc_ids)
+    : null;
+
   thead.innerHTML = `
     <tr class="border-b-2 border-swan text-[11px] font-bold text-wolf bg-snow">
       <th class="w-24 p-2.5 text-left sticky left-0 bg-snow z-10 border-r-2 border-swan text-eel font-extrabold">Siswa</th>
-      ${KC_META.map(k => `
-        <th class="px-1 py-2 font-sans" title="${escapeHtml(k.name)}">
+      ${KC_META.map(k => {
+        const outOfScope = allowedIds && !allowedIds.has(k.id);
+        return `
+        <th class="px-1 py-2 font-sans ${outOfScope ? "opacity-45" : ""}" title="${escapeHtml(k.name)}${outOfScope ? " (belum diajarkan di sesi ini)" : ""}">
           <span class="block font-num text-[10px] text-hare">${k.code}</span>
           <span class="block text-eel truncate">${k.short}</span>
-        </th>`).join("")}
+        </th>`;
+      }).join("")}
       <th class="w-20 p-2.5 border-l-2 border-swan text-eel font-extrabold">Rerata</th>
       <th class="w-12 p-2.5 border-l-2 border-swan"><span class="sr-only">Aksi</span></th>
     </tr>`;
@@ -1395,8 +1453,9 @@ function renderHeatmapInto(prefix, heatmapCells) {
   const studentMap = {};
   heatmapCells.forEach(cell => { (studentMap[cell.student_code] ||= {})[cell.kc_id] = cell; });
 
+  const scopedKeys = allowedIds ? KC_KEYS.filter(k => allowedIds.has(k)) : KC_KEYS;
   const rows = Object.keys(studentMap).map(code => {
-    const tested = KC_KEYS.map(k => studentMap[code][k]).filter(c => c && c.confidence !== "low");
+    const tested = scopedKeys.map(k => studentMap[code][k]).filter(c => c && c.confidence !== "low");
     const avg = tested.length ? tested.reduce((a, c) => a + c.mastery, 0) / tested.length : null;
     return { code, avg };
   });
@@ -1414,7 +1473,10 @@ function renderHeatmapInto(prefix, heatmapCells) {
 
   if (!prefix) {
     const hmSub = document.getElementById("heatmap-subtitle");
-    if (hmSub) hmSub.textContent = `${rows.length} siswa × ${KC_META.length} topik.`;
+    if (hmSub) {
+      const scopeHint = allowedIds ? ` (${allowedIds.size} topik aktif sesi ini)` : "";
+      hmSub.textContent = `${rows.length} siswa × ${KC_META.length} topik${scopeHint}.`;
+    }
   }
 
   tbody.innerHTML = "";
@@ -1426,7 +1488,12 @@ function renderHeatmapInto(prefix, heatmapCells) {
     let html = `<td class="p-2.5 text-left font-bold text-eel text-xs font-num sticky left-0 bg-polar border-r-2 border-swan z-10">${safeCode}</td>`;
 
     KC_META.forEach(k => {
+      const outOfScope = allowedIds && !allowedIds.has(k.id);
       const cell = studentMap[code][k.id];
+      if (outOfScope) {
+        html += `<td class="p-1 opacity-35"><div class="h-7 rounded-lg bg-snow border border-dashed border-swan" title="${safeCode} · ${escapeHtml(k.name)}: belum diajarkan di sesi ini"></div></td>`;
+        return;
+      }
       if (!cell || cell.confidence === "low") {
         html += `<td class="p-1"><div class="h-7 rounded-lg cell-untested" title="${safeCode} · ${escapeHtml(k.name)}: belum dijawab"></div></td>`;
         return;

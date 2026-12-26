@@ -6,11 +6,11 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <title>LogiTrace — Dasbor Guru</title>
-  <link rel="icon" type="image/png" href="/assets/maskot.png?v=2">
+  <link rel="icon" type="image/svg+xml" href="/assets/maskot.svg?v=2">
 
   <link rel="stylesheet" href="/assets/fonts.css?v=1">
   <link rel="stylesheet" href="/assets/tailwind.css?v=1">
-  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=16">
+  <link rel="stylesheet" href="/assets/ui-overhaul.css?v=19">
 
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -86,7 +86,7 @@
       <nav class="lt-breadcrumbs" aria-label="Breadcrumb">
         <button type="button" onclick="navigateTeacher('home')" class="flex items-center gap-2 text-left cursor-pointer shrink-0 pr-1" title="LogiTrace — Daftar Kelas">
           <div class="lt-brand-badge" style="width:36px;height:36px;border-radius:11px">
-            <img src="/assets/maskot.png?v=2" alt="Logo LogiTrace" width="26" height="26" draggable="false"
+            <img src="/assets/maskot.svg?v=2" alt="Logo LogiTrace" width="26" height="26" draggable="false"
               class="w-7 h-7 object-contain select-none">
           </div>
           <span class="font-display font-extrabold text-lg leading-none text-eel flex items-center gap-1.5">
@@ -357,8 +357,16 @@
                   </div>
                   <div>
                     <label for="create-max-items" class="block text-xs font-extrabold text-wolf mb-1">Jumlah soal</label>
-                    <input type="number" id="create-max-items" min="6" max="50" value="20" required class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
+                    <input type="number" id="create-max-items" min="6" max="50" value="12" required class="w-full bg-polar border-2 border-swan rounded-2xl px-3.5 py-2.5 text-sm font-num font-bold text-eel focus:border-macaw focus:outline-none">
                   </div>
+                </div>
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="block text-xs font-extrabold text-wolf">Cakupan Topik (KC) Pertemuan</span>
+                    <div id="create-preset-pills" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                  <div id="create-kc-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5"></div>
+                  <p class="text-[11px] font-bold text-wolf">Disarankan kumulatif tertutup-prasyarat (P1: V01–V04, P2: V01–V05, P3: V01–V07, P4: V01–V09) agar DAG &amp; remediasi tetap berjalan tanpa membocorkan materi yang belum diajarkan.</p>
                 </div>
                 <button type="submit" class="w-full duo-btn duo-btn-green py-3 px-4 text-xs">Buat &amp; Aktifkan</button>
               </form>
@@ -521,7 +529,6 @@
           </svg>
           <div class="relative z-10 flex items-center gap-2">
             <span class="font-display text-2xl font-extrabold leading-tight">Stasiun Praktik</span>
-            <span class="lt-todo-chip">TODO</span>
           </div>
           <div class="relative z-10 w-full flex items-center justify-between text-xs font-extrabold opacity-90">
             <span id="overview-praktik-group">Kelompok A · LKPD · PPT · Materi</span>
@@ -567,39 +574,135 @@
           </svg>
           <div class="relative z-10">
             <div class="flex items-center gap-2 mb-1">
-              <span class="lt-todo-chip">TODO</span>
+              <span id="praktik-count-chip" class="px-2.5 py-0.5 rounded-full text-[11px] font-num font-bold uppercase" style="background:rgba(255,255,255,0.68);color:#4A3500">0 lampiran</span>
               <span id="praktik-session-label" class="text-xs font-extrabold opacity-85">Sesi aktif</span>
             </div>
             <h2 class="lt-hero-title text-2xl sm:text-3xl">Stasiun Praktik</h2>
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-praktik-add" onclick="openPraktikForm()" class="duo-btn duo-btn-green px-4 py-2 text-xs">
+              + Tambah
+            </button>
+            <button type="button" id="btn-praktik-inject" onclick="confirmInjectModulAjar()" class="duo-btn duo-btn-blue px-4 py-2 text-xs">
+              Impor Modul Ajar
+            </button>
+            <button type="button" onclick="loadSessionMaterials()" class="duo-btn duo-btn-ghost px-3 py-2 text-xs" title="Muat ulang lampiran" aria-label="Muat ulang lampiran">
+              &#8635;
+            </button>
           </div>
         </div>
       </div>
 
       <nav id="praktik-tablist" class="lt-tabs" role="tablist" aria-label="Tab stasiun praktik">
-        <button type="button" id="ptab-lkpd" role="tab" aria-selected="true" onclick="switchPraktikTab('lkpd')" class="lt-tab">LKPD &amp; PPT</button>
+        <button type="button" id="ptab-lkpd" role="tab" aria-selected="true" onclick="switchPraktikTab('lkpd')" class="lt-tab">
+          LKPD &amp; PPT <span id="lkpd-count-badge" class="lt-tab-badge">0</span>
+        </button>
         <button type="button" id="ptab-materi" role="tab" aria-selected="false" onclick="switchPraktikTab('materi')" class="lt-tab">
           Materi <span id="materi-count-badge" class="lt-tab-badge">0</span>
         </button>
       </nav>
 
-      <div id="ppanel-lkpd" class="lt-grid-2 lt-stagger lt-panel-enter">
-        <article class="lt-card lt-card-amber">
-          <div class="lt-banner lt-banner-amber py-5 px-5">
-            <span class="wm-num wm-num-sm" aria-hidden="true">1</span>
-            <h3 class="relative z-10 font-display text-2xl font-extrabold">LKPD</h3>
-            <span class="relative z-10 lt-todo-chip mt-1">TODO</span>
-          </div>
-          <div class="p-4 text-xs font-bold text-wolf">Lampiran LKPD per pertemuan belum terhubung.</div>
-        </article>
+      <div id="ppanel-lkpd" class="space-y-4 lt-panel-enter">
+        <!-- Collapsible Add / Edit Form -->
+        <div id="praktik-form-drawer" class="lt-header-drawer is-inline" data-open="false">
+          <div class="lt-header-drawer-inner">
+            <form id="praktik-form" class="lt-card lt-card-green p-4 sm:p-5 space-y-4 mb-1" onsubmit="submitPraktikMaterial(event)">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="praktik-form-title" class="font-display text-lg font-extrabold text-eel">Tambah Lampiran Praktik</h3>
+                <button type="button" onclick="closePraktikForm()" class="icon-btn" aria-label="Tutup form">&times;</button>
+              </div>
 
-        <article class="lt-card lt-card-blue">
-          <div class="lt-banner lt-banner-blue py-5 px-5">
-            <span class="wm-num wm-num-sm" aria-hidden="true">2</span>
-            <h3 class="relative z-10 font-display text-2xl font-extrabold text-white">PPT</h3>
-            <span class="relative z-10 inline-block px-2 py-0.5 rounded-full bg-white/25 text-white text-[11px] font-extrabold uppercase mt-1">TODO</span>
+              <div class="lt-praktik-form-grid">
+                <div>
+                  <label for="pf-kind" class="block text-[11px] font-extrabold uppercase text-wolf mb-1">Jenis</label>
+                  <select id="pf-kind" class="lt-praktik-input">
+                    <option value="lkpd">LKPD</option>
+                    <option value="ppt">PPT / Slide</option>
+                    <option value="bahan">Bahan Ajar</option>
+                    <option value="pendukung">Pendukung</option>
+                    <option value="link">Tautan</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pf-title" class="block text-[11px] font-extrabold uppercase text-wolf mb-1">Judul</label>
+                  <input id="pf-title" type="text" required maxlength="255" placeholder="Contoh: LKPD 1 Simulasi VoIP" class="lt-praktik-input">
+                </div>
+              </div>
+
+              <div>
+                <label for="pf-desc" class="block text-[11px] font-extrabold uppercase text-wolf mb-1">Catatan singkat (opsional)</label>
+                <input id="pf-desc" type="text" maxlength="2000" placeholder="Petunjuk singkat untuk guru atau siswa" class="lt-praktik-input">
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold uppercase text-wolf">Sumber lampiran</span>
+                  <div class="lt-seg-toggle" role="group" aria-label="Pilih sumber lampiran">
+                    <button type="button" id="pf-mode-file" class="lt-seg-btn" aria-pressed="true" onclick="setPraktikSourceMode('file')">Berkas</button>
+                    <button type="button" id="pf-mode-url" class="lt-seg-btn" aria-pressed="false" onclick="setPraktikSourceMode('url')">Tautan URL</button>
+                  </div>
+                </div>
+
+                <div id="pf-file-wrap" class="space-y-1.5">
+                  <input id="pf-file" type="file"
+                    accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.md,.txt,.png,.jpg,.jpeg,.webp,.zip,.pkt"
+                    onchange="onPraktikFilePicked(this)"
+                    class="lt-praktik-input lt-praktik-file">
+                  <p id="pf-file-hint" class="text-[11px] font-bold text-wolf">Format: PDF, PPT/PPTX, DOC/DOCX, XLS/XLSX, MD, TXT, PNG/JPG, ZIP, PKT (maks. 15 MB).</p>
+                </div>
+
+                <div id="pf-url-wrap" class="hidden space-y-1.5">
+                  <input id="pf-url" type="text" maxlength="2000" placeholder="https://... atau /documentation/..." class="lt-praktik-input">
+                  <p class="text-[11px] font-bold text-wolf">Gunakan tautan http(s):// atau path lokal diawali /.</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closePraktikForm()" class="duo-btn duo-btn-ghost px-4 py-2 text-xs">Batal</button>
+                <button type="submit" id="pf-submit-btn" class="duo-btn duo-btn-green px-5 py-2 text-xs">Simpan</button>
+              </div>
+            </form>
           </div>
-          <div class="p-4 text-xs font-bold text-wolf">Lampiran slide PPT per pertemuan belum terhubung.</div>
-        </article>
+        </div>
+
+        <div id="praktik-loading" class="hidden lt-card p-6 text-center text-xs font-bold text-wolf">Memuat lampiran praktik...</div>
+
+        <div id="praktik-groups" class="space-y-4 lt-stagger" data-acc-group="praktik-files">
+          <div class="lt-grid-2">
+            <article class="lt-card lt-card-amber">
+              <div class="lt-banner lt-banner-amber py-4 px-5 flex items-center justify-between gap-2">
+                <span class="wm-num wm-num-sm" style="color:#6E5100;opacity:0.14" aria-hidden="true">1</span>
+                <div class="relative z-10">
+                  <h3 class="font-display text-2xl font-extrabold leading-tight">LKPD</h3>
+                </div>
+                <span id="praktik-count-lkpd" class="relative z-10 lt-praktik-count-pill is-amber">0</span>
+              </div>
+              <div id="praktik-list-lkpd" class="p-3.5 space-y-2.5"></div>
+            </article>
+
+            <article class="lt-card lt-card-blue">
+              <div class="lt-banner lt-banner-blue py-4 px-5 flex items-center justify-between gap-2">
+                <span class="wm-num wm-num-sm" aria-hidden="true">2</span>
+                <div class="relative z-10">
+                  <h3 class="font-display text-2xl font-extrabold text-white leading-tight">PPT</h3>
+                </div>
+                <span id="praktik-count-ppt" class="relative z-10 lt-praktik-count-pill is-blue">0</span>
+              </div>
+              <div id="praktik-list-ppt" class="p-3.5 space-y-2.5"></div>
+            </article>
+          </div>
+
+          <article class="lt-card lt-card-purple">
+            <div class="lt-banner lt-banner-purple py-4 px-5 flex items-center justify-between gap-2">
+              <span class="wm-num wm-num-sm" aria-hidden="true">3</span>
+              <div class="relative z-10">
+                <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white leading-tight">Bahan Ajar &amp; Pendukung</h3>
+              </div>
+              <span id="praktik-count-other" class="relative z-10 lt-praktik-count-pill is-purple">0</span>
+            </div>
+            <div id="praktik-list-other" class="p-3.5 space-y-2.5"></div>
+          </article>
+        </div>
       </div>
 
       <div id="ppanel-materi" class="hidden space-y-3">
@@ -1197,8 +1300,8 @@
         <svg class="vec-bg vec-banner-right vec-sz-lg text-white" viewBox="0 0 116 76" fill="none" aria-hidden="true">
           <path d="M56 10 L86 22 v20 c0 18 -14 28 -30 32 C40 70 26 60 26 42 V22 L56 10 Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
         </svg>
-        <div class="lt-brand-badge bg-white border-white">
-          <img src="/assets/maskot.png?v=2" alt="" width="30" height="30" class="w-7 h-7 object-contain">
+        <div id="teacher-login-mascot" class="lt-mascot-slot lt-mascot-banner" data-lt-mascot="auto" data-lt-click="true" aria-hidden="true">
+          <img src="/assets/maskot.svg?v=2" alt="" draggable="false">
         </div>
         <div class="relative z-10">
           <h2 class="font-display font-extrabold text-xl text-white leading-tight">Dasbor Guru</h2>
@@ -1297,9 +1400,11 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <script src="/assets/ui-overhaul.js?v=2"></script>
+  <script src="/assets/mascot.js?v=1"></script>
   <script src="/teacher/auth.js?v=17"></script>
-  <script src="/teacher/app.js?v=25"></script>
+  <script src="/teacher/app.js?v=26"></script>
   <script src="/teacher/modals.js?v=22"></script>
+  <script src="/teacher/praktik.js?v=2"></script>
   <script src="/teacher/tests.js?v=9"></script>
 </body>
 </html>
