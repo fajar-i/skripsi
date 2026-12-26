@@ -139,6 +139,9 @@ async def test_self_assessment_flow_and_exports():
     async with _client() as c:
         cfg = (await c.get("/api/metakognisi/config")).json()
         assert cfg["enabled"] is True and len(cfg["self_assessment"]["items"]) == 9
+        assert "subtext" in cfg["confidence"] and "paling membuatmu ragu" in cfg["confidence"]["subtext"]
+        assert cfg["self_assessment"]["scale"] != cfg["confidence"]["scale"]
+        assert all("menebak" not in v.lower() for v in cfg["self_assessment"]["scale"].values())
 
         # Refused before taking the test
         body = {"student_code": code, "kind": "pre", **{f"v0{i}": 2 for i in range(1, 10)}, "duration_ms": 12000}

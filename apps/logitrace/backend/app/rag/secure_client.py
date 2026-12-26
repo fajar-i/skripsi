@@ -11,12 +11,11 @@ Protections, in request order:
 1. Outbound PII redaction (PIIScrubber) + prompt length cap.
 2. API key kept server-side, masked in logs.
 3. Hard end-to-end deadline (asyncio.wait_for), not only per-phase httpx timeouts.
-4. Post-flight leakage check (done by the caller via AnswerLeakageGuard) and HTML escaping.
+4. Post-flight leakage check (done by the caller via AnswerLeakageGuard) and angle-bracket escaping.
 5. Caller falls back to the static hint bank / deterministic template on any failure.
 """
 
 import asyncio
-import html
 import logging
 import os
 import re
@@ -287,9 +286,10 @@ class SecureLLMClient:
         )
 
     def sanitize_output(self, text: str) -> str:
-        """Strips markdown code fences and escapes HTML to prevent XSS."""
+        """Strips markdown code fences and escapes angle brackets without mangling quotes/apostrophes."""
         if not text:
             return ""
         cleaned = re.sub(r"```[a-zA-Z]*", "", text)
         cleaned = cleaned.replace("```", "").strip('"\n\r\t ')
-        return html.escape(cleaned)
+        # Hints render via textContent on the frontend; only neutralize < and > so ', ", & stay readable.
+        return cleaned.replace("<", "&lt;").replace(">", "&gt;")

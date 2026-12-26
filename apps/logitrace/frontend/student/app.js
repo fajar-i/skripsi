@@ -13,8 +13,8 @@ const RETRY_TITLES = [
   "Oke, perhatikan polanya ya"
 ];
 
-const CHECK_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CROSS_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>';
+const CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>';
 const SOUND_ON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SOUND_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 9l-6 6M17 9l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -145,6 +145,13 @@ function escapeHtml(text) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function renderInlineCode(text) {
+  return escapeHtml(text).replace(
+    /`([^`\n]+)`/g,
+    '<code class="px-1 py-0.5 rounded bg-snow font-mono text-[0.9em]">$1</code>'
+  );
 }
 
 function getHintStorageKey(studentCode, sessionId) {
@@ -680,6 +687,8 @@ function renderQuestion(item) {
     return;
   }
 
+  if (window.LtMascot) LtMascot.resume("#quiz-mascot");
+
   document.getElementById("label-sequence").textContent = `${seq}/${maxSeq}`;
   const progressPercent = Math.min(100, Math.max(5, Math.round(((seq - 1) / maxSeq) * 100)));
   document.getElementById("progress-bar").style.width = `${progressPercent}%`;
@@ -707,7 +716,7 @@ function renderQuestion(item) {
     diffBadge.className = "px-3 py-1 rounded-xl text-xs font-extrabold bg-fox-soft text-fox";
   }
 
-  document.getElementById("question-prompt").textContent = item.prompt_text;
+  document.getElementById("question-prompt").innerHTML = renderInlineCode(item.prompt_text);
 
   const optContainer = document.getElementById("options-container");
   optContainer.innerHTML = "";
@@ -724,7 +733,7 @@ function renderQuestion(item) {
 
     optCard.innerHTML = `
       <span class="opt-key">${k}</span>
-      <span class="text-sm sm:text-base font-bold text-eel leading-snug">${escapeHtml(item.options[k])}</span>
+      <span class="text-sm sm:text-base font-bold text-eel leading-snug">${renderInlineCode(item.options[k])}</span>
     `;
     optContainer.appendChild(optCard);
   });
@@ -760,6 +769,9 @@ function toggleHintLevel(level, forceOpen) {
   else row.dataset.open = open ? "true" : "false";
   if (open && !hintCache[level]) {
     loadHint(level);
+  }
+  if (open && window.LtMascot && !isAnswerLocked) {
+    LtMascot.react("#quiz-mascot", "inspect", 3800);
   }
 }
 
@@ -879,7 +891,7 @@ function showFeedback(result) {
     }
     const praiseIdx = (completedSeq - 1) % PRAISE_TITLES.length;
     banner.className = "fixed inset-x-0 bottom-0 z-50 border-t-2 border-feather bg-feather-soft px-4 py-5 banner-slide";
-    iconBox.className = "w-11 h-11 rounded-full bg-feather flex items-center justify-center flex-shrink-0 text-white mt-0.5";
+    iconBox.className = "w-7 h-7 rounded-full bg-feather flex items-center justify-center shrink-0 text-white";
     iconBox.innerHTML = CHECK_SVG;
     title.className = "font-display text-2xl font-extrabold leading-tight text-feather-shade";
     title.textContent = PRAISE_TITLES[praiseIdx];
@@ -887,13 +899,17 @@ function showFeedback(result) {
     subtitle.textContent = hintUsed ? "Bagus — terselesaikan dengan bantuan petunjuk!" : "Dijawab mandiri tanpa petunjuk!";
     nextBtn.className = "w-full duo-btn duo-btn-green py-3.5 px-6 tap-target";
     nextBtn.innerHTML = `<span>${result.is_completed ? "Lihat Perayaan" : "Lanjut"}</span>`;
+    if (window.LtMascot) {
+      LtMascot.react("#fb-mascot", "happy");
+      LtMascot.react("#quiz-mascot", "happy");
+    }
   } else {
     if (currentItem && currentItem.primary_kc) {
       consecutiveKcErrors[currentItem.primary_kc] = (consecutiveKcErrors[currentItem.primary_kc] || 0) + 1;
     }
     const retryIdx = (completedSeq - 1) % RETRY_TITLES.length;
     banner.className = "fixed inset-x-0 bottom-0 z-50 border-t-2 border-cardinal bg-cardinal-soft px-4 py-5 banner-slide";
-    iconBox.className = "w-11 h-11 rounded-full bg-cardinal flex items-center justify-center flex-shrink-0 text-white mt-0.5";
+    iconBox.className = "w-7 h-7 rounded-full bg-cardinal flex items-center justify-center shrink-0 text-white";
     iconBox.innerHTML = CROSS_SVG;
     title.className = "font-display text-2xl font-extrabold leading-tight text-cardinal-shade";
     title.textContent = RETRY_TITLES[retryIdx];
@@ -901,6 +917,10 @@ function showFeedback(result) {
     subtitle.textContent = `Jawaban yang benar: Pilihan ${result.correct_choice}`;
     nextBtn.className = "w-full duo-btn duo-btn-red py-3.5 px-6 tap-target";
     nextBtn.innerHTML = `<span>${result.is_completed ? "Lihat Hasil" : "Paham, Lanjut"}</span>`;
+    if (window.LtMascot) {
+      LtMascot.react("#fb-mascot", "thinking");
+      LtMascot.react("#quiz-mascot", "thinking");
+    }
   }
 
   if (result.is_rapid_guess) {
@@ -932,6 +952,7 @@ function showFeedback(result) {
 document.getElementById("btn-next-question").onclick = () => {
   stopAllFeedbackAudio();
   document.getElementById("feedback-banner").classList.add("hidden");
+  if (window.LtMascot) LtMascot.resume("#quiz-mascot");
   const btn = document.getElementById("btn-submit");
   btn.innerHTML = `<span>Cek Jawaban</span>`;
 
@@ -968,6 +989,7 @@ function spawnConfetti() {
 async function showSummary() {
   showScreen("screen-summary");
   spawnConfetti();
+  if (window.LtMascot) LtMascot.react("#summary-mascot", "happy");
 
   const cached = sessionStatusCache[activeSessionId] || {};
   let maxItems = (currentItem && currentItem.max_items) || cached.max_items || 20;

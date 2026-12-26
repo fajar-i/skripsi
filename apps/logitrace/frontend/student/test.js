@@ -101,6 +101,16 @@ function renderConfidencePart(prompt) {
   }
   const labelEl = document.getElementById("test-confidence-label");
   if (labelEl) labelEl.textContent = `Bagian 3 — ${prompt.text}`;
+  const subEl = document.getElementById("test-confidence-subtext");
+  if (subEl) {
+    if (prompt.subtext) {
+      subEl.textContent = prompt.subtext;
+      subEl.classList.remove("hidden");
+    } else {
+      subEl.textContent = "";
+      subEl.classList.add("hidden");
+    }
+  }
   box.innerHTML = "";
   Object.entries(prompt.scale).forEach(([k, label]) => {
     const btn = document.createElement("button");

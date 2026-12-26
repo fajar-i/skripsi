@@ -30,6 +30,13 @@ def test_rag_review_subsample_stratification(tmp_path):
     levels = {r[1][0] for r in rows}
     assert len(kcs) == 9
     assert levels == {"1", "2", "3"}
+    # With per_kc=2, each KC must select one easy (difficulty=1) and one hard (difficulty=3) item
+    items_by_id = {
+        it["id"]: it for it in json.loads((ROOT / "data" / "voip" / "items_voip.json").read_text(encoding="utf-8"))
+    }
+    chosen_ids = sorted({r[0] for r in rows})
+    chosen_diffs = [items_by_id[iid]["difficulty"] for iid in chosen_ids]
+    assert chosen_diffs.count(1) == 9 and chosen_diffs.count(3) == 9 and chosen_diffs.count(2) == 0
 
 
 def test_e2_icc_and_workbook_evaluation(tmp_path):

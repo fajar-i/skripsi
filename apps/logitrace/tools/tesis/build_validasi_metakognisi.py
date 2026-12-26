@@ -28,6 +28,7 @@ sys.path.insert(0, ROOT)
 from backend.app import metakognisi  # noqa: E402
 
 VOIP_KCS = os.path.join(ROOT, "data", "voip", "kcs_voip.json")
+VOIP_INDIKATOR = os.path.join(ROOT, "data", "voip", "indikator_voip.json")
 DEFAULT_OUT = os.path.join(REPO, "tesis", "instrumen")
 
 VERDICTS = [
@@ -51,7 +52,7 @@ CONFIDENCE_ASPECTS = [
     ("K03", "Kesesuaian posisi (Bagian 3, sesudah jawaban & alasan)",
      "Ditempatkan setelah Bagian 1 dan Bagian 2 untuk menekan pengaruh terhadap pilihan jawaban (reaktivitas)."),
     ("K04", "Keterterapan untuk semua butir tes (20 target + 4 NEDV)",
-     "Satu pertanyaan seragam cocok untuk mengukur kalibrasi absolut, bias, dan resolusi per butir."),
+     "Satu pertanyaan seragam cocok untuk mengukur kalibrasi absolut, bias, dan resolusi gamma lintas-butir target (serta kontrol CA & Bias pada 4 butir NEDV)."),
 ]
 
 # Styles
@@ -89,6 +90,9 @@ def _add_score_validation(ws, col_letter, start_row, end_row):
 
 def build_workbook(out_path: str, rater_code: str = "") -> None:
     kcs = {k["id"]: k for k in json.load(open(VOIP_KCS, encoding="utf-8"))}
+    ind_by_kc = {}
+    for ind in json.load(open(VOIP_INDIKATOR, encoding="utf-8"))["indikator"]:
+        ind_by_kc.setdefault(ind["kc_id"], []).append(ind)
     wb = Workbook()
 
     # 1. Petunjuk
@@ -143,7 +147,8 @@ def build_workbook(out_path: str, rater_code: str = "") -> None:
     note.value = (
         "Rumus Aiken's V = sum(r - 1) / [n * (c - 1)] dengan c = 4. Untuk n = 2 penelaah (1 dosen ahli + 1 guru mitra, "
         "selaras KM-03), nilai diskret V adalah 1,000 (4 & 4), 0,833 (4 & 3), 0,667 (3 & 3 atau 4 & 2), dan <= 0,500. "
-        "Butir dengan skor < 3 dari salah satu penelaah atau V < 0,667 direvisi sebelum pelaksanaan 12 Januari 2027."
+        "Selaras KM-03, butir dengan V < 0,70 atau skor < 3 dari salah satu penelaah direvisi sebelum pelaksanaan "
+        "12 Januari 2027 (dengan n = 2, lolos berarti pasangan (4, 4) atau (3, 4))."
     )
     note.font = FONT_BODY
     note.alignment = WRAP
@@ -192,13 +197,19 @@ def build_workbook(out_path: str, rater_code: str = "") -> None:
     # 3. Penilaian Diri per KC (9 statements)
     ws_s = wb.create_sheet("Penilaian Diri KC")
     ws_s.append([
-        "Kode", "KC & Cakupan Materi (Rujukan)", "Pernyataan Penilaian Diri Siswa (skala 1–4)",
+        "Kode", "KC, Indikator Rujukan & Cakupan Materi", "Pernyataan Penilaian Diri Siswa (skala 1–4)",
         "Skor (1-4)", "Komentar / Saran Revisi",
     ])
     _style_header(ws_s, 1, 5)
     for idx, it in enumerate(metakognisi.SELF_ITEMS, start=2):
         kc = kcs.get(it["kc_id"], {})
-        ref = f'{it["kode"]} — {kc.get("name", it["kc_id"])}\nCakupan: {kc.get("description", "")}'
+        inds = ind_by_kc.get(it["kc_id"], [])
+        ind_text = "\n".join(f'• {i["id"]}: {i["rumusan"]}' for i in inds)
+        ref = (
+            f'{it["kode"]} — {kc.get("name", it["kc_id"])}\n'
+            f'Cakupan: {kc.get("description", "")}'
+            + (f'\nIndikator Rujukan:\n{ind_text}' if ind_text else "")
+        )
         ws_s.append([it["kode"], ref, it["text"], None, ""])
         ws_s.cell(row=idx, column=1).alignment = CENTER
         ws_s.cell(row=idx, column=2).alignment = WRAP
@@ -210,9 +221,25 @@ def build_workbook(out_path: str, rater_code: str = "") -> None:
         for c in range(1, 6):
             ws_s.cell(row=idx, column=c).font = FONT_BODY
             ws_s.cell(row=idx, column=c).border = BORDER
-        ws_s.row_dimensions[idx].height = 48
+        ws_s.row_dimensions[idx].height = 96
     _add_score_validation(ws_s, "D", 2, 1 + len(metakognisi.SELF_ITEMS))
-    for col, w in enumerate([10, 42, 50, 14, 36], start=1):
+    # Leave column A blank on legend rows so compute_aiken_recap() ignores them cleanly.
+    legend_start = 3 + len(metakognisi.SELF_ITEMS)
+    ws_s.cell(row=legend_start, column=2, value="Skala Penilaian Diri Siswa (SELF_SCALE, terpisah dari CRI tes)").font = FONT_BOLD
+    ws_s.cell(row=legend_start, column=2).fill = FILL_SOFT
+    ws_s.cell(row=legend_start, column=3, value="Deskriptor yang dilihat siswa").font = FONT_BOLD
+    ws_s.cell(row=legend_start, column=3).fill = FILL_SOFT
+    for col in (2, 3):
+        ws_s.cell(row=legend_start, column=col).border = BORDER
+        ws_s.cell(row=legend_start, column=col).alignment = WRAP
+    for offset, (sc_val, sc_label) in enumerate(metakognisi.SELF_SCALE.items(), start=1):
+        rr = legend_start + offset
+        ws_s.cell(row=rr, column=2, value=f"Skor {sc_val}").alignment = CENTER
+        ws_s.cell(row=rr, column=3, value=sc_label).alignment = WRAP
+        for col in (2, 3):
+            ws_s.cell(row=rr, column=col).font = FONT_BODY
+            ws_s.cell(row=rr, column=col).border = BORDER
+    for col, w in enumerate([10, 52, 50, 14, 36], start=1):
         ws_s.column_dimensions[get_column_letter(col)].width = w
 
     # 4. Ringkasan Kemajuan
@@ -237,7 +264,7 @@ def build_workbook(out_path: str, rater_code: str = "") -> None:
     wb.save(out_path)
 
 
-def compute_aiken_recap(paths: list, min_v: float = 2 / 3 - 1e-6) -> dict:
+def compute_aiken_recap(paths: list, min_v: float = 0.70) -> dict:
     """Read filled P1/P2 workbooks and compute Aiken's V (c=4) per item (no rater names stored)."""
     raters = []
     scores = {}  # (sheet, code) -> {rater_code: int}

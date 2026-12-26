@@ -14,6 +14,7 @@ Usage (from apps/logitrace):
 """
 
 import argparse
+from collections import Counter
 import json
 import os
 
@@ -97,8 +98,8 @@ MEDIA = [  # (aspect, [indicators]) — LORI 2.0 (Leacock & Nesbit, 2007) adapte
 MATERI = [  # VoIP version of proposal Lampiran 2
     ("Substansi Materi Layanan VoIP", [
         "Konsep dan komponen (server softswitch/IP-PBX, IP phone, softphone, ATA) serta perbedaan SIP dan SCCP disajikan dengan benar.",
-        "Materi penyiapan server (IP statis, DHCP, option 150), extension, dial plan, dan registrasi klien Asterisk benar.",
-        "Prosedur troubleshooting berlapis (jaringan → registrasi → panggilan) dan kualitas layanan suara disajikan dengan benar.",
+        "Materi simulasi Cisco (DHCP pool dan option 150), penyiapan server Debian (IP statis, layanan DHCP), extension, dial plan, dan registrasi klien VoIP ke server Asterisk benar.",
+        "Prosedur troubleshooting berlapis (jaringan → registrasi → panggilan) dan kualitas layanan suara (termasuk acuan latensi satu arah ITU-T G.114) disajikan dengan benar.",
     ]),
     ("Kesesuaian dengan CP/ATP Fase F", [
         "Sembilan KC dan 27 indikator mencakup TP 2.3.1-2.3.6.",
@@ -119,12 +120,12 @@ MATERI = [  # VoIP version of proposal Lampiran 2
         "Rubrik skor 2/1/0 objektif dan mudah diterapkan.",
     ]),
     ("Petunjuk Bertahap", [
-        "Petunjuk tingkat 1-3 bergradasi dari arahan umum ke langkah yang lebih rinci.",
+        "Petunjuk tingkat 1-3 bergradasi dari arahan umum ke langkah yang lebih rinci (contoh pada berkas hints_rag_voip.json / telaah petunjuk RAG).",
         "Petunjuk tidak membocorkan jawaban dan memakai bahasa yang sesuai untuk siswa SMK.",
     ]),
     ("Integrasi Model Station Rotation", [
         "Pembagian Zona A (praktik mandiri di PC) dan Zona B (asesmen adaptif di ponsel) logis untuk satu ruang lab.",
-        "Kegiatan Zona B menyiapkan atau memperkuat praktik di Zona A pada pertemuan yang sama.",
+        "Kegiatan Zona B menyiapkan atau memperkuat praktik di Zona A pada pertemuan yang sama sesuai gerbang kumulatif KM-10 (P1: V01–V04, P2: V01–V05, P3: V01–V07, P4: V01–V09).",
     ]),
 ]
 
@@ -132,8 +133,10 @@ OBSERVASI = [  # (tahap, aspek, berlaku_untuk)
     ("Pendahuluan", "Guru membuka pelajaran, presensi, menyampaikan tujuan dan titik cek hari ini.", "semua"),
     ("Pendahuluan", "Guru memberi apersepsi atau pertanyaan pemantik.", "semua"),
     ("Pendahuluan", "Guru mencontohkan atau mengingatkan tangga bantuan (kartu gejala → petunjuk → teman → slip).", "semua"),
+    ("Pendahuluan", "Guru mengaktifkan sesi pertemuan sesuai jadwal topik KM-10 (P1: V01–V04, P2: V01–V05, P3: V01–V07, P4: V01–V09) dan membagikan kode kelas.", "semua"),
     ("Tes", "Guru membuka tes dari dasbor dan membagikan kode tes.", "P1, P4/P5"),
     ("Tes", "Tes dikerjakan mandiri tanpa bantuan; data seluler ponsel dimatikan.", "P1, P4/P5"),
+    ("Tes", "Siswa mengisi Penilaian Diri 9 KC (KM-08) dan Angket 3 butir di LogiTrace setelah tes awal/akhir.", "P1, P4/P5"),
     ("Rotasi", "Kelas dibagi dua kelompok sesuai daftar K1/K2 dan menempati zona masing-masing.", "semua"),
     ("Rotasi", "Zona A: siswa mengerjakan LKPD praktik secara mandiri di PC (1 siswa 1 PC).", "semua"),
     ("Rotasi", "Zona B: siswa mengerjakan butir adaptif LogiTrace di ponsel masing-masing.", "semua"),
@@ -165,6 +168,7 @@ WAWANCARA = [  # (topik, pertanyaan, [penggalian])
       "Apakah siswa memakai petunjuk sebelum bertanya kepada guru atau teman?"]),
     ("Pelaksanaan rotasi", "Bagaimana jalannya pembagian Zona A dan Zona B, termasuk durasi tiap rotasi?",
      ["Apakah kegiatan di Zona B membantu siswa ketika berpraktik di Zona A?",
+      "Apakah pembatasan topik soal per pertemuan (P1: V01–V04 hingga P4: V01–V09, KM-10) terasa membantu kesiapan siswa?",
       "Apa yang perlu diubah dari pembagian waktu atau kegiatan di tiap zona?"]),
     ("Kemandirian siswa", "Apakah Bapak/Ibu melihat perubahan cara siswa mencari bantuan selama empat/lima pertemuan?",
      ["Apakah tangga bantuan dan slip dipakai siswa?",
@@ -201,9 +205,9 @@ def _petunjuk(wb, title, subject, reviewer_code, extra):
         *[["", e] for e in extra], [],
         ["Skala", "Kategori", "Keterangan"], *[[s, k, d] for s, k, d in SCALE], [],
         ["Pengolahan", "", "Rerata skor per aspek dan keseluruhan dikonversi ke persentase (rerata ÷ 4 × 100 %) dan "
-                           "dikategorikan dengan interval sama lebar: 81,25-100 % sangat layak; 62,5-81,25 % layak; "
-                           "43,75-62,5 % kurang layak; 25-43,75 % tidak layak. Kesepakatan antarvalidator dilaporkan "
-                           "dengan Aiken's V."],
+                           "dikategorikan dengan interval sama lebar (selaras rekap_validasi_ahli.py): > 81,25–100 % "
+                           "sangat layak; > 62,5–81,25 % layak; > 43,75–62,5 % kurang layak; 25–43,75 % tidak layak. "
+                           "Kesepakatan antarvalidator dilaporkan dengan Aiken's V (c = 4; ambang kelayakan KM-03: V ≥ 0,70)."],
         ["Kerahasiaan", "", "Nama validator hanya dipakai untuk lampiran skripsi dan tidak dipublikasikan bersama data."],
     ]
     for r in rows:
@@ -279,29 +283,108 @@ def build_xlsx(path, title, subject, aspects, reviewer_code="", extra=(), extra_
     return path
 
 
+KM10_MEETINGS = {
+    "VOIP_CONCEPT": "P1 (inti; terbuka P1–P4)",
+    "VOIP_SIGNALING": "P1 (inti; terbuka P1–P4)",
+    "VOIP_NETWORK": "P1 (pengantar) & P2 (VM Bridged); terbuka P1–P4",
+    "VOIP_SIM_CISCO": "P1 (inti; terbuka P1–P4)",
+    "VOIP_SERVER_SETUP": "P2 (inti; terbuka P2–P4)",
+    "VOIP_DIALPLAN": "P3 (inti; terbuka P3–P4)",
+    "VOIP_CLIENT_REG": "P3 (inti; terbuka P3–P4)",
+    "VOIP_QOS": "P4 (inti; terbuka P4)",
+    "VOIP_TROUBLESHOOT": "P4 (inti; terbuka P4)",
+}
+
+DAG_EDGE_NOTES = {
+    ("VOIP_SIM_CISCO", "VOIP_TROUBLESHOOT"): (
+        "Perlu diskusi pakar: berpotensi over-constraining karena 0/12 butir bank V09 dan "
+        "0/6 butir tes V09 menguji Packet Tracer."
+    ),
+    ("VOIP_CLIENT_REG", "VOIP_QOS"): (
+        "Perlu diskusi pakar: pertimbangkan alternatif V03→V08 (jaringan) dibanding V07→V08."
+    ),
+    ("VOIP_NETWORK", "VOIP_CLIENT_REG"): (
+        "Sisi transitif (V03→V05→V06→V07): berfungsi sebagai decay guard, namun membobot ganda "
+        "pada _unmet_parent_count()."
+    ),
+    ("VOIP_CLIENT_REG", "VOIP_TROUBLESHOOT"): (
+        "Sisi transitif (V07→V08→V09): berfungsi sebagai decay guard, namun membobot ganda "
+        "pada _unmet_parent_count()."
+    ),
+}
+
+
 def daftar_kc_sheet(wb):
     kcs = json.load(open(os.path.join(VOIP, "kcs_voip.json"), encoding="utf-8"))
     dag = json.load(open(os.path.join(VOIP, "dag_voip.json"), encoding="utf-8"))["edges"]
     ind = json.load(open(os.path.join(VOIP, "indikator_voip.json"), encoding="utf-8"))
+    items = json.load(open(os.path.join(VOIP, "items_voip.json"), encoding="utf-8"))
+    prepost = json.load(open(os.path.join(VOIP, "pre_post_test_voip.json"), encoding="utf-8"))
+    bank_counts = Counter(it["primary_kc"] for it in items)
+    test_a_counts = Counter(it["primary_kc"] for it in prepost["form_a"])
+    test_b_counts = Counter(it["primary_kc"] for it in prepost["form_b"])
     name = {k["id"]: f'{k["kode"]} {k["name"]}' for k in kcs}
     ws = wb.create_sheet("Daftar KC")
-    ws.append(["Kode", "Knowledge Component", "Cakupan", "TP", "Prasyarat", "Indikator"])
+    ws.append([
+        "Kode", "Knowledge Component", "Pertemuan (KM-10)", "Bank (Butir)", "Tes A/B (Butir)",
+        "Cakupan", "TP", "Prasyarat", "Indikator",
+    ])
     for c in ws[1]:
         c.font, c.fill = HEAD_FONT, HEAD_FILL
     for k in kcs:
-        pre = [name[e["from"]] for e in dag if e["to"] == k["id"]]
-        inds = [f'{i["id"]}: {i["rumusan"]}' for i in ind["indikator"] if i["kc_id"] == k["id"]]
-        ws.append([k["kode"], k["name"], k.get("description", ""), k["tujuan_pembelajaran"],
-                   "; ".join(pre) or "—", "\n".join(inds)])
-    for i, w in enumerate((7, 30, 50, 10, 34, 80), start=1):
+        kid = k["id"]
+        pre = [name[e["from"]] for e in dag if e["to"] == kid]
+        inds = [f'{i["id"]}: {i["rumusan"]}' for i in ind["indikator"] if i["kc_id"] == kid]
+        ws.append([
+            k["kode"], k["name"], KM10_MEETINGS.get(kid, "—"),
+            bank_counts.get(kid, 0), f'{test_a_counts.get(kid, 0)} A / {test_b_counts.get(kid, 0)} B',
+            k.get("description", ""), k["tujuan_pembelajaran"],
+            "; ".join(pre) or "—", "\n".join(inds),
+        ])
+    ws.append([
+        "Total", "9 KC Target (+4 NEDV Fiber Optik di tes)", "P1–P4 (KM-10)",
+        len(items),
+        f'{sum(v for k, v in test_a_counts.items() if k != "FIBER_OPTIC")} A / '
+        f'{sum(v for k, v in test_b_counts.items() if k != "FIBER_OPTIC")} B '
+        f'(+{test_a_counts.get("FIBER_OPTIC", 0)} NEDV/bentuk)',
+        "Bank formatif merata 12 butir/KC (4/indikator); sebaran tes berfokus pada V06–V09 sesuai bobot troubleshooting.",
+        "TP 2.3", f"{len(dag)} sisi DAG", f'{len(ind["indikator"])} indikator',
+    ])
+    for c in ws[ws.max_row]:
+        c.font = Font(bold=True)
+    for i, w in enumerate((7, 30, 32, 13, 17, 46, 10, 32, 76), start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
     for row in ws.iter_rows(min_row=2):
         for cell in row:
             cell.alignment = WRAP
     ws.append([])
     ws.append(["TP", "Rumusan"])
+    for c in ws[ws.max_row][:2]:
+        c.font, c.fill = HEAD_FONT, HEAD_FILL
     for tp, text in ind["tujuan_pembelajaran"].items():
         ws.append([tp, text])
+        ws.cell(row=ws.max_row, column=2).alignment = WRAP
+    ws.append([])
+    ws.append([f"Ringkasan {len(dag)} Sisi DAG Prasyarat (dag_voip.json)"])
+    ws.cell(row=ws.max_row, column=1).font = Font(bold=True, size=11)
+    ws.append(["No", "Dari (Prasyarat)", "Ke (KC Tujuan)", "Catatan Telaah Pakar"])
+    for c in ws[ws.max_row][:4]:
+        c.font, c.fill = HEAD_FONT, HEAD_FILL
+    for idx, edge in enumerate(dag, start=1):
+        pair = (edge["from"], edge["to"])
+        note = DAG_EDGE_NOTES.get(pair, "Relasi prasyarat langsung.")
+        ws.append([idx, name.get(pair[0], pair[0]), name.get(pair[1], pair[1]), note])
+        for col in range(1, 5):
+            ws.cell(row=ws.max_row, column=col).alignment = WRAP
+    ws.append([])
+    ws.append([
+        "Catatan Diskusi DAG",
+        "Dua sisi perlu ditinjau khusus (V04→V09 berpotensi over-constraining; V07→V08 vs alternatif V03→V08) "
+        "dan dua sisi transitif (V03→V07 serta V07→V09) berperan sebagai decay guard sekaligus membobot ganda "
+        "pada _unmet_parent_count().",
+    ])
+    ws.cell(row=ws.max_row, column=1).font = Font(bold=True)
+    ws.cell(row=ws.max_row, column=2).alignment = WRAP
 
 
 # ------------------------------------------------------------------------------ docx ------

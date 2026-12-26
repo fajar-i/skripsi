@@ -61,7 +61,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Pada VoIP, suara diubah menjadi data lalu dikirim melalui jaringan. Bentuk pengiriman seperti apa yang membedakannya dari sinyal listrik?",
+          "text": "Berbeda dari telepon analog yang memakai saluran suara khusus, VoIP memanfaatkan media yang sama dengan komputer di lab. Bagaimana cara kerja media tersebut mengirim informasi?",
           "guard": "ok"
         },
         "3": {
@@ -96,7 +96,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: status server softswitch/IP-PBX, lalu registrasi extension IP phone ke server, lalu pengarahan panggilan oleh server.",
+          "text": "Telusuri mulai dari komponen mana yang menyimpan aturan nomor, lalu periksa apa yang terjadi pada permintaan panggilan saat komponen itu tidak aktif.",
           "guard": "ok"
         }
       }
@@ -154,7 +154,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika VM Asterisk berhenti, apakah perangkat seperti IP phone, Zoiper, atau ATA masih bisa saling terhubung tanpa server tersebut?",
+          "text": "Pertimbangkan apakah tiap perangkat di topologi itu menyimpan daftar extension sendiri atau bergantung pada satu pusat pengatur panggilan.",
           "guard": "ok"
         },
         "3": {
@@ -185,7 +185,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Komponen VoIP mana yang bisa dipakai lewat perangkat yang sudah dimiliki siswa tanpa bergantung pada unit IP phone fisik?",
+          "text": "Bandingkan kelebihan dan kendala tiap alternatif: apakah layanan tetap berjalan serentak, hemat perangkat, dan sesuai jumlah akun yang dibutuhkan?",
           "guard": "ok"
         },
         "3": {
@@ -243,15 +243,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa kepanjangan dari singkatan VoIP yang muncul pada topik konsep dan komponen VoIP?",
+          "text": "Uraikan empat huruf pada singkatan VoIP satu per satu, lalu hubungkan masing-masing dengan fungsi dasarnya.",
           "guard": "ok"
         },
         "2": {
-          "text": "Perhatikan bahwa VoIP berkaitan dengan pengiriman suara melalui jaringan IP; coba uraikan huruf V, o, I, dan P satu per satu.",
+          "text": "Layanan ini mengirim suara (bukan video) melintasi jaringan global berbasis protokol standar. Huruf mana yang menunjukkan media dan protokol itu?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa topik konsep dan komponen VoIP, lalu urutkan: kata &#x27;Voice&#x27;, &#x27;over&#x27;, &#x27;Internet&#x27;, dan &#x27;Protocol&#x27; sesuai kepanjangan yang dimaksud.",
+          "text": "Periksa arti tiap huruf dari depan ke belakang: jenis informasi yang dikirim, kata penghubung lintas-media, lalu standar jaringan tujuannya.",
           "guard": "ok"
         }
       }
@@ -309,7 +309,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Komponen mana yang bisa dijalankan di PC yang sama tanpa perangkat IP phone fisik, dan apa fungsinya?",
+          "text": "Dari beberapa jenis klien VoIP yang ada, pertimbangkan mana yang berjalan sebagai perangkat lunak dan tetap bisa mendapat nomor sendiri.",
           "guard": "ok"
         },
         "3": {
@@ -402,11 +402,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Setelah mengetahui protokolnya, port standar apa yang tercantum untuk protokol tersebut dalam konteks?",
+          "text": "Bandingkan fungsi port pada tiap opsi: ada yang dipakai layanan web, DNS, dan pensinyalan milik vendor tertentu. Mana yang bukan ketiganya?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa jenis protokol yang diuji, lalu cocokkan dengan daftar port pada konsep, dan pastikan bukan port milik protokol lain.",
+          "text": "Identifikasi protokol pensinyalan yang diuji, bedakan dari protokol jaringan umum dan protokol perangkat Cisco, lalu tentukan nomor port standarnya.",
           "guard": "ok"
         }
       }
@@ -429,15 +429,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Perhatikan perintah ip source-address dengan port 2000 pada telephony-service. Protokol apa yang secara khusus memakai port tersebut menurut konteks?",
+          "text": "Perhatikan nomor port dan jenis perangkat pada perintah telephony-service tersebut. Protokol pensinyalan apa yang menjadi ciri khas perangkat itu?",
           "guard": "ok"
         },
         "2": {
-          "text": "Bandingkan port yang disebut pada perintah dengan port standar yang biasa dipakai SIP. Protokol mana yang cocok dengan port 2000?",
+          "text": "Bandingkan port yang tertulis pada perintah dengan port standar protokol pensinyalan terbuka (5060). Apakah keduanya berasal dari protokol yang sama?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa jenis perangkat (IP phone Cisco 7960), lalu cocokkan port pada perintah dengan port khas tiap protokol pensinyalan, dan simpulkan protokol yang memakainya.",
+          "text": "Identifikasi dulu jenis layanan pada router Cisco, lalu bedakan antara protokol pengiriman suara, unduh berkas konfigurasi, dan pensinyalan telepon.",
           "guard": "ok"
         }
       }
@@ -468,7 +468,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan kode: kode pertama sebagai tantangan autentikasi, lalu kode berikutnya menentukan status registrasi.",
+          "text": "Baca log sebagai urutan percakapan antara klien dan server: bedakan arti kode permintaan pertama dengan arti kode akhir sebelum menyimpulkan.",
           "guard": "ok"
         }
       }
@@ -495,7 +495,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika server sudah menjawab, apakah masalahnya ada pada jaringan atau pada pencarian tujuan di dial plan?",
+          "text": "Karena server sudah mengirim balasan kode error, lapisan mana yang sudah pasti berhasil dilalui dan lapisan mana yang gagal?",
           "guard": "ok"
         },
         "3": {
@@ -522,7 +522,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa protokol pensinyalan yang dipakai telephony-service dan perangkat Yealink/Zoiper pada jobsheet tersebut?",
+          "text": "Perhatikan perbedaan jenis perangkat dan layanan server pada kedua skenario tersebut. Standar komunikasi apa yang dipakai masing-masing?",
           "guard": "ok"
         },
         "2": {
@@ -584,15 +584,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa fungsi registrasi dalam SIP, dan pesan apa yang dikirim klien ke server untuk tujuan itu menurut konteks?",
+          "text": "Pesan apa yang dibutuhkan klien saat pertama kali melapor ke server agar keberadaannya dikenal sebelum bisa dihubungi?",
           "guard": "ok"
         },
         "2": {
-          "text": "Perhatikan daftar pesan SIP pada konteks. Manakah yang berkaitan langsung dengan tindakan mendaftarkan diri, bukan membangun atau mengakhiri panggilan?",
+          "text": "Bedakan fungsi tiap pesan pada pilihan: ada yang memulai panggilan, menanyakan kemampuan, memantau peristiwa, dan mendaftarkan alamat.",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa topik: tentukan fungsi yang dimaksud soal, lalu cocokkan dengan jenis pesan SIP pada konteks, dan pastikan bukan pesan untuk panggilan.",
+          "text": "Tentukan dulu tujuan tindakan klien di soal, lalu cocokkan dengan fungsi utama masing-masing metode pensinyalan yang tersedia.",
           "guard": "ok"
         }
       }
@@ -646,15 +646,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa port standar yang dipakai SIP, dan apa yang ingin kamu pastikan sedang didengarkan server pada port itu?",
+          "text": "Protokol pensinyalan apa yang dipakai klien Zoiper dan Yealink untuk mengirim pesan REGISTER maupun INVITE?",
           "guard": "ok"
         },
         "2": {
-          "text": "Perintah apa di server yang bisa menampilkan daftar port yang sedang terbuka atau didengarkan beserta prosesnya?",
+          "text": "Bedakan protokol transport serta nomor port standar untuk layanan pensinyalan terbuka, TFTP, web, dan telepon Cisco.",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa dulu port standar SIP, lalu cari perintah yang menampilkan port listening di server, dan cocokkan hasilnya dengan port tersebut.",
+          "text": "Tentukan dulu jenis protokol pensinyalan pada soal, lalu cocokkan pasangan transport dan nomor port bakunya sebelum membuka aturan firewall.",
           "guard": "ok"
         }
       }
@@ -747,7 +747,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: kode respons SIP, lalu status registrasi, lalu alamat SIP Server dan layanan Asterisk.",
+          "text": "Bedakan gejala tiap kode respons: ada kode untuk ditolak, sibuk, tidak ditemukan, dan habis waktu tanpa balasan. Cocokkan dengan log soal.",
           "guard": "ok"
         }
       }
@@ -774,11 +774,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Pikirkan: layanan apa yang dijalankan server sehingga alamatnya harus tetap, dan bagaimana perangkat klien memperoleh alamat secara otomatis?",
+          "text": "Saat mendaftar, klien mengisi alamat tujuan secara manual. Apa dampaknya bagi koneksi klien jika alamat tujuan itu berubah-ubah?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: kebutuhan alamat tetap pada penyedia layanan, cara klien memperoleh alamat, lalu peran gateway dalam menghubungkan keduanya.",
+          "text": "Bandingkan arah ketergantungan kedua perangkat: siapa yang harus selalu diketahui lokasinya lebih dulu, dan siapa yang cukup mencari lalu melapor?",
           "guard": "ok"
         }
       }
@@ -840,7 +840,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: mode adapter VM saat ini, jalur broadcast DHCP dari IP phone ke VM, lalu mode adapter yang menghubungkan VM ke NIC switch lab.",
+          "text": "Bandingkan sifat tiap mode adapter virtual: mana yang mengisolasi VM, mana yang menerjemahkan alamat, dan mana yang langsung bergabung ke jaringan fisik?",
           "guard": "ok"
         }
       }
@@ -898,7 +898,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika DHCP tidak berjalan atau adapter VM tidak Bridge, apa yang terjadi pada pemberian IP ke klien seperti Zoiper?",
+          "text": "Ingat rentang alamat khusus yang dipasang sistem operasi secara mandiri ketika tidak ada tanggapan dari layanan jaringan. Mengapa rentang itu muncul?",
           "guard": "ok"
         },
         "3": {
@@ -925,15 +925,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang ditunjukkan gejala &#x27;klien tidak bisa ping server&#x27; tentang lapisan mana yang perlu diperiksa lebih dulu?",
+          "text": "Perhatikan batas akhir alamat yang dapat digunakan pada subnet /26 dan bandingkan dengan akhir rentang DHCP .10–.80.",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika kabel, IP satu jaringan, dan VM menyala sudah dicek, perintah apa yang bisa memastikan konektivitas ke server?",
+          "text": "Hitung jumlah alamat host yang tersedia pada prefix /26 (mulai .0) lalu periksa apakah alamat .80 masih termasuk di dalam blok itu.",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: cek kabel dan VM menyala, pastikan IP satu jaringan dengan ip a, lalu uji konektivitas dengan ping sebelum mengubah konfigurasi.",
+          "text": "Evaluasi kedua skema secara berurutan: tentukan rentang host tiap prefix, bandingkan dengan rentang DHCP yang diminta, lalu nilai apakah semua klien satu jaringan.",
           "guard": "ok"
         }
       }
@@ -956,7 +956,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang dimaksud soal dengan &#x27;tampil sebagai perangkat tersendiri di jaringan fisik lab&#x27;? Perhatikan kata &#x27;jaringan fisik&#x27; dan kaitannya dengan cara VM terhubung ke NIC.",
+          "text": "Apa yang dimaksud soal dengan 'tampil sebagai perangkat tersendiri di jaringan fisik lab'? Perhatikan hubungannya dengan cara VM terhubung ke NIC.",
           "guard": "ok"
         },
         "2": {
@@ -995,7 +995,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: mode adapter VM, sambungan VM ke NIC yang terhubung switch lab, lalu kemampuan perangkat lain menjangkau VM.",
+          "text": "Periksa berurutan: cara VM terhubung ke NIC fisik yang menuju switch lab, lalu kemampuan perangkat luar menjangkau VM tersebut.",
           "guard": "ok"
         }
       }
@@ -1084,11 +1084,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Ingat bahwa permintaan DHCP berupa broadcast. Coba pikirkan bagaimana sebuah VM dapat menerima broadcast dari switch lab, dan kaitkan dengan mode adapter VM yang disebut dalam konteks.",
+          "text": "Ketika dua server DHCP sama-sama merespons, tawaran mana yang dipakai klien, dan apakah kedua tawaran itu berada di jaringan yang sama dengan Asterisk?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa secara berurutan: (1) apakah ada lebih dari satu sumber DHCP aktif, (2) bagaimana tiap server terhubung ke switch lab, (3) apakah mode koneksi VM memungkinkan broadcast DHCP sampai ke klien.",
+          "text": "Telusuri alurnya: klien menerima tawaran DHCP pertama, cek subnet alamat yang didapat tiap kelompok telepon, lalu nilai dampaknya terhadap registrasi.",
           "guard": "ok"
         }
       }
@@ -1115,11 +1115,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika klien tidak bisa ping server, periksa apakah kabel, IP satu jaringan, dan VM menyala sudah sesuai sebelum menyimpulkan solusi.",
+          "text": "Jika dua server di satu switch memiliki alamat sama dan sama-sama membagikan IP, konflik apa yang dialami klien dan jaringan?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutan pemeriksaan: cek kabel, pastikan IP satu jaringan, cek VM menyala, jalankan ping 11.12.13.1 dan ip a, lalu tentukan mode adapter VM yang tepat.",
+          "text": "Evaluasi tiap usulan: apakah mengubah nomor telepon atau mematikan layanan aplikasi menghilangkan konflik alamat IP dan bentrokan dua layanan pemberi IP?",
           "guard": "ok"
         }
       }
@@ -1150,7 +1150,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: kenali nama opsi, lihat alamat yang ditunjuk, lalu hubungkan dengan kebutuhan IP phone Cisco saat pertama kali menyala untuk mengunduh konfigurasi.",
+          "text": "Telusuri urutan saat IP phone menyala: setelah memperoleh alamat IP sendiri, informasi tambahan apa yang dibutuhkan dari server layanan sebelum bisa beroperasi?",
           "guard": "ok"
         }
       }
@@ -1173,15 +1173,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Perhatikan perintah max-dn yang muncul di mode telephony-service. Parameter angka 5 itu menunjukkan batas apa menurut konteks konfigurasi telephony-service dan ephone-dn?",
+          "text": "Perhatikan dua bagian perintah tersebut: awalan max dan singkatan dn. Apa kepanjangan umum dn pada layanan telepon Cisco?",
           "guard": "ok"
         },
         "2": {
-          "text": "Hubungkan angka pada max-dn dengan jumlah ephone-dn yang bisa dibuat. Apa kaitannya dengan pemberian nomor pada IP phone Cisco?",
+          "text": "Bedakan perintah ini dari max-ephones dan dari pengaturan jumlah digit nomor. Aspek mana yang sedang dibatasi oleh angka 5?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: mode telephony-service, lalu parameter max-dn, lalu hubungannya dengan ephone-dn. Simpulkan batas yang ditetapkan angka tersebut.",
+          "text": "Uraikan dulu tujuan perintah pada telephony-service, lalu bedakan antara batas unit fisik, batas jumlah nomor, dan batas panggilan serentak.",
           "guard": "ok"
         }
       }
@@ -1204,15 +1204,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa saja konfigurasi yang disebut dalam topik untuk memberi nomor pada IP phone, dan mana yang berkaitan langsung dengan pemberian nomor?",
+          "text": "Tahap apa saja yang diperlukan agar IP phone tidak hanya mendapat alamat IP, tetapi juga menampilkan nomor?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika IP phone sudah mendapat IP tetapi belum bernomor, periksa apakah konfigurasi telephony-service dan ephone-dn sudah ada atau justru terhapus.",
+          "text": "Karena alamat IP sudah tampil, tahap DHCP telah berhasil. Bagian konfigurasi telepon mana yang bertugas membuat daftar nomor dan membagikannya otomatis?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: cek DHCP pool dan option 150, lalu telephony-service, lalu ephone-dn, lalu voice VLAN; temukan mana yang hilang.",
+          "text": "Pisahkan dua tahap kerja: pertama memperoleh alamat jaringan, kedua memperoleh identitas ekstensi. Cari konfigurasi router yang mengatur tahap kedua tersebut.",
           "guard": "ok"
         }
       }
@@ -1239,7 +1239,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Pada prosedur, perintah apa yang diberikan setelah masuk ke mode konfigurasi interface range fa0/1-24?",
+          "text": "Bandingkan fungsi tiap opsi switchport: mana yang mengatur VLAN data biasa, jalur trunk, negosiasi, dan lalu lintas suara?",
           "guard": "ok"
         },
         "3": {
@@ -1297,11 +1297,11 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang perlu diperiksa tentang sumber daya IP phone 7960 di Packet Tracer, mengingat switch 2960 tidak menyalurkan daya?",
+          "text": "Layar perangkat tetap gelap padahal kabel jaringan sudah terpasang. Hal paling dasar apa yang membuat perangkat elektronik dapat menyala?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika kabel sudah tersambung tetapi layar tetap gelap, perangkat tambahan apa yang diperlukan agar IP phone menyala?",
+          "text": "Apakah semua tipe switch pada simulasi mampu menyalurkan listrik melalui kabel jaringan (PoE), atau perangkat membutuhkan sumber listrik terpisah?",
           "guard": "ok"
         },
         "3": {
@@ -1332,11 +1332,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Bandingkan peran alamat 10.11.12.1 sebagai default-router dan option 150 dengan perintah excluded-address. Apa yang ingin dicegah perintah itu terhadap alamat tersebut?",
+          "text": "Arti kata excluded adalah dikecualikan. Jika alamat itu sudah dipakai oleh perangkat penting, apa risiko bila diberikan lagi ke klien?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: alamat mana yang dipakai router, alamat mana yang disediakan untuk perangkat lain, lalu tentukan apakah alamat itu boleh dibagikan oleh DHCP pool.",
+          "text": "Identifikasi perangkat mana yang memiliki alamat pada perintah itu, lalu nilai akibat yang terjadi bila dua perangkat memakai alamat identik.",
           "guard": "ok"
         }
       }
@@ -1359,7 +1359,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa topik yang disebut pada indikator soal, dan layanan apa yang perlu dikonfigurasi agar IP phone mendapat nomor?",
+          "text": "Perhatikan jenis layanan telepon IP yang ingin dikonfigurasi pada router Cisco tersebut.",
           "guard": "ok"
         },
         "2": {
@@ -1394,11 +1394,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika ingin menambah ephone-dn baru, periksa apakah batas max-dn masih mencukupi jumlah ephone-dn yang akan dibuat.",
+          "text": "Bandingkan batas kapasitas layanan telepon yang tertulis di soal dengan jumlah unit dan nomor yang ingin dipakai sekarang.",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: batas max-dn, batas max-ephones, lalu pembuatan ephone-dn baru dengan nomor yang diinginkan.",
+          "text": "Periksa tiga syarat saat menambah telepon baru: batas maksimum jumlah perangkat, batas maksimum jumlah nomor, dan entri nomor baru beserta pembagiannya.",
           "guard": "ok"
         }
       }
@@ -1425,11 +1425,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Pada konfigurasi DHCP pool untuk voice, perintah mana yang menunjuk ke server tempat IP phone mengunduh konfigurasinya?",
+          "text": "Pesan tersebut menunjukkan perangkat belum selesai tahap pengalamatan. Layanan dasar mana yang harus aktif sebelum nomor atau konfigurasi telepon dapat dimuat?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: pesan di layar phone, ketersediaan DHCP pool voice, lalu opsi DHCP yang menunjuk server TFTP.",
+          "text": "Urutkan tahap booting telepon: status antarmuka fisik router, layanan pemberian alamat otomatis, baru konfigurasi telepon dan penomoran.",
           "guard": "ok"
         }
       }
@@ -1452,15 +1452,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa saja komponen yang disebut dalam konteks harus diperiksa saat IP phone sudah mendapat IP dan nomor tetapi panggilan gagal?",
+          "text": "Kedua telepon sudah punya IP dan menampilkan nomor, tetapi gagal berdering. Informasi status apa yang perlu diperiksa pada router?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika gejala muncul pada lapisan simulasi, perintah atau lokasi mana yang disebut untuk memeriksa telephony-service, ephone-dn, dan voice VLAN?",
+          "text": "Perhatikan fungsi tiap perintah verifikasi di pilihan: ada yang mengecek sewa alamat, status port fisik, parameter umum CME, atau telepon terdaftar.",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: mulai dari telephony-service, lalu ephone-dn, lalu voice VLAN, lalu adaptor daya; perintah apa yang dipakai untuk melihat semuanya?",
+          "text": "Sesuaikan alat pemeriksaan dengan gejala: karena tahap pengalamatan dan daya sudah lolos, pilih perintah router yang memeriksa keterdaftaran telepon.",
           "guard": "ok"
         }
       }
@@ -1487,11 +1487,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika nomor sudah tampil, apakah voice VLAN dan kelengkapan perangkat seperti adaptor daya juga sudah diverifikasi?",
+          "text": "Pertimbangkan: apakah munculnya nomor di layar sudah membuktikan komunikasi suara dua arah benar-benar dapat berlangsung?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: telephony-service, ephone-dn, voice VLAN, adaptor daya, lalu konfigurasi DHCP pool dan option 150.",
+          "text": "Urutkan bukti kesiapan layanan dari awal hingga akhir: perangkat menyala dan dapat IP, nomor tampil, lalu bukti fungsi utama telepon bekerja.",
           "guard": "ok"
         }
       }
@@ -1518,11 +1518,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Pada Debian, pengaturan antarmuka jaringan dan alamat IP statis dilakukan melalui berkas konfigurasi jaringan. Berkas mana yang perlu diperiksa?",
+          "text": "Kelompokkan keempat pilihan berdasarkan tugasnya: ada yang mengatur DHCP, akun telepon, pemetaan nama host, dan antarmuka jaringan sistem.",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa dulu topik penyiapan server Debian, lalu cari berkas konfigurasi jaringan yang mengatur antarmuka dan IP statis, kemudian pastikan nama berkasnya sesuai konteks.",
+          "text": "Pisahkan berkas milik aplikasi layanan (seperti DHCP atau Asterisk) dari berkas sistem operasi yang mengatur koneksi jaringan dasar server.",
           "guard": "ok"
         }
       }
@@ -1673,7 +1673,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Setelah layanan di-restart, apakah status running saja cukup, atau perlu melihat perangkat klien memperoleh alamat dari rentang yang dikonfigurasi?",
+          "text": "Bandingkan bukti dari sisi server sendiri dengan bukti nyata dari sisi perangkat klien. Mana yang langsung menunjukkan layanan bekerja bagi pengguna?",
           "guard": "ok"
         },
         "3": {
@@ -1704,7 +1704,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Perhatikan kata setelah &#x27;inet&#x27; pada baris tersebut; bandingkan dengan kata &#x27;loopback&#x27; pada baris iface lo. Apa perbedaan cara memperoleh alamat IP yang ditunjukkan?",
+          "text": "Perhatikan kata setelah 'inet' pada baris tersebut; bandingkan dengan kata 'dhcp' dan 'loopback'. Apa perbedaan cara memperoleh alamat IP yang ditunjukkan?",
           "guard": "ok"
         },
         "3": {
@@ -1731,15 +1731,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa nama paket server yang disebut dalam konteks penyiapan server softswitch Debian?",
+          "text": "Perhatikan kata kunci pada soal: yang dicari adalah paket layanan penyedia alamat IP otomatis (sisi server) pada Debian.",
           "guard": "ok"
         },
         "2": {
-          "text": "Perhatikan daftar komponen Debian pada konteks; paket mana yang berkaitan dengan layanan DHCP?",
+          "text": "Bedakan antara paket sisi klien dan sisi server, serta pastikan nama paketnya sesuai dengan paket resmi di repositori Debian.",
           "guard": "ok"
         },
         "3": {
-          "text": "Telusuri konteks dari topik penyiapan server softswitch, lalu cari nama paket yang terkait konfigurasi dhcpd.conf dan INTERFACESv4.",
+          "text": "Cocokkan tiga petunjuk: fungsi layanan (pemberi alamat IP otomatis), perannya (server), dan nama berkas konfigurasinya di /etc/dhcp/.",
           "guard": "ok"
         }
       }
@@ -1762,15 +1762,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang ditampilkan `ip a` setelah file /etc/network/interfaces diubah, dan alamat mana yang seharusnya muncul?",
+          "text": "Apa yang ditampilkan ip a setelah file /etc/network/interfaces diubah, dan alamat mana yang seharusnya muncul?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika file konfigurasi sudah diubah tetapi `ip a` belum berubah, apa yang perlu dilakukan pada layanan jaringan agar konfigurasi baru terbaca?",
+          "text": "Jika file konfigurasi sudah diubah tetapi ip a belum berubah, apa yang perlu dilakukan pada layanan jaringan agar konfigurasi baru terbaca?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: isi /etc/network/interfaces, status layanan jaringan, lalu hasil `ip a` untuk memastikan alamat baru aktif.",
+          "text": "Periksa berurutan: isi /etc/network/interfaces, status layanan jaringan, lalu hasil ip a untuk memastikan alamat baru aktif.",
           "guard": "ok"
         }
       }
@@ -1855,15 +1855,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Perhatikan perintah cadangan yang tertulis di soal: apakah tujuan salinannya ditulis dengan jalur lengkap atau tidak, dan di direktori mana prompt saat itu berada?",
+          "text": "Perhatikan urutan argumen pada perintah cp: mana berkas sumber dan mana berkas tujuan saat membuat cadangan di soal?",
           "guard": "ok"
         },
         "2": {
-          "text": "Bandingkan lokasi berkas cadangan yang benar-benar terbentuk dengan lokasi berkas konfigurasi yang rusak; apakah keduanya berada di direktori yang sama?",
+          "text": "Untuk memulihkan berkas yang rusak, manakah yang seharusnya menjadi sumber salinan dan manakah yang akan ditimpa sebagai tujuan?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: tentukan dulu di mana salinan cadangan sebenarnya tersimpan, lalu tentukan berkas sumber dan tujuan pemulihan, baru susun perintah salin yang mengembalikan konfigurasi asli.",
+          "text": "Bedakan fungsi perintah menyalin, memindahkan, dan menghapus; lalu pastikan arah penyalinan berasal dari cadangan yang sehat menuju berkas aktif.",
           "guard": "ok"
         }
       }
@@ -1886,15 +1886,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Di konteks, file mana yang disebut berisi exten dan Dial untuk mengarahkan nomor?",
+          "text": "Perhatikan fungsi berkas yang ditanyakan soal: apakah untuk menyimpan akun, konfigurasi jaringan, modul, atau aturan pengarahan nomor?",
           "guard": "ok"
         },
         "2": {
-          "text": "Perhatikan daftar file pada konsep: mana yang memuat aturan tujuan panggilan, bukan data akun?",
+          "text": "Bedakan fungsi dua berkas utama Asterisk pada pilihan: satu menyimpan data identitas dan sandi klien, satu mengatur tujuan panggilan.",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: cek context akun, lalu cari file berisi exten dan Dial, lalu verifikasi nomor tujuan ada di dial plan.",
+          "text": "Eliminasi dulu berkas milik layanan selain Asterisk, lalu pisahkan berkas akun dari berkas aturan pengarahan panggilan.",
           "guard": "ok"
         }
       }
@@ -1917,7 +1917,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa saja parameter yang menyusun akun extension di sip.conf menurut konteks, dan di mana posisi host di antara parameter tersebut?",
+          "text": "Perhatikan nama parameter host dan nilainya pada soal. Aspek apa dari klien yang sedang diatur oleh parameter tersebut?",
           "guard": "ok"
         },
         "2": {
@@ -1948,15 +1948,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa nama konteks yang dipakai akun 33333 di sip.conf, dan konteks mana di extensions.conf yang harus memuat nomor tujuan?",
+          "text": "Perhatikan nama context yang dipakai akun 33333 di sip.conf, dan bagian mana di extensions.conf yang harus memuat nomor tujuan itu?",
           "guard": "ok"
         },
         "2": {
-          "text": "Di konteks [voice], baris apa yang mendefinisikan nomor tujuan beserta aplikasi Dial ke akun tersebut?",
+          "text": "Ingat pola penulisan aturan panggilan di Asterisk: diawali kata kunci aturan, diikuti nomor, prioritas, lalu aplikasi pemanggil tujuan.",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: cocokkan context akun dengan nama konteks di extensions.conf, lalu pastikan ada baris exten untuk nomor tujuan yang memanggil Dial, kemudian reload.",
+          "text": "Periksa urutan sintaks baris dial plan dari kiri ke kanan: deklarasi aturan, nomor tujuan, nomor urut langkah, lalu format pemanggilan saluran akun.",
           "guard": "ok"
         }
       }
@@ -2072,16 +2072,16 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Parameter mana pada daftar username, secret, host, dan context yang berkaitan dengan kata sandi akun?",
-          "guard": "Direct correct answer string detected in hint text: 'secret'"
+          "text": "Pada blok akun di sip.conf, ada empat parameter utama. Masing-masing mengatur identitas, alamat, kelompok aturan panggilan, dan autentikasi.",
+          "guard": "ok"
         },
         "2": {
           "text": "Perhatikan perbedaan peran tiap parameter: mana yang menandai identitas akun, dan mana yang menjaga keamanan akses akun tersebut?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa satu per satu parameter pada contoh konfigurasi: tentukan fungsi username, lalu host, lalu context, lalu parameter yang tersisa untuk kata sandi.",
-          "guard": "Option text detected in hint text: 'username'"
+          "text": "Cocokkan tiap istilah Inggris pada pilihan dengan maknanya: nama pengguna, lokasi perangkat, kelompok aturan, dan sesuatu yang dirahasiakan.",
+          "guard": "ok"
         }
       }
     },
@@ -2103,7 +2103,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Perhatikan susunan baris exten tersebut: ada nomor 11111, lalu angka 1, lalu Dial. Bagian mana yang menurutmu menunjukkan urutan langkah dalam dial plan?",
+          "text": "Perhatikan susunan baris exten tersebut: ada nomor 11111, lalu angka 1, lalu Dial. Peran apa yang diwakili posisi angka 1 itu?",
           "guard": "ok"
         },
         "2": {
@@ -2142,7 +2142,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: judul blok, lalu username, secret, dan context di dalamnya, kemudian pastikan layanan dimuat ulang.",
+          "text": "Periksa baris demi baris di dalam blok salinan: pisahkan mana parameter yang harus unik per akun dan mana yang tetap sama satu kelompok.",
           "guard": "ok"
         }
       }
@@ -2196,15 +2196,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Perhatikan dua perintah yang dijalankan siswa secara berurutan. Perintah mana yang memuat konfigurasi, dan perintah mana yang menampilkan sesuatu setelah konfigurasi dimuat?",
+          "text": "Bandingkan daftar nomor yang tampil pada hasil dialplan show voice di soal dengan nomor tujuan yang gagal dihubungi.",
           "guard": "ok"
         },
         "2": {
-          "text": "Setelah konfigurasi dimuat ulang, apa yang biasanya ingin dipastikan siswa tentang isi dial plan yang baru saja dibaca Asterisk?",
+          "text": "Jika kode 404 muncul setelah reload, apa arti tidak adanya nomor tersebut di keluaran perintah verifikasi server?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: apakah konfigurasi sudah dimuat ulang, lalu apakah perintah berikutnya menampilkan isi dial plan, dan apa hubungan antara keduanya?",
+          "text": "Pisahkan masalah registrasi klien dari ketersediaan aturan di server: periksa keluaran daftar aturan panggilan terlebih dulu sebelum menyalahkan perangkat.",
           "guard": "ok"
         }
       }
@@ -2231,11 +2231,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika perubahan konfigurasi perlu dibaca Asterisk, cara mana yang lebih aman agar layanan tetap berjalan bagi pengguna lain?",
+          "text": "Bedakan perintah untuk membaca ulang aturan panggilan, membaca ulang konfigurasi akun, dan memulai ulang layanan secara penuh.",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: apakah konfigurasi sudah dibaca, perintah apa yang sesuai, lalu periksa status registrasi dengan perintah apa?",
+          "text": "Tentukan dulu berkas mana yang diubah, lalu pilih perintah pembacaan ulang yang paling tepat sasaran agar panggilan aktif tidak terputus.",
           "guard": "ok"
         }
       }
@@ -2289,7 +2289,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang dimaksud soal dengan &#x27;dikenali server&#x27; dan &#x27;siap menerima panggilan&#x27; pada status akun Zoiper?",
+          "text": "Apa yang dimaksud soal dengan 'dikenali server' dan 'siap menerima panggilan' pada status akun Zoiper?",
           "guard": "ok"
         },
         "2": {
@@ -2297,7 +2297,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: pengaturan akun klien (user, password, SIP server), lalu status registrasi di klien, lalu verifikasi dari sisi server dengan systemctl status asterisk.",
+          "text": "Periksa berurutan: pengaturan akun di klien, tampilan status keberhasilan daftar di klien, lalu verifikasi daftar peer aktif di sisi server Asterisk.",
           "guard": "ok"
         }
       }
@@ -2328,7 +2328,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: cocokkan user name, lalu password dengan secret, lalu pastikan SIP server berisi alamat server Asterisk, bukan alamat perangkat klien.",
+          "text": "Cocokkan satu per satu kolom formulir klien dengan parameter akun di server: identitas akun, kredensial rahasia, serta alamat tujuan pendaftaran.",
           "guard": "ok"
         }
       }
@@ -2386,7 +2386,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika telepon analog tidak memiliki menu akun SIP, perangkat mana yang harus diisi user, password, dan SIP server?",
+          "text": "Periksa dua hal secara terpisah: jenis port ATA yang menyuplai pesawat telepon biasa, dan perangkat mana yang punya antarmuka jaringan IP.",
           "guard": "ok"
         },
         "3": {
@@ -2417,11 +2417,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika registrasi sudah berhasil, lapisan apa lagi yang masih menentukan keberhasilan panggilan menurut konteks dial plan?",
+          "text": "Jika tahap registrasi sudah berhasil, aturan apa lagi di server yang tetap menentukan apakah nomor tujuan bisa dihubungi?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa berurutan: status registrasi dari sisi klien dan server, lalu apakah dial plan memengaruhi keberhasilan panggilan.",
+          "text": "Periksa berurutan: status registrasi di sisi klien dan server, lalu pertimbangkan aturan server yang mengatur apakah nomor tujuan bisa diarahkan.",
           "guard": "ok"
         }
       }
@@ -2444,7 +2444,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa saja parameter akun klien yang harus diisi saat menambah akun di Zoiper menurut konteks?",
+          "text": "Protokol pensinyalan apa yang dipakai Asterisk di lab, dan protokol transport apa yang digunakannya secara bawaan?",
           "guard": "ok"
         },
         "2": {
@@ -2541,7 +2541,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Ingat bahwa verifikasi status registrasi bisa dari sisi klien dan server. Perintah server apa yang terkait layanan Asterisk?",
+          "text": "Bedakan perintah yang menampilkan aturan dial plan, kanal aktif, registrasi keluar ke provider, dan daftar akun klien lokal yang mendaftar ke server.",
           "guard": "ok"
         },
         "3": {
@@ -2568,15 +2568,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa status yang ditunjukkan ATA, dan perangkat apa yang seharusnya mendaftar ke server atas nama telepon analog?",
+          "text": "ATA sudah berstatus Registered, artinya sisi jaringan dan akun SIP berhasil. Masalahnya berada di sisi mana antara server, ATA, dan pesawat telepon?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika ATA sudah Registered, periksa apakah akun SIP diisi pada ATA atau justru pada pesawat telepon analog.",
+          "text": "Nada pilih dihasilkan langsung oleh port khusus ke pesawat telepon analog. Apa yang bisa menghalangi nada tersebut sampai ke gagang telepon?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: status registrasi ATA, lalu letak pengisian akun SIP, lalu kesiapan jalur panggilan dua arah.",
+          "text": "Eliminasi dulu lapisan yang sudah terbukti sehat (jaringan dan registrasi ATA), lalu periksa sambungan fisik dan pilihan port antara ATA serta telepon.",
           "guard": "ok"
         }
       }
@@ -2603,11 +2603,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika telepon analog bisa menelepon tetapi tidak bisa ditelepon, periksa apakah perangkat yang mendaftar ke server sudah siap untuk panggilan dua arah.",
+          "text": "Jika panggilan keluar berhasil, perangkat dan jalur fisiknya bekerja. Aturan server mana yang menentukan apakah panggilan masuk dapat diarahkan ke sebuah nomor?",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: status registrasi akun SIP, perangkat mana yang mendaftar ke server, lalu kesiapan panggilan dua arah sebelum menilai usulan penggantian.",
+          "text": "Pisahkan arah panggilan: keluar membuktikan klien terdaftar, sedangkan masuk memerlukan pemetaan nomor tujuan di server sebelum menyimpulkan perangkat rusak.",
           "guard": "ok"
         }
       }
@@ -2630,7 +2630,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang dimaksud dengan &#x27;variasi waktu tiba antar-paket suara&#x27; dalam soal tersebut?",
+          "text": "Perhatikan kata kunci 'variasi waktu tiba' pada soal. Apa bedanya variasi ini dengan lama waktu tempuh total atau paket yang tidak sampai?",
           "guard": "ok"
         },
         "2": {
@@ -2661,11 +2661,11 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Gejala apa yang disebut pada soal, dan parameter kualitas suara apa saja yang tercantum dalam topik?",
+          "text": "Gejala apa yang muncul pada suara selama panggilan, dan aspek mutu jaringan mana yang terkait?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika suara putus-putus dan ada kata hilang, parameter mana yang berkaitan dengan data hilang saat transmisi?",
+          "text": "Bandingkan definisi keempat ukuran mutu jaringan: waktu tempuh, variasi waktu tiba, kapasitas jalur, dan data yang gagal sampai.",
           "guard": "ok"
         },
         "3": {
@@ -2727,11 +2727,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika hasil WinMTR menunjukkan jalur jaringan baik, lapisan apa yang belum diperiksa menurut gejala pada konteks?",
+          "text": "Evaluasi apa yang sebenarnya diukur WinMTR. Apakah alat tersebut memeriksa kualitas jalur data saja, atau juga pengaturan akun dan panggilan?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: mulai dari kualitas jalur jaringan, lalu periksa lapisan apa yang terkait registrasi atau dial plan?",
+          "text": "Urutkan pemeriksaan: pastikan dulu kelayakan jalur jaringan dari hasil ukur, lalu beralih ke lapisan layanan di atas jaringan yang mengatur akun dan panggilan.",
           "guard": "ok"
         }
       }
@@ -2789,7 +2789,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika kebutuhan bandwidth jauh di bawah kapasitas jalur, apakah penggantian codec menyelesaikan penyebab suara putus-putus?",
+          "text": "Bandingkan hasil hitung kebutuhan total dengan kapasitas jalur yang tersedia. Apakah kapasitas jalur menjadi penghambat utamanya?",
           "guard": "ok"
         },
         "3": {
@@ -2816,7 +2816,7 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang dimaksud soal dengan &#x27;waktu yang dibutuhkan paket suara dari pengirim sampai ke penerima&#x27;? Parameter kualitas suara mana yang mengukur lamanya waktu tempuh paket?",
+          "text": "Perhatikan bagian kalimat soal yang menekankan 'waktu yang dibutuhkan' dari pengirim sampai ke penerima. Aspek waktu seperti apa itu?",
           "guard": "ok"
         },
         "2": {
@@ -2851,8 +2851,8 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Bandingkan tiga parameter pada topik: latency, jitter, dan packet loss. Manakah yang secara langsung menggambarkan keterlambatan suara dari satu pihak ke pihak lain?",
-          "guard": "Direct correct answer string detected in hint text: 'Latency'"
+          "text": "Bandingkan keempat ukuran mutu di pilihan: mana yang berkaitan dengan lamanya keterlambatan suara dari pengirim hingga ke penerima?",
+          "guard": "ok"
         },
         "3": {
           "text": "Periksa berurutan: tentukan gejala utama di soal, cocokkan dengan definisi tiap parameter, lalu pilih parameter yang paling sesuai dengan gejala keterlambatan tersebut.",
@@ -2913,7 +2913,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Bandingkan nilai latency dan worst yang terukur dengan kebutuhan jalur suara real-time.",
+          "text": "Bandingkan angka rata-rata serta nilai terburuk RTT pada tabel dengan batas aman keterlambatan suara real-time.",
           "guard": "ok"
         },
         "3": {
@@ -3006,7 +3006,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Bandingkan gejala status akun dengan gejala tiap lapisan pada konteks; lapisan mana yang gejalanya paling cocok?",
+          "text": "Karena perangkat sudah memperoleh alamat IP, tahap jaringan dasar telah terpenuhi. Tahap apa yang dijalankan tepat sesudah memperoleh IP?",
           "guard": "ok"
         },
         "3": {
@@ -3041,7 +3041,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Susun urutan pemeriksaan dari lapisan jaringan, lalu registrasi, lalu panggilan; periksa gejala tiap lapisan sebelum memperbaiki.",
+          "text": "Pikirkan hubungan ketergantungan antar-lapisan: komponen mana yang wajib berfungsi terlebih dulu sebelum komponen berikutnya bisa diuji?",
           "guard": "ok"
         }
       }
@@ -3130,11 +3130,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Periksa bagaimana adapter jaringan VM terhubung ke jaringan tempat IP phone berada; apakah jalur itu masih memungkinkan permintaan DHCP mencapai layanan?",
+          "text": "Layanan pemberi alamat di dalam VM berjalan normal, tetapi semua klien gagal serentak. Titik penghubung mana yang memisahkan keduanya?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: cek status layanan, lalu jalur konektivitas adapter VM ke jaringan klien, lalu bukti IP phone benar-benar menampilkan alamat dari rentang yang dikonfigurasi.",
+          "text": "Analisis gejala serentak pada seluruh klien: singkirkan gangguan di masing-masing pesawat, lalu periksa jembatan fisik maupun virtual menuju layanan aktif.",
           "guard": "ok"
         }
       }
@@ -3157,15 +3157,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang diminta soal sebagai bukti verifikasi, dan bagaimana kaitannya dengan uji panggilan dua arah pada konteks?",
+          "text": "Perbaikan konfigurasi dan restart sudah dilakukan. Bukti seperti apa yang paling langsung dirasakan oleh pengguna layanan?",
           "guard": "ok"
         },
         "2": {
-          "text": "Setelah context akun disamakan dan Asterisk di-restart, langkah uji apa yang perlu dilakukan untuk memastikan layanan benar-benar pulih?",
+          "text": "Bandingkan bukti administratif (tidak ada pesan galat atau akun tampil) dengan bukti nyata bahwa suara mengalir lancar.",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: cek kesesuaian context akun dengan extensions.conf, restart Asterisk, lalu lakukan uji panggilan dua arah untuk verifikasi.",
+          "text": "Susun kekuatan bukti dari paling lemah hingga paling lengkap: konfigurasi tersimpan, layanan hidup, akun tercantum, hingga komunikasi berfungsi penuh.",
           "guard": "ok"
         }
       }
@@ -3223,11 +3223,11 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Jika perangkat belum memperoleh alamat IP, layanan apa yang seharusnya memberikan alamat itu, dan bagaimana memeriksa apakah layanan tersebut berjalan?",
+          "text": "Bandingkan gejala di layar dengan prasyarat komunikasi: dapatkah akun mendaftar atau menelepon sebelum perangkat memiliki identitas alamat?",
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan dari lapisan jaringan, lalu registrasi, lalu panggilan; mulai dari memastikan adapter dan layanan pemberi alamat IP berfungsi sebelum melihat konfigurasi lain.",
+          "text": "Mulailah dari lapisan paling dasar yang harus aktif agar perangkat bisa bertukar data, sebelum memeriksa akun atau aturan panggilan.",
           "guard": "ok"
         }
       }
@@ -3250,15 +3250,15 @@
       "status": "draf_rag",
       "hints": {
         "1": {
-          "text": "Apa yang dimaksud soal dengan &#x27;belum ada di konteks [voice]&#x27;, dan baris apa yang seharusnya ditambahkan?",
+          "text": "Baris konfigurasi yang kurang sudah disebutkan di soal. Setelah baris itu ditambahkan, apakah perubahan langsung berlaku tanpa tindakan lanjutan?",
           "guard": "ok"
         },
         "2": {
-          "text": "Jika baris itu ditambahkan, di bagian mana file konfigurasi penambahan dilakukan menurut prosedur?",
+          "text": "Bedakan sekadar menyimpan berkas dengan memastikan konfigurasi baru aktif dibaca server dan benar-benar berhasil digunakan klien.",
           "guard": "ok"
         },
         "3": {
-          "text": "Periksa urutan: temukan penyebab gagal panggilan, tambahkan baris pada konteks yang tepat, lalu restart dan verifikasi dengan uji panggilan dua arah.",
+          "text": "Pikirkan tiga tahap perbaikan tuntas: ubah konfigurasi pada konteks [voice], terapkan perubahan tanpa memutus layanan, lalu buktikan hasilnya.",
           "guard": "ok"
         }
       }
@@ -3289,7 +3289,7 @@
           "guard": "ok"
         },
         "3": {
-          "text": "Urutkan pemeriksaan: pastikan status Registered, lalu lakukan uji panggilan dua arah untuk memverifikasi layanan.",
+          "text": "Setelah status daftar membaik, pastikan verifikasi akhir benar-benar membuktikan fungsi utama layanan berjalan ke kedua sisi.",
           "guard": "ok"
         }
       }
@@ -3316,7 +3316,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Bagaimana Anda bisa memeriksa keterjangkauan server secara terpisah dari pemeriksaan kredensial, agar satu pengamatan saja sudah membedakan kedua dugaan?",
+          "text": "Bagaimana kamu bisa memeriksa apakah server merespons permintaan, secara terpisah dari pemeriksaan kredensial, cukup dengan satu pengamatan saja?",
           "guard": "ok"
         },
         "3": {
@@ -3347,7 +3347,7 @@
           "guard": "ok"
         },
         "2": {
-          "text": "Apakah mengembalikan VM ke snapshot awal termasuk menemukan dan menghilangkan penyebab gangguan?",
+          "text": "Bandingkan hasil akhir langkah tersebut dengan tujuan tugas pemecahan masalah: apakah keduanya sama-sama tercapai?",
           "guard": "ok"
         },
         "3": {

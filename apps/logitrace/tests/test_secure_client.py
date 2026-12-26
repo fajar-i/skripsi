@@ -68,11 +68,13 @@ def test_secret_key_masking():
 
 def test_output_sanitization():
     client = SecureLLMClient()
-    dirty_output = '```json\n{"petunjuk": "<script>alert(1)</script> Perhatikan pita frekuensi."}\n```'
+    dirty_output = '```json\n{"petunjuk": "<script>alert(1)</script> Cek IP & file \'sip.conf\' klien."}\n```'
     clean = client.sanitize_output(dirty_output)
     assert "<script>" not in clean
     assert "&lt;script&gt;" in clean
     assert "```" not in clean
+    assert "&#x27;" not in clean and "&quot;" not in clean and "&amp;" not in clean
+    assert "IP & file 'sip.conf'" in clean
 
 
 def test_deepseek_is_the_default_provider(monkeypatch):

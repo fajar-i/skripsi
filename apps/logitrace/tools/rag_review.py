@@ -52,21 +52,29 @@ def select_stratified_subsample(doc, items_by_id, per_kc=2):
         if len(pool) <= per_kc:
             selected.extend(it["id"] for it in pool)
             continue
-        # Pick spread across difficulty tiers (e.g. easy + hard when per_kc=2)
-        chosen = []
-        seen_diff = set()
+        # Pick spread across difficulty tiers (easy + hard when per_kc=2; round-robin 1,2,3 when per_kc>=3)
+        by_diff = {}
         for it in pool:
-            if it.get("difficulty") not in seen_diff:
-                chosen.append(it)
-                seen_diff.add(it.get("difficulty"))
-                if len(chosen) == per_kc:
-                    break
-        if len(chosen) < per_kc:
-            for it in pool:
-                if it not in chosen:
-                    chosen.append(it)
+            by_diff.setdefault(it.get("difficulty", 2), []).append(it)
+        diffs = sorted(by_diff)
+        if per_kc == 2 and len(diffs) >= 3:
+            diff_order = [diffs[0], diffs[-1]] + diffs[1:-1]
+        else:
+            diff_order = diffs
+        chosen = []
+        round_idx = 0
+        while len(chosen) < per_kc:
+            picked_any = False
+            for d in diff_order:
+                bucket = by_diff[d]
+                if round_idx < len(bucket):
+                    chosen.append(bucket[round_idx])
+                    picked_any = True
                     if len(chosen) == per_kc:
                         break
+            if not picked_any:
+                break
+            round_idx += 1
         selected.extend(it["id"] for it in chosen)
     return selected
 

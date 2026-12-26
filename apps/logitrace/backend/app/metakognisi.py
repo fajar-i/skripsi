@@ -26,7 +26,15 @@ CONFIDENCE_SCALE: Dict[int, str] = {
 
 CONFIDENCE_PROMPT = {
     "text": "Seberapa yakin kamu bahwa jawaban dan alasanmu benar?",
+    "subtext": "Pilih tingkat keyakinan sesuai bagian yang paling membuatmu ragu (jawaban dan alasan harus benar keduanya).",
     "scale": CONFIDENCE_SCALE,
+}
+
+SELF_SCALE: Dict[int, str] = {
+    1: "Belum mampu",
+    2: "Kurang yakin",
+    3: "Yakin",
+    4: "Sangat yakin",
 }
 
 SELF_STEM = "Seberapa yakin kamu mampu melakukan hal berikut?"
@@ -36,23 +44,23 @@ SELF_NOTE = ("Jawab sejujurnya sesuai kemampuanmu saat ini. Tidak ada jawaban be
 # One statement per knowledge component (data/voip/kcs_voip.json), worded as an observable ability.
 SELF_ITEMS: List[dict] = [
     {"id": "v01", "kode": "V01", "kc_id": "VOIP_CONCEPT",
-     "text": "Menjelaskan komponen VoIP (IP-PBX, IP phone, softphone, ATA) dan perbedaan VoIP dengan telepon analog."},
+     "text": "Menjelaskan komponen VoIP (IP-PBX, IP phone, softphone, ATA/adaptor telepon analog), perbedaan VoIP dengan telepon analog, serta memilih komponen sesuai kebutuhan sambungan."},
     {"id": "v02", "kode": "V02", "kc_id": "VOIP_SIGNALING",
-     "text": "Menjelaskan peran protokol SIP dan SCCP, termasuk port dan pesan dasar SIP (REGISTER, INVITE, BYE)."},
+     "text": "Menjelaskan peran protokol SIP dan SCCP beserta port standarnya, pesan dasar SIP (REGISTER, INVITE, BYE), dan kode respons SIP (mis. 200, 401, 403, 404)."},
     {"id": "v03", "kode": "V03", "kc_id": "VOIP_NETWORK",
-     "text": "Menyiapkan jaringan untuk VoIP (IP statis server, DHCP dan gateway klien, adapter VM Bridge/NAT) lalu mengujinya dengan ping."},
+     "text": "Menyiapkan jaringan untuk VoIP (IP statis server, DHCP dan gateway klien, adapter VM Bridged/NAT) lalu mengujinya dengan ping."},
     {"id": "v04", "kode": "V04", "kc_id": "VOIP_SIM_CISCO",
-     "text": "Mengonfigurasi telepon IP Cisco di Packet Tracer (DHCP pool dan option 150, telephony-service, ephone-dn, voice VLAN)."},
+     "text": "Mengonfigurasi IP phone Cisco di Packet Tracer (DHCP pool dan option 150, telephony-service, ephone-dn, voice VLAN) sampai simulasi panggilan berhasil."},
     {"id": "v05", "kode": "V05", "kc_id": "VOIP_SERVER_SETUP",
-     "text": "Menyiapkan server softswitch di Debian (antarmuka jaringan, instalasi paket, layanan DHCP) dan memastikan layanannya berjalan."},
+     "text": "Menyiapkan server softswitch di Debian (antarmuka jaringan, instalasi paket, layanan DHCP), mencadangkan berkas konfigurasi, dan memeriksa status layanannya berjalan."},
     {"id": "v06", "kode": "V06", "kc_id": "VOIP_DIALPLAN",
-     "text": "Membuat extension dan dial plan Asterisk di sip.conf dan extensions.conf, lalu menerapkannya dengan reload."},
+     "text": "Membuat extension dan dial plan Asterisk di sip.conf dan extensions.conf dengan kata sandi yang aman, lalu menerapkannya dengan reload/restart."},
     {"id": "v07", "kode": "V07", "kc_id": "VOIP_CLIENT_REG",
-     "text": "Mendaftarkan klien VoIP (Zoiper, Yealink, atau ATA) ke server sampai berstatus Registered."},
+     "text": "Mendaftarkan klien VoIP (Zoiper, Yealink, dan ATA) ke server sampai berstatus Registered dan siap melakukan panggilan dua arah."},
     {"id": "v08", "kode": "V08", "kc_id": "VOIP_QOS",
-     "text": "Menjelaskan dan mengukur kualitas layanan suara (latency, jitter, packet loss, codec), misalnya dengan WinMTR."},
+     "text": "Membedakan parameter kualitas suara (latency, jitter, packet loss) dan pemilihan codec, serta menafsirkan hasil ukur jalur jaringan dengan WinMTR."},
     {"id": "v09", "kode": "V09", "kc_id": "VOIP_TROUBLESHOOT",
-     "text": "Menemukan dan memperbaiki penyebab gangguan registrasi atau panggilan VoIP secara bertahap (jaringan, registrasi, lalu panggilan)."},
+     "text": "Menemukan dan memperbaiki penyebab gangguan registrasi atau panggilan VoIP secara bertahap (jaringan, registrasi, lalu panggilan) dan memverifikasi dengan panggilan dua arah."},
 ]
 
 SELF_IDS = [it["id"] for it in SELF_ITEMS]
@@ -72,6 +80,6 @@ def config() -> dict:
         "enabled": enabled(),
         "version": VERSION,
         "confidence": CONFIDENCE_PROMPT,
-        "self_assessment": {"stem": SELF_STEM, "note": SELF_NOTE, "scale": CONFIDENCE_SCALE,
+        "self_assessment": {"stem": SELF_STEM, "note": SELF_NOTE, "scale": SELF_SCALE,
                             "items": SELF_ITEMS},
     }

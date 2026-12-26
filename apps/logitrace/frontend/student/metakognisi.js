@@ -74,7 +74,7 @@ async function showSelfAssessment(kind) {
       <p class="text-sm font-extrabold text-eel leading-snug mb-2.5">
         <span class="font-num text-wolf mr-1">${n + 1}.</span>${escapeHtml(it.text)}
       </p>
-      <div class="grid grid-cols-4 gap-1.5">${scaleEntries.map(([k, label]) => `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${scaleEntries.map(([k, label]) => `
         <button type="button" class="self-opt rounded-xl border-2 border-swan bg-snow px-1.5 py-2 text-center"
                 data-q="${it.id}" data-v="${k}" title="${escapeHtml(label)}" aria-pressed="false">
           <span class="block font-num text-sm font-extrabold text-eel">${k}</span>

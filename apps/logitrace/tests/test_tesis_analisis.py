@@ -197,19 +197,36 @@ def test_validation_sheet_build_and_aiken_recap(tmp_path):
     build_validasi_metakognisi.build_workbook(str(p1), rater_code="P1")
     build_validasi_metakognisi.build_workbook(str(p2), rater_code="P2")
 
-    # Simulate raters filling scores (one item given 2 by P2 -> must be flagged revisi)
-    for path, low_v09 in ((p1, False), (p2, True)):
+    # Simulate raters filling scores:
+    # K01..K04 = (4,4) -> V=1.0 lolos; V01 = (3,3) -> V=0.6667 revisi (< 0.70 per KM-03);
+    # V02 = (3,4) -> V=0.8333 lolos; V09 = (3,2) -> V=0.5 revisi.
+    for path, is_p2 in ((p1, False), (p2, True)):
         wb = load_workbook(path)
         for row in range(2, 6):
             wb["Butir Keyakinan"].cell(row=row, column=4, value=4)
         for row in range(2, 11):
-            wb["Penilaian Diri KC"].cell(row=row, column=4, value=(2 if (low_v09 and row == 10) else 3))
+            if is_p2 and row == 10:
+                val = 2
+            elif is_p2 and row == 3:
+                val = 4
+            else:
+                val = 3
+            wb["Penilaian Diri KC"].cell(row=row, column=4, value=val)
         wb.save(path)
+
+    wb_check = load_workbook(p1)
+    sheet_text = "\n".join(
+        str(c) for row in wb_check["Penilaian Diri KC"].iter_rows(values_only=True) for c in row if c is not None
+    )
+    assert "Belum mampu" in sheet_text and "IND-V01.1" in sheet_text
+    assert "0,70" in str(wb_check["Petunjuk"]["A18"].value)
 
     recap = build_validasi_metakognisi.compute_aiken_recap([str(p1), str(p2)])
     assert recap["raters"] == ["P1", "P2"]
+    assert recap["min_v"] == 0.70
     assert len(recap["items"]) == 13  # 4 confidence aspects + 9 KC statements
     by_code = {it["code"]: it for it in recap["items"]}
     assert by_code["K01"]["aiken_v"] == 1.0 and by_code["K01"]["status"] == "lolos"
-    assert by_code["V01"]["aiken_v"] == 0.6667 and by_code["V01"]["status"] == "lolos"
+    assert by_code["V01"]["aiken_v"] == 0.6667 and by_code["V01"]["status"] == "revisi"
+    assert by_code["V02"]["aiken_v"] == 0.8333 and by_code["V02"]["status"] == "lolos"
     assert by_code["V09"]["aiken_v"] == 0.5 and by_code["V09"]["status"] == "revisi"

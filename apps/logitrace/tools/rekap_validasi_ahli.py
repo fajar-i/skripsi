@@ -26,6 +26,7 @@ from openpyxl import load_workbook
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_DIR = os.path.join(ROOT, "docs", "instrumen_nontes", "validasi_terisi")
 OUT_DIR = os.path.join(ROOT, "evals", "results")
+MIN_AIKEN_V = 0.70  # KM-03 threshold for n=2, c=4
 
 
 def category(pct):
@@ -101,7 +102,13 @@ def summarize(sheets):
     total = {"rerata": None if m is None else round(m, 3), "persen": None if m is None else round(m / 4 * 100, 2),
              "kategori": category(None if m is None else m / 4 * 100), "V": None if not allv else round(aiken(allv), 3)}
     notes = [(s["kode"], r["no"], r["catatan"]) for s in sheets for r in s["baris"] if r["catatan"]]
+    low = [
+        i for i in indicators
+        if (i["rerata"] is not None and i["rerata"] < 3)
+        or (i["V"] is not None and i["V"] < MIN_AIKEN_V)
+    ]
     return {"validator": codes, "keseluruhan": total, "per_aspek": by_aspect, "per_indikator": indicators,
+            "perlu_tindak_lanjut": [{"no": i["no"], "indikator": i["indikator"], "rerata": i["rerata"], "V": i["V"]} for i in low],
             "kesimpulan": {s["kode"]: s["kesimpulan"] for s in sheets},
             "saran": {s["kode"]: s["saran"] for s in sheets if s["saran"]},
             "catatan_indikator": notes, "peringatan": [w for s in sheets for w in s["peringatan"]]}
@@ -124,10 +131,13 @@ def write(kind, res, out_dir, now):
     md += [f"| {a['aspek']} | {a['indikator']} | {fmt(a['rerata'])} | {fmt(a['persen'])} | {a['kategori']} | {fmt(a['V'], 3)} |"
            for a in res["per_aspek"]]
     md += ["", "## Kesimpulan validator", ""] + [f"- {k}: {v or '(kosong)'}" for k, v in res["kesimpulan"].items()]
-    low = [i for i in res["per_indikator"] if i["rerata"] is not None and i["rerata"] < 3]
+    low = res.get("perlu_tindak_lanjut") or [
+        i for i in res["per_indikator"]
+        if (i["rerata"] is not None and i["rerata"] < 3) or (i["V"] is not None and i["V"] < MIN_AIKEN_V)
+    ]
     if low:
-        md += ["", "## Indikator dengan rerata < 3 (perlu ditindaklanjuti)", ""]
-        md += [f"- {i['no']}. {i['indikator']} (rerata {fmt(i['rerata'])})" for i in low]
+        md += ["", "## Indikator perlu ditindaklanjuti (rerata < 3 atau Aiken's V < 0,70)", ""]
+        md += [f"- {i['no']}. {i['indikator']} (rerata {fmt(i['rerata'])}, V {fmt(i['V'], 3)})" for i in low]
     if res["catatan_indikator"]:
         md += ["", "## Catatan validator", ""] + [f"- {c} · indikator {n}: {t}" for c, n, t in res["catatan_indikator"]]
     if res["peringatan"]:

@@ -6,11 +6,11 @@
     "secondary_kc": [],
     "difficulty": 1,
     "is_calibration": true,
-    "prompt_text": "Di lab, sebuah PC menjalankan aplikasi Zoiper dan dapat menelepon IP phone Yealink melalui server Asterisk. Zoiper pada PC tersebut termasuk jenis perangkat VoIP apa?",
+    "prompt_text": "Di lab, sebuah PC menjalankan aplikasi Zoiper dan dapat menelepon IP phone Yealink melalui server Asterisk. Zoiper pada PC tersebut termasuk jenis klien VoIP apa?",
     "options": {
       "A": "Softphone",
       "B": "IP-PBX",
-      "C": "ATA (Analog Telephone Adapter)",
+      "C": "ATA",
       "D": "Gateway PSTN"
     },
     "correct_answer": "A",
@@ -63,9 +63,9 @@
     "prompt_text": "Dua IP phone sudah menyala dan mendapat alamat IP, tetapi VM server Asterisk dimatikan. Mengapa keduanya tidak bisa saling menelepon dengan nomor extension?",
     "options": {
       "A": "IP phone mengambil daya listrik dari server Asterisk yang mati",
-      "B": "IP phone hanya dapat menelepon nomor PSTN bila server mati",
+      "B": "IP phone beralih menelepon nomor PSTN saat server Asterisk mati",
       "C": "Server yang mendaftarkan akun dan mengarahkan nomor sedang mati",
-      "D": "Switch hanya meneruskan paket suara ketika server menyala"
+      "D": "Switch berhenti meneruskan paket suara saat server Asterisk mati"
     },
     "correct_answer": "C",
     "explanation": "Nomor extension adalah konfigurasi di server softswitch; tanpa server, tidak ada registrasi dan tidak ada yang mengarahkan panggilan.",
@@ -90,9 +90,9 @@
     "prompt_text": "Sekolah ingin telepon analog lama di ruang piket tetap bisa menelepon extension IP phone di lab. Perangkat apa yang perlu ditambahkan?",
     "options": {
       "A": "Access point nirkabel di ruang piket",
-      "B": "ATA dengan port FXS untuk telepon analog",
-      "C": "Switch PoE untuk telepon analog",
-      "D": "Softphone Zoiper di PC ruang piket"
+      "B": "ATA dengan port FXS untuk analog",
+      "C": "Switch PoE untuk telepon analog biasa",
+      "D": "Softphone Zoiper pada PC ruang piket"
     },
     "correct_answer": "B",
     "explanation": "ATA mengubah sinyal telepon analog menjadi VoIP dan mendaftar ke server sebagai satu akun SIP.",
@@ -114,16 +114,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": true,
-    "prompt_text": "Topologi lab: VM Asterisk, IP phone Yealink, ATA + telepon analog, dan PC dengan Zoiper, semuanya terhubung ke satu switch. Jika VM Asterisk berhenti, perangkat mana yang masih dapat melakukan panggilan antar-extension?",
+    "prompt_text": "Di lab, IP phone Yealink, softphone Zoiper, dan ATA dengan telepon analog telah terhubung ke satu switch serta terdaftar ke VM Asterisk. Saat VM Asterisk mendadak mati, panggilan baru antar-extension mana yang masih berhasil?",
     "options": {
-      "A": "Hanya telepon analog, karena ATA bekerja tanpa server",
-      "B": "Tidak ada, semua akun bergantung pada registrasi ke Asterisk",
-      "C": "Hanya Zoiper, karena aplikasi berjalan mandiri di PC",
-      "D": "Hanya IP phone, karena menyimpan nomor di firmware"
+      "A": "Telepon analog ke Zoiper, karena ATA meneruskan lokal",
+      "B": "Tidak ada, sebab semua akun bergantung pada Asterisk",
+      "C": "Zoiper ke Zoiper, karena aplikasi berjalan di PC lab",
+      "D": "Yealink ke Yealink, karena nomor tersimpan di firmware"
     },
     "correct_answer": "B",
-    "explanation": "Semua klien (IP phone, softphone, ATA) adalah akun di server yang sama; tanpa server tidak ada registrasi maupun pengarahan panggilan.",
-    "hint_item": "Bandingkan apa yang sama dari keempat jenis klien itu dalam hal registrasi.",
+    "explanation": "Ketiga jenis klien (IP phone, softphone, ATA) mendaftar ke VM Asterisk untuk resolusi nomor dan pensinyalan panggilan. Saat server mati, tidak ada panggilan baru antar-extension yang dapat terbentuk.",
+    "hint_item": "Bandingkan kesamaan ketiga jenis klien itu saat membutuhkan layanan registrasi dan pengarahan panggilan.",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -141,16 +141,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Ada 20 siswa yang perlu praktik panggilan sekaligus, tetapi IP phone di lab hanya 14 unit. Solusi mana yang paling tepat?",
+    "prompt_text": "Ada 20 siswa yang perlu melakukan uji panggilan serentak dalam satu sesi, tetapi IP phone fisik di lab hanya 14 unit sementara PC lab tersedia 20 unit. Evaluasi solusi mana yang paling tepat dari sisi fungsi, biaya, dan keterlaksanaan?",
     "options": {
-      "A": "Melengkapi dengan softphone Zoiper di PC sebagai klien tambahan",
-      "B": "Menunda praktik sampai tersedia 20 IP phone",
-      "C": "Memakai satu IP phone untuk dua akun secara bersamaan",
-      "D": "Mengganti semua klien menjadi telepon analog melalui ATA"
+      "A": "Tambah softphone Zoiper pada 6 PC tanpa beli unit baru",
+      "B": "Tambah switch PoE baru agar 14 IP phone lebih stabil",
+      "C": "Daftarkan dua akun pada 1 gagang agar dipakai serentak",
+      "D": "Ganti semua IP phone dengan telepon analog melalui ATA"
     },
     "correct_answer": "A",
-    "explanation": "Softphone berfungsi sama seperti IP phone sebagai klien SIP sehingga kebutuhan klien terpenuhi tanpa biaya perangkat tambahan.",
-    "hint_item": "Nilai setiap pilihan dari segi biaya, ketersediaan alat, dan kesamaan fungsinya sebagai klien SIP.",
+    "explanation": "Menambah softphone Zoiper pada 6 PC melengkapi kekurangan 6 klien SIP tanpa biaya perangkat keras tambahan. Switch PoE tidak menambah jumlah klien, satu gagang tidak melayani dua panggilan siswa serentak, dan mengganti semua dengan ATA menambah biaya tanpa perlu.",
+    "hint_item": "Nilai setiap pilihan dari segi kecukupan jumlah klien, biaya perangkat, dan kemampuan panggilan serentak.",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -171,9 +171,9 @@
     "prompt_text": "Jaringan data lab padam karena switch mati, tetapi saluran telepon analog sekolah tetap aktif. Telepon analog di TU masih dapat dipakai, sedangkan IP phone mati total. Mengapa?",
     "options": {
       "A": "Telepon analog memakai protokol SIP yang lebih kuat",
-      "B": "IP phone hanya dapat menyala bila ada internet",
+      "B": "IP phone butuh sambungan internet untuk bisa menyala",
       "C": "Telepon analog menyimpan suara di memorinya sendiri",
-      "D": "IP phone bergantung pada jaringan data yang ikut padam"
+      "D": "IP phone bergantung pada jaringan data yang padam"
     },
     "correct_answer": "D",
     "explanation": "Telepon analog memakai saluran telepon tersendiri, sedangkan IP phone mengirim suara sebagai paket di jaringan data.",
@@ -195,15 +195,15 @@
     "secondary_kc": [],
     "difficulty": 1,
     "is_calibration": false,
-    "prompt_text": "Kepanjangan VoIP yang tepat adalah…",
+    "prompt_text": "Berbeda dengan telepon analog yang mengirim suara sebagai sinyal listrik kontinu pada kabel telepon, layanan VoIP mengirim suara melalui protokol IP. Kepanjangan VoIP adalah…",
     "options": {
       "A": "Voice over Internal Phone",
       "B": "Video over Internet Protocol",
       "C": "Voice over Internet Protocol",
-      "D": "Voice operated IP Phone"
+      "D": "Voice operated Internet Protocol"
     },
     "correct_answer": "C",
-    "explanation": "VoIP = Voice over Internet Protocol: suara yang dikirim melalui protokol IP.",
+    "explanation": "VoIP = Voice over Internet Protocol: suara diubah menjadi paket data digital dan dikirim melalui jaringan IP, berbeda dari telepon analog yang memakai sinyal listrik kontinu pada kabel telepon.",
     "hint_item": "Huruf V dan IP pada singkatan itu mewakili jenis data dan protokol jaringannya.",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
@@ -224,10 +224,10 @@
     "is_calibration": false,
     "prompt_text": "Codec yang diizinkan di server dan codec yang didukung sebuah klien tidak ada yang sama. Apa yang paling mungkin terjadi saat klien itu menelepon?",
     "options": {
-      "A": "Panggilan tetap jalan, tetapi nomor penelepon tidak tampil",
-      "B": "IP phone otomatis beralih ke sinyal telepon analog",
-      "C": "Panggilan gagal karena tidak ada format suara yang disepakati",
-      "D": "Server mengganti codec dengan port SIP 5060"
+      "A": "Panggilan tetap jalan, namun nomor penelepon tidak tampil",
+      "B": "IP phone otomatis beralih memakai sinyal telepon analog",
+      "C": "Panggilan gagal karena tidak ada format suara yang cocok",
+      "D": "Server mengganti codec agar lewat pada port SIP 5060"
     },
     "correct_answer": "C",
     "explanation": "Suara harus dikodekan dengan codec yang dipahami kedua pihak; tanpa codec yang sama, sesi suara tidak dapat dibentuk.",
@@ -252,7 +252,7 @@
     "prompt_text": "Satu PC lab tidak kebagian IP phone, tetapi siswanya tetap harus ikut uji panggilan. Langkah paling cepat adalah…",
     "options": {
       "A": "Sambungkan telepon analog ke port LAN PC itu",
-      "B": "Pasang Zoiper dan daftarkan akun baru di server",
+      "B": "Pasang Zoiper dan daftarkan akun di server",
       "C": "Pinjam IP phone milik kelompok lain sementara",
       "D": "Tambahkan PC ke dial plan tanpa membuat akun"
     },
@@ -276,16 +276,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Siswa menutup aplikasi Zoiper, lalu menelepon extension Zoiper itu dari IP phone. Panggilan langsung gagal tanpa berdering. Apa yang dibuktikan percobaan ini?",
+    "prompt_text": "Sebelumnya panggilan dari IP phone ke extension Zoiper berhasil. Siswa lalu menutup aplikasi Zoiper dan kembali menelepon extension yang sama; panggilan langsung gagal tanpa berdering. Apa yang dibuktikan percobaan ini?",
     "options": {
-      "A": "Klien yang tidak terdaftar tidak dapat dihubungi meski akunnya ada",
-      "B": "Dial plan untuk extension Zoiper pasti salah ketik",
-      "C": "IP phone tidak dapat menelepon softphone sama sekali",
-      "D": "Server Asterisk ikut berhenti saat Zoiper ditutup"
+      "A": "Klien tak terdaftar tak dapat dihubungi meski ada akun",
+      "B": "Aturan dial plan extension Zoiper berubah saat ditutup",
+      "C": "IP phone gagal menghubungi seluruh klien jenis aplikasi",
+      "D": "Layanan server Asterisk berhenti ketika Zoiper ditutup"
     },
     "correct_answer": "A",
-    "explanation": "Akun dengan host = dynamic hanya dapat dihubungi bila kliennya sedang terdaftar; server tidak tahu harus mengirim panggilan ke mana.",
-    "hint_item": "Apa yang berubah di sisi server ketika aplikasi klien ditutup?",
+    "explanation": "Akun dengan host = dynamic hanya dapat dihubungi saat kliennya sedang terdaftar; ketika Zoiper ditutup, server tidak lagi memiliki alamat tujuan yang aktif.",
+    "hint_item": "Apa yang berubah pada status klien di sisi server ketika aplikasi ditutup?",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -305,10 +305,10 @@
     "is_calibration": false,
     "prompt_text": "Sekolah ingin VoIP lab dapat menelepon keluar lewat satu saluran telepon PSTN dari penyedia telepon. Usulan mana yang paling tepat?",
     "options": {
-      "A": "Pakai port FXS ATA untuk saluran PSTN dari penyedia",
-      "B": "Sambungkan kabel PSTN langsung ke switch lab",
-      "C": "Ganti semua IP phone dengan telepon analog biasa",
-      "D": "Pakai gateway/ATA dengan port FXO untuk saluran PSTN"
+      "A": "Pakai port FXS ATA untuk menerima saluran dari PSTN",
+      "B": "Sambungkan kabel saluran PSTN langsung ke switch lab",
+      "C": "Ganti semua IP phone dengan pesawat telepon analog",
+      "D": "Pakai gateway atau ATA berport FXO untuk jalur PSTN"
     },
     "correct_answer": "D",
     "explanation": "Port FXO menerima saluran dari penyedia telepon; port FXS memberi layanan ke pesawat telepon analog.",
@@ -386,10 +386,10 @@
     "is_calibration": true,
     "prompt_text": "Log Asterisk saat Yealink registrasi menampilkan '401 Unauthorized', lalu disusul '200 OK'. Apa artinya?",
     "options": {
-      "A": "Registrasi gagal dua kali berturut-turut",
-      "B": "Kata sandi salah sehingga akun diblokir",
-      "C": "Server meminta autentikasi, lalu kredensial diterima",
-      "D": "Server tidak menemukan extension yang diminta"
+      "A": "Registrasi ditolak server dua kali berturut-turut",
+      "B": "Kata sandi ditolak sehingga akun langsung diblokir",
+      "C": "Server meminta autentikasi lalu akun diterima",
+      "D": "Server tidak menemukan extension yang diminta klien"
     },
     "correct_answer": "C",
     "explanation": "Pada SIP, 401 pertama adalah tantangan autentikasi yang normal; 200 OK sesudahnya menandakan registrasi berhasil.",
@@ -413,10 +413,10 @@
     "is_calibration": false,
     "prompt_text": "Zoiper 22222 menelepon 33333 dan layar menampilkan '404 Not Found'. Dugaan yang paling tepat adalah…",
     "options": {
-      "A": "Kabel jaringan PC yang menjalankan Zoiper terputus",
-      "B": "Nomor 33333 tidak ada di dial plan konteks akun penelepon",
-      "C": "Kata sandi akun 22222 tidak cocok dengan server",
-      "D": "Layanan DHCP di server berhenti"
+      "A": "Kabel jaringan pada PC yang menjalankan Zoiper terputus",
+      "B": "Nomor 33333 tidak ada di konteks dial plan akun",
+      "C": "Kata sandi akun 22222 tidak cocok dengan isi sip.conf",
+      "D": "Layanan DHCP di server sedang berhenti beroperasi"
     },
     "correct_answer": "B",
     "explanation": "404 Not Found berarti server menerima permintaan tetapi tidak menemukan tujuan; artinya registrasi dan jaringan sudah berfungsi.",
@@ -438,16 +438,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Jobsheet simulasi memakai telephony-service untuk IP phone Cisco 7960, sedangkan jobsheet Asterisk memakai Yealink dan Zoiper. Mengapa konfigurasi telephony-service tidak dapat langsung dipakai untuk mendaftarkan Yealink ke Asterisk?",
+    "prompt_text": "Di lab tersedia router Cisco Packet Tracer dengan telephony-service (port 2000) serta server Asterisk Debian dengan Yealink dan Zoiper (port 5060). Mengapa berkas konfigurasi telepon dari router Cisco tidak dapat langsung diterapkan untuk mendaftarkan Yealink ke Asterisk?",
     "options": {
-      "A": "Protokolnya berbeda: SCCP di simulasi, SIP di Asterisk",
-      "B": "Yealink tidak mendukung pemberian IP lewat DHCP",
-      "C": "Asterisk hanya dapat berjalan di dalam Packet Tracer",
-      "D": "Yealink wajib memakai voice VLAN 1 untuk registrasi"
+      "A": "Keduanya beda protokol, yaitu SCCP dan SIP",
+      "B": "Yealink belum mendukung alamat IP dari DHCP",
+      "C": "Port 2000 dipakai RTP, sedangkan 5060 untuk TFTP",
+      "D": "Yealink memakai VLAN 1 khusus saat registrasi"
     },
     "correct_answer": "A",
-    "explanation": "telephony-service (Cisco CME) melayani SCCP; Asterisk di jobsheet memakai SIP sehingga cara konfigurasi akun berbeda.",
-    "hint_item": "Bandingkan port yang dipakai di kedua jobsheet dan protokol yang terkait.",
+    "explanation": "telephony-service (Cisco CME) melayani telepon IP dengan protokol SCCP (Skinny) pada port 2000, sedangkan Asterisk di jobsheet memakai protokol SIP pada port 5060 sehingga format akun dan pensinyalannya berbeda.",
+    "hint_item": "Bandingkan pasangan protokol dan nomor port pensinyalan yang dipakai di masing-masing sistem.",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -546,16 +546,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Siswa ingin memastikan server Asterisk sedang mendengarkan SIP di port standarnya. Perintah di server yang tepat adalah…",
+    "prompt_text": "Pengujian ping dari PC ke server Asterisk 11.12.13.1/24 berhasil, tetapi klien Zoiper dan Yealink tidak dapat mengirim pesan REGISTER maupun INVITE karena firewall memblokir semua port masuk. Aturan port dan transport mana yang harus dibuka agar pensinyalan SIP berjalan sesuai standar?",
     "options": {
-      "A": "`ping 5060`",
-      "B": "`ss -lunp | grep 5060`",
-      "C": "`cat /etc/asterisk/5060`",
-      "D": "`systemctl status 5060`"
+      "A": "TCP port 2000",
+      "B": "UDP port 5060",
+      "C": "UDP port 69",
+      "D": "TCP port 80"
     },
     "correct_answer": "B",
-    "explanation": "ss -lunp menampilkan port UDP yang sedang didengarkan beserta prosesnya; grep menyaring port SIP.",
-    "hint_item": "Yang ingin dilihat adalah port yang sedang terbuka di server, bukan isi berkas atau keterjangkauan.",
+    "explanation": "Pensinyalan SIP memakai port standar 5060 (UDP secara default pada chan_sip Asterisk, juga mendukung TCP). Port 2000 dipakai SCCP Cisco, port 69 dipakai TFTP, dan port 80 dipakai HTTP.",
+    "hint_item": "Tentukan pasangan transport dan port standar milik protokol pensinyalan yang dipakai server Asterisk.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -577,7 +577,7 @@
     "options": {
       "A": "SIP standar terbuka; SCCP protokol milik Cisco",
       "B": "SCCP standar terbuka; SIP protokol milik Cisco",
-      "C": "Keduanya hanya dapat dipakai di Packet Tracer",
+      "C": "Keduanya dirancang khusus untuk Packet Tracer",
       "D": "SIP untuk suara; SCCP khusus untuk video"
     },
     "correct_answer": "A",
@@ -602,9 +602,9 @@
     "is_calibration": false,
     "prompt_text": "Siswa mengisi alamat router Cisco yang menjalankan telephony-service (port 2000) sebagai SIP Server di Zoiper. Registrasi selalu timeout. Dugaan yang paling kuat adalah…",
     "options": {
-      "A": "Zoiper memakai SIP, sedangkan port 2000 melayani SCCP",
-      "B": "Zoiper perlu IP statis agar dapat ke port 2000",
-      "C": "Kata sandi Zoiper lebih dari lima karakter",
+      "A": "Zoiper memakai SIP, port 2000 melayani SCCP",
+      "B": "Zoiper perlu IP statis agar bisa ke port 2000",
+      "C": "Kata sandi Zoiper lebih panjang dari lima digit",
       "D": "Router belum diberi option 150 untuk Zoiper"
     },
     "correct_answer": "A",
@@ -630,9 +630,9 @@
     "prompt_text": "Saat 11111 menelepon 22222, log hanya menampilkan INVITE yang dikirim berulang tanpa jawaban, lalu '408 Request Timeout'. Kesimpulan yang tepat adalah…",
     "options": {
       "A": "Pihak tujuan menolak panggilan karena sedang sibuk",
-      "B": "Nomor tujuan tidak tercantum di dial plan server",
+      "B": "Nomor tujuan belum tercantum pada dial plan server",
       "C": "Kata sandi penelepon ditolak oleh server Asterisk",
-      "D": "Pesan tidak sampai atau tidak dijawab oleh pihak tujuan"
+      "D": "Pesan tidak sampai atau tidak dibalas tujuan"
     },
     "correct_answer": "D",
     "explanation": "Tanpa 100/180 dan berakhir 408, tidak ada balasan dari tujuan; sibuk, nomor tidak ada, atau sandi salah akan dijawab dengan kode lain.",
@@ -656,10 +656,10 @@
     "is_calibration": false,
     "prompt_text": "Mengapa server Asterisk di lab diberi IP statis (11.12.13.1), sedangkan IP phone cukup mendapat IP dari DHCP?",
     "options": {
-      "A": "Karena DHCP tidak dapat memberi IP ke server Linux",
-      "B": "Agar server memproses panggilan lebih cepat",
-      "C": "Karena IP statis wajib bagi semua perangkat VoIP",
-      "D": "Agar alamat server tetap dan selalu dapat ditemukan oleh klien"
+      "A": "DHCP tidak dapat memberi alamat ke server Linux",
+      "B": "Agar server memproses panggilan suara lebih cepat",
+      "C": "IP statis dibutuhkan oleh seluruh perangkat VoIP",
+      "D": "Agar alamat server tetap dan mudah dituju klien"
     },
     "correct_answer": "D",
     "explanation": "Klien mengisi alamat SIP server secara tetap; bila alamat server berubah, klien tidak dapat registrasi.",
@@ -710,13 +710,13 @@
     "is_calibration": false,
     "prompt_text": "VM Debian dijalankan dengan adapter NAT. IP phone di switch lab tidak mendapat IP dari server DHCP di VM. Pengaturan adapter yang benar adalah…",
     "options": {
-      "A": "Host-only agar hanya PC host yang terhubung",
-      "B": "Bridge ke NIC host yang tersambung ke switch lab",
-      "C": "NAT dengan port forwarding 5060",
-      "D": "Tanpa adapter, cukup IP statis di VM"
+      "A": "Host-only agar terhubung dengan PC host saja",
+      "B": "Bridged ke NIC host yang menuju switch lab",
+      "C": "NAT dengan aturan port forwarding ke port 5060",
+      "D": "Tanpa adapter, cukup memakai IP statis di VM"
     },
     "correct_answer": "B",
-    "explanation": "Dengan Bridge, VM tampil sebagai perangkat sendiri di jaringan lab sehingga broadcast DHCP dari IP phone dapat dijawab.",
+    "explanation": "Dengan Bridged, VM tampil sebagai perangkat sendiri di jaringan lab sehingga broadcast DHCP dari IP phone dapat dijawab.",
     "hint_item": "DHCP bekerja dengan broadcast. Mode adapter mana yang menempatkan VM langsung di jaringan fisik lab?",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
@@ -735,7 +735,7 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Yealink mendapat IP 11.12.13.57 dan berhasil registrasi. Zoiper di PC gagal registrasi; `ipconfig` di PC menunjukkan 192.168.10.23 dan tidak ada router di antara keduanya. Masalah utamanya adalah…",
+    "prompt_text": "Yealink mendapat IP 11.12.13.57/24 dan berhasil registrasi. Zoiper di PC gagal registrasi; `ipconfig` di PC menunjukkan 192.168.10.23/24 dan tidak ada router di antara keduanya. Masalah utamanya adalah…",
     "options": {
       "A": "PC tidak berada di jaringan 11.12.13.0/24",
       "B": "Zoiper perlu diinstal ulang di PC tersebut",
@@ -743,7 +743,7 @@
       "D": "Port 5060 sudah dipakai oleh Yealink"
     },
     "correct_answer": "A",
-    "explanation": "Tanpa router, klien harus satu jaringan dengan server. PC perlu IP 11.12.13.x (dari DHCP server atau statis).",
+    "explanation": "Tanpa router, klien harus berada di jaringan /24 yang sama dengan server. PC perlu IP 11.12.13.x/24 (dari DHCP server atau statis).",
     "hint_item": "Bandingkan alamat PC dengan jaringan server, lalu tanyakan: adakah perangkat yang meneruskan antarjaringan?",
     "jonassen_phase": "SYMPTOM_RECOGNITION",
     "jonassen_label": "Fase 1: Pengenalan Gejala (Symptom Recognition)",
@@ -789,16 +789,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Zoiper gagal registrasi. Rani ingin menguji `ping 11.12.13.1` dari PC terlebih dulu, sedangkan Dodi ingin langsung mengedit sip.conf. Langkah mana yang lebih tepat?",
+    "prompt_text": "Dua kelompok siswa merancang pengalamatan IP untuk server dan 45 klien VoIP di satu switch tanpa router. Kelompok 1 mengusulkan subnet 11.12.13.0/26 (server .1, range DHCP .10–.80), sedangkan Kelompok 2 mengusulkan subnet 11.12.13.0/24 (server .1, range DHCP .10–.80). Evaluasi kedua skema tersebut.",
     "options": {
-      "A": "Dodi, karena gagal registrasi selalu akibat sip.conf",
-      "B": "Sama saja, urutan pemeriksaan tidak berpengaruh",
-      "C": "Dodi, karena ping tidak berlaku untuk layanan VoIP",
-      "D": "Rani, karena jaringan dipastikan sebelum registrasi"
+      "A": "Skema /26 tepat karena mencakup hingga alamat .126",
+      "B": "Keduanya salah karena server tidak boleh memakai .1",
+      "C": "Keduanya setara selama memakai satu switch yang sama",
+      "D": "Skema /24 tepat karena .10–.80 tetap satu jaringan"
     },
     "correct_answer": "D",
-    "explanation": "Registrasi bergantung pada jaringan. Bila server tidak terjangkau, mengubah sip.conf tidak akan menyelesaikan masalah.",
-    "hint_item": "Ingat urutan lapisan: jaringan, registrasi, panggilan. Mana yang harus dipastikan lebih dulu?",
+    "explanation": "Subnet 11.12.13.0/26 (netmask 255.255.255.192) hanya memiliki host valid .1–.62 dengan broadcast .63, sehingga alamat .64–.80 berada di subnet lain dan gagal menghubungi server .1 tanpa router. Pada /24, seluruh rentang .1–.254 berada dalam satu jaringan.",
+    "hint_item": "Hitung rentang alamat host valid pada prefix /26 lalu periksa apakah ujung rentang DHCP masih satu blok dengan server.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -870,16 +870,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Adapter VM sudah Bridge, tetapi PC memiliki dua NIC (Wi-Fi dan LAN). IP phone di switch lab tetap tidak mendapat IP. Dugaan yang paling kuat adalah…",
+    "prompt_text": "Adapter VM sudah Bridged, tetapi PC memiliki dua NIC (Wi-Fi dan LAN). IP phone di switch lab tetap tidak mendapat IP. Dugaan yang paling kuat adalah…",
     "options": {
-      "A": "Mode Bridge tidak dapat dipakai untuk layanan DHCP",
-      "B": "Bridge terpasang ke NIC Wi-Fi, bukan NIC LAN ke switch",
-      "C": "IP phone tidak mendukung VM sebagai server",
-      "D": "PC dengan dua NIC wajib memakai mode NAT"
+      "A": "Mode Bridged tidak dapat dipakai untuk layanan DHCP",
+      "B": "Bridged mengarah ke NIC Wi-Fi, bukan NIC LAN",
+      "C": "IP phone tidak mendukung VM sebagai server VoIP",
+      "D": "PC dengan dua NIC perlu memakai mode adapter NAT"
     },
     "correct_answer": "B",
-    "explanation": "Bridge otomatis dapat memilih NIC yang salah; VM harus dijembatani ke NIC yang tersambung ke switch lab.",
-    "hint_item": "Bridge menyambung VM ke salah satu NIC. Yang mana yang menuju switch tempat IP phone berada?",
+    "explanation": "Bridged otomatis dapat memilih NIC yang salah; VM harus dijembatani ke NIC LAN yang tersambung ke switch lab.",
+    "hint_item": "Bridged menyambung VM ke salah satu NIC. Yang mana yang menuju switch tempat IP phone berada?",
     "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
     "jonassen_label": "Fase 3: Perumusan Hipotesis Gangguan (Fault Hypothesis Generation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -897,12 +897,12 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "IP phone mendapat IP 11.12.13.20 dengan gateway 11.12.13.254 yang tidak ada di jaringan. Server Asterisk ada di 11.12.13.1 pada switch yang sama. Apa dampaknya terhadap registrasi?",
+    "prompt_text": "IP phone mendapat IP 11.12.13.20/24 dengan gateway 11.12.13.254 yang tidak ada di jaringan. Server Asterisk ada di 11.12.13.1/24 pada switch yang sama. Apa dampaknya terhadap registrasi?",
     "options": {
-      "A": "Tidak berdampak, karena server ada di jaringan yang sama",
-      "B": "Registrasi pasti gagal karena gateway tidak ada",
+      "A": "Tidak berdampak, server berada satu jaringan",
+      "B": "Registrasi gagal karena gateway tidak aktif",
       "C": "IP phone akan meminta IP baru setiap menit",
-      "D": "Panggilan hanya dapat berjalan satu arah"
+      "D": "Panggilan berjalan satu arah tanpa suara"
     },
     "correct_answer": "A",
     "explanation": "Gateway hanya dipakai untuk menjangkau jaringan lain; server di subnet yang sama dijangkau langsung.",
@@ -926,10 +926,10 @@
     "is_calibration": false,
     "prompt_text": "Di jaringan lab ada dua server DHCP aktif: VM Asterisk dan router sekolah (192.168.1.x). Sebagian IP phone gagal registrasi, sebagian lagi berhasil. Penjelasan yang paling mungkin adalah…",
     "options": {
-      "A": "Dua server DHCP membuat Asterisk berhenti bekerja",
-      "B": "IP phone menolak semua alamat dari VM",
-      "C": "Router sekolah mengubah isi sip.conf di VM",
-      "D": "Sebagian IP phone mendapat IP dari router, bukan dari VM"
+      "A": "Dua server DHCP langsung menghentikan Asterisk",
+      "B": "IP phone menolak semua tawaran IP dari server VM",
+      "C": "Router sekolah mengubah berkas sip.conf di VM",
+      "D": "Sebagian klien menerima IP dari router sekolah"
     },
     "correct_answer": "D",
     "explanation": "Klien memakai tawaran DHCP yang datang lebih dulu; yang mendapat 192.168.1.x tidak satu jaringan dengan server.",
@@ -951,15 +951,15 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Kelompok A dan B sama-sama menjalankan VM dengan alamat 11.12.13.1 dan DHCP aktif di switch lab yang sama. Solusi yang paling tepat adalah…",
+    "prompt_text": "Kelompok A dan B sama-sama menjalankan VM beralamat 11.12.13.1/24 dengan layanan DHCP aktif pada satu switch lab yang sama. Solusi mana yang paling tepat untuk mengatasi benturan IP dan tawaran DHCP ganda?",
     "options": {
-      "A": "Biarkan saja, IP phone akan memilih server terdekat",
-      "B": "Ganti nomor extension di salah satu kelompok",
-      "C": "Beri tiap server alamat unik atau pisahkan jaringannya",
-      "D": "Matikan Asterisk di salah satu VM saja"
+      "A": "Biarkan saja, IP phone memilih server terdekat",
+      "B": "Ganti nomor extension pada salah satu kelompok",
+      "C": "Beri alamat unik atau pisahkan segmen jaringan",
+      "D": "Matikan Asterisk pada salah satu VM saja"
     },
     "correct_answer": "C",
-    "explanation": "Dua perangkat beralamat sama dan dua DHCP di satu jaringan menimbulkan konflik; setiap kelompok perlu alamat/jaringan sendiri.",
+    "explanation": "Dua server beralamat 11.12.13.1 dan dua server DHCP aktif dalam satu segmen switch menimbulkan konflik IP dan tawaran DHCP ganda; tiap kelompok perlu alamat unik serta segmen/VLAN terpisah.",
     "hint_item": "Apa yang terjadi bila dua perangkat di satu jaringan memakai alamat yang sama?",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
@@ -980,9 +980,9 @@
     "is_calibration": false,
     "prompt_text": "Perintah `option 150 ip 10.11.12.1` pada DHCP pool `voice` berfungsi untuk…",
     "options": {
-      "A": "Membatasi jumlah alamat IP yang dibagikan menjadi 150",
-      "B": "Menetapkan nomor telepon awal mulai dari 150",
-      "C": "Memberi tahu IP phone alamat server TFTP untuk mengambil konfigurasi",
+      "A": "Membatasi jumlah alamat IP yang dibagikan ke 150",
+      "B": "Menetapkan nomor telepon awal mulai dari angka 150",
+      "C": "Memberi tahu alamat server TFTP untuk IP phone",
       "D": "Mengatur masa sewa alamat IP menjadi 150 menit"
     },
     "correct_answer": "C",
@@ -1007,10 +1007,10 @@
     "is_calibration": false,
     "prompt_text": "Apa arti `max-dn 5` pada mode telephony-service?",
     "options": {
-      "A": "Panjang nomor telepon maksimal 5 digit",
-      "B": "Jumlah maksimum nomor (directory number) yang dapat dibuat adalah 5",
-      "C": "Paling banyak 5 panggilan dapat berlangsung bersamaan",
-      "D": "IP phone kelima otomatis menjadi operator"
+      "A": "Panjang digit nomor telepon maksimal 5 karakter",
+      "B": "Maksimal 5 nomor directory number dapat dibuat",
+      "C": "Paling banyak 5 panggilan berlangsung bersamaan",
+      "D": "IP phone kelima otomatis dijadikan operator lab"
     },
     "correct_answer": "B",
     "explanation": "dn = directory number. max-dn membatasi banyaknya ephone-dn (nomor) yang boleh dikonfigurasi.",
@@ -1034,10 +1034,10 @@
     "is_calibration": false,
     "prompt_text": "Lima IP phone 7960 di Packet Tracer sudah mendapat IP, tetapi layarnya belum menampilkan nomor. Konfigurasi router yang paling mungkin tertinggal adalah…",
     "options": {
-      "A": "`ip dhcp excluded-address 10.11.12.1`",
-      "B": "`ephone-dn` dengan `number`, lalu `auto assign`",
-      "C": "`no shutdown` pada interface fa0/0 router",
-      "D": "`default-router 10.11.12.1` pada DHCP pool"
+      "A": "ip dhcp excluded-address 10.11.12.1",
+      "B": "ephone-dn, number, lalu auto assign",
+      "C": "no shutdown pada interface fa0/0 router",
+      "D": "default-router 10.11.12.1 di DHCP pool"
     },
     "correct_answer": "B",
     "explanation": "IP sudah didapat berarti DHCP dan interface berfungsi; nomor diberikan oleh ephone-dn yang dibagikan ke telepon lewat auto assign.",
@@ -1059,16 +1059,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": true,
-    "prompt_text": "Port fa0/1–24 pada switch 2960 tersambung ke IP phone. Perintah mana yang mengatur lalu lintas suara ke VLAN suara?",
+    "prompt_text": "Port fa0/1–24 pada switch Cisco 2960 tersambung ke IP phone dan PC. Perintah antarmuka switch mana yang tepat untuk memisahkan lalu lintas suara ke voice VLAN 1?",
     "options": {
-      "A": "`switchport voice vlan 1` pada port fa0/1-24",
-      "B": "`ip dhcp pool voice` pada mode global router",
-      "C": "`telephony-service` pada mode global router",
-      "D": "`vlan database` pada mode privileged switch"
+      "A": "switchport voice vlan 1 pada range fa0/1-24",
+      "B": "switchport access vlan 1 pada range fa0/1-24",
+      "C": "switchport mode trunk pada range fa0/1-24",
+      "D": "switchport nonegotiate pada range fa0/1-24"
     },
     "correct_answer": "A",
-    "explanation": "switchport voice vlan diterapkan per port switch yang terhubung ke IP phone; perintah lain dikonfigurasi di router.",
-    "hint_item": "Perintah yang dicari dijalankan di switch, pada port-port yang terhubung ke IP phone.",
+    "explanation": "Perintah switchport voice vlan menetapkan VLAN khusus suara pada port akses switch yang terhubung ke IP phone. Pada LKPD simulasi Packet Tracer dipakai VLAN 1, tetapi pada jaringan produksi sebaiknya gunakan VLAN suara khusus (mis. VLAN 20/100), bukan VLAN 1 default.",
+    "hint_item": "Pilih perintah port akses switch yang secara khusus menetapkan jalur lalu lintas suara, bukan data biasa atau mode trunk.",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -1089,7 +1089,7 @@
     "prompt_text": "DHCP pool berisi `network 10.11.12.0 255.255.255.0` dan `default-router 10.11.12.1`, tanpa `option 150`. IP phone mendapat IP, tetapi tidak pernah terdaftar. Penyebab yang paling mungkin adalah…",
     "options": {
       "A": "Rentang excluded-address salah ketik di router",
-      "B": "IP phone 7960 wajib memakai alamat IP statis",
+      "B": "IP phone 7960 membutuhkan alamat IP statis",
       "C": "Jumlah VLAN suara di switch terlalu banyak",
       "D": "IP phone tidak tahu alamat server TFTP-nya"
     },
@@ -1115,10 +1115,10 @@
     "is_calibration": false,
     "prompt_text": "Satu IP phone 7960 di Packet Tracer layarnya tetap gelap meskipun kabel sudah tersambung ke switch 2960. Tindakan perbaikan yang tepat adalah…",
     "options": {
-      "A": "Menaikkan nilai max-ephones di router",
-      "B": "Menambahkan option 150 di DHCP pool",
-      "C": "Memasang adaptor daya pada IP phone tersebut",
-      "D": "Memulai ulang router 2811"
+      "A": "Menaikkan nilai max-ephones pada router",
+      "B": "Menambahkan option 150 pada DHCP pool",
+      "C": "Memasang adaptor daya pada IP phone itu",
+      "D": "Memulai ulang layanan router Cisco 2811"
     },
     "correct_answer": "C",
     "explanation": "Switch 2960 di simulasi tidak menyalurkan daya (PoE), sehingga IP phone perlu adaptor daya agar menyala.",
@@ -1142,10 +1142,10 @@
     "is_calibration": false,
     "prompt_text": "Perintah `ip dhcp excluded-address 10.11.12.1` dipakai agar…",
     "options": {
-      "A": "Hanya alamat 10.11.12.1 yang boleh dibagikan",
+      "A": "Alamat 10.11.12.1 diprioritaskan saat dibagi",
       "B": "Router menolak IP phone yang meminta DHCP",
       "C": "Alamat router tidak dibagikan ke IP phone",
-      "D": "DHCP pool hanya aktif di interface fa0/0"
+      "D": "DHCP pool diaktifkan khusus di port fa0/0"
     },
     "correct_answer": "C",
     "explanation": "Alamat yang dikecualikan tidak diberikan ke klien; 10.11.12.1 sudah dipakai interface router.",
@@ -1196,13 +1196,13 @@
     "is_calibration": false,
     "prompt_text": "Router sudah memiliki ephone-dn 1–5 dengan `max-dn 5` dan `max-ephones 5`. Siswa ingin IP phone keenam mendapat nomor 66666. Perubahan yang diperlukan adalah…",
     "options": {
-      "A": "Naikkan max-dn dan max-ephones, lalu tambah ephone-dn 6",
+      "A": "Naikkan max-dn/ephones, ephone-dn 6, auto assign",
       "B": "Tambahkan option 150 kedua untuk IP phone keenam",
-      "C": "Ubah DHCP pool menjadi /25 agar alamat cukup",
+      "C": "Ubah DHCP pool menjadi /25 agar alamat mencukupi",
       "D": "Tambahkan switchport voice vlan 6 di port baru"
     },
     "correct_answer": "A",
-    "explanation": "Batas nomor dan telepon harus dinaikkan, lalu nomor baru dibuat (dan auto assign diperluas ke 6).",
+    "explanation": "Batas jumlah nomor (max-dn) dan telepon (max-ephones) harus dinaikkan ke 6, ephone-dn 6 dibuat dengan nomor 66666, dan auto assign diperluas agar mencakup telepon keenam.",
     "hint_item": "Ada dua batas jumlah di telephony-service. Apa yang harus diubah agar telepon keenam muat?",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
@@ -1248,16 +1248,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Semua IP phone di simulasi sudah mendapat IP dan menampilkan nomor, tetapi panggilan 11111 ke 22222 tidak berdering. Perintah verifikasi yang tepat di router adalah…",
+    "prompt_text": "Di router Cisco simulasi, DHCP pool dan ephone-dn sudah dikonfigurasi serta IP phone sudah mendapat IP, tetapi panggilan 11111 ke 22222 gagal berdering. Perintah router mana yang paling tepat untuk memeriksa status registrasi serta pemetaan button dan DN pada tiap telepon?",
     "options": {
-      "A": "`show ip dhcp pool` untuk melihat sisa alamat",
-      "B": "`show vlan brief` untuk melihat VLAN di router",
-      "C": "`show clock` untuk melihat waktu router",
-      "D": "`show ephone` untuk melihat status registrasi telepon"
+      "A": "show ip dhcp binding untuk melihat sewa alamat",
+      "B": "show ip interface brief untuk cek status port",
+      "C": "show telephony-service untuk cek parameter CME",
+      "D": "show ephone untuk cek registrasi dan button DN"
     },
     "correct_answer": "D",
-    "explanation": "show ephone menampilkan telepon yang terdaftar beserta DN-nya, sehingga dapat dipastikan kedua telepon benar-benar teregistrasi.",
-    "hint_item": "IP sudah ada. Yang perlu dipastikan sekarang adalah status telepon di layanan telephony.",
+    "explanation": "show ephone menampilkan status registrasi tiap telepon Cisco beserta pemetaan button dan DN-nya. Sebaliknya, show ip dhcp binding hanya melihat sewa IP, show ip interface brief melihat status antarmuka, dan show telephony-service melihat parameter global CME.",
+    "hint_item": "IP sudah diperoleh dari DHCP. Pilih perintah yang menampilkan status tiap unit telepon di layanan telephony router.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -1277,9 +1277,9 @@
     "is_calibration": false,
     "prompt_text": "Siswa menulis 'LKPD 1 selesai' karena semua IP phone sudah menampilkan nomor. Penilaian yang paling tepat adalah…",
     "options": {
-      "A": "Sudah cukup; nomor tampil berarti panggilan pasti berhasil",
+      "A": "Sudah cukup; nomor tampil menjamin panggilan jalan",
       "B": "Belum cukup; router harus di-restart sebelum dinilai",
-      "C": "Belum cukup; panggilan antar-IP phone harus diuji tersambung",
+      "C": "Belum cukup; uji panggilan harus terhubung dulu",
       "D": "Sudah cukup; asalkan option 150 ada di DHCP pool"
     },
     "correct_answer": "C",
@@ -1332,7 +1332,7 @@
     "prompt_text": "Saat menjalankan `apt-get install isc-dhcp-server -y`, muncul permintaan memasukkan disk 'Debian … DVD 2'. Langkah yang tepat adalah…",
     "options": {
       "A": "Ganti nama paket menjadi dhcp-server, lalu ulangi",
-      "B": "Pasang ISO DVD 2, jalankan `apt-cdrom add`, ulangi",
+      "B": "Pasang ISO DVD 2, jalankan apt-cdrom add, ulangi",
       "C": "Restart VM, lalu ulangi perintah yang sama persis",
       "D": "Hapus folder /etc/apt agar apt mencari di internet"
     },
@@ -1385,10 +1385,10 @@
     "is_calibration": false,
     "prompt_text": "Isi dhcpd.conf sudah benar, tetapi layanan isc-dhcp-server gagal start karena tidak ada interface yang dilayani. Baris mana yang perlu diisi?",
     "options": {
-      "A": "`option routers 11.12.13.1;` di dhcpd.conf",
-      "B": "`auto lo` di /etc/network/interfaces",
-      "C": "`range 11.12.13.10 11.12.13.100;` di dhcpd.conf",
-      "D": "`INTERFACESv4=\"ens33\"` di /etc/default/isc-dhcp-server"
+      "A": "option routers 11.12.13.1; di dhcpd.conf",
+      "B": "auto lo pada berkas /etc/network/interfaces",
+      "C": "range 11.12.13.10 11.12.13.100; di dhcpd.conf",
+      "D": "INTERFACESv4=\"ens33\" di default isc-dhcp-server"
     },
     "correct_answer": "D",
     "explanation": "isc-dhcp-server hanya melayani interface yang disebut di INTERFACESv4; bila kosong, layanan tidak tahu harus mendengar di mana.",
@@ -1413,8 +1413,8 @@
     "prompt_text": "Isi dhcpd.conf: `subnet 11.12.13.0 netmask 255.255.255.0 { range 11.12.14.10 11.12.14.100; … }`. Layanan gagal start. Apa penyebabnya?",
     "options": {
       "A": "Netmask harus diubah menjadi 255.255.0.0 agar cukup",
-      "B": "Nilai option routers wajib berakhiran .254 di subnet",
-      "C": "Nilai default-lease-time terlalu pendek untuk IP phone",
+      "B": "Nilai option routers perlu berakhiran .254 di subnet",
+      "C": "Nilai default-lease-time terlalu pendek bagi IP phone",
       "D": "Rentang alamat berada di luar subnet yang dideklarasikan"
     },
     "correct_answer": "D",
@@ -1440,9 +1440,9 @@
     "prompt_text": "Setelah mengubah dhcpd.conf dan me-restart layanan, bukti mana yang paling meyakinkan bahwa DHCP sudah berfungsi untuk VoIP?",
     "options": {
       "A": "Perintah restart selesai tanpa menampilkan pesan galat",
-      "B": "Berkas cadangan dhcpd.conf.asli sudah tersimpan",
-      "C": "Layanan active (running) dan IP phone dapat IP di rentang",
-      "D": "`ping 11.12.13.1` dari server itu sendiri berhasil"
+      "B": "Berkas cadangan dhcpd.conf.asli telah tersimpan rapi",
+      "C": "Status active (running) dan klien dapat IP sesuai",
+      "D": "Perintah ping 11.12.13.1 dari server sendiri berhasil"
     },
     "correct_answer": "C",
     "explanation": "Bukti terkuat adalah hasil pada klien: layanan berjalan dan IP phone benar-benar menerima alamat dari rentang yang dikonfigurasi.",
@@ -1467,9 +1467,9 @@
     "prompt_text": "Pada /etc/network/interfaces, baris `iface ens33 inet static` berarti…",
     "options": {
       "A": "Interface ens33 meminta alamat dari server DHCP",
-      "B": "Interface ens33 diberi alamat IP tetap secara manual",
-      "C": "Interface ens33 dinonaktifkan ketika boot",
-      "D": "Interface ens33 hanya untuk lalu lintas suara"
+      "B": "Interface ens33 memakai IP tetap secara manual",
+      "C": "Interface ens33 dinonaktifkan ketika VM boot",
+      "D": "Interface ens33 dipakai khusus lalu lintas suara"
     },
     "correct_answer": "B",
     "explanation": "inet static berarti alamat ditulis manual pada baris address; inet dhcp berarti alamat diminta dari server DHCP.",
@@ -1520,9 +1520,9 @@
     "is_calibration": false,
     "prompt_text": "Setelah mengubah /etc/network/interfaces menjadi 11.12.13.1/24, `ip a` masih menampilkan alamat lama. Langkah yang tepat adalah…",
     "options": {
-      "A": "Restart networking atau jalankan ifdown/ifup ens33",
-      "B": "Restart layanan asterisk agar alamat berubah",
-      "C": "Jalankan `apt-cdrom add` untuk membaca ulang",
+      "A": "Restart networking atau ifdown/ifup ens33",
+      "B": "Restart layanan asterisk agar IP berubah",
+      "C": "Jalankan apt-cdrom add untuk baca ulang",
       "D": "Hapus berkas dhcpd.conf.asli dari server"
     },
     "correct_answer": "A",
@@ -1574,10 +1574,10 @@
     "is_calibration": false,
     "prompt_text": "dhcpd.conf sudah benar dan `INTERFACESv4=\"eth0\"`, tetapi `ip a` menunjukkan nama interface server adalah ens33. Layanan gagal start. Penyebabnya adalah…",
     "options": {
-      "A": "DHCP tidak dapat berjalan di interface bernama ens33",
-      "B": "Rentang alamat di dhcpd.conf harus dimulai dari .1",
-      "C": "Nama interface di INTERFACESv4 tidak sesuai nama sebenarnya",
-      "D": "Server butuh dua interface agar DHCP dapat aktif"
+      "A": "DHCP tidak dapat berjalan pada interface bernama ens33",
+      "B": "Rentang alamat pada berkas dhcpd.conf harus mulai dari .1",
+      "C": "Nama di INTERFACESv4 tidak cocok dengan nama aktif",
+      "D": "Server membutuhkan dua interface agar DHCP dapat aktif"
     },
     "correct_answer": "C",
     "explanation": "Layanan mencari interface eth0 yang tidak ada; nama harus sama dengan yang ditampilkan ip a.",
@@ -1655,10 +1655,10 @@
     "is_calibration": false,
     "prompt_text": "Pada sip.conf, apa arti `host = dynamic`?",
     "options": {
-      "A": "Alamat klien tidak tetap dan diketahui server saat klien registrasi",
-      "B": "Server memberi alamat IP dinamis kepada akun tersebut",
-      "C": "Akun boleh dipakai siapa saja tanpa kata sandi",
-      "D": "Nomor extension berubah setiap Asterisk di-restart"
+      "A": "Alamat klien diketahui server saat registrasi",
+      "B": "Server memberi alamat IP dinamis pada akun itu",
+      "C": "Akun dapat dipakai siapa pun tanpa kata sandi",
+      "D": "Nomor extension berubah tiap Asterisk di-restart"
     },
     "correct_answer": "A",
     "explanation": "host = dynamic berarti server tidak menyimpan IP tetap untuk akun itu; alamatnya dicatat ketika klien melakukan REGISTER.",
@@ -1712,7 +1712,7 @@
       "A": "Restart semua IP phone agar akun baru dikenali",
       "B": "Hapus berkas sip.conf.asli agar tidak bentrok",
       "C": "Ubah context akun menjadi default lalu simpan",
-      "D": "Restart/reload Asterisk agar konfigurasi dibaca ulang"
+      "D": "Reload atau restart Asterisk agar terbaca"
     },
     "correct_answer": "D",
     "explanation": "Asterisk membaca berkas konfigurasi saat start/reload; perubahan yang belum di-reload belum berlaku.",
@@ -1737,9 +1737,9 @@
     "prompt_text": "sip.conf berisi `[11111] context = kantor …`, sedangkan extensions.conf hanya punya konteks `[voice]` berisi 11111 dan 22222. Akun 11111 Registered, tetapi panggilan ke 22222 gagal. Penyebabnya adalah…",
     "options": {
       "A": "Akun 22222 belum diberi secret di sip.conf server",
-      "B": "Port 5060 di server Asterisk tertutup firewall",
-      "C": "Context akun 11111 berbeda dari nama konteks dial plan",
-      "D": "Nilai host akun 11111 harus diubah menjadi static"
+      "B": "Port 5060 pada server Asterisk tertutup firewall",
+      "C": "Context akun 11111 tak sama dengan dial plan",
+      "D": "Nilai host akun 11111 harus diubah jadi static"
     },
     "correct_answer": "C",
     "explanation": "Akun hanya dapat memakai aturan di konteks yang disebut pada context-nya; konteks [kantor] tidak ada sehingga tujuan tidak ditemukan.",
@@ -1761,16 +1761,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Jobsheet memakai username 11111 dengan secret 11111. Penilaian yang paling tepat terhadap praktik ini adalah…",
+    "prompt_text": "Di server Asterisk jaringan sekolah yang dapat diakses puluhan pengguna, akun dibuat dengan pola username 11111 dan secret 11111. Evaluasi keamanan konfigurasi kredensial tersebut.",
     "options": {
-      "A": "Aman, karena jaringan lab tertutup dari internet",
-      "B": "Perlu diganti: sandi = nomor mudah ditebak orang lain",
-      "C": "Wajib, karena Asterisk menolak sandi selain nomor",
-      "D": "Aman, asalkan nilai host pada akun diatur dynamic"
+      "A": "Aman, karena jaringan lokal terpisah dari internet",
+      "B": "Perlu diganti, sebab nomor akun mudah ditebak lawan",
+      "C": "Aman, karena kombinasi angka lebih mudah dikelola",
+      "D": "Perlu diganti, sebab host dynamic tidak aman dipakai"
     },
     "correct_answer": "B",
-    "explanation": "Siapa pun yang tahu nomor extension dapat menebak sandinya lalu mendaftar dan menelepon atas nama akun itu.",
-    "hint_item": "Bayangkan seseorang yang hanya tahu nomor extension temanmu. Apa yang bisa ia lakukan?",
+    "explanation": "Pada jaringan bersama, siapa pun yang mengetahui nomor extension dapat menebak sandi yang sama, lalu mendaftar (hijacking) dan menelepon atas nama akun itu. Gunakan secret acak yang berbeda dari nomor extension.",
+    "hint_item": "Bayangkan pengguna lain di jaringan yang sama mengetahui nomor extension temannya. Apa risikonya bila sandi disamakan?",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -1817,9 +1817,9 @@
     "is_calibration": false,
     "prompt_text": "Pada baris `exten => 11111,1,Dial(SIP/11111)`, angka 1 setelah nomor 11111 menunjukkan…",
     "options": {
-      "A": "Prioritas, yaitu urutan langkah untuk nomor itu",
-      "B": "Jumlah panggilan yang boleh masuk",
-      "C": "Nomor port SIP untuk akun 11111",
+      "A": "Prioritas urutan langkah nomor tersebut",
+      "B": "Jumlah panggilan yang diizinkan masuk",
+      "C": "Nomor port SIP untuk akun extension 11111",
       "D": "Lama berdering sebelum panggilan ditutup"
     },
     "correct_answer": "A",
@@ -1842,16 +1842,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Siswa membuat akun 44444 dengan menyalin blok [22222], lalu hanya mengganti judulnya menjadi [44444]. Apa yang masih harus diubah?",
+    "prompt_text": "Untuk menambah akun 44444 di sip.conf (chan_sip), siswa menyalin blok [22222] lalu hanya mengganti nama blok menjadi [44444]. Parameter lain masih berisi username = 22222, secret = 22222, host = dynamic, dan context = voice. Perubahan mana yang masih wajib dilakukan?",
     "options": {
-      "A": "context menjadi nama konteks baru [44444]",
-      "B": "host dari dynamic menjadi alamat IP 22222",
-      "C": "Tidak ada, mengganti judul blok sudah cukup",
-      "D": "username dan secret agar tidak sama dengan akun 22222"
+      "A": "Ubah context menjadi 44444 agar sesuai blok baru",
+      "B": "Ubah host menjadi IP tetap klien pada jaringan lab",
+      "C": "Biarkan sama karena nama blok [44444] sudah cukup",
+      "D": "Perbarui secret serta username atau defaultuser"
     },
     "correct_answer": "D",
-    "explanation": "Setiap akun perlu identitas dan kata sandi sendiri; context tetap voice agar memakai dial plan yang sama.",
-    "hint_item": "Apa saja di dalam blok itu yang masih milik akun 22222?",
+    "explanation": "Di chan_sip, autentikasi REGISTER memakai nama blok [44444] dan parameter secret (username bersifat deprecated dan diganti defaultuser, meski jobsheet lama masih menulis username). Nilai context tetap voice agar memakai dial plan yang sama.",
+    "hint_item": "Periksa baris identitas dan kredensial di dalam blok yang masih merujuk pada akun lama.",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -1896,16 +1896,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Setelah mengubah extensions.conf, siswa menjalankan `asterisk -rx \"dialplan reload\"`, lalu `asterisk -rx \"dialplan show voice\"`. Apa tujuan perintah kedua?",
+    "prompt_text": "Setelah menambah exten 33333 di extensions.conf dan menjalankan dialplan reload, siswa menjalankan asterisk -rx \"dialplan show voice\". Hasilnya hanya menampilkan:\n[ Context 'voice' created by 'pbx_config' ]\n  '11111' => 1. Dial(SIP/11111)\n  '22222' => 1. Dial(SIP/22222)\nMengapa panggilan ke 33333 tetap gagal 404?",
     "options": {
-      "A": "Mendaftarkan ulang semua klien ke konteks voice",
-      "B": "Menghapus aturan lama dari konteks voice",
-      "C": "Memastikan aturan baru sudah terbaca di konteks voice",
-      "D": "Memulai ulang layanan DHCP untuk konteks voice"
+      "A": "Klien 11111 belum menjalankan registrasi ulang SIP",
+      "B": "Urutan prioritas pada konteks voice salah ditulis",
+      "C": "Aturan 33333 belum termuat di dalam konteks voice",
+      "D": "Status registrasi klien 33333 masih offline di peer"
     },
     "correct_answer": "C",
-    "explanation": "dialplan show menampilkan aturan yang sedang dimuat Asterisk, sehingga perubahan dapat diverifikasi sebelum uji panggilan.",
-    "hint_item": "Perintah pertama memuat ulang. Perintah kedua menampilkan sesuatu. Untuk apa?",
+    "explanation": "Keluaran dialplan show voice hanya menampilkan ekstensi 11111 dan 22222. Karena aturan 33333 belum termuat di konteks voice (mis. salah konteks, belum disimpan, atau salah sintaks), Asterisk menolak panggilan dengan 404 Not Found.",
+    "hint_item": "Cocokkan daftar nomor yang tampil pada keluaran perintah dengan nomor tujuan yang sedang dicari.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -1923,16 +1923,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Beberapa kelompok memakai satu server Asterisk bersama. Kelompok C mengubah sip.conf lalu me-restart Asterisk ketika kelompok lain sedang menelepon. Alternatif yang lebih tepat adalah…",
+    "prompt_text": "Beberapa kelompok memakai satu server Asterisk bersama. Kelompok C mengubah akun di sip.conf ketika kelompok lain sedang bertelepon. Perintah mana yang paling tepat diterapkan agar perubahan sip.conf aktif tanpa memutus panggilan yang sedang berlangsung?",
     "options": {
-      "A": "Restart penuh tetap paling aman bagi semua kelompok",
-      "B": "Pakai reload agar konfigurasi terbaca tanpa memutus panggilan",
-      "C": "Hapus akun kelompok lain sebelum restart",
-      "D": "Tunggu besok karena perubahan berlaku sendiri"
+      "A": "asterisk -rx \"core restart now\" dari terminal",
+      "B": "asterisk -rx \"sip reload\" dari konsol Asterisk",
+      "C": "asterisk -rx \"dialplan reload\" di konsol server",
+      "D": "systemctl restart asterisk dari terminal server"
     },
     "correct_answer": "B",
-    "explanation": "Reload (mis. sip reload) membaca ulang konfigurasi tanpa memutus panggilan aktif; restart memutus semua panggilan.",
-    "hint_item": "Apa yang terjadi pada panggilan yang sedang berlangsung ketika layanan dihentikan?",
+    "explanation": "Perintah sip reload memuat ulang konfigurasi sip.conf tanpa memutus panggilan aktif. Sebaliknya, dialplan reload hanya membaca extensions.conf, sedangkan core restart now atau systemctl restart asterisk memutus semua sesi yang sedang berlangsung.",
+    "hint_item": "Pilih perintah yang memuat ulang berkas akun yang diubah saja tanpa menghentikan proses layanan utama.",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2014,8 +2014,8 @@
     "correct_answer": "D",
     "explanation": "User name = nama akun/username, password = secret, domain/SIP server = alamat Asterisk.",
     "hint_item": "Cocokkan setiap baris sip.conf dengan kolom isian di Zoiper satu per satu.",
-    "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
-    "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
+    "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+    "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
     "tujuan_pembelajaran": "TP 2.3.5",
     "indikator_id": "IND-V07.1",
@@ -2035,11 +2035,11 @@
     "options": {
       "A": "Kedua akun sudah terdaftar dan siap dipakai",
       "B": "22222 sudah terdaftar tetapi sedang sibuk",
-      "C": "11111 terdaftar; 22222 belum registrasi ke server",
+      "C": "11111 terdaftar, 22222 belum registrasi",
       "D": "Server tidak menyimpan akun 22222 di sip.conf"
     },
     "correct_answer": "C",
-    "explanation": "Akun yang ada di sip.conf tetapi belum registrasi tampil tanpa alamat (Unspecified); akun yang terdaftar menampilkan IP kliennya.",
+    "explanation": "Akun yang ada di sip.conf tetapi belum registrasi tampil tanpa alamat (Unspecified); akun terdaftar menampilkan IP kliennya. Catatan: status OK/UNKNOWN muncul bila parameter qualify=yes diaktifkan pada akun sip.conf.",
     "hint_item": "Akun 22222 muncul di daftar. Apa arti kolom alamat yang kosong?",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
@@ -2068,8 +2068,8 @@
     "correct_answer": "C",
     "explanation": "Port FXS menyuplai telepon analog; ATA yang melakukan registrasi SIP atas nama telepon tersebut.",
     "hint_item": "Telepon analog tidak punya menu akun. Perangkat mana yang mendaftar ke server atas namanya?",
-    "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
-    "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
+    "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
+    "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
     "framework_source": "Jonassen & Hung (2006)",
     "tujuan_pembelajaran": "TP 2.3.5",
     "indikator_id": "IND-V07.3",
@@ -2088,9 +2088,9 @@
     "prompt_text": "Rina menyatakan, \"IP phone saya sudah Registered, jadi pasti bisa menelepon semua extension.\" Penilaian yang paling tepat adalah…",
     "options": {
       "A": "Tepat, karena registrasi menjamin semua panggilan",
-      "B": "Kurang tepat; panggilan juga butuh dial plan dan context",
-      "C": "Tepat, asalkan kabel UTP IP phone sudah tersambung",
-      "D": "Kurang tepat, karena registrasi hanya untuk softphone"
+      "B": "Kurang tepat, masih butuh dial plan dan context",
+      "C": "Tepat, asalkan kabel UTP IP phone tersambung rapi",
+      "D": "Kurang tepat, registrasi dipakai oleh softphone"
     },
     "correct_answer": "B",
     "explanation": "Registrasi hanya lapisan kedua; panggilan masih memerlukan aturan dial plan di konteks yang benar.",
@@ -2166,16 +2166,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Yealink sudah berisi User Name 33333 dan password yang benar, tetapi kolom SIP Server berisi 11.12.13.40 (alamat Yealink itu sendiri). Perbaikan yang tepat adalah…",
+    "prompt_text": "Topologi lab memakai server Asterisk di 11.12.13.1/24 dan IP phone Yealink beralamat 11.12.13.40/24. Pada menu akun Yealink tertulis User Name 33333, password sesuai sip.conf, dan SIP Server 11.12.13.40 sehingga registrasi gagal. Perbaikan yang tepat adalah…",
     "options": {
-      "A": "Ganti User Name menjadi alamat 11.12.13.40",
-      "B": "Ganti password menjadi nomor extension 33333",
-      "C": "Ubah IP Yealink menjadi 11.12.13.1",
-      "D": "Ganti SIP Server menjadi alamat server Asterisk"
+      "A": "Ganti User Name dengan alamat IP 11.12.13.1",
+      "B": "Ganti transport akun menjadi SIP TLS port 5061",
+      "C": "Ubah alamat IP statis Yealink ke 11.12.13.1",
+      "D": "Ganti isi SIP Server menjadi 11.12.13.1"
     },
     "correct_answer": "D",
-    "explanation": "SIP Server harus menunjuk ke Asterisk; mengubah IP Yealink menjadi alamat server malah menimbulkan konflik alamat.",
-    "hint_item": "Kolom SIP Server menunjuk ke mana seharusnya?",
+    "explanation": "Alamat 11.12.13.40 adalah IP Yealink sendiri sehingga klien mengirim permintaan registrasi ke dirinya sendiri. Kolom SIP Server harus diisi alamat server Asterisk (11.12.13.1); mengubah IP Yealink ke 11.12.13.1 justru memicu konflik alamat.",
+    "hint_item": "Bandingkan alamat pada kolom tujuan registrasi dengan alamat kedua perangkat yang disebut pada soal.",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2193,16 +2193,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Perintah di server untuk melihat daftar akun SIP beserta status registrasinya adalah…",
+    "prompt_text": "Seorang siswa sudah menyimpan akun 22222 di sip.conf dan melakukan reload. Sebelum melakukan panggilan uji, ia perlu memastikan dari sisi server apakah klien 22222 sudah mendaftar dengan alamat IP yang valid. Perintah Asterisk mana yang harus dijalankan?",
     "options": {
-      "A": "`asterisk -rx \"dialplan show\"`",
-      "B": "`systemctl status isc-dhcp-server`",
-      "C": "`asterisk -rx \"sip show peers\"`",
-      "D": "`cat /etc/asterisk/sip.conf`"
+      "A": "asterisk -rx \"dialplan show voice\"",
+      "B": "asterisk -rx \"core show channels\"",
+      "C": "asterisk -rx \"sip show peers\"",
+      "D": "asterisk -rx \"sip show registry\""
     },
     "correct_answer": "C",
-    "explanation": "sip show peers menampilkan setiap akun, alamat kliennya bila terdaftar, dan statusnya.",
-    "hint_item": "Isi berkas hanya menunjukkan akun yang dibuat. Perintah mana yang menunjukkan siapa yang sedang terdaftar?",
+    "explanation": "Perintah sip show peers menampilkan daftar akun klien beserta alamat IP hasil registrasi dan statusnya. Sebaliknya, sip show registry menampilkan registrasi keluar server ke trunk, core show channels menampilkan panggilan aktif, dan dialplan show voice menampilkan aturan panggilan.",
+    "hint_item": "Bedakan perintah untuk memeriksa akun klien masuk, aturan nomor, panggilan aktif, dan registrasi keluar ke penyedia.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2222,10 +2222,10 @@
     "is_calibration": false,
     "prompt_text": "ATA menunjukkan status Registered, tetapi telepon analog tidak mengeluarkan nada pilih (dial tone). Dugaan yang paling kuat adalah…",
     "options": {
-      "A": "Akun SIP di ATA belum terdaftar ke server",
-      "B": "Telepon di port yang salah atau kabel RJ11 bermasalah",
+      "A": "Akun SIP pada ATA belum terdaftar ke server",
+      "B": "Salah port ATA atau kabel RJ11 bermasalah",
       "C": "Dial plan belum memuat extension milik ATA",
-      "D": "Server DHCP belum memberi IP ke ATA"
+      "D": "Server DHCP belum memberi alamat IP ke ATA"
     },
     "correct_answer": "B",
     "explanation": "Status Registered membuktikan jaringan dan registrasi; nada pilih berasal dari port FXS ke pesawat telepon.",
@@ -2247,16 +2247,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Telepon analog lewat ATA dapat menelepon IP phone, tetapi tidak dapat ditelepon. Siswa mengusulkan mengganti ATA. Penilaian yang paling tepat adalah…",
+    "prompt_text": "Di sip show peers, akun ATA 55555 berstatus OK dengan IP valid dan panggilan keluar dari telepon analog ke IP phone berhasil terdengar. Namun, panggilan masuk dari IP phone ke 55555 gagal. Siswa mengusulkan mengganti unit ATA. Evaluasi usulan tersebut.",
     "options": {
-      "A": "Kurang tepat; periksa dulu baris dial plan extension ATA",
-      "B": "Tepat; ATA yang hanya bisa menelepon keluar pasti rusak",
-      "C": "Tepat; telepon analog memang tidak dapat ditelepon",
-      "D": "Kurang tepat; ganti dulu pesawat telepon analognya"
+      "A": "Kurang tepat, cek dulu dial plan nomor 55555",
+      "B": "Tepat, port FXS ATA tidak mendukung dering masuk",
+      "C": "Tepat, unit ATA rusak pada modul penerima suara",
+      "D": "Kurang tepat, ganti dulu kabel RJ11 ke pesawat"
     },
     "correct_answer": "A",
-    "explanation": "Panggilan keluar berhasil berarti ATA terdaftar; panggilan masuk bergantung pada aturan dial plan untuk nomor ATA.",
-    "hint_item": "Panggilan keluar dan masuk bergantung pada bagian konfigurasi yang berbeda. Yang mana untuk panggilan masuk?",
+    "explanation": "Status OK di sip show peers serta keberhasilan panggilan keluar membuktikan jaringan, registrasi ATA, dan audio sudah bekerja. Panggilan masuk gagal lebih mungkin karena aturan dial plan (extensions.conf) untuk 55555 belum tepat, bukan kerusakan perangkat keras ATA.",
+    "hint_item": "Pisahkan bukti yang sudah sehat pada perangkat dan registrasi dari aturan pengarahan panggilan masuk di server.",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2301,16 +2301,16 @@
     "secondary_kc": [],
     "difficulty": 1,
     "is_calibration": false,
-    "prompt_text": "Saat panggilan berlangsung, suara terdengar putus-putus dan ada kata yang hilang. Parameter yang paling mungkin bermasalah adalah…",
+    "prompt_text": "Saat panggilan berlangsung di jaringan yang sibuk, suara terdengar terputus-putus dan beberapa suku kata hilang. Parameter QoS mana yang paling langsung menjelaskan gejala tersebut?",
     "options": {
-      "A": "Nomor extension",
-      "B": "Masa sewa DHCP",
-      "C": "Nama konteks dial plan",
+      "A": "Latency",
+      "B": "Jitter",
+      "C": "Bandwidth",
       "D": "Packet loss"
     },
     "correct_answer": "D",
-    "explanation": "Kata yang hilang menandakan paket suara tidak sampai (packet loss).",
-    "hint_item": "Masalahnya muncul saat panggilan sudah tersambung. Parameter mana yang berkaitan dengan kualitas suara?",
+    "explanation": "Suku kata yang hilang menandakan sebagian paket suara tidak sampai ke tujuan (packet loss). Latency adalah waktu tempuh, jitter adalah variasi waktu tiba, dan bandwidth adalah kapasitas jalur.",
+    "hint_item": "Gejalanya berupa hilangnya sebagian data suara di tengah percakapan, bukan sekadar keterlambatan atau ketidakteraturan tiba.",
     "jonassen_phase": "SYMPTOM_RECOGNITION",
     "jonassen_label": "Fase 1: Pengenalan Gejala (Symptom Recognition)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2328,7 +2328,7 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Codec G.711 membutuhkan ±64 kbps per arah, sedangkan G.729 ±8 kbps. Kapan G.729 lebih tepat dipilih?",
+    "prompt_text": "Codec G.711 membutuhkan payload ±64 kbps per arah, sedangkan G.729 membutuhkan payload ±8 kbps. Kapan G.729 lebih tepat dipilih?",
     "options": {
       "A": "Jaringan lab gigabit yang dipakai sedikit panggilan",
       "B": "Saat kualitas suara harus setinggi mungkin",
@@ -2336,7 +2336,7 @@
       "D": "Jalur sempit yang dipakai banyak panggilan sekaligus"
     },
     "correct_answer": "D",
-    "explanation": "G.729 menghemat bandwidth dengan kompresi, berguna pada jalur sempit; G.711 lebih jernih bila bandwidth cukup.",
+    "explanation": "G.729 menghemat bandwidth payload dengan kompresi (dengan overhead jaringan total ±31 kbps vs ±87 kbps pada G.711), sehingga berguna pada jalur sempit; G.711 lebih jernih bila bandwidth cukup.",
     "hint_item": "Bandingkan kebutuhan bandwidth kedua codec dengan kapasitas jalur pada setiap situasi.",
     "jonassen_phase": "PROBLEM_SPACE_CONSTRUCTION",
     "jonassen_label": "Fase 2: Konstruksi Ruang Masalah (Problem Space Construction)",
@@ -2355,16 +2355,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "WinMTR dari PC ke server menunjukkan loss 0% dan rata-rata 2 ms, tetapi panggilan tetap tidak tersambung. Kesimpulan yang tepat adalah…",
+    "prompt_text": "Pengukuran WinMTR dari PC Zoiper ke server Asterisk menunjukkan Loss 0% dan Avg RTT 2 ms di semua hop, tetapi panggilan tetap gagal tersambung. Kesimpulan mana yang paling tepat?",
     "options": {
-      "A": "Jalur buruk, sehingga kabel UTP perlu diganti",
-      "B": "Codec kedua klien tidak didukung oleh server",
-      "C": "Jalur baik; cari masalah di registrasi atau dial plan",
-      "D": "Server Asterisk kelebihan beban panggilan"
+      "A": "Jalur fisik buruk sehingga kabel UTP perlu diganti",
+      "B": "Alamat IP server tidak terjangkau melalui jaringan",
+      "C": "Jalur sehat, periksa registrasi atau dial plan",
+      "D": "Antrean switch menyebabkan packet loss yang tinggi"
     },
     "correct_answer": "C",
-    "explanation": "WinMTR mengukur kualitas jalur; bila jalur sehat, penyebab ada di lapisan registrasi atau panggilan.",
-    "hint_item": "Apa yang diukur WinMTR, dan lapisan mana yang tidak diukurnya?",
+    "explanation": "WinMTR menunjukkan jalur jaringan sehat (Loss 0%, RTT 2 ms), sehingga masalah keterjangkauan IP, kabel, maupun packet loss dapat disingkirkan. Penyebab kegagalan perlu dicari di lapisan registrasi atau dial plan.",
+    "hint_item": "Ingat lapisan mana yang diukur oleh WinMTR dan temuan apa yang bertentangan dengan hasil 0% loss dan 2 ms.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2382,16 +2382,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "WinMTR menunjukkan hop 1 (switch/gateway) loss 0%, sedangkan hop 2 (server) loss 18% dengan rata-rata 240 ms. Penilaian kelayakan jalur untuk VoIP adalah…",
+    "prompt_text": "Hasil WinMTR ke server Asterisk menunjukkan hop 1 (switch/gateway) Loss 0% dengan Avg RTT 1 ms, sedangkan hop 2 (server) Loss 18% dengan Avg RTT 340 ms. Penilaian kelayakan jalur untuk VoIP adalah…",
     "options": {
-      "A": "Layak, karena hop pertama tidak kehilangan paket",
-      "B": "Tidak layak: loss dan latency melampaui batas anjuran",
-      "C": "Layak, karena VoIP tahan terhadap kehilangan paket",
-      "D": "Belum dapat dinilai sebelum codec diketahui"
+      "A": "Layak, sebab hop pertama tidak kehilangan paket",
+      "B": "Tidak layak, loss dan delay satu arah lewat batas",
+      "C": "Layak, sebab batas delay satu arah masih 400 ms",
+      "D": "Belum bisa dinilai sebelum jenis codec diketahui"
     },
     "correct_answer": "B",
-    "explanation": "Batas umum VoIP: latency satu arah ≤150 ms (ITU-T G.114) dan loss di bawah ±1%; 18% dan 240 ms jauh melampauinya.",
-    "hint_item": "Bandingkan nilai di hop terakhir dengan batas latency dan packet loss yang dianjurkan untuk VoIP.",
+    "explanation": "WinMTR mengukur waktu pulang-pergi (RTT). Avg RTT 340 ms setara sekitar 170 ms satu arah (one-way delay), sudah melampaui batas anjuran ITU-T G.114 (≤ 150 ms satu arah). Selain itu, packet loss 18% jauh melampaui batas ±1% sehingga jalur tidak layak untuk VoIP.",
+    "hint_item": "Ingat bahwa angka waktu pada WinMTR bersifat pulang-pergi (RTT); bagi dua untuk membandingkannya dengan batas satu arah.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2411,10 +2411,10 @@
     "is_calibration": false,
     "prompt_text": "Di lab berlangsung 10 panggilan G.711 serentak (±87 kbps per arah termasuk overhead) melalui jalur 100 Mbps. Siswa mengusulkan mengganti codec ke G.729 untuk mengatasi suara putus-putus. Penilaian yang paling tepat adalah…",
     "options": {
-      "A": "Kurang tepat; ±0,9 Mbps jauh di bawah kapasitas jalur",
-      "B": "Tepat, karena G.729 selalu menghasilkan suara lebih jernih",
-      "C": "Tepat, karena jalur 100 Mbps tidak cukup untuk 10 panggilan",
-      "D": "Kurang tepat, karena G.729 tidak dapat dipakai dengan SIP"
+      "A": "Kurang tepat, ±0,9 Mbps masih jauh di bawah 100 Mbps",
+      "B": "Tepat, karena G.729 menghasilkan suara lebih jernih",
+      "C": "Tepat, karena 100 Mbps tidak cukup untuk 10 panggilan",
+      "D": "Kurang tepat, karena G.729 tidak didukung oleh SIP"
     },
     "correct_answer": "A",
     "explanation": "10 × 87 kbps ≈ 0,9 Mbps, kurang dari 1% kapasitas; bandwidth bukan penyebab sehingga mengganti codec tidak menyelesaikan masalah.",
@@ -2463,16 +2463,16 @@
     "secondary_kc": [],
     "difficulty": 1,
     "is_calibration": false,
-    "prompt_text": "Suara lawan bicara terdengar terlambat sehingga kedua pihak sering berbicara bersamaan. Parameter yang paling mungkin terlalu tinggi adalah…",
+    "prompt_text": "Suara lawan bicara terdengar terlambat sehingga kedua pihak sering berbicara bersamaan. Parameter QoS yang paling mungkin terlalu tinggi adalah…",
     "options": {
-      "A": "Jumlah extension",
-      "B": "Masa sewa DHCP",
-      "C": "Nomor port SIP",
+      "A": "Jitter",
+      "B": "Packet loss",
+      "C": "Bandwidth",
       "D": "Latency"
     },
     "correct_answer": "D",
-    "explanation": "Keterlambatan suara yang konsisten disebabkan latency tinggi; saling menyela adalah gejala khasnya.",
-    "hint_item": "Gejalanya adalah keterlambatan. Parameter mana yang mengukur waktu?",
+    "explanation": "Keterlambatan suara yang konsisten disebabkan latency tinggi; kedua pihak saling menyela adalah gejala khasnya.",
+    "hint_item": "Gejalanya adalah keterlambatan waktu tempuh yang konsisten sehingga kedua pihak saling menyela.",
     "jonassen_phase": "SYMPTOM_RECOGNITION",
     "jonassen_label": "Fase 1: Pengenalan Gejala (Symptom Recognition)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2492,10 +2492,10 @@
     "is_calibration": false,
     "prompt_text": "Mengapa codec G.711 umum dipakai di jaringan LAN lab?",
     "options": {
-      "A": "Satu-satunya codec yang didukung oleh SIP",
+      "A": "Termasuk codec yang paling mudah dipasang",
       "B": "Paling hemat bandwidth di antara semua codec",
-      "C": "Kualitas suaranya baik dan bandwidth LAN mencukupi",
-      "D": "Tidak memerlukan server softswitch"
+      "C": "Kualitas baik dan bandwidth LAN mencukupi",
+      "D": "Tidak memerlukan server softswitch Asterisk"
     },
     "correct_answer": "C",
     "explanation": "G.711 tidak dikompresi sehingga jernih; kebutuhannya (±64 kbps) kecil dibanding kapasitas LAN.",
@@ -2517,16 +2517,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "WinMTR ke server menunjukkan Loss 0%, Avg 1 ms, dan Worst 3 ms. Penilaian jalur ini untuk VoIP adalah…",
+    "prompt_text": "Tampilan WinMTR dari PC menuju server Asterisk:\nHost         Loss%  Snt  Last  Avg  Best  Wrst\n11.12.13.1      0%  100     1    1     0     3\nBerdasarkan hasil ukur tersebut, bagaimana penilaian kelayakan jalur untuk VoIP?",
     "options": {
-      "A": "Tidak layak; nilai Worst seharusnya 0 ms",
-      "B": "Layak; tidak ada paket hilang dan waktu tempuh rendah",
-      "C": "Tidak layak; loss 0% berarti paket tidak terkirim",
-      "D": "Belum bisa dinilai tanpa nomor extension"
+      "A": "Tidak layak, nilai Wrst 3 ms sudah melewati batas",
+      "B": "Layak, loss 0% dan RTT jauh di bawah batas anjuran",
+      "C": "Tidak layak, nilai Best 0 ms tanda paket tertahan",
+      "D": "Ragu, karena kolom Avg harus bernilai di atas 10 ms"
     },
     "correct_answer": "B",
-    "explanation": "Loss 0% dan latency beberapa milidetik jauh di bawah batas anjuran VoIP.",
-    "hint_item": "Bandingkan setiap kolom dengan batas yang dianjurkan untuk VoIP.",
+    "explanation": "Pada WinMTR, angka waktu (ms) adalah RTT. Loss 0%, Avg 1 ms, dan Wrst 3 ms (≈ 1,5 ms satu arah) menandakan jalur LAN sangat sehat dan jauh di bawah batas ITU-T G.114 (150 ms satu arah).",
+    "hint_item": "Perhatikan satuan milidetik pada kolom Avg dan Wrst serta arti Loss 0% terhadap kesehatan jalur jaringan.",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2546,9 +2546,9 @@
     "is_calibration": false,
     "prompt_text": "WinMTR ke server: loss 0% di semua hop, Avg 4 ms, tetapi Worst 380 ms karena lonjakan sesekali. Gejala suara yang paling mungkin adalah…",
     "options": {
-      "A": "Panggilan selalu gagal tersambung",
-      "B": "Suara sesekali tersendat karena jitter tinggi",
-      "C": "IP phone gagal registrasi terus-menerus",
+      "A": "Panggilan gagal tersambung ke nomor tujuan",
+      "B": "Suara tersendat akibat jitter yang tinggi",
+      "C": "IP phone gagal registrasi berulang kali",
       "D": "Suara hilang total sejak awal panggilan"
     },
     "correct_answer": "B",
@@ -2573,8 +2573,8 @@
     "is_calibration": false,
     "prompt_text": "Dua gedung sekolah akan disambungkan dengan jalur 512 kbps untuk 6 panggilan serentak. Termasuk overhead, G.711 butuh ±87 kbps dan G.729 ±31 kbps per panggilan per arah. Pilihan yang paling tepat adalah…",
     "options": {
-      "A": "G.729, karena 6 panggilan G.711 melebihi kapasitas",
-      "B": "G.711, karena kualitasnya selalu lebih baik",
+      "A": "G.729, karena G.711 melewati batas 512 kbps",
+      "B": "G.711, karena kualitasnya jernih tanpa kompresi",
       "C": "G.711, karena 6 × 87 kbps masih di bawah 512",
       "D": "G.729, karena G.711 tidak bisa antar-gedung"
     },
@@ -2598,7 +2598,7 @@
     "secondary_kc": [],
     "difficulty": 1,
     "is_calibration": false,
-    "prompt_text": "Yealink menampilkan IP 11.12.13.40, tetapi status akunnya 'Registration failed'. Gangguan berada pada lapisan…",
+    "prompt_text": "Yealink menampilkan IP 11.12.13.40/24 dan ping ke server 11.12.13.1 berhasil, tetapi status akunnya 'Registration failed'. Gangguan berada pada lapisan…",
     "options": {
       "A": "Registrasi akun ke server",
       "B": "Jaringan dan pengalamatan IP",
@@ -2606,7 +2606,7 @@
       "D": "Catu daya perangkat"
     },
     "correct_answer": "A",
-    "explanation": "IP sudah didapat berarti lapisan jaringan berfungsi; kegagalan terjadi saat mendaftar ke server.",
+    "explanation": "IP sudah didapat dan ping ke server berhasil berarti lapisan jaringan berfungsi; kegagalan terjadi saat mendaftar ke server.",
     "hint_item": "Lapisan mana yang sudah terbukti berfungsi dari informasi IP tersebut?",
     "jonassen_phase": "SYMPTOM_RECOGNITION",
     "jonassen_label": "Fase 1: Pengenalan Gejala (Symptom Recognition)",
@@ -2682,9 +2682,9 @@
     "prompt_text": "IP phone gagal registrasi dengan pesan '403 Forbidden'. Cara menguji dugaan yang paling tepat adalah…",
     "options": {
       "A": "Ganti kabel UTP IP phone dengan kabel baru",
-      "B": "Cocokkan user/password klien dengan akun dan secret",
+      "B": "Cocokkan user/password dengan akun sip.conf",
       "C": "Restart layanan DHCP di server lalu tunggu",
-      "D": "Ganti codec IP phone menjadi G.729 lalu ulangi"
+      "D": "Ganti codec IP phone menjadi G.729 dahulu"
     },
     "correct_answer": "B",
     "explanation": "403 Forbidden pada REGISTER berarti server menolak kredensial; jaringan dan server sudah merespons.",
@@ -2706,16 +2706,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Kemarin semua normal. Pagi ini 14 IP phone serentak tidak mendapat IP, padahal layanan DHCP di VM berstatus running. Dugaan yang paling mungkin adalah…",
+    "prompt_text": "Kemarin seluruh layanan normal. Pagi ini 14 IP phone serentak tidak mendapat alamat IP (status Obtaining IP), padahal layanan isc-dhcp-server di VM berstatus active (running). Dugaan penyebab yang paling mungkin adalah…",
     "options": {
-      "A": "Keempat belas kabel UTP rusak secara bersamaan",
-      "B": "Adapter VM berubah sehingga DHCP lepas dari jaringan lab",
-      "C": "Semua kata sandi akun di sip.conf berubah sendiri",
-      "D": "Dial plan di extensions.conf terhapus semalam"
+      "A": "Layanan Asterisk berubah dan belum di-reload ulang",
+      "B": "Adapter VM berubah mode sehingga terputus dari lab",
+      "C": "Satu IP phone memakai alamat statis di luar range",
+      "D": "Nilai gateway pada pool DHCP salah ditulis .254"
     },
     "correct_answer": "B",
-    "explanation": "Gangguan serentak pada semua klien menunjuk ke titik bersama (server/koneksinya), bukan ke tiap klien; kata sandi dan dial plan tidak memengaruhi DHCP.",
-    "hint_item": "Bila semua klien terdampak bersamaan, cari komponen yang dipakai bersama oleh semuanya.",
+    "explanation": "Gangguan serentak pada seluruh 14 klien saat layanan DHCP tetap active (running) menunjuk ke titik penghubung bersama, misalnya mode adapter VM berpindah ke NAT/Host-only atau NIC Wi-Fi. Reload Asterisk, salah konfigurasi satu telepon, atau gateway salah tidak menghentikan pemberian IP ke semua klien.",
+    "hint_item": "Karena seluruh klien terdampak serentak sementara layanan DHCP aktif, cari titik penghubung bersama menuju jaringan lab.",
     "jonassen_phase": "FAULT_HYPOTHESIS_GENERATION",
     "jonassen_label": "Fase 3: Perumusan Hipotesis Gangguan (Fault Hypothesis Generation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2737,7 +2737,7 @@
     "options": {
       "A": "Panggilan dua arah berhasil dan terdengar di kedua sisi",
       "B": "Asterisk restart tanpa menampilkan pesan galat",
-      "C": "`sip show peers` menampilkan akun tersebut",
+      "C": "sip show peers menampilkan akun tersebut",
       "D": "Nilai context di sip.conf sudah sama dengan dial plan"
     },
     "correct_answer": "A",
@@ -2762,10 +2762,10 @@
     "is_calibration": false,
     "prompt_text": "IP phone sudah Registered dan dapat menelepon 22222, tetapi panggilan ke 33333 gagal. Gangguan berada pada lapisan…",
     "options": {
-      "A": "Jaringan (alamat IP dan kabel)",
-      "B": "Registrasi akun milik penelepon",
-      "C": "Catu daya dan layar IP phone",
-      "D": "Panggilan (dial plan atau akun tujuan)"
+      "A": "Jaringan (alamat IP dan kabel UTP)",
+      "B": "Registrasi akun milik sisi penelepon",
+      "C": "Catu daya dan layar pada IP phone",
+      "D": "Panggilan (dial plan atau tujuan)"
     },
     "correct_answer": "D",
     "explanation": "Panggilan ke 22222 berhasil membuktikan jaringan dan registrasi penelepon sehat; masalah khusus pada tujuan 33333.",
@@ -2789,10 +2789,10 @@
     "is_calibration": false,
     "prompt_text": "Layar Yealink menampilkan alamat IP 0.0.0.0 atau kosong. Lapisan yang pertama kali diperiksa adalah…",
     "options": {
-      "A": "Registrasi: user name dan password",
-      "B": "Panggilan: isi dial plan di server",
-      "C": "Jaringan: kabel, switch, dan layanan DHCP",
-      "D": "Kualitas suara: codec dan jitter"
+      "A": "Registrasi (user name dan password)",
+      "B": "Panggilan (isi dial plan di server)",
+      "C": "Jaringan (kabel, switch, dan DHCP)",
+      "D": "Kualitas suara (codec dan jitter)"
     },
     "correct_answer": "C",
     "explanation": "Tanpa alamat IP, lapisan jaringan belum berfungsi sehingga lapisan lain belum dapat diuji.",
@@ -2814,16 +2814,16 @@
     "secondary_kc": [],
     "difficulty": 2,
     "is_calibration": false,
-    "prompt_text": "Siswa menemukan baris `exten => 22222,1,Dial(SIP/22222)` belum ada di konteks [voice]. Perbaikan yang lengkap adalah…",
+    "prompt_text": "Siswa menemukan baris exten => 22222,1,Dial(SIP/22222) belum ada di konteks [voice]. Tindakan perbaikan yang lengkap adalah…",
     "options": {
-      "A": "Tambahkan baris itu tanpa reload atau uji ulang",
-      "B": "Tambahkan akun 22222 kedua di sip.conf",
-      "C": "Tambahkan baris itu, reload dial plan, lalu uji panggilan",
-      "D": "Ubah context akun 22222 menjadi default"
+      "A": "Tambahkan baris itu, lalu simpan extensions.conf",
+      "B": "Tambahkan akun 22222 ulang, lalu reload sip.conf",
+      "C": "Tambahkan baris, reload dial plan, lalu uji panggilan",
+      "D": "Ubah context akun ke default, lalu restart Asterisk"
     },
     "correct_answer": "C",
-    "explanation": "Perbaikan lengkap: ubah konfigurasi, terapkan (reload), lalu buktikan dengan uji panggilan.",
-    "hint_item": "Perbaikan belum selesai sampai perubahan diterapkan dan dibuktikan.",
+    "explanation": "Perbaikan lengkap mencakup tiga tahap: tambahkan aturan yang kurang, terapkan perubahan (reload dial plan), lalu buktikan dengan uji panggilan.",
+    "hint_item": "Perbaikan belum tuntas sampai perubahan diterapkan ke layanan dan dibuktikan hasilnya.",
     "jonassen_phase": "CORRECTIVE_ACTION_VERIFICATION",
     "jonassen_label": "Fase 5: Tindakan Korektif & Verifikasi (Corrective Action & Verification)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2868,16 +2868,16 @@
     "secondary_kc": [],
     "difficulty": 3,
     "is_calibration": false,
-    "prompt_text": "Ada dua dugaan untuk Zoiper yang gagal registrasi: (1) server tidak terjangkau, (2) kata sandi salah. Pengamatan mana yang paling efisien untuk membedakan keduanya?",
+    "prompt_text": "Ada dua dugaan untuk Zoiper yang gagal registrasi: (1) server tidak terjangkau atau (2) kata sandi salah. Pengamatan mana yang paling efisien untuk membedakan keduanya?",
     "options": {
-      "A": "Membaca pesan galat: timeout atau 403 Forbidden",
-      "B": "Menginstal ulang Zoiper lalu mencoba lagi",
-      "C": "Me-restart server dan semua IP phone",
-      "D": "Mengganti codec Zoiper menjadi G.729"
+      "A": "Membaca pesan timeout atau 403 pada log klien",
+      "B": "Melihat apakah extensions.conf memuat nomor",
+      "C": "Mengecek status layanan DHCP di konsol server",
+      "D": "Melihat apakah lampu daya switch masih menyala"
     },
     "correct_answer": "A",
-    "explanation": "Server yang tidak terjangkau tidak membalas (timeout); sandi salah dibalas server dengan 403. Satu pengamatan memisahkan kedua dugaan.",
-    "hint_item": "Kedua dugaan menghasilkan balasan server yang berbeda. Di mana balasan itu terlihat?",
+    "explanation": "Server yang tidak terjangkau tidak memberi balasan (timeout), sedangkan kata sandi salah dibalas server dengan 403 Forbidden. Satu pengamatan pada log klien memisahkan kedua dugaan sekaligus.",
+    "hint_item": "Kedua dugaan menghasilkan tanggapan yang berbeda dari server. Di mana tanggapan itu langsung terlihat?",
     "jonassen_phase": "HYPOTHESIS_TESTING_EVALUATION",
     "jonassen_label": "Fase 4: Pengujian & Evaluasi Hipotesis (Hypothesis Testing & Evaluation)",
     "framework_source": "Jonassen & Hung (2006)",
@@ -2900,7 +2900,7 @@
       "A": "Paling tepat, karena layanan pulih paling cepat",
       "B": "Salah, karena snapshot merusak konfigurasi DHCP",
       "C": "Tepat, asalkan dicatat sebagai langkah verifikasi",
-      "D": "Layanan pulih, tetapi penyebab gangguan belum didiagnosis"
+      "D": "Pulih, tetapi penyebabnya belum didiagnosis"
     },
     "correct_answer": "D",
     "explanation": "LKPD 4 menilai diagnosis: gejala, dugaan, pengujian, perbaikan, verifikasi. Snapshot memulihkan layanan tanpa menemukan penyebabnya.",
