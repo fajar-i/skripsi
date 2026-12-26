@@ -1,0 +1,987 @@
+{
+  "evaluation": "E1_semantic_mapping",
+  "generated_at": "2026-12-25T05:44:05+00:00",
+  "only_validated": false,
+  "reference_status_counts": {
+    "draf_ai": 108
+  },
+  "rag_meta": {
+    "task": "labels",
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "retrieval": "BM25 k=4, KC boost",
+    "updated_at": "2026-11-24T07:43:24+00:00",
+    "note": "Options and answer key are not sent to the LLM."
+  },
+  "n_selected_items": 108,
+  "n_paired_items": 108,
+  "missing_rag_ids": [],
+  "target_kappa": 0.6,
+  "dimensions": {
+    "kc_id": {
+      "n": 108,
+      "exact_matches": 103,
+      "accuracy": 0.9537,
+      "cohen_kappa": 0.9479,
+      "quadratic_weighted_kappa": null,
+      "interpretation": "hampir sempurna (almost perfect)",
+      "meets_target_060": true,
+      "confusion_matrix": {
+        "VOIP_CLIENT_REG": {
+          "VOIP_CLIENT_REG": 11,
+          "VOIP_TROUBLESHOOT": 1
+        },
+        "VOIP_CONCEPT": {
+          "VOIP_CONCEPT": 11,
+          "VOIP_TROUBLESHOOT": 1
+        },
+        "VOIP_DIALPLAN": {
+          "VOIP_DIALPLAN": 11,
+          "VOIP_TROUBLESHOOT": 1
+        },
+        "VOIP_NETWORK": {
+          "VOIP_NETWORK": 11,
+          "VOIP_TROUBLESHOOT": 1
+        },
+        "VOIP_QOS": {
+          "VOIP_QOS": 12
+        },
+        "VOIP_SERVER_SETUP": {
+          "VOIP_SERVER_SETUP": 12
+        },
+        "VOIP_SIGNALING": {
+          "VOIP_SIGNALING": 12
+        },
+        "VOIP_SIM_CISCO": {
+          "VOIP_SIM_CISCO": 12
+        },
+        "VOIP_TROUBLESHOOT": {
+          "VOIP_DIALPLAN": 1,
+          "VOIP_TROUBLESHOOT": 11
+        }
+      },
+      "mismatches": [
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_2_09",
+          "reference": "VOIP_CONCEPT",
+          "rag_predicted": "VOIP_TROUBLESHOOT"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_06",
+          "reference": "VOIP_NETWORK",
+          "rag_predicted": "VOIP_TROUBLESHOOT"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_2_04",
+          "reference": "VOIP_DIALPLAN",
+          "rag_predicted": "VOIP_TROUBLESHOOT"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_11",
+          "reference": "VOIP_CLIENT_REG",
+          "rag_predicted": "VOIP_TROUBLESHOOT"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_2_09",
+          "reference": "VOIP_TROUBLESHOOT",
+          "rag_predicted": "VOIP_DIALPLAN"
+        }
+      ]
+    },
+    "indikator_id": {
+      "n": 108,
+      "exact_matches": 100,
+      "accuracy": 0.9259,
+      "cohen_kappa": 0.9231,
+      "quadratic_weighted_kappa": null,
+      "interpretation": "hampir sempurna (almost perfect)",
+      "meets_target_060": true,
+      "confusion_matrix": {
+        "IND-V01.1": {
+          "IND-V01.1": 4
+        },
+        "IND-V01.2": {
+          "IND-V01.1": 1,
+          "IND-V01.2": 2,
+          "IND-V09.1": 1
+        },
+        "IND-V01.3": {
+          "IND-V01.3": 4
+        },
+        "IND-V02.1": {
+          "IND-V02.1": 4
+        },
+        "IND-V02.2": {
+          "IND-V02.2": 4
+        },
+        "IND-V02.3": {
+          "IND-V02.3": 4
+        },
+        "IND-V03.1": {
+          "IND-V03.1": 2,
+          "IND-V03.3": 1,
+          "IND-V09.2": 1
+        },
+        "IND-V03.2": {
+          "IND-V03.2": 4
+        },
+        "IND-V03.3": {
+          "IND-V03.3": 4
+        },
+        "IND-V04.1": {
+          "IND-V04.1": 4
+        },
+        "IND-V04.2": {
+          "IND-V04.2": 4
+        },
+        "IND-V04.3": {
+          "IND-V04.3": 4
+        },
+        "IND-V05.1": {
+          "IND-V05.1": 4
+        },
+        "IND-V05.2": {
+          "IND-V05.2": 4
+        },
+        "IND-V05.3": {
+          "IND-V05.3": 4
+        },
+        "IND-V06.1": {
+          "IND-V06.1": 3,
+          "IND-V06.2": 1
+        },
+        "IND-V06.2": {
+          "IND-V06.2": 4
+        },
+        "IND-V06.3": {
+          "IND-V06.3": 3,
+          "IND-V09.2": 1
+        },
+        "IND-V07.1": {
+          "IND-V07.1": 4
+        },
+        "IND-V07.2": {
+          "IND-V07.2": 4
+        },
+        "IND-V07.3": {
+          "IND-V07.3": 3,
+          "IND-V09.2": 1
+        },
+        "IND-V08.1": {
+          "IND-V08.1": 4
+        },
+        "IND-V08.2": {
+          "IND-V08.2": 4
+        },
+        "IND-V08.3": {
+          "IND-V08.3": 4
+        },
+        "IND-V09.1": {
+          "IND-V09.1": 4
+        },
+        "IND-V09.2": {
+          "IND-V09.2": 4
+        },
+        "IND-V09.3": {
+          "IND-V06.2": 1,
+          "IND-V09.3": 3
+        }
+      },
+      "mismatches": [
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_1_08",
+          "reference": "IND-V01.2",
+          "rag_predicted": "IND-V01.1"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_2_09",
+          "reference": "IND-V01.2",
+          "rag_predicted": "IND-V09.1"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_06",
+          "reference": "IND-V03.1",
+          "rag_predicted": "IND-V09.2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_12",
+          "reference": "IND-V03.1",
+          "rag_predicted": "IND-V03.3"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_2_04",
+          "reference": "IND-V06.3",
+          "rag_predicted": "IND-V09.2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_05",
+          "reference": "IND-V06.1",
+          "rag_predicted": "IND-V06.2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_11",
+          "reference": "IND-V07.3",
+          "rag_predicted": "IND-V09.2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_2_09",
+          "reference": "IND-V09.3",
+          "rag_predicted": "IND-V06.2"
+        }
+      ]
+    },
+    "jonassen_phase": {
+      "n": 108,
+      "exact_matches": 74,
+      "accuracy": 0.6852,
+      "cohen_kappa": 0.5944,
+      "quadratic_weighted_kappa": null,
+      "interpretation": "sedang (moderate)",
+      "meets_target_060": false,
+      "confusion_matrix": {
+        "CORRECTIVE_ACTION_VERIFICATION": {
+          "CORRECTIVE_ACTION_VERIFICATION": 11,
+          "FAULT_HYPOTHESIS_GENERATION": 3,
+          "HYPOTHESIS_TESTING_EVALUATION": 4,
+          "PROBLEM_SPACE_CONSTRUCTION": 4
+        },
+        "FAULT_HYPOTHESIS_GENERATION": {
+          "FAULT_HYPOTHESIS_GENERATION": 14,
+          "HYPOTHESIS_TESTING_EVALUATION": 1,
+          "SYMPTOM_RECOGNITION": 1
+        },
+        "HYPOTHESIS_TESTING_EVALUATION": {
+          "FAULT_HYPOTHESIS_GENERATION": 3,
+          "HYPOTHESIS_TESTING_EVALUATION": 13,
+          "PROBLEM_SPACE_CONSTRUCTION": 1,
+          "SYMPTOM_RECOGNITION": 1
+        },
+        "PROBLEM_SPACE_CONSTRUCTION": {
+          "CORRECTIVE_ACTION_VERIFICATION": 2,
+          "FAULT_HYPOTHESIS_GENERATION": 2,
+          "HYPOTHESIS_TESTING_EVALUATION": 1,
+          "PROBLEM_SPACE_CONSTRUCTION": 28,
+          "SYMPTOM_RECOGNITION": 8
+        },
+        "SYMPTOM_RECOGNITION": {
+          "CORRECTIVE_ACTION_VERIFICATION": 1,
+          "FAULT_HYPOTHESIS_GENERATION": 1,
+          "PROBLEM_SPACE_CONSTRUCTION": 1,
+          "SYMPTOM_RECOGNITION": 8
+        }
+      },
+      "mismatches": [
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_2_03",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_1_08",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_1_01",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_3_05",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_2_09",
+          "reference": "HYPOTHESIS_TESTING_EVALUATION",
+          "rag_predicted": "PROBLEM_SPACE_CONSTRUCTION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_3_12",
+          "reference": "HYPOTHESIS_TESTING_EVALUATION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_2_03",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_2_04",
+          "reference": "SYMPTOM_RECOGNITION",
+          "rag_predicted": "PROBLEM_SPACE_CONSTRUCTION"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_05",
+          "reference": "HYPOTHESIS_TESTING_EVALUATION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_2_10",
+          "reference": "HYPOTHESIS_TESTING_EVALUATION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_12",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_2_03",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_2_04",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "CORRECTIVE_ACTION_VERIFICATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_1_08",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_3_12",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "HYPOTHESIS_TESTING_EVALUATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_1_01",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_1_02",
+          "reference": "SYMPTOM_RECOGNITION",
+          "rag_predicted": "CORRECTIVE_ACTION_VERIFICATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_2_03",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "PROBLEM_SPACE_CONSTRUCTION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_2_04",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "PROBLEM_SPACE_CONSTRUCTION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_05",
+          "reference": "HYPOTHESIS_TESTING_EVALUATION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_06",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "HYPOTHESIS_TESTING_EVALUATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_1_08",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_2_04",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "HYPOTHESIS_TESTING_EVALUATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_06",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "HYPOTHESIS_TESTING_EVALUATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_2_09",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "PROBLEM_SPACE_CONSTRUCTION"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_05",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "CORRECTIVE_ACTION_VERIFICATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_12",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "HYPOTHESIS_TESTING_EVALUATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_1_01",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_06",
+          "reference": "FAULT_HYPOTHESIS_GENERATION",
+          "rag_predicted": "HYPOTHESIS_TESTING_EVALUATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_1_07",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_1_08",
+          "reference": "SYMPTOM_RECOGNITION",
+          "rag_predicted": "FAULT_HYPOTHESIS_GENERATION"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_11",
+          "reference": "FAULT_HYPOTHESIS_GENERATION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_12",
+          "reference": "CORRECTIVE_ACTION_VERIFICATION",
+          "rag_predicted": "PROBLEM_SPACE_CONSTRUCTION"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_02",
+          "reference": "PROBLEM_SPACE_CONSTRUCTION",
+          "rag_predicted": "SYMPTOM_RECOGNITION"
+        }
+      ]
+    },
+    "bloom_level": {
+      "n": 108,
+      "exact_matches": 68,
+      "accuracy": 0.6296,
+      "cohen_kappa": 0.5223,
+      "quadratic_weighted_kappa": 0.7711,
+      "interpretation": "sedang (moderate)",
+      "meets_target_060": false,
+      "confusion_matrix": {
+        "C1": {
+          "C1": 9,
+          "C2": 6,
+          "C3": 1
+        },
+        "C2": {
+          "C2": 15,
+          "C3": 1,
+          "C4": 6
+        },
+        "C3": {
+          "C2": 6,
+          "C3": 14,
+          "C4": 9
+        },
+        "C4": {
+          "C2": 3,
+          "C4": 24
+        },
+        "C5": {
+          "C4": 8,
+          "C5": 6
+        }
+      },
+      "mismatches": [
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_1_01",
+          "reference": "C1",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_05",
+          "reference": "C4",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_06",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_2_09",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_12",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_2_03",
+          "reference": "C2",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_2_04",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_1_07",
+          "reference": "C1",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_1_08",
+          "reference": "C1",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_2_09",
+          "reference": "C3",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_2_03",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_05",
+          "reference": "C4",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_06",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_1_07",
+          "reference": "C1",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_1_08",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_12",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_1_01",
+          "reference": "C1",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_2_03",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_1_02",
+          "reference": "C2",
+          "rag_predicted": "C3"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_2_03",
+          "reference": "C3",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_2_04",
+          "reference": "C3",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_06",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_2_10",
+          "reference": "C3",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_2_04",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_2_09",
+          "reference": "C3",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_11",
+          "reference": "C4",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_12",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_1_01",
+          "reference": "C1",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_1_07",
+          "reference": "C1",
+          "rag_predicted": "C3"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_2_10",
+          "reference": "C3",
+          "rag_predicted": "C2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_2_03",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_1_08",
+          "reference": "C2",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_2_10",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_12",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_01",
+          "reference": "C2",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_02",
+          "reference": "C2",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_2_03",
+          "reference": "C3",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_3_06",
+          "reference": "C5",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_07",
+          "reference": "C2",
+          "rag_predicted": "C4"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_08",
+          "reference": "C2",
+          "rag_predicted": "C4"
+        }
+      ]
+    },
+    "difficulty": {
+      "n": 108,
+      "exact_matches": 52,
+      "accuracy": 0.4815,
+      "cohen_kappa": 0.2222,
+      "quadratic_weighted_kappa": 0.3913,
+      "interpretation": "cukup (fair)",
+      "meets_target_060": false,
+      "confusion_matrix": {
+        "1": {
+          "1": 18,
+          "2": 18
+        },
+        "2": {
+          "1": 2,
+          "2": 34
+        },
+        "3": {
+          "2": 36
+        }
+      },
+      "mismatches": [
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_1_07",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CONCEPT_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_1_02",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_2_09",
+          "reference": "2",
+          "rag_predicted": "1"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIGNALING_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_1_01",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_1_02",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_1_07",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_1_08",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_NETWORK_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_1_01",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_1_02",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_1_07",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SIM_CISCO_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_1_02",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_2_10",
+          "reference": "2",
+          "rag_predicted": "1"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_SERVER_SETUP_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_DIALPLAN_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_1_07",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_1_08",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_CLIENT_REG_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_1_02",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_1_08",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_QOS_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_01",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_02",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_3_05",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_3_06",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_07",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_1_08",
+          "reference": "1",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_3_11",
+          "reference": "3",
+          "rag_predicted": "2"
+        },
+        {
+          "item_id": "ITEM_VOIP_TROUBLESHOOT_3_12",
+          "reference": "3",
+          "rag_predicted": "2"
+        }
+      ]
+    }
+  }
+}

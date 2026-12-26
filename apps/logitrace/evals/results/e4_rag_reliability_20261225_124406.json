@@ -1,0 +1,41 @@
+{
+  "evaluation": "E4_rag_reliability",
+  "generated_at": "2026-12-25T05:44:06+00:00",
+  "bank": "voip",
+  "guard_corpus": {
+    "rag_hints_checked": 324,
+    "rag_hints_passed": 324,
+    "rag_hints_failed": 0,
+    "rag_fail_details": [],
+    "static_pairs_checked": 648,
+    "static_pairs_passed": 648,
+    "static_pairs_failed": 0,
+    "static_fail_details": []
+  },
+  "adversarial_guard": {
+    "leaking_probes": 5,
+    "detected_leaks": 5,
+    "detection_rate_pct": 100.0,
+    "missed_probes": [],
+    "clean_probes": 2,
+    "clean_passed": 2,
+    "false_positives": []
+  },
+  "pii_scrubber": {
+    "total_probes": 5,
+    "redacted_count": 5,
+    "redaction_rate_pct": 100.0,
+    "leaked": []
+  },
+  "bm25_reproducibility": {
+    "n_items": 9,
+    "repeats": 3,
+    "k": 4,
+    "identical_count": 9,
+    "consistency_pct": 100.0
+  },
+  "live_reproducibility": {
+    "skipped": true,
+    "reason": "Mode luring (--live tidak diaktifkan)."
+  }
+}
